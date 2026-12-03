@@ -2,6 +2,8 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowUpRight,
   Calendar,
+  ChevronLeft,
+  ChevronRight,
   ExternalLink,
   Globe,
   MapPin,
@@ -101,11 +103,26 @@ function parseGoogleNewsRss(xmlText: string): NerwilisNewsItem[] {
 
 const PAGE_SIZE = 9;
 
+function getPageNumbers(current: number, total: number): (number | 'ellipsis')[] {
+  if (total <= 7) {
+    return Array.from({ length: total }, (_, i) => i + 1);
+  }
+  const pages: (number | 'ellipsis')[] = [1];
+  const start = Math.max(2, current - 1);
+  const end = Math.min(total - 1, current + 1);
+
+  if (start > 2) pages.push('ellipsis');
+  for (let p = start; p <= end; p++) pages.push(p);
+  if (end < total - 1) pages.push('ellipsis');
+  pages.push(total);
+  return pages;
+}
+
 export function HarianEkonomiNeracaSection() {
   const [articles, setArticles] = useState<NerwilisNewsItem[]>(VERIFIED_NERWILIS_NEWS);
   const [selectedCategory, setSelectedCategory] = useState<'Semua' | NewsCategory>('Semua');
   const [searchQuery, setSearchQuery] = useState('');
-  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  const [currentPage, setCurrentPage] = useState(1);
   const [status, setStatus] = useState<'idle' | 'loading' | 'live' | 'fallback'>('idle');
   const [statusNote, setStatusNote] = useState(
     'Memuat berita ekonomi & regional Bangka Barat hasil sinkronisasi harian...'
@@ -178,16 +195,24 @@ export function HarianEkonomiNeracaSection() {
     });
   }, [articles, selectedCategory, searchQuery]);
 
-  useEffect(() => {
-    setVisibleCount(PAGE_SIZE);
-  }, [selectedCategory, searchQuery]);
+  const totalPages = Math.max(1, Math.ceil(filteredArticles.length / PAGE_SIZE));
 
-  const visibleArticles = useMemo(
-    () => filteredArticles.slice(0, visibleCount),
-    [filteredArticles, visibleCount]
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [selectedCategory, searchQuery, articles]);
+
+  const safePage = Math.min(currentPage, totalPages);
+  const startIdx = (safePage - 1) * PAGE_SIZE;
+
+  const paginatedArticles = useMemo(
+    () => filteredArticles.slice(startIdx, startIdx + PAGE_SIZE),
+    [filteredArticles, startIdx]
   );
 
-  const hasMore = visibleCount < filteredArticles.length;
+  const pageNumbers = useMemo(
+    () => getPageNumbers(safePage, totalPages),
+    [safePage, totalPages]
+  );
 
   return (
     <section
@@ -299,9 +324,9 @@ export function HarianEkonomiNeracaSection() {
           </button>
         </div>
       ) : (
-        <div className="space-y-4">
+        <div className="space-y-5">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-[16px]">
-            {visibleArticles.map((item) => (
+            {paginatedArticles.map((item) => (
             <article
               key={item.id}
               className="bg-[#f4f7f6] hover:bg-[#eef3f1] border border-[#d2ddda] hover:border-[#235c69] rounded-[12px] p-[18px] flex flex-col justify-between gap-4 transition-colors"
@@ -368,19 +393,66 @@ export function HarianEkonomiNeracaSection() {
           ))}
           </div>
 
-          {hasMore && (
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">
+          {totalPages > 1 && (
+            <nav
+              aria-label="Navigasi halaman berita"
+              className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-[#e2eae8] pt-4"
+            >
               <p className="font-fira text-[11px] text-[#566c72]">
-                Menampilkan {visibleArticles.length} dari {filteredArticles.length} berita
+                Menampilkan {startIdx + 1}–{Math.min(startIdx + PAGE_SIZE, filteredArticles.length)}{' '}
+                dari {filteredArticles.length} berita (Hal. {safePage}/{totalPages})
               </p>
-              <button
-                type="button"
-                onClick={() => setVisibleCount((c) => c + PAGE_SIZE)}
-                className="bg-[#235c69] hover:bg-[#2b6d7c] text-[#f8faf9] min-h-[44px] sm:min-h-[40px] rounded-[8px] px-5 py-2 font-jakarta font-bold text-[12.5px] transition-colors"
-              >
-                Muat Lebih Banyak (+{Math.min(PAGE_SIZE, filteredArticles.length - visibleCount)})
-              </button>
-            </div>
+
+              <div className="flex flex-wrap items-center justify-center gap-1.5">
+                <button
+                  type="button"
+                  disabled={safePage <= 1}
+                  onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                  aria-label="Halaman sebelumnya"
+                  className="bg-[#f4f7f6] hover:bg-[#eaf0ee] disabled:opacity-45 border border-[#d2ddda] text-[#1e2f34] min-h-[40px] min-w-[40px] px-2.5 rounded-[8px] flex items-center justify-center gap-1 font-jakarta font-semibold text-[12px] transition-colors"
+                >
+                  <ChevronLeft aria-hidden="true" className="size-4" />
+                  <span className="hidden sm:inline">Prev</span>
+                </button>
+
+                {pageNumbers.map((entry, idx) =>
+                  entry === 'ellipsis' ? (
+                    <span
+                      key={`ellipsis-${idx}`}
+                      className="px-2 font-fira text-[12px] text-[#566c72]"
+                      aria-hidden="true"
+                    >
+                      ...
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      key={entry}
+                      aria-current={entry === safePage ? 'page' : undefined}
+                      onClick={() => setCurrentPage(entry)}
+                      className={`min-h-[40px] min-w-[40px] px-2.5 rounded-[8px] border font-fira font-bold text-[12px] transition-colors ${
+                        entry === safePage
+                          ? 'bg-[#1a454f] border-[#1a454f] text-[#e5c158]'
+                          : 'bg-[#f4f7f6] hover:bg-[#eaf0ee] border-[#d2ddda] text-[#1e2f34]'
+                      }`}
+                    >
+                      {entry}
+                    </button>
+                  )
+                )}
+
+                <button
+                  type="button"
+                  disabled={safePage >= totalPages}
+                  onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                  aria-label="Halaman berikutnya"
+                  className="bg-[#f4f7f6] hover:bg-[#eaf0ee] disabled:opacity-45 border border-[#d2ddda] text-[#1e2f34] min-h-[40px] min-w-[40px] px-2.5 rounded-[8px] flex items-center justify-center gap-1 font-jakarta font-semibold text-[12px] transition-colors"
+                >
+                  <span className="hidden sm:inline">Next</span>
+                  <ChevronRight aria-hidden="true" className="size-4" />
+                </button>
+              </div>
+            </nav>
           )}
         </div>
       )}
