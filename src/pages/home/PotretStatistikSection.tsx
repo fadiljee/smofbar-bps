@@ -46,7 +46,7 @@ export function PotretStatistikSection() {
               <p className="font-fira font-medium text-[12px] text-[#134f5c] tracking-[1px]">
                 RINGKASAN INDIKATOR MAKRO DAERAH
               </p>
-              <h2 className="font-jakarta font-extrabold leading-[40px] text-[34px] text-[#0e1d21] tracking-[-0.8px]">
+              <h2 className="font-display font-extrabold leading-[1.15] text-[length:var(--fs-section)] text-[#1e2f34]">
                 Potret Statistik Bangka Barat
               </h2>
               <p className="font-jakarta font-normal leading-[24px] text-[15px] text-[#3d5258]">

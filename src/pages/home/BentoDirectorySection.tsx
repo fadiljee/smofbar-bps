@@ -54,7 +54,7 @@ export function BentoDirectorySection({ onNavigate }: BentoDirectorySectionProps
                 <p className="font-fira font-medium text-[12px] text-[#134f5c] tracking-[1px]">
                   NAVIGASI LANGSUNG / 11 KANAL SUBPAGE BPS BANGKA BARAT
                 </p>
-                <h2 className="font-jakarta font-extrabold text-[28px] sm:text-[34px] text-[#0e1d21] tracking-[-0.8px]">
+                <h2 className="font-display font-extrabold text-[length:var(--fs-section)] text-[#1e2f34] leading-tight">
                   Direktori Fungsi &amp; Unit Kerja Terpadu
                 </h2>
               </div>
@@ -68,26 +68,26 @@ export function BentoDirectorySection({ onNavigate }: BentoDirectorySectionProps
               className="flex flex-col lg:flex-row gap-[20px] items-stretch w-full lg:min-h-[214px]"
               data-node-id="1:59"
             >
-              {/* Card / Subbagian Umum (Lead - 560px on Desktop) */}
               <button
+                type="button"
                 onClick={() => onNavigate('02')}
                 style={{ animationDelay: '40ms' }}
-                className="group stagger-card w-full lg:w-[560px] shrink-0 bg-[#0c343d] hover:bg-[#0f3f4a] hover:-translate-y-1 min-h-[214px] rounded-[16px] p-[28px] flex flex-col items-start justify-between text-left cursor-pointer transition-all duration-200 shadow-sm hover:shadow-lg"
+                className="group stagger-card w-full lg:w-[560px] shrink-0 bg-[#1a454f] hover:bg-[#1e4f5b] hover:-translate-y-1 min-h-[214px] rounded-[16px] p-[28px] flex flex-col items-start justify-between text-left transition-all duration-200 shadow-sm hover:shadow-md"
                 data-node-id="1:60"
               >
                 <div className="flex items-center justify-between w-full">
-                  <span className="font-fira font-medium text-[#facc15] text-[11px]">
+                  <span className="font-fira font-medium text-[#e5c158] text-[11px]">
                     PUSAT ADMINISTRASI / 51 TAUTAN AKTIF
                   </span>
-                  <span className="font-jakarta font-bold text-[#f8faf9] group-hover:text-[#facc15] text-[13px] flex items-center gap-1.5 transition-colors">
+                  <span className="font-jakarta font-bold text-[#f3f7f6] group-hover:text-[#e5c158] text-[13px] flex items-center gap-1.5 transition-colors">
                     <span>Buka Halaman</span>
-                    <ArrowRight className="size-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
+                    <ArrowRight aria-hidden="true" className="size-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
                   </span>
                 </div>
-                <h3 className="font-jakarta font-extrabold text-[#f8faf9] text-[24px] tracking-[-0.4px] my-2">
+                <h3 className="font-jakarta font-extrabold text-[#f3f7f6] text-[24px] tracking-[-0.4px] my-2">
                   Subbagian Umum &amp; Perbendaharaan
                 </h3>
-                <p className="font-jakarta font-normal leading-[22px] text-[#c2d8dc] text-[14px]">
+                <p className="font-jakarta font-normal leading-[22px] text-[#cadce0] text-[14px]">
                   Persuratan SRIKANDI, SIMORAT 2025, SK KPA, CKP, Realisasi Anggaran (LDS), RPD,
                   FRA 2022-2025, E-Monev, BOS, SAKTI, dan SPAN.
                 </p>

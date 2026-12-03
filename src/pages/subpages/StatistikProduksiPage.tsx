@@ -327,7 +327,7 @@ export function StatistikProduksiPage(props: PageNavigationProps) {
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       placeholder={`Cari di ${currentCategoryObj.shortTitle}...`}
-                      className="w-full bg-[#09252c]/80 border border-[#2b6b79] focus:border-[#facc15] rounded-[8px] pl-8 pr-3 py-1.5 text-[12px] font-jakarta text-white placeholder:text-[#8eb2b9] outline-none transition-colors"
+                      className="w-full bg-[#14363f]/85 border border-[#3a6e7c] focus:border-[#e5c158] focus-visible:ring-2 focus-visible:ring-[#e5c158] rounded-[8px] pl-8 pr-3 py-1.5 text-[12px] font-jakarta text-[#f3f7f6] placeholder:text-[#a8c4ca] transition-colors"
                     />
                   </div>
 

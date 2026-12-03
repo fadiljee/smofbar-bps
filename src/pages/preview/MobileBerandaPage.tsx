@@ -77,35 +77,37 @@ export function MobileBerandaPage({
         </p>
         <div className="grid grid-cols-2 gap-[10px]">
           {MOBILE_MATRIX_CARDS.map((card) => (
-            <div
+            <button
+              type="button"
               key={card.label}
               onClick={() => onNavigate(card.target)}
-              className="bg-white border border-[#d6e0de] rounded-[10px] p-[11px] flex flex-col gap-[8px] cursor-pointer"
+              className="bg-[#fbfcfc] border border-[#d2ddda] rounded-[10px] p-[11px] flex flex-col gap-[8px] text-left"
             >
               <div className="h-[90px] w-full rounded-[8px] overflow-hidden">
                 <MatrixCardArtwork variant={card.v} />
               </div>
-              <span className="font-jakarta font-bold text-[12px] text-[#0e1d21] truncate">
+              <span className="font-jakarta font-bold text-[12px] text-[#1e2f34] truncate w-full">
                 {card.label}
               </span>
-            </div>
+            </button>
           ))}
         </div>
 
-        <p className="font-fira font-bold text-[10px] text-[#134f5c]">
+        <p className="font-fira font-bold text-[10px] text-[#235c69]">
           STRUKTUR TIM KERJA TA 2024 (SAGE)
         </p>
-        <div
+        <button
+          type="button"
           onClick={() => onNavigate('01')}
-          className="bg-[#e7f0e4] border border-[#c5d9bf] rounded-[12px] p-3 cursor-pointer"
+          className="bg-[#e6efe8] border border-[#c5d7ca] rounded-[12px] p-3 text-left w-full"
         >
-          <p className="font-jakarta font-bold text-[13px] text-[#0c343d]">
+          <p className="font-jakarta font-bold text-[13px] text-[#1a454f]">
             Bagan Struktur Tim Kerja TA 2024
           </p>
-          <p className="font-jakarta text-[11px] text-[#354b45] mt-1">
+          <p className="font-jakarta text-[11px] text-[#3d524c] mt-1">
             6 Fungsi Utama &amp; Tim Lintas Sektor BPS Kab. Bangka Barat
           </p>
-        </div>
+        </button>
 
         <p className="font-fira font-bold text-[10px] text-[#134f5c]">
           POTRET STATISTIK BANGKA BARAT (1/8)

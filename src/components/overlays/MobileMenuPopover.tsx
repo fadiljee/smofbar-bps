@@ -34,7 +34,10 @@ export function MobileMenuPopover({
       onClick={onClose}
     >
       <div
-        className={`bg-[#0c343d] border border-[#2b6b79] rounded-[14px] p-4 w-[320px] max-h-[85vh] overflow-y-auto shadow-2xl flex flex-col gap-1.5 origin-top-right transition-all duration-250 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+        role="dialog"
+        aria-modal="true"
+        aria-label="Menu Mobile SMOFBAR"
+        className={`bg-[#1a454f] border border-[#3a6e7c] rounded-[14px] p-4 w-[320px] max-h-[85vh] overflow-y-auto shadow-2xl flex flex-col gap-1.5 origin-top-right transition-all duration-250 ease-[cubic-bezier(0.16,1,0.3,1)] ${
           animateIn
             ? 'opacity-100 translate-y-0 scale-100'
             : 'opacity-0 -translate-y-3 scale-95 pointer-events-none'
@@ -43,16 +46,18 @@ export function MobileMenuPopover({
         data-name="Overlay / Mobile Menu Popover (320px)"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b border-[#245866] pb-2.5 mb-1">
-          <span className="font-fira font-bold text-[10.5px] text-[#facc15]">
+        <div className="flex items-center justify-between border-b border-[#346571] pb-2.5 mb-1">
+          <span className="font-fira font-bold text-[10.5px] text-[#e5c158]">
             MENU MOBILE SMOFBAR (12 KANAL)
           </span>
           <button
+            type="button"
             onClick={onClose}
-            className="bg-[#134f5c] hover:bg-[#195f6f] text-white font-fira font-bold text-[10px] px-2.5 py-1 rounded-[6px] cursor-pointer flex items-center gap-1 transition-colors"
+            aria-label="Tutup menu mobile"
+            className="bg-[#235c69] hover:bg-[#2b6d7c] text-[#f3f7f6] font-fira font-bold text-[10px] px-3 min-h-[36px] rounded-[6px] flex items-center gap-1 transition-colors"
           >
             <span>TUTUP</span>
-            <X className="size-3" />
+            <X aria-hidden="true" className="size-3" />
           </button>
         </div>
 
@@ -61,46 +66,50 @@ export function MobileMenuPopover({
           const active = currentPage === id;
           return (
             <button
+              type="button"
               key={id}
+              aria-current={active ? 'page' : undefined}
               onClick={() => handleSelect(id)}
               className={`${
                 active
-                  ? 'bg-[#134f5c] border border-[#facc15]/50 text-[#facc15]'
-                  : 'bg-[#103e4a] hover:bg-[#134f5c] text-[#f8faf9]'
-              } group rounded-[8px] px-3 py-2 flex items-center justify-between text-left cursor-pointer transition-all duration-150`}
+                  ? 'bg-[#235c69] border border-[#e5c158]/50 text-[#e5c158]'
+                  : 'bg-[#1e4f5b] hover:bg-[#235c69] text-[#f3f7f6]'
+              } group rounded-[8px] px-3 py-2.5 min-h-[44px] flex items-center justify-between text-left transition-all duration-150`}
             >
               <span className="font-jakarta font-semibold text-[12.5px]">{meta.title}</span>
-              <span className="font-fira text-[10px] text-[#9bb6bc] group-hover:text-[#facc15] flex items-center gap-1">
+              <span className="font-fira text-[10px] text-[#b6cdd3] group-hover:text-[#e5c158] flex items-center gap-1">
                 <span>{meta.code}</span>
-                <ArrowRight className="size-3" />
+                <ArrowRight aria-hidden="true" className="size-3" />
               </span>
             </button>
           );
         })}
 
-        <div className="border-t border-[#245866] pt-2 mt-1 flex flex-col gap-1.5">
+        <div className="border-t border-[#346571] pt-2 mt-1 flex flex-col gap-1.5">
           <button
+            type="button"
             onClick={() => handleSelect('M1')}
-            className="bg-[#092830] hover:bg-[#103e4a] border border-[#245866] rounded-[8px] px-3 py-2 flex items-center justify-between text-left cursor-pointer transition-colors"
+            className="bg-[#14363f] hover:bg-[#1e4f5b] border border-[#346571] rounded-[8px] px-3 py-2.5 min-h-[44px] flex items-center justify-between text-left transition-colors"
           >
-            <span className="font-fira font-semibold text-[11px] text-[#c2d8dc]">
+            <span className="font-fira font-semibold text-[11px] text-[#cadce0]">
               Simulasi Mobile 390px (M1 &amp; M2)
             </span>
-            <span className="font-fira font-bold text-[10px] text-[#facc15] flex items-center gap-1">
+            <span className="font-fira font-bold text-[10px] text-[#e5c158] flex items-center gap-1">
               <span>M1</span>
-              <ArrowRight className="size-3" />
+              <ArrowRight aria-hidden="true" className="size-3" />
             </span>
           </button>
           <button
+            type="button"
             onClick={() => handleSelect('00')}
-            className="bg-[#09252c] hover:bg-[#103e4a] border border-[#245866] rounded-[8px] px-3 py-2 flex items-center justify-between text-left cursor-pointer transition-colors"
+            className="bg-[#14363f] hover:bg-[#1e4f5b] border border-[#346571] rounded-[8px] px-3 py-2.5 min-h-[44px] flex items-center justify-between text-left transition-colors"
           >
-            <span className="font-fira font-semibold text-[11px] text-[#c2d8dc]">
+            <span className="font-fira font-semibold text-[11px] text-[#cadce0]">
               Peta Situs &amp; Alur Presentasi
             </span>
-            <span className="font-fira font-bold text-[10px] text-[#facc15] flex items-center gap-1">
+            <span className="font-fira font-bold text-[10px] text-[#e5c158] flex items-center gap-1">
               <span>00</span>
-              <ArrowRight className="size-3" />
+              <ArrowRight aria-hidden="true" className="size-3" />
             </span>
           </button>
         </div>

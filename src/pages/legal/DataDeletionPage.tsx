@@ -58,42 +58,45 @@ export function DataDeletionPage(props: PageNavigationProps) {
             </p>
 
             <div>
-              <label className="block font-jakarta font-bold text-[13px] text-[#0e1d21] mb-1">
+              <label htmlFor="deletion-name" className="block font-jakarta font-bold text-[13px] text-[#1e2f34] mb-1">
                 Nama Lengkap (Sesuai Direktori SDM / Mitra)
               </label>
               <input
+                id="deletion-name"
                 type="text"
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Contoh: Ahmad Fauzi"
-                className="w-full bg-[#f7f9f8] border border-[#d6e0de] rounded-[8px] px-3.5 py-2.5 font-jakarta text-[14px] text-[#0e1d21] focus:outline-none focus:border-[#134f5c]"
+                className="w-full bg-[#f4f7f6] border border-[#d2ddda] rounded-[8px] px-3.5 py-2.5 font-jakarta text-[14px] text-[#1e2f34] focus:border-[#235c69] focus-visible:outline-2 focus-visible:outline-[#235c69]"
               />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block font-jakarta font-bold text-[13px] text-[#0e1d21] mb-1">
-                  NIP /Sobat ID Mitra / Email BPS
+                <label htmlFor="deletion-id" className="block font-jakarta font-bold text-[13px] text-[#1e2f34] mb-1">
+                  NIP / Sobat ID Mitra / Email BPS
                 </label>
                 <input
+                  id="deletion-id"
                   type="text"
                   required
                   value={nipOrId}
                   onChange={(e) => setNipOrId(e.target.value)}
                   placeholder="1903xxxxxxxx / nama@bps.go.id"
-                  className="w-full bg-[#f7f9f8] border border-[#d6e0de] rounded-[8px] px-3.5 py-2.5 font-jakarta text-[14px] text-[#0e1d21] focus:outline-none focus:border-[#134f5c]"
+                  className="w-full bg-[#f4f7f6] border border-[#d2ddda] rounded-[8px] px-3.5 py-2.5 font-jakarta text-[14px] text-[#1e2f34] focus:border-[#235c69] focus-visible:outline-2 focus-visible:outline-[#235c69]"
                 />
               </div>
 
               <div>
-                <label className="block font-jakarta font-bold text-[13px] text-[#0e1d21] mb-1">
+                <label htmlFor="deletion-category" className="block font-jakarta font-bold text-[13px] text-[#1e2f34] mb-1">
                   Kategori Direktori Data
                 </label>
                 <select
+                  id="deletion-category"
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
-                  className="w-full bg-[#f7f9f8] border border-[#d6e0de] rounded-[8px] px-3.5 py-2.5 font-jakarta text-[14px] text-[#0e1d21] focus:outline-none focus:border-[#134f5c]"
+                  className="w-full bg-[#f4f7f6] border border-[#d2ddda] rounded-[8px] px-3.5 py-2.5 font-jakarta text-[14px] text-[#1e2f34] focus:border-[#235c69] focus-visible:outline-2 focus-visible:outline-[#235c69]"
                 >
                   <option>Mitra Statistik (KEPKA / MITBAR)</option>
                   <option>Pegawai Organik / PPNPN (Pindah Satker / Purna Tugas)</option>
@@ -103,16 +106,17 @@ export function DataDeletionPage(props: PageNavigationProps) {
             </div>
 
             <div>
-              <label className="block font-jakarta font-bold text-[13px] text-[#0e1d21] mb-1">
+              <label htmlFor="deletion-reason" className="block font-jakarta font-bold text-[13px] text-[#1e2f34] mb-1">
                 Alasan &amp; Rincian Data yang Dimohonkan untuk Dihapus
               </label>
               <textarea
+                id="deletion-reason"
                 rows={3}
                 required
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
                 placeholder="Jelaskan data atau tautan profil yang ingin dihapus dari portal SMOFBAR..."
-                className="w-full bg-[#f7f9f8] border border-[#d6e0de] rounded-[8px] px-3.5 py-2.5 font-jakarta text-[14px] text-[#0e1d21] focus:outline-none focus:border-[#134f5c]"
+                className="w-full bg-[#f4f7f6] border border-[#d2ddda] rounded-[8px] px-3.5 py-2.5 font-jakarta text-[14px] text-[#1e2f34] focus:border-[#235c69] focus-visible:outline-2 focus-visible:outline-[#235c69]"
               />
             </div>
 

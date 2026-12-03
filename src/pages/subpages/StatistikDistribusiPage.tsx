@@ -71,7 +71,7 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
       subtitle="Tim Statistik Distribusi: Diah Novita Sari, S.Tr.Stat  |  Muhammad Sefta Aquinaldo Muslimin, A.Md.  |  Aldi Rochman Nulkarim, S.Tr.Stat."
       {...props}
     >
-      {/* SECTION 01 (DI ATAS): Berita Rilis Statistik (BRS) — Jadwal Piket Petugas */}
+      {/* Berita Rilis Statistik (BRS): Jadwal Piket Petugas */}
       <div
         className="bg-[#0c343d] border border-[#245866] rounded-[16px] w-full p-6 sm:px-[30px] sm:py-[26px] flex flex-col lg:flex-row lg:items-center justify-between gap-6 relative overflow-hidden shadow-sm"
         data-node-id="1:739-brs"
