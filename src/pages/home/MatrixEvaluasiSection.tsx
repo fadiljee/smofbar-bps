@@ -27,7 +27,7 @@ export function MatrixEvaluasiSection({ onNavigate }: MatrixEvaluasiSectionProps
               <p className="font-fira font-medium text-[12px] text-[#134f5c] tracking-[1px]">
                 DOKUMEN KENDALI OPERASIONAL / SATU SUMBER KEBENARAN
               </p>
-              <h2 className="font-jakarta font-extrabold text-[28px] sm:text-[34px] text-[#0e1d21] tracking-[-0.8px]">
+              <h2 className="font-display font-extrabold text-[length:var(--fs-section)] text-[#1e2f34] leading-tight">
                 Matriks Kegiatan, Beban Kerja &amp; Evaluasi SMOFBAR
               </h2>
             </div>

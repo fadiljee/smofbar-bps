@@ -66,30 +66,32 @@ export function MobileSubbagianUmumPage({
           </button>
         </div>
 
-        <div
+        <button
+          type="button"
           onClick={() => onNavigate('02')}
-          className="bg-white border border-[#d6e0de] rounded-[12px] p-[16px] flex flex-col gap-[8px] cursor-pointer"
+          className="bg-[#fbfcfc] border border-[#d2ddda] rounded-[12px] p-[16px] flex flex-col gap-[8px] text-left w-full"
         >
-          <p className="font-fira font-bold text-[10px] text-[#134f5c]">
+          <p className="font-fira font-bold text-[10px] text-[#235c69]">
             ANGGARAN, FRA, E-MONEV &amp; AKUNTANSI (28 TAUTAN)
           </p>
-          <p className="font-jakarta text-[12px] text-[#3d5258]">
+          <p className="font-jakarta text-[12px] text-[#465c62]">
             Monitoring RPD, LDS 2024, POK, FRA 2022-2025, E-Monev, ATK, SEKAR, BOS, SAKTI, SPAN
             &amp; 14 Aplikasi Kemenkeu.
           </p>
-        </div>
+        </button>
 
-        <div
+        <button
+          type="button"
           onClick={() => onNavigate('02')}
-          className="bg-[#e7f0e4] border border-[#c5d9bf] rounded-[12px] p-[16px] flex flex-col gap-[8px] cursor-pointer"
+          className="bg-[#e6efe8] border border-[#c5d7ca] rounded-[12px] p-[16px] flex flex-col gap-[8px] text-left w-full"
         >
-          <p className="font-fira font-bold text-[10px] text-[#134f5c]">
+          <p className="font-fira font-bold text-[10px] text-[#235c69]">
             KELENGKAPAN APEL &amp; SPJ 2022-2023
           </p>
-          <p className="font-jakarta text-[12px] text-[#3d5258]">
+          <p className="font-jakarta text-[12px] text-[#465c62]">
             Susunan Acara, Pancasila, UUD &apos;45, Core Value ASN, Korpri, Visi Misi BPS &amp; Doa.
           </p>
-        </div>
+        </button>
       </div>
 
       {/* Mobile Footer */}

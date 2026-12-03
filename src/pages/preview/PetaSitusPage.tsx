@@ -97,8 +97,8 @@ export function PetaSitusPage({ onNavigate }: PageNavigationProps) {
           className="bg-[#0c343d] border border-[#245866] rounded-[16px] p-[25px] flex flex-col gap-[18px] w-full"
           data-node-id="1:1486"
         >
-          <p className="font-fira font-bold text-[#facc15] text-[11px]">
-            PETA SITUS INTERAKTIF (12 HALAMAN LENGKAP PORTAL SMOFBAR) — KLIK KARTU UNTUK
+          <p className="font-fira font-bold text-[#e5c158] text-[11px]">
+            PETA SITUS INTERAKTIF (12 HALAMAN LENGKAP PORTAL SMOFBAR): KLIK KARTU UNTUK
             MEMBUKA HALAMAN
           </p>
 

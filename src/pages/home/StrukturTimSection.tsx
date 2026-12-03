@@ -24,7 +24,7 @@ export function StrukturTimSection() {
               <p className="font-fira font-medium text-[#0c343d] text-[12px] tracking-[1px]">
                 TATA KELOLA ORGANISASI / BERAKHLAK
               </p>
-              <h2 className="font-jakarta font-extrabold text-[#0c343d] text-[28px] sm:text-[36px] tracking-[-0.9px]">
+              <h2 className="font-display font-extrabold text-[#1a454f] text-[length:var(--fs-section)] leading-tight">
                 Struktur Tim Kerja BPS Kabupaten Bangka Barat
               </h2>
               <p className="font-jakarta font-normal text-[#354b45] text-[15px]">

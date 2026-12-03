@@ -17,7 +17,7 @@ export function HomeFooterSection({ onNavigate }: HomeFooterSectionProps) {
   return (
     <footer
       id="section-footer"
-      className="bg-[#141c1e] relative shrink-0 w-full mt-auto"
+      className="bg-[#1d2b30] relative shrink-0 w-full mt-auto"
       data-node-id="1:180"
       data-name="Section 06 / Civic Dark Footer"
     >
@@ -151,11 +151,12 @@ export function HomeFooterSection({ onNavigate }: HomeFooterSectionProps) {
                 Peta Situs &amp; Alur (00)
               </button>
               <button
+                type="button"
                 onClick={() => onNavigate('02')}
-                className="group bg-[#facc15] hover:bg-[#fde047] rounded-[8px] px-[16px] py-[8px] font-jakarta font-bold text-[#0c343d] text-[13px] cursor-pointer flex items-center gap-1.5 transition-all"
+                className="group bg-[#e5c158] hover:bg-[#ecd075] rounded-[8px] px-[16px] py-[8px] min-h-[44px] sm:min-h-0 font-jakarta font-bold text-[#1a454f] text-[13px] flex items-center gap-1.5 transition-all"
               >
                 <span>Lanjut 02: Subbagian Umum</span>
-                <ArrowRight className="size-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
+                <ArrowRight aria-hidden="true" className="size-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
               </button>
             </div>
           </div>

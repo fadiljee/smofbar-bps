@@ -37,7 +37,7 @@ export function SubpageLayout({
   const nextMeta = PAGES_META[nextId];
 
   return (
-    <div className="bg-[#f7f9f8] min-h-screen flex flex-col justify-between w-full">
+    <div className="bg-[#f4f7f6] min-h-screen flex flex-col justify-between w-full">
       <div>
         <Navbar
           currentPage={pageId}
@@ -48,26 +48,28 @@ export function SubpageLayout({
           onOpenMobileMenu={onOpenMobileMenu}
         />
 
-        {/* Hero Subpage */}
-        <section className="bg-[#0c343d] w-full">
-          <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-[80px] py-[44px] flex flex-col gap-[12px]">
-            <p className="font-fira font-bold text-[#facc15] text-[11px]">{badgeText}</p>
+        <section className="bg-[#1a454f] w-full">
+          <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-[80px] py-[40px] flex flex-col gap-[12px]">
+            <p className="font-fira font-bold text-[#e5c158] text-[11px]">{badgeText}</p>
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-              <h1 className="font-jakarta font-extrabold text-[32px] sm:text-[40px] text-white leading-tight">
+              <h1 className="font-display font-extrabold text-[length:var(--fs-subpage-hero)] text-[#f3f7f6] leading-[1.15]">
                 {title}
               </h1>
               {headerRight && <div className="shrink-0">{headerRight}</div>}
             </div>
             {subtitle && (
-              <p className="font-jakarta font-normal text-[#c2d8dc] text-[15px] max-w-5xl">
+              <p className="font-jakarta font-normal text-[#cadce0] text-[15px] max-w-5xl">
                 {subtitle}
               </p>
             )}
           </div>
         </section>
 
-        {/* Body Content with Per-Section Lazy Loading */}
-        <main className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-[80px] pt-[40px] pb-[56px] flex flex-col gap-[24px]">
+        <main
+          id="main-content"
+          tabIndex={-1}
+          className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-[80px] pt-[36px] pb-[52px] flex flex-col gap-[24px]"
+        >
           {React.Children.toArray(children).map((child, index) => (
             <LazyRevealSection
               key={`${pageId}-sec-${index}`}
@@ -82,32 +84,34 @@ export function SubpageLayout({
         </main>
       </div>
 
-      {/* Subpage Footer & Presentation Stepper */}
-      <footer className="bg-[#141c1e] w-full mt-auto border-t border-[#233135]">
+      <footer className="bg-[#1d2b30] w-full mt-auto border-t border-[#2d4047]">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-[80px] py-[22px] flex flex-col lg:flex-row items-center justify-between gap-4">
           <div className="flex flex-col gap-1.5 items-center lg:items-start text-center lg:text-left min-w-0">
-            <p className="font-jakarta font-semibold text-[#c2d8dc] text-[13px] whitespace-nowrap">
+            <p className="font-jakarta font-semibold text-[#c5d8dc] text-[13px] whitespace-nowrap">
               copyright @ BPS Kabupaten Bangka Barat &nbsp;|&nbsp; {currentMeta?.code || pageId} / 12{' '}
               {currentMeta?.shortTitle || title}
             </p>
-            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2.5 text-[11px] font-jakarta text-[#9bb6bc]">
+            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2.5 text-[11px] font-jakarta text-[#a6bec3]">
               <button
+                type="button"
                 onClick={() => onNavigate('privacy')}
-                className="hover:text-[#facc15] cursor-pointer underline-offset-2 hover:underline whitespace-nowrap"
+                className="hover:text-[#e5c158] underline-offset-2 hover:underline whitespace-nowrap py-1"
               >
                 Kebijakan Privasi
               </button>
-              <span>•</span>
+              <span aria-hidden="true">•</span>
               <button
+                type="button"
                 onClick={() => onNavigate('terms')}
-                className="hover:text-[#facc15] cursor-pointer underline-offset-2 hover:underline whitespace-nowrap"
+                className="hover:text-[#e5c158] underline-offset-2 hover:underline whitespace-nowrap py-1"
               >
                 Syarat &amp; Ketentuan
               </button>
-              <span>•</span>
+              <span aria-hidden="true">•</span>
               <button
+                type="button"
                 onClick={() => onNavigate('data-deletion')}
-                className="hover:text-[#facc15] cursor-pointer underline-offset-2 hover:underline whitespace-nowrap"
+                className="hover:text-[#e5c158] underline-offset-2 hover:underline whitespace-nowrap py-1"
               >
                 Hapus Data
               </button>
@@ -116,38 +120,42 @@ export function SubpageLayout({
 
           <div className="flex flex-wrap sm:flex-nowrap items-center justify-center lg:justify-end gap-[8px] shrink-0">
             <button
+              type="button"
               onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
               title="Kembali ke Atas"
-              className="group bg-[#1d2b2f] hover:bg-[#134f5c] border border-[#2f474e] hover:border-[#facc15]/60 rounded-[8px] px-[12px] py-[9px] font-jakarta font-semibold text-[#f8faf9] text-[12px] cursor-pointer flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-all"
+              className="group bg-[#25363c] hover:bg-[#235c69] border border-[#3a525a] hover:border-[#e5c158]/60 min-h-[44px] sm:min-h-0 rounded-[8px] px-[12px] py-[9px] font-jakarta font-semibold text-[#f3f7f6] text-[12px] flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-all"
             >
-              <ArrowUp className="size-3.5 text-[#facc15] transition-transform duration-200 group-hover:-translate-y-0.5" />
+              <ArrowUp aria-hidden="true" className="size-3.5 text-[#e5c158] transition-transform duration-200 group-hover:-translate-y-0.5" />
               <span>Atas</span>
             </button>
             <button
+              type="button"
               onClick={() => onNavigate(prevId)}
-              className="group bg-[#1d2b2f] hover:bg-[#27393e] border border-[#2f474e] rounded-[8px] px-[14px] py-[9px] font-jakarta font-semibold text-[#f8faf9] text-[12px] cursor-pointer flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
+              className="group bg-[#25363c] hover:bg-[#2f454d] border border-[#3a525a] min-h-[44px] sm:min-h-0 rounded-[8px] px-[14px] py-[9px] font-jakarta font-semibold text-[#f3f7f6] text-[12px] flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
             >
-              <ChevronLeft className="size-3.5 text-[#c2d8dc] transition-transform duration-150 group-hover:-translate-x-0.5" />
+              <ChevronLeft aria-hidden="true" className="size-3.5 text-[#cadce0] transition-transform duration-150 group-hover:-translate-x-0.5" />
               <span>
                 {prevMeta?.code} {prevMeta?.shortTitle}
               </span>
             </button>
             <button
+              type="button"
               onClick={() => onNavigate('00')}
-              className="bg-[#1d2b2f] hover:bg-[#27393e] border border-[#2f474e] rounded-[8px] px-[14px] py-[9px] font-fira font-bold text-[#facc15] text-[11px] cursor-pointer whitespace-nowrap shrink-0 transition-colors"
+              className="bg-[#25363c] hover:bg-[#2f454d] border border-[#3a525a] min-h-[44px] sm:min-h-0 rounded-[8px] px-[14px] py-[9px] font-fira font-bold text-[#e5c158] text-[11px] whitespace-nowrap shrink-0 transition-colors"
             >
               Peta Situs (00)
             </button>
             <button
+              type="button"
               onClick={() => onNavigate(nextId)}
-              className="group bg-[#134f5c] hover:bg-[#196373] rounded-[8px] px-[14px] py-[9px] font-jakarta font-bold text-white text-[12px] cursor-pointer flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
+              className="group bg-[#235c69] hover:bg-[#2b6d7c] min-h-[44px] sm:min-h-0 rounded-[8px] px-[14px] py-[9px] font-jakarta font-bold text-[#f8faf9] text-[12px] flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
             >
               <span>
                 {pageId === '12'
                   ? 'Kembali ke 01 Beranda'
                   : `${nextMeta?.code} ${nextMeta?.shortTitle}`}
               </span>
-              <ChevronRight className="size-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
+              <ChevronRight aria-hidden="true" className="size-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
             </button>
           </div>
         </div>
