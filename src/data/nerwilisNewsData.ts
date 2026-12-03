@@ -122,10 +122,16 @@ export const VERIFIED_NERWILIS_NEWS: NerwilisNewsItem[] = [
 
 export const NERWILIS_NEWS_SOURCES: NewsPortalSource[] = [
   {
-    name: 'Bangkapos / Tribun Babel',
+    name: 'Bangkapos (Tribun)',
     domain: 'bangka.tribunnews.com',
     href: 'https://bangka.tribunnews.com',
-    method: 'Portal Regional',
+    method: 'Portal Regional (/lokal)',
+  },
+  {
+    name: 'Pos Belitung (Tribun)',
+    domain: 'belitung.tribunnews.com',
+    href: 'https://belitung.tribunnews.com',
+    method: 'Portal Regional (/lokal)',
   },
   {
     name: 'RRI Sungailiat',
@@ -134,10 +140,58 @@ export const NERWILIS_NEWS_SOURCES: NewsPortalSource[] = [
     method: 'Portal Regional',
   },
   {
-    name: 'Mongabay Babel',
+    name: 'Babelpos.id',
+    domain: 'babelpos.id',
+    href: 'https://babelpos.id',
+    method: 'Portal Regional',
+  },
+  {
+    name: 'ANTARA News Babel',
+    domain: 'antaranews.com',
+    href: 'https://www.antaranews.com/tag/bangka-belitung',
+    method: 'Judul & Tautan Saja',
+  },
+  {
+    name: 'Mongabay Indonesia',
     domain: 'mongabay.co.id',
     href: 'https://mongabay.co.id/location/bangka-belitung',
     method: 'RSS & Tag Wilayah',
+  },
+  {
+    name: 'Metro TV News',
+    domain: 'metrotvnews.com',
+    href: 'https://www.metrotvnews.com',
+    method: 'Portal Nasional',
+  },
+  {
+    name: 'Jawa Pos (Daerah)',
+    domain: 'jawapos.com',
+    href: 'https://www.jawapos.com/berita-daerah',
+    method: 'Portal Nasional',
+  },
+  {
+    name: 'Liputan6 Regional',
+    domain: 'liputan6.com',
+    href: 'https://www.liputan6.com/regional',
+    method: 'Portal Nasional',
+  },
+  {
+    name: 'VOI.id',
+    domain: 'voi.id',
+    href: 'https://voi.id',
+    method: 'Portal Nasional',
+  },
+  {
+    name: 'Good News From Indonesia',
+    domain: 'goodnewsfromindonesia.id',
+    href: 'https://www.goodnewsfromindonesia.id',
+    method: 'Liputan Budaya & Daerah',
+  },
+  {
+    name: 'iNews.id Babel',
+    domain: 'inews.id/regional/babel',
+    href: 'https://www.inews.id/regional/babel/',
+    method: 'Kanal Regional Babel',
   },
   {
     name: 'DKPP Bangka Barat',

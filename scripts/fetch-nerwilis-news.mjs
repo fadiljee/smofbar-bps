@@ -41,6 +41,16 @@ const FEEDS = [
     type: 'google-news',
   },
   {
+    name: 'Google News Portal Regional & Nasional Babel',
+    url:
+      'https://news.google.com/rss/search?q=' +
+      encodeURIComponent(
+        '"Bangka Barat" (site:bangka.tribunnews.com OR site:belitung.tribunnews.com OR site:rri.co.id OR site:babelpos.id OR site:metrotvnews.com OR site:jawapos.com OR site:liputan6.com OR site:voi.id OR site:goodnewsfromindonesia.id OR site:inews.id)'
+      ) +
+      '&hl=id&gl=ID&ceid=ID:id',
+    type: 'google-news',
+  },
+  {
     name: 'Mongabay Bangka Belitung',
     url: 'https://mongabay.co.id/location/bangka-belitung/feed/',
     type: 'standard-rss',
