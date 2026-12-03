@@ -67,7 +67,7 @@ export const INFLASI_SLIDES: InflasiSlide[] = [
     id: 1,
     tag: '01 / 04 • INFLASI TAHUNAN (Y-ON-Y)',
     title: 'Perkembangan Indeks Harga Konsumen (IHK) & Inflasi Tahunan',
-    period: 'Triwulan I — TA 2025',
+    period: 'Triwulan I, TA 2025',
     headlineValue: '2,14%',
     headlineLabel: 'Inflasi Year-on-Year (y-on-y) Terkendali di Bawah Sasaran Nasional',
     commodities: [
@@ -99,7 +99,7 @@ export const INFLASI_SLIDES: InflasiSlide[] = [
     title: 'Pemantauan Mingguan IPH & Komoditas Pangan Strategis TPID',
     period: 'Monitoring Mingguan Pasar Mentok',
     headlineValue: '-0,42%',
-    headlineLabel: 'Perubahan IPH Mingguan — Tren Harga Pangan Pokok Melandai',
+    headlineLabel: 'Perubahan IPH Mingguan: Tren Harga Pangan Pokok Melandai',
     commodities: [
       { name: 'Bawang Merah', change: '-0,19%', trend: 'down' },
       { name: 'Daging Ayam Ras', change: '-0,15%', trend: 'down' },
