@@ -1,0 +1,103 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --surface-page: #f7f9f8;
+    --surface-card: #ffffff;
+    --surface-sunken: #eef3f1;
+    --surface-sage: #e7f0e4;
+    --surface-brand-deep: #0c343d;
+    --surface-footer: #141c1e;
+    --action-primary: #134f5c;
+    --text-primary: #0e1d21;
+    --text-secondary: #3d5258;
+    --text-muted: #546a70;
+    --border-subtle: #d6e0de;
+    --border-strong: #8fa4a8;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background-color: #f7f9f8;
+    color: #0e1d21;
+  }
+
+  code, pre, .font-mono {
+    font-family: 'Fira Code', monospace;
+  }
+}
+
+.font-jakarta {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+.font-fira {
+  font-family: 'Fira Code', monospace;
+}
+
+@keyframes scrollRevealUp {
+  0% {
+    opacity: 0;
+    transform: translateY(24px) scale(0.99);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes staggerCardIn {
+  0% {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-scroll-reveal {
+  animation: scrollRevealUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.stagger-card {
+  opacity: 0;
+  animation: staggerCardIn 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes megaItemCascade {
+  0% {
+    opacity: 0;
+    transform: translateY(12px) scale(0.975);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes megaHeaderFade {
+  0% {
+    opacity: 0.35;
+    transform: translateX(-6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.mega-item-animate {
+  opacity: 0;
+  animation: megaItemCascade 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.mega-header-animate {
+  animation: megaHeaderFade 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
