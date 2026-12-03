@@ -12,34 +12,63 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
       subtitle="Struktur Tim Kerja 2025, Monitoring Administrasi SDM, Disiplin Pegawai [KJK], Pegawai Teladan Triwulanan, Database Pegawai, Database Mitra, dan Form Evaluasi PPNPN."
       {...props}
     >
-      {/* Layanan & Direktori SDM */}
-      <div className="bg-[#fbfcfc] border border-[#d6e0de] rounded-[14px] w-full px-[29px] py-[25px] flex flex-col gap-[14px]">
-        <p className="font-fira font-bold text-[#1a454f] text-[11px]">
-          AKSES CEPAT  /  DATABASE &amp; EVALUASI PPNPN
-        </p>
-        <h2 className="font-jakarta font-bold text-[#1e2f34] text-[20px]">
-          Database Pegawai, Database Mitra &amp; Evaluasi PPNPN
-        </h2>
-        <div className="flex flex-wrap gap-[10px] items-start w-full">
-          <a
-            href="#panel-database-pegawai"
-            className="bg-[#1a454f] hover:bg-[#235c69] rounded-[8px] px-[16px] py-[10px] min-h-[44px] inline-flex items-center font-jakarta font-semibold text-[13px] text-white transition-colors"
-          >
-            Database Pegawai
-          </a>
-          <button
-            type="button"
-            onClick={() => props.onNavigate('09')}
-            className="bg-[#1a454f] hover:bg-[#235c69] rounded-[8px] px-[16px] py-[10px] min-h-[44px] font-jakarta font-semibold text-[13px] text-white cursor-pointer transition-colors"
-          >
-            Database Mitra
-          </button>
-          <button
-            type="button"
-            className="bg-[#1a454f] hover:bg-[#235c69] rounded-[8px] px-[16px] py-[10px] min-h-[44px] font-jakarta font-semibold text-[13px] text-white cursor-pointer transition-colors"
-          >
-            Form Evaluasi PPNPN
-          </button>
+      {/* 2-Col Akses Cepat & Manajemen Tenaga Ahli Daya */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-[20px] w-full">
+        {/* Layanan & Direktori SDM */}
+        <div className="bg-[#fbfcfc] border border-[#d6e0de] rounded-[14px] w-full p-[25px] flex flex-col gap-[14px]">
+          <p className="font-fira font-bold text-[#1a454f] text-[11px]">
+            AKSES CEPAT  /  DATABASE &amp; EVALUASI PPNPN
+          </p>
+          <h2 className="font-jakarta font-bold text-[#1e2f34] text-[20px]">
+            Database Pegawai, Database Mitra &amp; Evaluasi PPNPN
+          </h2>
+          <div className="flex flex-wrap gap-[10px] items-start w-full">
+            <a
+              href="#panel-database-pegawai"
+              className="bg-[#1a454f] hover:bg-[#235c69] rounded-[8px] px-[16px] py-[10px] min-h-[44px] inline-flex items-center font-jakarta font-semibold text-[13px] text-white transition-colors"
+            >
+              Database Pegawai
+            </a>
+            <button
+              type="button"
+              onClick={() => props.onNavigate('09')}
+              className="bg-[#1a454f] hover:bg-[#235c69] rounded-[8px] px-[16px] py-[10px] min-h-[44px] font-jakarta font-semibold text-[13px] text-white cursor-pointer transition-colors"
+            >
+              Database Mitra
+            </button>
+            <button
+              type="button"
+              className="bg-[#1a454f] hover:bg-[#235c69] rounded-[8px] px-[16px] py-[10px] min-h-[44px] font-jakarta font-semibold text-[13px] text-white cursor-pointer transition-colors"
+            >
+              Form Evaluasi PPNPN
+            </button>
+          </div>
+        </div>
+
+        {/* Card / Manajemen Tenaga Ahli Daya */}
+        <div className="bg-[#fbfcfc] border border-[#d6e0de] rounded-[14px] w-full p-[25px] flex flex-col gap-[14px]">
+          <p className="font-fira font-bold text-[#1a454f] text-[11px]">
+            TENAGA AHLI DAYA  /  OUTSOURCING &amp; KINERJA
+          </p>
+          <h2 className="font-jakarta font-bold text-[#1e2f34] text-[20px]">
+            Manajemen Tenaga Ahli Daya
+          </h2>
+          <div className="flex flex-wrap gap-[10px] items-start w-full">
+            {[
+              'DB Tenaga Ahli Daya',
+              'Laporan Harian Ahli Daya',
+              'Evaluasi Kinerja Ahli Daya',
+              'Dokumen Perjanjian Kinerja',
+            ].map((item) => (
+              <button
+                key={item}
+                type="button"
+                className="bg-[#1a454f] hover:bg-[#235c69] rounded-[8px] px-[16px] py-[10px] min-h-[44px] font-jakarta font-semibold text-[13px] text-white cursor-pointer transition-colors"
+              >
+                {item}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
