@@ -145,12 +145,6 @@ export function HomeFooterSection({ onNavigate }: HomeFooterSectionProps) {
             </p>
             <div className="flex flex-wrap gap-[10px] items-center">
               <button
-                onClick={() => onNavigate('00')}
-                className="bg-[#0c343d] hover:bg-[#103e4a] border border-[#2b5b66] rounded-[8px] px-[15px] py-[9px] font-jakarta font-semibold text-[#e7f0e4] text-[13px] cursor-pointer transition-colors"
-              >
-                Peta Situs &amp; Alur (00)
-              </button>
-              <button
                 type="button"
                 onClick={() => onNavigate('02')}
                 className="group bg-[#e5c158] hover:bg-[#ecd075] rounded-[8px] px-[16px] py-[8px] min-h-[44px] sm:min-h-0 font-jakarta font-bold text-[#1a454f] text-[13px] flex items-center gap-1.5 transition-all"

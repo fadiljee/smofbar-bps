@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowUpRight,
   Calendar,
@@ -105,8 +105,32 @@ export function HarianEkonomiNeracaSection() {
   const [searchQuery, setSearchQuery] = useState('');
   const [status, setStatus] = useState<'idle' | 'loading' | 'live' | 'fallback'>('idle');
   const [statusNote, setStatusNote] = useState(
-    'Menampilkan 6 berita ekonomi & regional Bangka Barat terverifikasi (judul + tautan sumber).'
+    'Memuat berita ekonomi & regional Bangka Barat hasil sinkronisasi harian...'
   );
+
+  useEffect(() => {
+    let active = true;
+    fetch('/data/nerwilis-news.json')
+      .then((res) => (res.ok ? res.json() : Promise.reject(new Error('not found'))))
+      .then((data: { updatedLabel?: string; items?: NerwilisNewsItem[] }) => {
+        if (!active || !Array.isArray(data.items) || data.items.length === 0) return;
+        setArticles(data.items);
+        setStatusNote(
+          `Menampilkan ${data.items.length} berita Bangka Barat (sinkronisasi cron harian: ${
+            data.updatedLabel || 'terbaru'
+          }).`
+        );
+      })
+      .catch(() => {
+        if (!active) return;
+        setStatusNote(
+          `Menampilkan ${VERIFIED_NERWILIS_NEWS.length} berita ekonomi & regional Bangka Barat terverifikasi.`
+        );
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const handleRefreshRss = async () => {
     setStatus('loading');

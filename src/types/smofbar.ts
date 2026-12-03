@@ -1,5 +1,4 @@
 export type PageId =
-  | '00'
   | '01'
   | '02'
   | '03'
@@ -33,7 +32,7 @@ export interface PageMeta {
   title: string;
   shortTitle: string;
   summary: string;
-  flowGroup: '00' | '01' | '02' | '03' | '04' | '05';
+  flowGroup: '01' | '02' | '03' | '04' | '05';
   moreLabel?: string;
 }
 

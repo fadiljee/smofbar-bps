@@ -26,10 +26,11 @@ export function MobileBerandaPage({
       topLabel="ALUR 05  |  RESPONSIF MOBILE (390px): M1 BERANDA"
       topAction={
         <button
-          onClick={() => onNavigate('00')}
-          className="bg-[#134f5c] text-white font-fira text-[11px] px-3 py-1 rounded cursor-pointer"
+          type="button"
+          onClick={() => onNavigate('01')}
+          className="bg-[#235c69] text-[#f8faf9] font-fira text-[11px] px-3 py-1 rounded"
         >
-          Kembali ke Peta Situs (00)
+          Kembali ke Beranda (01)
         </button>
       }
       nodeId="1:1556"
@@ -144,11 +145,12 @@ export function MobileBerandaPage({
           copyright @ BPS Kabupaten Bangka Barat
         </p>
         <button
-          onClick={() => onNavigate('00')}
-          className="bg-[#134f5c] rounded-[8px] py-[8px] font-jakarta font-bold text-[12px] text-white cursor-pointer flex items-center justify-center gap-1.5"
+          type="button"
+          onClick={() => onNavigate('01')}
+          className="bg-[#235c69] rounded-[8px] py-[8px] font-jakarta font-bold text-[12px] text-[#f8faf9] flex items-center justify-center gap-1.5"
         >
-          <span>Kembali ke Peta Situs Desktop (00)</span>
-          <ArrowRight className="size-3.5 text-[#facc15]" />
+          <span>Kembali ke Beranda Desktop (01)</span>
+          <ArrowRight aria-hidden="true" className="size-3.5 text-[#e5c158]" />
         </button>
       </div>
     </MobilePreviewShell>
