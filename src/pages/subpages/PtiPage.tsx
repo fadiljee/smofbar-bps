@@ -1,16 +1,34 @@
 import React from 'react';
-import { ArrowRight } from 'lucide-react';
-import { PageId } from '../types/smofbar';
-import { SubpageLayout } from '../components/SubpageLayout';
+import {
+  ArrowRight,
+  ArrowUpRight,
+  BookOpen,
+  ClipboardCheck,
+  Database,
+  FileSpreadsheet,
+  FolderKanban,
+  Globe,
+  Headset,
+  Laptop,
+  Map,
+  MapPin,
+  Server,
+  ShieldCheck,
+  Smile,
+} from 'lucide-react';
+import { SubpageLayout } from '../../components';
+import {
+  DISEMINASI_UTAMA,
+  KELOLA_DDA_KCDA,
+  PEKPPP_ITEMS,
+  PENGELOLAAN_WEB,
+  PENGOLAHAN_PETA_GRID,
+  PENGOLAHAN_SURVEI,
+  PTI_LINKS,
+} from '../../data/ptiData';
+import { PageNavigationProps } from '../../types';
 
-interface PageProps {
-  onNavigate: (page: PageId) => void;
-  onOpenMore: () => void;
-  onOpenSearch: () => void;
-  onOpenMobileMenu: () => void;
-}
-
-export function Pti08(props: PageProps) {
+export function PtiPage(props: PageNavigationProps) {
   return (
     <SubpageLayout
       pageId="08"
