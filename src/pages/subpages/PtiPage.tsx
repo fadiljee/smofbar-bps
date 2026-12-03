@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef, useState } from 'react';
 import {
   ArrowRight,
   ArrowUpRight,
@@ -15,8 +15,10 @@ import {
   Server,
   ShieldCheck,
   Smile,
+  Table2,
 } from 'lucide-react';
 import { SubpageLayout } from '../../components';
+import { PtiSpreadsheetViewer } from '../../components/pti/PtiSpreadsheetViewer';
 import {
   DISEMINASI_UTAMA,
   KELOLA_DDA_KCDA,
@@ -25,10 +27,18 @@ import {
   PENGOLAHAN_PETA_GRID,
   PENGOLAHAN_SURVEI,
   PTI_LINKS,
+  PtiSpreadsheetId,
 } from '../../data/ptiData';
 import { PageNavigationProps } from '../../types';
 
 export function PtiPage(props: PageNavigationProps) {
+  const [activeSheetId, setActiveSheetId] = useState<PtiSpreadsheetId>('perangkat-it');
+  const viewerRef = useRef<HTMLDivElement>(null);
+
+  const handleOpenSpreadsheet = (sheetId: PtiSpreadsheetId) => {
+    setActiveSheetId(sheetId);
+    viewerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
   return (
     <SubpageLayout
       pageId="08"
@@ -90,18 +100,21 @@ export function PtiPage(props: PageNavigationProps) {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-3 border-t border-[#235866]">
-              <a
-                href={PTI_LINKS.databasePerangkatIt}
-                target="_blank"
-                rel="noreferrer"
-                className="group bg-[#134f5c] hover:bg-[#196170] border border-[#2d6d7c] rounded-[10px] min-h-[44px] px-4 py-2.5 font-jakarta font-bold text-[12.5px] text-white flex items-center justify-between gap-2 transition-all duration-200"
+              <button
+                type="button"
+                onClick={() => handleOpenSpreadsheet('perangkat-it')}
+                className={`group rounded-[10px] min-h-[44px] px-4 py-2.5 font-jakarta font-bold text-[12.5px] text-white flex items-center justify-between gap-2 transition-all duration-200 cursor-pointer border ${
+                  activeSheetId === 'perangkat-it'
+                    ? 'bg-[#196170] border-[#facc15]/80 ring-1 ring-[#facc15]/40'
+                    : 'bg-[#134f5c] hover:bg-[#196170] border-[#2d6d7c]'
+                }`}
               >
                 <span className="flex items-center gap-2 min-w-0">
                   <FileSpreadsheet className="size-4 text-[#facc15] shrink-0" />
-                  <span className="truncate">Spreadsheet Perangkat IT</span>
+                  <span className="truncate">Lihat Spreadsheet IT</span>
                 </span>
-                <ArrowUpRight className="size-3.5 text-[#facc15] shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-              </a>
+                <Table2 className="size-3.5 text-[#facc15] shrink-0" />
+              </button>
               <a
                 href={PTI_LINKS.webMania}
                 target="_blank"
@@ -189,30 +202,85 @@ export function PtiPage(props: PageNavigationProps) {
 
         {/* Row A: Layanan PST & Jadwal (4 Kartu Sejajar) */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-          {DISEMINASI_UTAMA.map((item) => (
-            <a
-              key={item.title}
-              href={item.href}
-              target="_blank"
-              rel="noreferrer"
-              className="group bg-[#f7f9f8] hover:bg-[#134f5c] border border-[#d6e0de] hover:border-[#134f5c] rounded-[12px] p-4 flex flex-col justify-between gap-3 transition-all duration-200 hover:-translate-y-0.5 shadow-2xs"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-fira font-bold text-[10px] text-[#134f5c] group-hover:text-[#facc15] bg-white group-hover:bg-[#0c343d] border border-[#d6e0de] group-hover:border-[#245866] px-2.5 py-0.5 rounded transition-colors">
-                  {item.badge}
-                </span>
-                <ArrowUpRight className="size-4 text-[#546a70] group-hover:text-[#facc15] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-              </div>
-              <div>
-                <h3 className="font-jakarta font-extrabold text-[15px] text-[#0e1d21] group-hover:text-white transition-colors">
-                  {item.title}
-                </h3>
-                <p className="font-jakarta text-[12px] text-[#546a70] group-hover:text-[#c2d8dc] mt-1 leading-relaxed line-clamp-2 transition-colors">
-                  {item.desc}
-                </p>
-              </div>
-            </a>
-          ))}
+          {DISEMINASI_UTAMA.map((item) => {
+            if (item.spreadsheetId) {
+              const isSelected = activeSheetId === item.spreadsheetId;
+              return (
+                <button
+                  key={item.title}
+                  type="button"
+                  onClick={() => handleOpenSpreadsheet(item.spreadsheetId!)}
+                  className={`group text-left rounded-[12px] p-4 flex flex-col justify-between gap-3 transition-all duration-200 hover:-translate-y-0.5 shadow-2xs cursor-pointer border ${
+                    isSelected
+                      ? 'bg-[#134f5c] border-[#134f5c] ring-2 ring-[#facc15]/50'
+                      : 'bg-[#f7f9f8] hover:bg-[#134f5c] border-[#d6e0de] hover:border-[#134f5c]'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2 w-full">
+                    <span
+                      className={`font-fira font-bold text-[10px] px-2.5 py-0.5 rounded border transition-colors ${
+                        isSelected
+                          ? 'text-[#facc15] bg-[#0c343d] border-[#245866]'
+                          : 'text-[#134f5c] group-hover:text-[#facc15] bg-white group-hover:bg-[#0c343d] border-[#d6e0de] group-hover:border-[#245866]'
+                      }`}
+                    >
+                      {item.badge}
+                    </span>
+                    <Table2
+                      className={`size-4 transition-colors ${
+                        isSelected
+                          ? 'text-[#facc15]'
+                          : 'text-[#546a70] group-hover:text-[#facc15]'
+                      }`}
+                    />
+                  </div>
+                  <div>
+                    <h3
+                      className={`font-jakarta font-extrabold text-[15px] transition-colors ${
+                        isSelected ? 'text-white' : 'text-[#0e1d21] group-hover:text-white'
+                      }`}
+                    >
+                      {item.title}
+                    </h3>
+                    <p
+                      className={`font-jakarta text-[12px] mt-1 leading-relaxed line-clamp-2 transition-colors ${
+                        isSelected
+                          ? 'text-[#c2d8dc]'
+                          : 'text-[#546a70] group-hover:text-[#c2d8dc]'
+                      }`}
+                    >
+                      {item.desc}
+                    </p>
+                  </div>
+                </button>
+              );
+            }
+
+            return (
+              <a
+                key={item.title}
+                href={item.href}
+                target="_blank"
+                rel="noreferrer"
+                className="group bg-[#f7f9f8] hover:bg-[#134f5c] border border-[#d6e0de] hover:border-[#134f5c] rounded-[12px] p-4 flex flex-col justify-between gap-3 transition-all duration-200 hover:-translate-y-0.5 shadow-2xs"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-fira font-bold text-[10px] text-[#134f5c] group-hover:text-[#facc15] bg-white group-hover:bg-[#0c343d] border border-[#d6e0de] group-hover:border-[#245866] px-2.5 py-0.5 rounded transition-colors">
+                    {item.badge}
+                  </span>
+                  <ArrowUpRight className="size-4 text-[#546a70] group-hover:text-[#facc15] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                </div>
+                <div>
+                  <h3 className="font-jakarta font-extrabold text-[15px] text-[#0e1d21] group-hover:text-white transition-colors">
+                    {item.title}
+                  </h3>
+                  <p className="font-jakarta text-[12px] text-[#546a70] group-hover:text-[#c2d8dc] mt-1 leading-relaxed line-clamp-2 transition-colors">
+                    {item.desc}
+                  </p>
+                </div>
+              </a>
+            );
+          })}
         </div>
 
         {/* Row B: 3 Sub-Modul Terkelompok (Kelola DDA & KCDA, Pengelolaan Web & Publikasi, PEKPPP) */}
@@ -316,30 +384,85 @@ export function PtiPage(props: PageNavigationProps) {
             </div>
 
             <div className="flex-1 flex flex-col gap-2.5">
-              {PEKPPP_ITEMS.map((item) => (
-                <a
-                  key={item.title}
-                  href={item.href}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="group flex-1 bg-white/95 hover:bg-[#0c343d] border border-[#c5d9bf] hover:border-[#0c343d] rounded-[10px] p-4 flex flex-col justify-between gap-2.5 transition-all duration-200"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-fira font-bold text-[9.5px] text-[#0c343d] group-hover:text-[#facc15] bg-[#e7f0e4] group-hover:bg-[#134f5c] px-2 py-0.5 rounded transition-colors">
-                      {item.badge}
-                    </span>
-                    <ArrowUpRight className="size-4 text-[#354b45] group-hover:text-[#facc15] shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                  </div>
-                  <div>
-                    <p className="font-jakarta font-extrabold text-[14px] text-[#0e1d21] group-hover:text-white transition-colors">
-                      {item.title}
-                    </p>
-                    <p className="font-jakarta text-[12px] text-[#354b45] group-hover:text-[#c2d8dc] mt-1 leading-relaxed transition-colors">
-                      {item.desc}
-                    </p>
-                  </div>
-                </a>
-              ))}
+              {PEKPPP_ITEMS.map((item) => {
+                if (item.spreadsheetId) {
+                  const isSelected = activeSheetId === item.spreadsheetId;
+                  return (
+                    <button
+                      key={item.title}
+                      type="button"
+                      onClick={() => handleOpenSpreadsheet(item.spreadsheetId!)}
+                      className={`group flex-1 text-left rounded-[10px] p-4 flex flex-col justify-between gap-2.5 transition-all duration-200 cursor-pointer border ${
+                        isSelected
+                          ? 'bg-[#0c343d] border-[#0c343d] ring-2 ring-[#facc15]/50'
+                          : 'bg-white/95 hover:bg-[#0c343d] border-[#c5d9bf] hover:border-[#0c343d]'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2 w-full">
+                        <span
+                          className={`font-fira font-bold text-[9.5px] px-2 py-0.5 rounded transition-colors ${
+                            isSelected
+                              ? 'text-[#facc15] bg-[#134f5c]'
+                              : 'text-[#0c343d] group-hover:text-[#facc15] bg-[#e7f0e4] group-hover:bg-[#134f5c]'
+                          }`}
+                        >
+                          {item.badge}
+                        </span>
+                        <Table2
+                          className={`size-4 shrink-0 transition-colors ${
+                            isSelected
+                              ? 'text-[#facc15]'
+                              : 'text-[#354b45] group-hover:text-[#facc15]'
+                          }`}
+                        />
+                      </div>
+                      <div>
+                        <p
+                          className={`font-jakarta font-extrabold text-[14px] transition-colors ${
+                            isSelected ? 'text-white' : 'text-[#0e1d21] group-hover:text-white'
+                          }`}
+                        >
+                          {item.title}
+                        </p>
+                        <p
+                          className={`font-jakarta text-[12px] mt-1 leading-relaxed transition-colors ${
+                            isSelected
+                              ? 'text-[#c2d8dc]'
+                              : 'text-[#354b45] group-hover:text-[#c2d8dc]'
+                          }`}
+                        >
+                          {item.desc}
+                        </p>
+                      </div>
+                    </button>
+                  );
+                }
+
+                return (
+                  <a
+                    key={item.title}
+                    href={item.href}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="group flex-1 bg-white/95 hover:bg-[#0c343d] border border-[#c5d9bf] hover:border-[#0c343d] rounded-[10px] p-4 flex flex-col justify-between gap-2.5 transition-all duration-200"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-fira font-bold text-[9.5px] text-[#0c343d] group-hover:text-[#facc15] bg-[#e7f0e4] group-hover:bg-[#134f5c] px-2 py-0.5 rounded transition-colors">
+                        {item.badge}
+                      </span>
+                      <ArrowUpRight className="size-4 text-[#354b45] group-hover:text-[#facc15] shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                    </div>
+                    <div>
+                      <p className="font-jakarta font-extrabold text-[14px] text-[#0e1d21] group-hover:text-white transition-colors">
+                        {item.title}
+                      </p>
+                      <p className="font-jakarta text-[12px] text-[#354b45] group-hover:text-[#c2d8dc] mt-1 leading-relaxed transition-colors">
+                        {item.desc}
+                      </p>
+                    </div>
+                  </a>
+                );
+              })}
             </div>
           </div>
         </div>
@@ -421,34 +544,89 @@ export function PtiPage(props: PageNavigationProps) {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 flex-1">
-            {PENGOLAHAN_PETA_GRID.map((item) => (
-              <a
-                key={item.title}
-                href={item.href}
-                target="_blank"
-                rel="noreferrer"
-                className="group bg-white/95 hover:bg-[#0c343d] border border-[#c5d9bf] hover:border-[#0c343d] rounded-[12px] p-4 flex flex-col justify-between gap-2.5 transition-all duration-200 hover:-translate-y-0.5"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-fira font-bold text-[10px] text-[#0c343d] group-hover:text-[#facc15] bg-[#e7f0e4] group-hover:bg-[#134f5c] px-2 py-0.5 rounded transition-colors">
-                    {item.badge}
-                  </span>
-                  {item.title === 'Cek Lokasi' ? (
-                    <MapPin className="size-4 text-[#134f5c] group-hover:text-[#facc15] transition-colors" />
-                  ) : (
-                    <ArrowUpRight className="size-4 text-[#354b45] group-hover:text-[#facc15] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                  )}
-                </div>
-                <div>
-                  <h3 className="font-jakarta font-bold text-[14.5px] text-[#0e1d21] group-hover:text-white transition-colors">
-                    {item.title}
-                  </h3>
-                  <p className="font-jakarta text-[12px] text-[#354b45] group-hover:text-[#c2d8dc] mt-1 leading-relaxed transition-colors">
-                    {item.desc}
-                  </p>
-                </div>
-              </a>
-            ))}
+            {PENGOLAHAN_PETA_GRID.map((item) => {
+              if (item.spreadsheetId) {
+                const isSelected = activeSheetId === item.spreadsheetId;
+                return (
+                  <button
+                    key={item.title}
+                    type="button"
+                    onClick={() => handleOpenSpreadsheet(item.spreadsheetId!)}
+                    className={`group text-left rounded-[12px] p-4 flex flex-col justify-between gap-2.5 transition-all duration-200 hover:-translate-y-0.5 cursor-pointer border ${
+                      isSelected
+                        ? 'bg-[#0c343d] border-[#0c343d] ring-2 ring-[#facc15]/50'
+                        : 'bg-white/95 hover:bg-[#0c343d] border-[#c5d9bf] hover:border-[#0c343d]'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2 w-full">
+                      <span
+                        className={`font-fira font-bold text-[10px] px-2 py-0.5 rounded transition-colors ${
+                          isSelected
+                            ? 'text-[#facc15] bg-[#134f5c]'
+                            : 'text-[#0c343d] group-hover:text-[#facc15] bg-[#e7f0e4] group-hover:bg-[#134f5c]'
+                        }`}
+                      >
+                        {item.badge}
+                      </span>
+                      <Table2
+                        className={`size-4 transition-colors ${
+                          isSelected
+                            ? 'text-[#facc15]'
+                            : 'text-[#354b45] group-hover:text-[#facc15]'
+                        }`}
+                      />
+                    </div>
+                    <div>
+                      <h3
+                        className={`font-jakarta font-bold text-[14.5px] transition-colors ${
+                          isSelected ? 'text-white' : 'text-[#0e1d21] group-hover:text-white'
+                        }`}
+                      >
+                        {item.title}
+                      </h3>
+                      <p
+                        className={`font-jakarta text-[12px] mt-1 leading-relaxed transition-colors ${
+                          isSelected
+                            ? 'text-[#c2d8dc]'
+                            : 'text-[#354b45] group-hover:text-[#c2d8dc]'
+                        }`}
+                      >
+                        {item.desc}
+                      </p>
+                    </div>
+                  </button>
+                );
+              }
+
+              return (
+                <a
+                  key={item.title}
+                  href={item.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="group bg-white/95 hover:bg-[#0c343d] border border-[#c5d9bf] hover:border-[#0c343d] rounded-[12px] p-4 flex flex-col justify-between gap-2.5 transition-all duration-200 hover:-translate-y-0.5"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-fira font-bold text-[10px] text-[#0c343d] group-hover:text-[#facc15] bg-[#e7f0e4] group-hover:bg-[#134f5c] px-2 py-0.5 rounded transition-colors">
+                      {item.badge}
+                    </span>
+                    {item.title === 'Cek Lokasi' ? (
+                      <MapPin className="size-4 text-[#134f5c] group-hover:text-[#facc15] transition-colors" />
+                    ) : (
+                      <ArrowUpRight className="size-4 text-[#354b45] group-hover:text-[#facc15] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                    )}
+                  </div>
+                  <div>
+                    <h3 className="font-jakarta font-bold text-[14.5px] text-[#0e1d21] group-hover:text-white transition-colors">
+                      {item.title}
+                    </h3>
+                    <p className="font-jakarta text-[12px] text-[#354b45] group-hover:text-[#c2d8dc] mt-1 leading-relaxed transition-colors">
+                      {item.desc}
+                    </p>
+                  </div>
+                </a>
+              );
+            })}
           </div>
 
           {/* 5th Item: Pengolahan Peta (Link Site) Full-Width Featured Bar */}
@@ -481,7 +659,15 @@ export function PtiPage(props: PageNavigationProps) {
         </div>
       </div>
 
-      {/* SECTION 04 / BANNER PENUTUP BAGIAN BAWAH: Callout Tim SIS */}
+      {/* SECTION 04 / LIVE SPREADSHEET TERSEMAT (Tampil Langsung di Halaman) */}
+      <div ref={viewerRef} className="scroll-mt-[88px] w-full">
+        <PtiSpreadsheetViewer
+          activeSheetId={activeSheetId}
+          onSelectSheet={setActiveSheetId}
+        />
+      </div>
+
+      {/* SECTION 05 / BANNER PENUTUP BAGIAN BAWAH: Callout Tim SIS */}
       <div
         className="bg-gradient-to-r from-[#09252c] via-[#0c343d] to-[#134f5c] border border-[#245866] rounded-[16px] w-full p-6 sm:px-[30px] sm:py-[26px] flex flex-col lg:flex-row lg:items-center justify-between gap-6 relative overflow-hidden shadow-sm"
         data-node-id="1:990-sis"
