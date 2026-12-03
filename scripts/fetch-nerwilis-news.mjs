@@ -8,13 +8,14 @@ const MAX_ITEMS = 500;
 
 const USER_AGENT = 'SMOFBAR-NerwilisNewsBot/1.0 (+https://github.com/fadiljee/smofbar-bps)';
 
+// Semua query dijangkarkan ke entitas geografis Bangka Barat agar bebas false positive
 const FEEDS = [
   {
     name: 'Google News Ekonomi Bangka Barat',
     url:
       'https://news.google.com/rss/search?q=' +
       encodeURIComponent(
-        '("Bangka Barat" OR Mentok OR Muntok) (ekonomi OR timah OR pelabuhan OR sawit OR lada OR pasar OR nelayan OR inflasi OR pemkab OR pdrb)'
+        '"Bangka Barat" (ekonomi OR timah OR pelabuhan OR sawit OR lada OR pasar OR nelayan OR inflasi OR pemkab OR pdrb OR umkm OR pertanian OR pariwisata)'
       ) +
       '&hl=id&gl=ID&ceid=ID:id',
     type: 'google-news',
@@ -24,7 +25,17 @@ const FEEDS = [
     url:
       'https://news.google.com/rss/search?q=' +
       encodeURIComponent(
-        '("Bangka Barat" OR Mentok OR Muntok OR Parittiga OR Jebus OR Kelapa OR Tempilang OR "Simpang Teritip")'
+        '"Bangka Barat" OR "Muntok" OR "Parittiga" OR "Simpang Teritip" OR "Tanjungular" OR "Tanjungkalian"'
+      ) +
+      '&hl=id&gl=ID&ceid=ID:id',
+    type: 'google-news',
+  },
+  {
+    name: 'Google News Kecamatan Bangka Barat',
+    url:
+      'https://news.google.com/rss/search?q=' +
+      encodeURIComponent(
+        '("Mentok" OR "Jebus" OR "Kelapa" OR "Tempilang") ("Bangka Barat" OR "Bangka Belitung" OR "Babel")'
       ) +
       '&hl=id&gl=ID&ceid=ID:id',
     type: 'google-news',
@@ -36,17 +47,62 @@ const FEEDS = [
   },
 ];
 
-const BABAR_KEYWORDS = [
-  'bangka barat',
-  'mentok',
-  'muntok',
-  'parittiga',
-  'jebus',
-  'kelapa',
-  'tempilang',
-  'simpang teritip',
-  'tanjungular',
-  'tanjungkalian',
+// Kata kunci spesifik Bangka Barat yang tidak ambigu
+const STRONG_BABAR_PATTERNS = [
+  /\bbangka barat\b/i,
+  /\bbangkabarat\b/i,
+  /\bmuntok\b/i,
+  /\bparittiga\b/i,
+  /\bparit tiga\b/i,
+  /\bsimpang teritip\b/i,
+  /\btanjung\s?ular\b/i,
+  /\btanjung\s?kalian\b/i,
+  /\bbelo laut\b/i,
+  /\bpelangas\b/i,
+  /\bsinarmanik\b/i,
+  /\bkecamatan\s+(mentok|jebus|kelapa|tempilang)\b/i,
+  /\bpolsek\s+(mentok|jebus|kelapa|tempilang)\b/i,
+  /\bpasar\s+(mentok|parittiga|kelapa|jebus|tempilang)\b/i,
+  /\brutan\s+mentok\b/i,
+  /\bkabupaten\s+bangka\s+barat\b/i,
+];
+
+// Kata kecamatan yang butuh pasangan konteks Bangka / Babel agar tidak ambigu
+const CONTEXTUAL_KECAMATAN_PATTERNS = [
+  /\bmentok\b/i,
+  /\bjebus\b/i,
+  /\btempilang\b/i,
+];
+
+const BABEL_CONTEXT_PATTERNS = [
+  /\bbangka\b/i,
+  /\bbabel\b/i,
+  /\bbabar\b/i,
+  /\blada putih\b/i,
+  /\bpt timah\b/i,
+];
+
+// Pola di luar cakupan wilayah (diabaikan kecuali menyebut "bangka barat" secara eksplisit)
+const OUT_OF_SCOPE_PATTERNS = [
+  /\bkelapa kampit\b/i,
+  /\bbeltim\b/i,
+  /\bbelitung timur\b/i,
+  /\bkelapa dua\b/i,
+  /\bkelapa gading\b/i,
+  /\bkelapa nias\b/i,
+  /\bkebon kelapa\b/i,
+  /\btalang kelapa\b/i,
+  /\bbatok kelapa\b/i,
+  /\bgta\s*6\b/i,
+  /\bmacbook\b/i,
+  /\bsorong\b/i,
+  /\baceh\b/i,
+  /\bbantul\b/i,
+  /\bkubu raya\b/i,
+  /\bkalimantan timur\b/i,
+  /\bpolda sumsel\b/i,
+  /\bdki jakarta\b/i,
+  /\brsud koja\b/i,
 ];
 
 function decodeXmlEntities(str) {
@@ -77,35 +133,49 @@ function getSourceTag(block) {
   };
 }
 
+function isInScope(title, extraText = '') {
+  const combined = `${title} ${extraText}`;
+  const hasExplicitBangkaBarat = /\bbangka barat\b|\bbangkabarat\b/i.test(combined);
+
+  if (!hasExplicitBangkaBarat && OUT_OF_SCOPE_PATTERNS.some((rx) => rx.test(combined))) {
+    return false;
+  }
+
+  if (STRONG_BABAR_PATTERNS.some((rx) => rx.test(combined))) {
+    return true;
+  }
+
+  const hasKecamatan = CONTEXTUAL_KECAMATAN_PATTERNS.some((rx) => rx.test(title));
+  const hasBabelContext = BABEL_CONTEXT_PATTERNS.some((rx) => rx.test(combined));
+  return hasKecamatan && hasBabelContext;
+}
+
 function inferCategory(title) {
   const lower = title.toLowerCase();
-  if (/timah|tambang|smelter|mineral/.test(lower)) return 'Pertambangan';
-  if (/lada|sawit|kebun|tani|pertanian|pangan/.test(lower)) return 'Perkebunan';
-  if (/nelayan|ikan|laut|pesisir/.test(lower)) return 'Perikanan';
-  if (/pelabuhan|tanjungular|tanjungkalian|kapal|logistik/.test(lower)) return 'Pelabuhan';
-  if (/pasar|harga|inflasi|umkm|dagang|ekonomi|pdrb/.test(lower)) return 'Perdagangan';
+  if (/\b(timah|tambang|smelter|mineral)\b/.test(lower)) return 'Pertambangan';
+  if (/\b(lada|sawit|perkebunan|petani|pertanian|pangan)\b/.test(lower)) return 'Perkebunan';
+  if (/\b(nelayan|ikan|perikanan|laut|pesisir)\b/.test(lower)) return 'Perikanan';
+  if (/\b(pelabuhan|tanjung\s?ular|tanjung\s?kalian|kapal|logistik)\b/.test(lower)) return 'Pelabuhan';
+  if (/\b(pasar|harga|inflasi|umkm|dagang|ekonomi|pdrb)\b/.test(lower)) return 'Perdagangan';
   return 'Pemerintahan';
 }
 
 function inferLocation(text) {
   const lower = text.toLowerCase();
-  if (lower.includes('parittiga')) return 'Parittiga';
-  if (lower.includes('mentok') || lower.includes('muntok')) return 'Mentok';
-  if (lower.includes('jebus')) return 'Jebus';
-  if (lower.includes('kelapa')) return 'Kelapa';
-  if (lower.includes('tempilang')) return 'Tempilang';
-  if (lower.includes('simpang teritip')) return 'Simpang Teritip';
-  if (lower.includes('bangka barat')) return 'Bangka Barat';
-  return 'Bangka Belitung';
+  if (/\bparit\s?tiga\b/.test(lower)) return 'Parittiga';
+  if (/\bsimpang teritip\b/.test(lower)) return 'Simpang Teritip';
+  if (/\bjebus\b/.test(lower)) return 'Jebus';
+  if (/\btempilang\b/.test(lower)) return 'Tempilang';
+  if (/\bkecamatan kelapa\b|\bpolsek kelapa\b|\bpasar kelapa\b/.test(lower)) return 'Kelapa';
+  if (/\bmentok\b|\bmuntok\b|\btanjung\s?ular\b|\btanjung\s?kalian\b/.test(lower)) return 'Mentok';
+  return 'Bangka Barat';
 }
 
 function scoreRelevance(title, description) {
-  const t = title.toLowerCase();
-  const d = description.toLowerCase();
   let score = 0;
-  for (const kw of BABAR_KEYWORDS) {
-    if (t.includes(kw)) score += 3;
-    else if (d.includes(kw)) score += 1;
+  for (const rx of STRONG_BABAR_PATTERNS) {
+    if (rx.test(title)) score += 3;
+    else if (rx.test(description)) score += 1;
   }
   return score;
 }
@@ -155,15 +225,16 @@ function parseRssItems(xmlText, feed) {
       sourceUrl = 'https://mongabay.co.id';
     }
 
-    const relevanceScore = scoreRelevance(title, description);
-    if (feed.type === 'standard-rss' && relevanceScore < 1) continue;
+    if (!isInScope(title, `${description} ${source}`)) continue;
 
+    const location = inferLocation(`${title} ${description}`);
+    const relevanceScore = scoreRelevance(title, description);
     const timestamp = Number.isNaN(Date.parse(pubDate)) ? 0 : Date.parse(pubDate);
 
     results.push({
       id: `news-${Buffer.from(title).toString('base64url').slice(0, 16)}`,
       title,
-      summary: `Berita regional ${inferLocation(title)} dari ${source}. Klik tautan untuk membaca artikel lengkap pada portal sumber.`,
+      summary: `Berita regional ${location} dari ${source}. Klik tautan untuk membaca artikel lengkap pada portal sumber.`,
       source,
       sourceDomain: extractDomain(sourceUrl),
       sourceUrl,
@@ -171,7 +242,7 @@ function parseRssItems(xmlText, feed) {
       publishedAt: formatDateId(pubDate),
       publishedIso: timestamp ? new Date(timestamp).toISOString() : null,
       category: inferCategory(title),
-      location: inferLocation(`${title} ${description}`),
+      location,
       relevanceScore,
     });
   }
@@ -184,13 +255,16 @@ async function fetchFeed(feed) {
   const timeout = setTimeout(() => controller.abort(), 12000);
   try {
     const res = await fetch(feed.url, {
-      headers: { 'User-Agent': USER_AGENT, Accept: 'application/rss+xml, application/xml, text/xml' },
+      headers: {
+        'User-Agent': USER_AGENT,
+        Accept: 'application/rss+xml, application/xml, text/xml',
+      },
       signal: controller.signal,
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const xml = await res.text();
     const items = parseRssItems(xml, feed);
-    console.log(`[OK] ${feed.name}: ${items.length} item`);
+    console.log(`[OK] ${feed.name}: ${items.length} item relevan`);
     return items;
   } catch (err) {
     console.warn(`[WARN] ${feed.name} gagal: ${err.message}`);
@@ -204,14 +278,16 @@ async function loadExistingItems() {
   try {
     const raw = await fs.readFile(OUTPUT_PATH, 'utf8');
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed.items) ? parsed.items : [];
+    const rawItems = Array.isArray(parsed.items) ? parsed.items : [];
+    const validItems = rawItems.filter((item) => isInScope(item.title || '', item.source || ''));
+    return { rawItems, validItems };
   } catch {
-    return [];
+    return { rawItems: [], validItems: [] };
   }
 }
 
 async function main() {
-  const existingItems = await loadExistingItems();
+  const { rawItems, validItems: existingItems } = await loadExistingItems();
   const freshItems = [];
 
   for (const feed of FEEDS) {
@@ -222,11 +298,11 @@ async function main() {
   }
 
   if (freshItems.length === 0 && existingItems.length === 0) {
-    console.error('[ERROR] Tidak ada berita yang berhasil diambil. File lama dipertahankan.');
+    console.error('[ERROR] Tidak ada berita relevan yang berhasil diambil. File lama dipertahankan.');
     process.exit(1);
   }
 
-  // Gabungkan berita baru + arsip lama, dedup berdasarkan judul ternormalisasi (berita baru diprioritaskan)
+  // Gabungkan berita baru + arsip lama yang valid, dedup berdasarkan judul ternormalisasi
   const dedupMap = new Map();
   for (const item of [...freshItems, ...existingItems]) {
     const key = (item.title || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
@@ -245,10 +321,10 @@ async function main() {
     .slice(0, MAX_ITEMS)
     .map(({ relevanceScore, ...publicItem }) => publicItem);
 
-  const prevSignature = JSON.stringify(existingItems.map((item) => item.id));
-  const nextSignature = JSON.stringify(merged.map((item) => item.id));
-  if (existingItems.length > 0 && prevSignature === nextSignature) {
-    console.log(`[SKIP] Tidak ada berita baru (${merged.length} berita tetap sama); file tidak diubah.`);
+  const prevSignature = JSON.stringify(rawItems.map((item) => `${item.id}:${item.category}`));
+  const nextSignature = JSON.stringify(merged.map((item) => `${item.id}:${item.category}`));
+  if (rawItems.length > 0 && prevSignature === nextSignature) {
+    console.log(`[SKIP] Tidak ada berita baru (${merged.length} berita relevan tetap sama).`);
     return;
   }
 
@@ -271,7 +347,7 @@ async function main() {
   await fs.mkdir(path.dirname(OUTPUT_PATH), { recursive: true });
   await fs.writeFile(OUTPUT_PATH, JSON.stringify(payload, null, 2) + '\n', 'utf8');
   console.log(
-    `[DONE] Tersimpan ${merged.length} berita (maks ${MAX_ITEMS}, baru: ${freshItems.length}) ke ${OUTPUT_PATH}`
+    `[DONE] Tersimpan ${merged.length} berita relevan Bangka Barat (maks ${MAX_ITEMS}, baru: ${freshItems.length})`
   );
 }
 
