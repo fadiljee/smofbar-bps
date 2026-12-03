@@ -15,7 +15,7 @@ export const MORE_MENU_ITEMS: NavItem[] = [
   { id: '09', label: 'Manajemen Lapangan dan Mitra', code: '09' },
   { id: '10', label: 'Pembinaan Sektoral & EPSS', code: '10' },
   { id: '11', label: 'Reformasi Birokrasi (ZI)', code: '11' },
-  { id: '12', label: 'Tim Humas (Sipalink)', code: '12' },
+  { id: '12', label: 'Humas', code: '12' },
 ];
 
 export const MORE_PAGE_IDS: PageId[] = ['06', '07', '08', '09', '10', '11', '12', '13'];
@@ -138,12 +138,12 @@ export const PAGES_META: Record<string, PageMeta> = {
   '12': {
     id: '12',
     code: '12',
-    fileName: 'tim-humas.html',
-    title: 'Tim Humas',
-    shortTitle: 'Tim Humas',
-    summary: 'Sipalink Humas 1903 & kanal media sosial resmi',
+    fileName: 'humas.html',
+    title: 'Humas',
+    shortTitle: 'Humas',
+    summary: 'Portal kehumasan & kanal media sosial resmi',
     flowGroup: '04',
-    moreLabel: 'More: Tim Humas',
+    moreLabel: 'More: Humas',
   },
   '13': {
     id: '13',
@@ -185,7 +185,7 @@ export const SEARCH_ENTRIES_20: SearchEntryItem[] = [
   { id: 9, label: '09. Manajemen Lapangan dan Mitra', pageId: '09', keywords: 'mitra lapangan mitbar 2026 kepka penilaian kinerja' },
   { id: 10, label: '10. Pembinaan Sektoral & EPSS', pageId: '10', keywords: 'sektoral epss asistensi opd romantik satu data' },
   { id: 11, label: '11. Reformasi Birokrasi (ZI)', pageId: '11', keywords: 'rb reformasi birokrasi zi zona integritas wbk wbbm 6 pilar' },
-  { id: 12, label: '12. Tim Humas (Sipalink)', pageId: '12', keywords: 'humas sipalink media sosial publikasi dokumentasi instagram youtube facebook' },
+  { id: 12, label: '12. Humas', pageId: '12', keywords: 'humas sipalink media sosial publikasi dokumentasi instagram youtube facebook' },
   { id: 13, label: '13. Analisis Evaluasi SMOFBAR', pageId: '13', keywords: 'evaluasi angket kepuasan 5 dimensi akses tampilan kemudahan editing fitur' },
   { id: 14, label: '14. # Struktur Tim Kerja Bangka Barat', pageId: '01', sectionAnchor: 'section-struktur', isHighlightSage: true, keywords: 'struktur tim kerja bagan organisasi ta 2024' },
   { id: 15, label: '15. # Matriks Kegiatan, Beban Kerja & To Do', pageId: '01', sectionAnchor: 'section-matriks', isHighlightSage: true, keywords: 'matriks kegiatan beban kerja honor list to do spreadsheet' },

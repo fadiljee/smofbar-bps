@@ -37,8 +37,8 @@ const GOVERNANCE_CHANNELS: { id: PageId; code: string; title: string; desc: stri
   {
     id: '12',
     code: '12 / HUMAS',
-    title: 'Tim Humas',
-    desc: 'Sipalink Humas 1903 & kanal media sosial resmi.',
+    title: 'Humas',
+    desc: 'Portal kehumasan & kanal media sosial resmi.',
   },
 ];
 

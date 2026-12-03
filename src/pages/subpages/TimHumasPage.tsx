@@ -47,14 +47,14 @@ export function TimHumasPage(props: PageNavigationProps) {
   return (
     <SubpageLayout
       pageId="12"
-      badgeText="BERANDA / MORE / TIM HUMAS  |  SIPALINK HUMAS 1903 & KANAL RESMI"
-      title="Tim Humas"
+      badgeText="BERANDA / MORE / HUMAS  |  PORTAL KEHUMASAN & KANAL RESMI"
+      title="Humas"
       subtitle="Pusat tautan kehumasan, dokumentasi publikasi, dan kanal informasi resmi BPS Kabupaten Bangka Barat."
       {...props}
     >
       {/* Single-Focus Asymmetric Split Spotlight */}
       <div className="bg-white border border-[#d6e0de] rounded-[14px] w-full overflow-hidden grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-[#e2eae8]">
-        {/* Left: Primary Sipalink Humas Portal */}
+        {/* Left: Primary Humas Portal */}
         <div className="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-between gap-6">
           <div className="space-y-3">
             <div className="flex items-center gap-2 text-[#134f5c]">
@@ -64,10 +64,10 @@ export function TimHumasPage(props: PageNavigationProps) {
               </span>
             </div>
             <h2 className="font-jakarta font-extrabold text-[24px] sm:text-[28px] text-[#0e1d21] tracking-tight">
-              Sipalink Humas 1903
+              Portal Humas BPS Kab. Bangka Barat
             </h2>
             <p className="font-jakarta text-[14px] text-[#3d5258] leading-relaxed max-w-xl">
-              Akses terpusat seluruh tautan kerja Tim Humas BPS Kabupaten Bangka Barat untuk
+              Akses terpusat seluruh tautan kerja kehumasan BPS Kabupaten Bangka Barat untuk
               kebutuhan publikasi, dokumentasi kegiatan, rilis media, dan materi komunikasi publik.
             </p>
           </div>
@@ -86,7 +86,7 @@ export function TimHumasPage(props: PageNavigationProps) {
               <button
                 type="button"
                 onClick={handleCopyUrl}
-                aria-label="Salin tautan Sipalink Humas 1903"
+                aria-label="Salin tautan Portal Humas"
                 className="min-h-[38px] bg-white hover:bg-[#eef3f1] border border-[#d6e0de] text-[#0e1d21] rounded-[8px] px-3 py-1.5 font-jakarta font-bold text-[12px] flex items-center gap-1.5 cursor-pointer transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134f5c]"
               >
                 {copied ? (
@@ -109,7 +109,7 @@ export function TimHumasPage(props: PageNavigationProps) {
               rel="noreferrer"
               className="group bg-[#134f5c] hover:bg-[#0c343d] text-white min-h-[48px] rounded-[8px] px-6 py-3 font-jakarta font-bold text-[14px] inline-flex items-center justify-center gap-2.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#134f5c]"
             >
-              <span>Buka Sipalink Humas 1903</span>
+              <span>Buka Portal Humas</span>
               <ArrowUpRight
                 className="size-4 text-[#facc15] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                 aria-hidden="true"

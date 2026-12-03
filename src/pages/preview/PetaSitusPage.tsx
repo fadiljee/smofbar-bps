@@ -22,7 +22,7 @@ const FLOW_CARDS: { code: string; desc: string; target: PageId }[] = [
   },
   {
     code: 'ALUR 04 / RB, HUMAS & EVALUASI (11-13)',
-    desc: 'Zona Integritas, Tim Humas & Analisis Evaluasi',
+    desc: 'Zona Integritas, Humas & Analisis Evaluasi',
     target: '11',
   },
 ];
