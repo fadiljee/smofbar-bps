@@ -245,6 +245,13 @@ async function main() {
     .slice(0, MAX_ITEMS)
     .map(({ relevanceScore, ...publicItem }) => publicItem);
 
+  const prevSignature = JSON.stringify(existingItems.map((item) => item.id));
+  const nextSignature = JSON.stringify(merged.map((item) => item.id));
+  if (existingItems.length > 0 && prevSignature === nextSignature) {
+    console.log(`[SKIP] Tidak ada berita baru (${merged.length} berita tetap sama); file tidak diubah.`);
+    return;
+  }
+
   const payload = {
     updatedAt: new Date().toISOString(),
     updatedLabel:

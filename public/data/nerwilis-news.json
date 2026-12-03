@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-12-03T06:34:15.207Z",
-  "updatedLabel": "3 Des 2026, 13.34 WIB",
+  "updatedAt": "2026-12-03T06:37:12.698Z",
+  "updatedLabel": "3 Des 2026, 13.37 WIB",
   "maxItems": 500,
-  "total": 93,
+  "total": 98,
   "items": [
     {
       "id": "news-Qk1LRzogUGVyaW5n",
@@ -343,6 +343,19 @@
       "location": "Kelapa"
     },
     {
+      "id": "news-Q2VnYWggVGFtYmFu",
+      "title": "Cegah Tambang Ilegal, Timgab Polairud Pasang Spanduk Larangan dan Siap Tertibkan Ponton",
+      "summary": "Berita regional Bangka Belitung dari Tribratanews Polda Babel. Klik tautan untuk membaca artikel lengkap pada portal sumber.",
+      "source": "Tribratanews Polda Babel",
+      "sourceDomain": "tribratanews.babel.polri.go.id",
+      "sourceUrl": "https://tribratanews.babel.polri.go.id",
+      "articleUrl": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxQT1hLUnNzNTZpNk4xNm9NS3FhMDhjSlo3ZDVhVUREaVlzeFJmX0lHTDRDenA2TzRiN3hKYjVRQXJfQ19aTWFndWtJX2JRRzEtQXF3SHlfUjZfbGw4RnM2SThoNHpJd0I5TlV6TU9TT3ZXdUZienF2LXBWdGJBdEh1MU1KOWhnaGRRemhWbkxNcXdVMk5uS2tQRWZpQjU4Z1lqQncyaFRfeTFwQ3hwSURHSjRydXViN0NndE5rVEVrdGwtUTc5WEY2RjVLampNanUxMmNv?oc=5",
+      "publishedAt": "2 Des 2026",
+      "publishedIso": "2026-12-02T09:05:13.000Z",
+      "category": "Pertambangan",
+      "location": "Bangka Belitung"
+    },
+    {
       "id": "news-TmdvcGkgQmFyZW5n",
       "title": "Ngopi Bareng Warga di Mentok, Polres Bangka Barat Serap Aspirasi Nelayan Hingga Sosialisasi Call Center 110",
       "summary": "Berita regional Mentok dari Tribratanews Polda Babel. Klik tautan untuk membaca artikel lengkap pada portal sumber.",
@@ -380,6 +393,19 @@
       "publishedIso": "2026-12-02T08:31:50.000Z",
       "category": "Perkebunan",
       "location": "Kelapa"
+    },
+    {
+      "id": "news-TmdvcGkgQmFyZW5n",
+      "title": "Ngopi Bareng Wakapolres, Warga Apresiasi Polres Bangka Barat Bantu Pembangunan Jembatan Nelayan",
+      "summary": "Berita regional Bangka Barat dari Fakta Berita. Klik tautan untuk membaca artikel lengkap pada portal sumber.",
+      "source": "Fakta Berita",
+      "sourceDomain": "faktaberita.co.id",
+      "sourceUrl": "https://faktaberita.co.id",
+      "articleUrl": "https://news.google.com/rss/articles/CBMivgFBVV95cUxOazE5WGt5UGdHRjVyUk9NeFBEVjNXaWhOYmpab2d1YUNIbi1ldzMyZ052WnA5VjRVbTFrV3NGMkxUa19IVHBlQ3pwcjJkaGREMTAzaUNZem8xUGMwblFoenJlNGd3WHViSzRjZWZ3Zm0xQTJSNE92ems4STBNeU1JZ0VSMlZLTHZGTHdQZnFEeWIzTEpQWGpoQjJFdTVCZWZGa0xKSkxnSnYwZExKV3VhTUJfd2VCZ3FzZmlzeFR3?oc=5",
+      "publishedAt": "2 Des 2026",
+      "publishedIso": "2026-12-02T08:23:44.000Z",
+      "category": "Perikanan",
+      "location": "Bangka Barat"
     },
     {
       "id": "news-UmVzcG9ucyBTdHJh",
@@ -486,19 +512,6 @@
       "location": "Kelapa"
     },
     {
-      "id": "news-TmdvcGkgQmFyZW5n",
-      "title": "Ngopi Bareng Wakapolres, Warga Apresiasi Polres Bangka Barat Bantu Pembangunan Jembatan Nelayan",
-      "summary": "Berita regional Bangka Barat dari BabelReview. Klik tautan untuk membaca artikel lengkap pada portal sumber.",
-      "source": "BabelReview",
-      "sourceDomain": "babelreview.co.id",
-      "sourceUrl": "https://babelreview.co.id",
-      "articleUrl": "https://news.google.com/rss/articles/CBMivgFBVV95cUxNZmNTMndEYzJ0ekxVbmRxMFVJUlZrVGdTNFpnZGtEbWZjU3p5RnVZcnBOcS0zSE5SaV84MmM2bUFGV1k5MDJ5eVdVZHNBLXB5MTQwYnNzSkRFazN2djhHLWt0SmJSSXdyaXhUZENLTjFTZHlMb05zV0xPSU13VmJySnVXamdzZEgtcG1USkxSUjdXcUhKbnQxVWN2U2gtbWtwd2FxWlBjemk0VUtySDM4Vzh2MGlRNHlYbTRJcVpR?oc=5",
-      "publishedAt": "2 Des 2026",
-      "publishedIso": "2026-12-02T06:57:59.000Z",
-      "category": "Perikanan",
-      "location": "Bangka Barat"
-    },
-    {
       "id": "news-VGluamF1IFBhc2Fy",
       "title": "Tinjau Pasar Kelapa Kampit, Bupati Temukan Kondisi Berbeda dari Biasanya",
       "summary": "Berita regional Kelapa dari Lawang Beltim. Klik tautan untuk membaca artikel lengkap pada portal sumber.",
@@ -575,6 +588,32 @@
       "publishedIso": "2026-12-02T01:12:34.000Z",
       "category": "Perkebunan",
       "location": "Kelapa"
+    },
+    {
+      "id": "news-SGFyaSBUZW11IFRh",
+      "title": "Hari Temu Tani Kelapa Sawit Digelar di Indragiri Hulu",
+      "summary": "Berita regional Kelapa dari Indragirione.com. Klik tautan untuk membaca artikel lengkap pada portal sumber.",
+      "source": "Indragirione.com",
+      "sourceDomain": "indragirione.com",
+      "sourceUrl": "https://www.indragirione.com",
+      "articleUrl": "https://news.google.com/rss/articles/CBMilAFBVV95cUxPV1poZGhtX3ozTmNoX1pYQXJiWlpBRlhZQXZfZzhKNVFna3JZc00xaUoxcXJkeUFza1VXT0J2ak9aRWdCcEhoSE0zb213Z2Nnb0RFZk1GczY2NWNTdnNFOGJKeHJZNmpoR3FLc19DbGFfX2VLZzJZYVRZa3JOWDY1UFFPZU9KS1FSZFBSTkhZWm1zMnF50gGaAUFVX3lxTE9zQjVCOWljWG5NcXJZWFFLM0ZKZkhzanhsX05WcWNOUjl2cVQwQmhNdld4VExlQVBLTUZFOXZCT2xheEJ1ZkRJeUtVU3lDYXhoWEtnZUtnd0ZzMF9qWnlnUGRVVjJXWmNtbGtmT0FGWVBmdFg3TGlVZzZ6ZGVhWm5sWkZUc2NqSlFIZThUZkUyZHAyd2x2RFpRaFE?oc=5",
+      "publishedAt": "2 Des 2026",
+      "publishedIso": "2026-12-01T20:26:03.000Z",
+      "category": "Perkebunan",
+      "location": "Kelapa"
+    },
+    {
+      "id": "news-S2FwYWwgUGF0cm9s",
+      "title": "Kapal Patroli Jadi Jendela Ilmu: Ditpolairud Polda Babel Gelar Perpustakaan Terapung untuk Anak Pesisir Mentok",
+      "summary": "Berita regional Mentok dari Tribratanews. Klik tautan untuk membaca artikel lengkap pada portal sumber.",
+      "source": "Tribratanews",
+      "sourceDomain": "tribratanews.polri.go.id",
+      "sourceUrl": "https://tribratanews.polri.go.id",
+      "articleUrl": "https://news.google.com/rss/articles/CBMi5AFBVV95cUxQTUI3aFNJSVFmWG95Tm9GRGJjeVJUQ2lHTUZieHVvQXF2QXVvR29mMDduR3RlR2poWGdNSUh1dkpCbGNFMWItdzFoS3g1bk1tcVNFVTkyemtnV2FNcXlZTlY0bG5nWlg0QVFkZ0tGd01iS2JJR0FBaGkxTjAwa1h5NlVjTHIzajRtTVprUEM4bWhRc3FyWGFWMXhWTFl1czRMWXFLbmhGTlhrck9hOVNReDJKUjM3Y01ZaFV4V3hhZXBRdXZKb3kzWTUtSWt0VVFlSHN1SkxybGY5S1QyMi03Wmt2LXU?oc=5",
+      "publishedAt": "1 Des 2026",
+      "publishedIso": "2026-12-01T14:00:00.000Z",
+      "category": "Perikanan",
+      "location": "Mentok"
     },
     {
       "id": "news-SGFyZ2EgVEJTIGtl",
@@ -666,6 +705,32 @@
       "publishedIso": "2026-12-01T08:41:04.000Z",
       "category": "Perdagangan",
       "location": "Parittiga"
+    },
+    {
+      "id": "news-QmVyZGF5YWthbiBV",
+      "title": "Berdayakan UMKM Berbasis Sawit, Kakao, dan Kelapa, BPDP Raih Penghargaan Special Mention di Ajang BISRA 2026",
+      "summary": "Berita regional Kelapa dari Sawit Indonesia. Klik tautan untuk membaca artikel lengkap pada portal sumber.",
+      "source": "Sawit Indonesia",
+      "sourceDomain": "sawitindonesia.com",
+      "sourceUrl": "https://sawitindonesia.com",
+      "articleUrl": "https://news.google.com/rss/articles/CBMizAFBVV95cUxOOEhEanZBdlpSWkJSUy1lbmhEWnRXZGcxSnJsRElQNjlydERoSGMxdE9CY291MHowMVZoLXRvMVVKNW5wb0p3cm5JWThsSXVOOHhPUTF6U20wWVB4OTU4R3pWRzdmT0dpbHN6T1E0TlVWX2xJbWZHUlVsQWVUdWVPdnlXTVdJbm5pb0JEMU1US0haNWRMMGJIV1B2dzJYaFN1UmMyWTdnSWMzZWVNLXBUVmtuQUJaOEZnQ01lUUtNWjhYeEd1SDVqS0dIQng?oc=5",
+      "publishedAt": "1 Des 2026",
+      "publishedIso": "2026-12-01T08:05:30.000Z",
+      "category": "Perkebunan",
+      "location": "Kelapa"
+    },
+    {
+      "id": "news-VHJ1ayBNdWF0YW4g",
+      "title": "Truk Muatan Kelapa Muda Tumburan dengan Mobil Box, di Desa Pangkal Sawoo",
+      "summary": "Berita regional Kelapa dari Gema Surya FM. Klik tautan untuk membaca artikel lengkap pada portal sumber.",
+      "source": "Gema Surya FM",
+      "sourceDomain": "gemasuryafm.com",
+      "sourceUrl": "https://gemasuryafm.com",
+      "articleUrl": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxPQ0lPYUpFaGdBSUx1aGY2b0VOQXE0OGNpVG1xZVkzT1paU0U0ci1jdUVIQlh3YkR4Rzd3b3hFNDhxR1AyQ2tBRkhZM1Q1NFliaVZmeE5jMVVBVDdiRzFMdjN2djNHNy1CYk9iZ2xuODNBeG84eTlpVmczX2x3b1U1MmZCc0xIS1h0OUQyTG5QX3hEZ08xUUVDTzFPX19KRmpBWml5dkZad3RCUVU?oc=5",
+      "publishedAt": "1 Des 2026",
+      "publishedIso": "2026-12-01T05:18:00.000Z",
+      "category": "Pemerintahan",
+      "location": "Kelapa"
     },
     {
       "id": "news-UlMgQmFrdGkgVGlt",
