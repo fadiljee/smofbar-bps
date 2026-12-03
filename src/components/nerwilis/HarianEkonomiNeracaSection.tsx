@@ -99,10 +99,13 @@ function parseGoogleNewsRss(xmlText: string): NerwilisNewsItem[] {
   return parsed;
 }
 
+const PAGE_SIZE = 9;
+
 export function HarianEkonomiNeracaSection() {
   const [articles, setArticles] = useState<NerwilisNewsItem[]>(VERIFIED_NERWILIS_NEWS);
   const [selectedCategory, setSelectedCategory] = useState<'Semua' | NewsCategory>('Semua');
   const [searchQuery, setSearchQuery] = useState('');
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [status, setStatus] = useState<'idle' | 'loading' | 'live' | 'fallback'>('idle');
   const [statusNote, setStatusNote] = useState(
     'Memuat berita ekonomi & regional Bangka Barat hasil sinkronisasi harian...'
@@ -174,6 +177,17 @@ export function HarianEkonomiNeracaSection() {
       return matchCat && matchQuery;
     });
   }, [articles, selectedCategory, searchQuery]);
+
+  useEffect(() => {
+    setVisibleCount(PAGE_SIZE);
+  }, [selectedCategory, searchQuery]);
+
+  const visibleArticles = useMemo(
+    () => filteredArticles.slice(0, visibleCount),
+    [filteredArticles, visibleCount]
+  );
+
+  const hasMore = visibleCount < filteredArticles.length;
 
   return (
     <section
@@ -285,8 +299,9 @@ export function HarianEkonomiNeracaSection() {
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-[16px]">
-          {filteredArticles.map((item) => (
+        <div className="space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-[16px]">
+            {visibleArticles.map((item) => (
             <article
               key={item.id}
               className="bg-[#f4f7f6] hover:bg-[#eef3f1] border border-[#d2ddda] hover:border-[#235c69] rounded-[12px] p-[18px] flex flex-col justify-between gap-4 transition-colors"
@@ -351,6 +366,22 @@ export function HarianEkonomiNeracaSection() {
               </div>
             </article>
           ))}
+          </div>
+
+          {hasMore && (
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">
+              <p className="font-fira text-[11px] text-[#566c72]">
+                Menampilkan {visibleArticles.length} dari {filteredArticles.length} berita
+              </p>
+              <button
+                type="button"
+                onClick={() => setVisibleCount((c) => c + PAGE_SIZE)}
+                className="bg-[#235c69] hover:bg-[#2b6d7c] text-[#f8faf9] min-h-[44px] sm:min-h-[40px] rounded-[8px] px-5 py-2 font-jakarta font-bold text-[12.5px] transition-colors"
+              >
+                Muat Lebih Banyak (+{Math.min(PAGE_SIZE, filteredArticles.length - visibleCount)})
+              </button>
+            </div>
+          )}
         </div>
       )}
 

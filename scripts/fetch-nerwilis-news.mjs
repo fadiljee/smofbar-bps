@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const OUTPUT_PATH = path.resolve(__dirname, '../public/data/nerwilis-news.json');
+const MAX_ITEMS = 500;
 
 const USER_AGENT = 'SMOFBAR-NerwilisNewsBot/1.0 (+https://github.com/fadiljee/smofbar-bps)';
 
@@ -132,7 +133,7 @@ function parseRssItems(xmlText, feed) {
   const itemMatches = xmlText.match(/<item\b[\s\S]*?<\/item>/gi) || [];
   const results = [];
 
-  for (const block of itemMatches.slice(0, 15)) {
+  for (const block of itemMatches.slice(0, 50)) {
     const rawTitle = getTagValue(block, 'title');
     const link = getTagValue(block, 'link');
     const pubDate = getTagValue(block, 'pubDate');
@@ -199,56 +200,72 @@ async function fetchFeed(feed) {
   }
 }
 
+async function loadExistingItems() {
+  try {
+    const raw = await fs.readFile(OUTPUT_PATH, 'utf8');
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed.items) ? parsed.items : [];
+  } catch {
+    return [];
+  }
+}
+
 async function main() {
-  const allItems = [];
+  const existingItems = await loadExistingItems();
+  const freshItems = [];
 
   for (const feed of FEEDS) {
     const items = await fetchFeed(feed);
-    allItems.push(...items);
+    freshItems.push(...items);
     // Jeda 1.2 detik antar host sesuai etika crawling
     await new Promise((r) => setTimeout(r, 1200));
   }
 
-  const dedupMap = new Map();
-  for (const item of allItems) {
-    const key = item.title.toLowerCase().replace(/[^a-z0-9]+/g, '');
-    if (!dedupMap.has(key)) {
-      dedupMap.set(key, item);
-    }
-  }
-
-  const sorted = Array.from(dedupMap.values())
-    .sort((a, b) => {
-      if (b.relevanceScore !== a.relevanceScore) return b.relevanceScore - a.relevanceScore;
-      const ta = a.publishedIso ? Date.parse(a.publishedIso) : 0;
-      const tb = b.publishedIso ? Date.parse(b.publishedIso) : 0;
-      return tb - ta;
-    })
-    .slice(0, 12)
-    .map(({ relevanceScore, publishedIso, ...publicItem }) => publicItem);
-
-  if (sorted.length === 0) {
+  if (freshItems.length === 0 && existingItems.length === 0) {
     console.error('[ERROR] Tidak ada berita yang berhasil diambil. File lama dipertahankan.');
     process.exit(1);
   }
 
+  // Gabungkan berita baru + arsip lama, dedup berdasarkan judul ternormalisasi (berita baru diprioritaskan)
+  const dedupMap = new Map();
+  for (const item of [...freshItems, ...existingItems]) {
+    const key = (item.title || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+    if (key && !dedupMap.has(key)) {
+      dedupMap.set(key, item);
+    }
+  }
+
+  const merged = Array.from(dedupMap.values())
+    .sort((a, b) => {
+      const ta = a.publishedIso ? Date.parse(a.publishedIso) : 0;
+      const tb = b.publishedIso ? Date.parse(b.publishedIso) : 0;
+      if (tb !== ta) return tb - ta;
+      return (b.relevanceScore || 0) - (a.relevanceScore || 0);
+    })
+    .slice(0, MAX_ITEMS)
+    .map(({ relevanceScore, ...publicItem }) => publicItem);
+
   const payload = {
     updatedAt: new Date().toISOString(),
-    updatedLabel: new Date().toLocaleString('id-ID', {
-      day: 'numeric',
-      month: 'short',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-      timeZone: 'Asia/Jakarta',
-    }) + ' WIB',
-    total: sorted.length,
-    items: sorted,
+    updatedLabel:
+      new Date().toLocaleString('id-ID', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        timeZone: 'Asia/Jakarta',
+      }) + ' WIB',
+    maxItems: MAX_ITEMS,
+    total: merged.length,
+    items: merged,
   };
 
   await fs.mkdir(path.dirname(OUTPUT_PATH), { recursive: true });
   await fs.writeFile(OUTPUT_PATH, JSON.stringify(payload, null, 2) + '\n', 'utf8');
-  console.log(`[DONE] Tersimpan ${sorted.length} berita ke ${OUTPUT_PATH}`);
+  console.log(
+    `[DONE] Tersimpan ${merged.length} berita (maks ${MAX_ITEMS}, baru: ${freshItems.length}) ke ${OUTPUT_PATH}`
+  );
 }
 
 main();
