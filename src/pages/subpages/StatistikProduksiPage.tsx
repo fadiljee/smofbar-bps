@@ -426,36 +426,89 @@ export function StatistikProduksiPage(props: PageNavigationProps) {
                     </button>
                   </div>
                 ) : isGroupedView ? (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                    {groupedSections.map((group) => (
-                      <div
-                        key={group.groupName}
-                        className="border border-[#e2eae8] rounded-[12px] overflow-hidden bg-white"
-                      >
-                        <div className="bg-[#f7f9f8] border-b border-[#e2eae8] px-4 py-2.5 flex items-center justify-between gap-2">
-                          <h4 className="font-jakarta font-extrabold text-[13px] text-[#0c343d]">
-                            {group.groupName}
-                          </h4>
-                          <span className="font-fira font-bold text-[10.5px] text-[#546a70] tabular-nums">
-                            {group.items.length} survei
-                          </span>
+                  <div
+                    className={
+                      groupedSections.length === 3
+                        ? 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 items-stretch'
+                        : 'grid grid-cols-1 md:grid-cols-2 gap-5 items-stretch'
+                    }
+                  >
+                    {groupedSections.map((group, idx) => {
+                      const isThreeColThird = groupedSections.length === 3 && idx === 2;
+                      const isOddLastFullWidth =
+                        groupedSections.length !== 3 &&
+                        groupedSections.length % 2 === 1 &&
+                        idx === groupedSections.length - 1;
+
+                      return (
+                        <div
+                          key={group.groupName}
+                          className={`border border-[#e2eae8] rounded-[12px] overflow-hidden bg-white flex flex-col ${
+                            isThreeColThird ? 'md:col-span-2 lg:col-span-1' : ''
+                          } ${isOddLastFullWidth ? 'md:col-span-2' : ''}`}
+                        >
+                          <div className="bg-[#f7f9f8] border-b border-[#e2eae8] px-4 py-2.5 flex items-center justify-between gap-2">
+                            <h4 className="font-jakarta font-extrabold text-[13px] text-[#0c343d]">
+                              {group.groupName}
+                            </h4>
+                            <span className="font-fira font-bold text-[10.5px] text-[#546a70] tabular-nums">
+                              {group.items.length} survei
+                            </span>
+                          </div>
+                          <div
+                            className={
+                              isOddLastFullWidth
+                                ? 'grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-[#eef3f1]'
+                                : 'divide-y divide-[#eef3f1] flex-1'
+                            }
+                          >
+                            {group.items.map((item, itemIdx) => {
+                              const isOddLastRow =
+                                isOddLastFullWidth &&
+                                group.items.length > 1 &&
+                                group.items.length % 2 === 1 &&
+                                itemIdx === group.items.length - 1;
+                              return (
+                                <div
+                                  key={item.id}
+                                  className={`${
+                                    isOddLastFullWidth ? 'border-b border-[#eef3f1]' : ''
+                                  } ${isOddLastRow ? 'md:col-span-2' : ''}`}
+                                >
+                                  <SurveyDirectoryRow item={item} />
+                                </div>
+                              );
+                            })}
+                          </div>
                         </div>
-                        <div className="divide-y divide-[#eef3f1]">
-                          {group.items.map((item) => (
-                            <SurveyDirectoryRow key={item.id} item={item} />
-                          ))}
-                        </div>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 ) : (
                   <div className="border border-[#e2eae8] rounded-[12px] overflow-hidden bg-white">
-                    <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-[#eef3f1]">
-                      {filteredItems.map((item) => (
-                        <div key={item.id} className="border-b border-[#eef3f1]">
-                          <SurveyDirectoryRow item={item} />
-                        </div>
-                      ))}
+                    <div
+                      className={
+                        filteredItems.length === 1
+                          ? 'grid grid-cols-1 divide-y divide-[#eef3f1]'
+                          : 'grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-[#eef3f1]'
+                      }
+                    >
+                      {filteredItems.map((item, idx) => {
+                        const isOddLastItem =
+                          filteredItems.length > 1 &&
+                          filteredItems.length % 2 === 1 &&
+                          idx === filteredItems.length - 1;
+                        return (
+                          <div
+                            key={item.id}
+                            className={`border-b border-[#eef3f1] ${
+                              isOddLastItem ? 'md:col-span-2' : ''
+                            }`}
+                          >
+                            <SurveyDirectoryRow item={item} />
+                          </div>
+                        );
+                      })}
                     </div>
                   </div>
                 )}
