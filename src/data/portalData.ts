@@ -35,7 +35,7 @@ export const PAGES_META: Record<string, PageMeta> = {
     fileName: 'subbagian-umum.html',
     title: 'Subbagian Umum',
     shortTitle: 'Subbagian Umum',
-    summary: '13 seksi, 51 tombol, SPJ 2022-23, Apel & Akuntansi',
+    summary: 'Persuratan, CKP, Materi Umum Administrasi, POK, E-Monev, Akuntansi & Apel',
     flowGroup: '02',
   },
   '03': {
@@ -44,7 +44,7 @@ export const PAGES_META: Record<string, PageMeta> = {
     fileName: 'manajemen-sdm.html',
     title: 'Manajemen SDM',
     shortTitle: 'Manajemen SDM',
-    summary: '5 embed monitoring, KJK, Pegawai Teladan & DB',
+    summary: 'Monitoring SDM, KJK, Pegawai Teladan, Evaluasi PPNPN, DB Pegawai & Mitra',
     flowGroup: '02',
   },
   '04': {
@@ -154,8 +154,8 @@ export const ORDERED_PAGE_IDS: PageId[] = [
 
 export const SEARCH_ENTRIES_20: SearchEntryItem[] = [
   { id: 1, label: '01. Home - SMOFBAR', pageId: '01', keywords: 'home beranda smofbar utama' },
-  { id: 2, label: '02. Subbagian Umum', pageId: '02', keywords: 'umum srikandi simorat sk kpa ckp lds rpd fra sakti span spj apel' },
-  { id: 3, label: '03. Manajemen SDM', pageId: '03', keywords: 'sdm kepegawaian kjk disiplin pegawai teladan struktur tim 2025' },
+  { id: 2, label: '02. Subbagian Umum', pageId: '02', keywords: 'umum srikandi simorat sk kpa ckp materi umum administrasi pedoman template spj pok e-monev sakti e-calk gaji pegawai simponi apel' },
+  { id: 3, label: '03. Manajemen SDM', pageId: '03', keywords: 'sdm kepegawaian kjk disiplin pegawai teladan struktur tim 2025 database pegawai database mitra evaluasi ppnpn' },
   { id: 4, label: '04. Statistik Sosial', pageId: '04', keywords: 'sosial sakernas susenas podes sp2020 sensus penduduk' },
   { id: 5, label: '05. Statistik Produksi', pageId: '05', keywords: 'produksi sumber daya hayati mineral konstruksi industri ksa ubinan horti stpim ibs imk dpa' },
   { id: 6, label: '06. Statistik Distribusi', pageId: '06', keywords: 'distribusi brs jadwal piket rax-al shp shped shk shpb vhts inflasi pariwisata sampel anggaran' },
