@@ -1,5 +1,5 @@
 import React from 'react';
-import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { HeroVisualArtwork } from '../../components';
 import { useAutoSlide } from '../../hooks';
 
@@ -8,7 +8,7 @@ interface HeroSectionProps {
 }
 
 export function HeroSection({ onScrollToSection }: HeroSectionProps) {
-  const { index, setIndex, paused, togglePause } = useAutoSlide({
+  const { index, setIndex } = useAutoSlide({
     total: 2,
     intervalMs: 6000,
   });
@@ -113,23 +113,6 @@ export function HeroSection({ onScrollToSection }: HeroSectionProps) {
                         : '02 / 02  GEDUNG KANTOR BPS 1903'}
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={togglePause}
-                    className="bg-[rgba(35,92,105,0.92)] hover:bg-[#235c69] border border-[rgba(255,255,255,0.3)] rounded-[999px] px-[11px] py-[6px] flex items-center gap-1.5 font-fira font-bold text-[10px] text-[#f3f7f6] transition-colors"
-                  >
-                    {paused ? (
-                      <>
-                        <Play aria-hidden="true" className="size-2.5 fill-current text-[#e5c158]" />
-                        <span>Lanjut Animasi</span>
-                      </>
-                    ) : (
-                      <>
-                        <Pause aria-hidden="true" className="size-2.5 fill-current text-[#e5c158]" />
-                        <span>Jeda Animasi</span>
-                      </>
-                    )}
-                  </button>
                 </div>
 
                 <div className="bg-[rgba(20,54,63,0.92)] border border-[rgba(255,255,255,0.15)] rounded-[8px] w-full px-[13px] py-[9px] flex items-center justify-between">
