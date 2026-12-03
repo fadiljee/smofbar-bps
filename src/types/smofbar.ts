@@ -18,6 +18,14 @@ export type PageId =
   | 'terms'
   | 'data-deletion';
 
+export interface PageNavigationProps {
+  isMoreOpen?: boolean;
+  onNavigate: (page: PageId, anchor?: string) => void;
+  onOpenMore: () => void;
+  onOpenSearch: () => void;
+  onOpenMobileMenu: () => void;
+}
+
 export interface PageMeta {
   id: PageId;
   code: string;
@@ -27,6 +35,12 @@ export interface PageMeta {
   summary: string;
   flowGroup: '00' | '01' | '02' | '03' | '04' | '05';
   moreLabel?: string;
+}
+
+export interface NavItem {
+  id: PageId;
+  label: string;
+  code?: string;
 }
 
 export interface SearchEntryItem {

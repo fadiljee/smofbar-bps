@@ -1,21 +1,16 @@
 import React from 'react';
 import { ArrowUp, ChevronLeft, ChevronRight } from 'lucide-react';
-import { ORDERED_PAGE_IDS, PAGES_META } from '../data/portalData';
-import { PageId } from '../types/smofbar';
+import { ORDERED_PAGE_IDS, PAGES_META } from '../../data/portalData';
+import { PageId, PageNavigationProps } from '../../types';
+import { LazyRevealSection } from '../common/LazyRevealSection';
 import { Navbar } from './Navbar';
-import { LazyRevealSection } from './LazyRevealSection';
 
-interface SubpageLayoutProps {
+interface SubpageLayoutProps extends PageNavigationProps {
   pageId: PageId;
   badgeText: string;
   title: string;
   subtitle: string;
   headerRight?: React.ReactNode;
-  isMoreOpen?: boolean;
-  onNavigate: (page: PageId) => void;
-  onOpenMore: () => void;
-  onOpenSearch: () => void;
-  onOpenMobileMenu: () => void;
   children: React.ReactNode;
 }
 

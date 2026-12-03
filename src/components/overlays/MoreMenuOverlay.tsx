@@ -1,6 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { ArrowRight, X } from 'lucide-react';
-import { PageId } from '../types/smofbar';
+import { MORE_MENU_ITEMS } from '../../data/portalData';
+import { useAnimatedOverlay } from '../../hooks';
+import { PageId } from '../../types';
 
 interface MoreMenuOverlayProps {
   isOpen: boolean;
@@ -15,22 +17,7 @@ export function MoreMenuOverlay({
   onClose,
   onNavigate,
 }: MoreMenuOverlayProps) {
-  const [shouldRender, setShouldRender] = useState(isOpen);
-  const [animateIn, setAnimateIn] = useState(false);
-
-  useEffect(() => {
-    if (isOpen) {
-      setShouldRender(true);
-      const raf = requestAnimationFrame(() => {
-        requestAnimationFrame(() => setAnimateIn(true));
-      });
-      return () => cancelAnimationFrame(raf);
-    } else {
-      setAnimateIn(false);
-      const timer = setTimeout(() => setShouldRender(false), 240);
-      return () => clearTimeout(timer);
-    }
-  }, [isOpen]);
+  const { shouldRender, animateIn } = useAnimatedOverlay(isOpen, { closeDelayMs: 240 });
 
   if (!shouldRender) return null;
 
@@ -38,15 +25,6 @@ export function MoreMenuOverlay({
     onNavigate(page);
     onClose();
   };
-
-  const mainItems = [
-    { id: '06' as PageId, label: 'Statistik Distribusi', code: '06' },
-    { id: '07' as PageId, label: 'Nerwilis (Neraca Wilayah)', code: '07' },
-    { id: '08' as PageId, label: 'PTI (Pengolahan & TI)', code: '08' },
-    { id: '09' as PageId, label: 'Manajemen Lapangan dan Mitra', code: '09' },
-    { id: '10' as PageId, label: 'Pembinaan Sektoral & EPSS', code: '10' },
-    { id: '11' as PageId, label: 'Reformasi Birokrasi (ZI)', code: '11' },
-  ];
 
   return (
     <div
@@ -80,7 +58,7 @@ export function MoreMenuOverlay({
         </div>
 
         {/* Main 6 Items with smooth staggered appearance */}
-        {mainItems.map((item, idx) => {
+        {MORE_MENU_ITEMS.map((item, idx) => {
           const active = currentPage === item.id;
           return (
             <button

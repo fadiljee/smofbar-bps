@@ -1,16 +1,9 @@
 import React from 'react';
 import { ArrowRight } from 'lucide-react';
-import { PageId } from '../types/smofbar';
-import { SubpageLayout } from '../components/SubpageLayout';
+import { SubpageLayout } from '../../components';
+import { PageNavigationProps } from '../../types';
 
-interface PageProps {
-  onNavigate: (page: PageId) => void;
-  onOpenMore: () => void;
-  onOpenSearch: () => void;
-  onOpenMobileMenu: () => void;
-}
-
-export function ManajemenSdm03(props: PageProps) {
+export function ManajemenSdmPage(props: PageNavigationProps) {
   return (
     <SubpageLayout
       pageId="03"

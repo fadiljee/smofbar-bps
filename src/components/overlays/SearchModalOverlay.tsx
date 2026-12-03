@@ -1,7 +1,8 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { ArrowRight, Search, X } from 'lucide-react';
-import { SEARCH_ENTRIES_20 } from '../data/portalData';
-import { PageId, SearchEntryItem } from '../types/smofbar';
+import { SEARCH_ENTRIES_20 } from '../../data/portalData';
+import { useAnimatedOverlay } from '../../hooks';
+import { PageId, SearchEntryItem } from '../../types';
 
 interface SearchModalOverlayProps {
   isOpen: boolean;
@@ -15,27 +16,13 @@ export function SearchModalOverlay({
   onNavigate,
 }: SearchModalOverlayProps) {
   const [query, setQuery] = useState('');
-  const [shouldRender, setShouldRender] = useState(isOpen);
-  const [animateIn, setAnimateIn] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => {
-    if (isOpen) {
-      setQuery('');
-      setShouldRender(true);
-      const raf = requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          setAnimateIn(true);
-          inputRef.current?.focus();
-        });
-      });
-      return () => cancelAnimationFrame(raf);
-    } else {
-      setAnimateIn(false);
-      const timer = setTimeout(() => setShouldRender(false), 220);
-      return () => clearTimeout(timer);
-    }
-  }, [isOpen]);
+  const { shouldRender, animateIn } = useAnimatedOverlay(isOpen, {
+    closeDelayMs: 220,
+    onOpen: () => setQuery(''),
+    onEntered: () => inputRef.current?.focus(),
+  });
 
   if (!shouldRender) return null;
 
@@ -48,12 +35,8 @@ export function SearchModalOverlay({
       )
     : SEARCH_ENTRIES_20;
 
-  const colLeft = normalized
-    ? filtered.slice(0, Math.ceil(filtered.length / 2))
-    : SEARCH_ENTRIES_20.slice(0, 8);
-  const colRight = normalized
-    ? filtered.slice(Math.ceil(filtered.length / 2))
-    : SEARCH_ENTRIES_20.slice(8, 16);
+  const midpoint = normalized ? Math.ceil(filtered.length / 2) : 8;
+  const columns = [filtered.slice(0, midpoint), filtered.slice(midpoint)];
 
   const handleSelect = (item: SearchEntryItem) => {
     onNavigate(item.pageId, item.sectionAnchor);
@@ -108,7 +91,7 @@ export function SearchModalOverlay({
         {filtered.length === 0 ? (
           <div className="w-full py-8 text-center bg-[#f7f9f8] border border-[#e2eae8] rounded-[10px]">
             <p className="font-jakarta font-semibold text-[14px] text-[#0e1d21]">
-              Tidak ditemukan layanan dengan kata kunci "{query}"
+              Tidak ditemukan layanan dengan kata kunci &quot;{query}&quot;
             </p>
             <p className="font-jakarta text-[12px] text-[#546a70] mt-1">
               Coba kata kunci seperti SRIKANDI, SAKTI, Sakernas, Susenas, MITBAR, atau Evaluasi.
@@ -116,42 +99,26 @@ export function SearchModalOverlay({
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-[10px] w-full" data-node-id="1:264">
-            <div className="flex flex-col gap-[5px]">
-              {colLeft.map((item) => (
-                <button
-                  key={item.id}
-                  onClick={() => handleSelect(item)}
-                  className={`${
-                    item.isHighlightSage
-                      ? 'bg-[#e7f0e4] border-[#c5d9bf] text-[#0c343d] hover:bg-[#dbe8d7]'
-                      : 'bg-[#f7f9f8] border-[#e2eae8] text-[#0e1d21] hover:bg-[#eef3f1]'
-                  } group border rounded-[6px] w-full px-[11px] py-[8px] flex items-center justify-between text-left cursor-pointer transition-all duration-150 hover:translate-x-0.5`}
-                >
-                  <span className="font-jakarta font-semibold text-[12px] truncate">
-                    {item.label}
-                  </span>
-                  <ArrowRight className="size-3 opacity-0 group-hover:opacity-100 text-[#134f5c] transition-opacity shrink-0" />
-                </button>
-              ))}
-            </div>
-            <div className="flex flex-col gap-[5px]">
-              {colRight.map((item) => (
-                <button
-                  key={item.id}
-                  onClick={() => handleSelect(item)}
-                  className={`${
-                    item.isHighlightSage
-                      ? 'bg-[#e7f0e4] border-[#c5d9bf] text-[#0c343d] hover:bg-[#dbe8d7]'
-                      : 'bg-[#f7f9f8] border-[#e2eae8] text-[#0e1d21] hover:bg-[#eef3f1]'
-                  } group border rounded-[6px] w-full px-[11px] py-[8px] flex items-center justify-between text-left cursor-pointer transition-all duration-150 hover:translate-x-0.5`}
-                >
-                  <span className="font-jakarta font-semibold text-[12px] truncate">
-                    {item.label}
-                  </span>
-                  <ArrowRight className="size-3 opacity-0 group-hover:opacity-100 text-[#134f5c] transition-opacity shrink-0" />
-                </button>
-              ))}
-            </div>
+            {columns.map((items, colIdx) => (
+              <div key={colIdx} className="flex flex-col gap-[5px]">
+                {items.map((item) => (
+                  <button
+                    key={item.id}
+                    onClick={() => handleSelect(item)}
+                    className={`${
+                      item.isHighlightSage
+                        ? 'bg-[#e7f0e4] border-[#c5d9bf] text-[#0c343d] hover:bg-[#dbe8d7]'
+                        : 'bg-[#f7f9f8] border-[#e2eae8] text-[#0e1d21] hover:bg-[#eef3f1]'
+                    } group border rounded-[6px] w-full px-[11px] py-[8px] flex items-center justify-between text-left cursor-pointer transition-all duration-150 hover:translate-x-0.5`}
+                  >
+                    <span className="font-jakarta font-semibold text-[12px] truncate">
+                      {item.label}
+                    </span>
+                    <ArrowRight className="size-3 opacity-0 group-hover:opacity-100 text-[#134f5c] transition-opacity shrink-0" />
+                  </button>
+                ))}
+              </div>
+            ))}
           </div>
         )}
       </div>

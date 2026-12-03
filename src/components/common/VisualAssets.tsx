@@ -1,5 +1,5 @@
 import React from 'react';
-import { POTRET_SLIDES } from '../data/portalData';
+import { POTRET_SLIDES } from '../../data/portalData';
 
 export function BpsLogoBadge({ className = 'h-[38px] w-[76px]' }: { className?: string }) {
   return (

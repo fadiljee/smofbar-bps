@@ -1,55 +1,47 @@
 import React from 'react';
 import { ArrowRight } from 'lucide-react';
-import { PageId } from '../types/smofbar';
-import { SubpageLayout } from '../components/SubpageLayout';
-import { MatrixCardArtwork } from '../components/VisualAssets';
+import { MatrixCardArtwork, SubpageLayout } from '../../components';
+import { PageNavigationProps } from '../../types';
 
-interface PageProps {
-  onNavigate: (page: PageId) => void;
-  onOpenMore: () => void;
-  onOpenSearch: () => void;
-  onOpenMobileMenu: () => void;
-}
+const EVALUATION_DIMENSIONS = [
+  {
+    code: '01 / AKSES',
+    title: 'Akses',
+    desc: 'Kemudahan akses kapanpun dan dimanapun.',
+    score: 4.92,
+    pct: '98%',
+  },
+  {
+    code: '02 / TAMPILAN',
+    title: 'Tampilan',
+    desc: 'Tampilan layar dan tema SMOFBAR.',
+    score: 4.85,
+    pct: '97%',
+  },
+  {
+    code: '03 / KEMUDAHAN',
+    title: 'Kemudahan',
+    desc: 'Kemudahan penggunaan (pencarian menu/submenu, monitoring, dsb).',
+    score: 4.88,
+    pct: '97.6%',
+  },
+  {
+    code: '04 / EDITING',
+    title: 'Editing',
+    desc: 'Kemudahan pengelola untuk mengedit menu, submenu & tampilan.',
+    score: 4.76,
+    pct: '95%',
+  },
+  {
+    code: '05 / FITUR',
+    title: 'Fitur',
+    desc: 'Kepuasan terhadap kelengkapan fitur yang sudah tersedia.',
+    score: 4.84,
+    pct: '96.8%',
+  },
+];
 
-export function AnalisisEvaluasi12(props: PageProps) {
-  const dimensions = [
-    {
-      code: '01 / AKSES',
-      title: 'Akses',
-      desc: 'Kemudahan akses kapanpun dan dimanapun.',
-      score: 4.92,
-      pct: '98%',
-    },
-    {
-      code: '02 / TAMPILAN',
-      title: 'Tampilan',
-      desc: 'Tampilan layar dan tema SMOFBAR.',
-      score: 4.85,
-      pct: '97%',
-    },
-    {
-      code: '03 / KEMUDAHAN',
-      title: 'Kemudahan',
-      desc: 'Kemudahan penggunaan (pencarian menu/submenu, monitoring, dsb).',
-      score: 4.88,
-      pct: '97.6%',
-    },
-    {
-      code: '04 / EDITING',
-      title: 'Editing',
-      desc: 'Kemudahan pengelola untuk mengedit menu, submenu & tampilan.',
-      score: 4.76,
-      pct: '95%',
-    },
-    {
-      code: '05 / FITUR',
-      title: 'Fitur',
-      desc: 'Kepuasan terhadap kelengkapan fitur yang sudah tersedia.',
-      score: 4.84,
-      pct: '96.8%',
-    },
-  ];
-
+export function AnalisisEvaluasiPage(props: PageNavigationProps) {
   return (
     <SubpageLayout
       pageId="12"
@@ -67,7 +59,7 @@ export function AnalisisEvaluasi12(props: PageProps) {
           VARIABEL EVALUASI SMOFBAR (5 DIMENSI PENGUKURAN)
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-[12px] w-full">
-          {dimensions.map((d) => (
+          {EVALUATION_DIMENSIONS.map((d) => (
             <div
               key={d.code}
               className="bg-[#f7f9f8] border border-[#d6e0de] rounded-[10px] p-[17px] flex flex-col gap-[6px] items-start"
@@ -100,7 +92,7 @@ export function AnalisisEvaluasi12(props: PageProps) {
               </p>
             </div>
             <div className="space-y-2 pt-1">
-              {dimensions.map((d) => (
+              {EVALUATION_DIMENSIONS.map((d) => (
                 <div key={d.code} className="flex items-center gap-3 text-[12px]">
                   <span className="font-jakarta font-bold text-[#0e1d21] w-24 shrink-0">
                     {d.title}

@@ -1,8 +1,8 @@
 import React from 'react';
 import { ChevronDown, Menu, Search } from 'lucide-react';
-import { PAGES_META } from '../data/portalData';
-import { PageId } from '../types/smofbar';
-import { BpsLogoBadge } from './VisualAssets';
+import { MORE_PAGE_IDS, PAGES_META, PRIMARY_NAV_ITEMS } from '../../data/portalData';
+import { PageId } from '../../types';
+import { BpsLogoBadge } from '../common/VisualAssets';
 
 interface NavbarProps {
   currentPage: PageId;
@@ -23,7 +23,7 @@ export function Navbar({
 }: NavbarProps) {
   const isHome = currentPage === '01';
   const currentMeta = PAGES_META[currentPage];
-  const isMorePage = ['06', '07', '08', '09', '10', '11', '12'].includes(currentPage);
+  const isMorePage = MORE_PAGE_IDS.includes(currentPage);
   const moreLabelText =
     isMorePage && currentMeta?.moreLabel ? currentMeta.moreLabel : 'Menu Lainnya';
 
@@ -63,13 +63,7 @@ export function Navbar({
 
           {/* Desktop Nav Menu */}
           <nav className="hidden lg:flex items-center gap-[6px]" data-node-id="1:11">
-            {[
-              { id: '01' as PageId, label: 'Beranda' },
-              { id: '02' as PageId, label: 'Subbagian Umum' },
-              { id: '03' as PageId, label: 'Manajemen SDM' },
-              { id: '04' as PageId, label: 'Statistik Sosial' },
-              { id: '05' as PageId, label: 'Statistik Produksi' },
-            ].map((nav) => {
+            {PRIMARY_NAV_ITEMS.map((nav) => {
               const active = currentPage === nav.id;
               return (
                 <button

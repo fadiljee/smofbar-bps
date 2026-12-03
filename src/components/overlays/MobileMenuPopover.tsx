@@ -1,7 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { ArrowRight, X } from 'lucide-react';
-import { ORDERED_PAGE_IDS, PAGES_META } from '../data/portalData';
-import { PageId } from '../types/smofbar';
+import { ORDERED_PAGE_IDS, PAGES_META } from '../../data/portalData';
+import { useAnimatedOverlay } from '../../hooks';
+import { PageId } from '../../types';
 
 interface MobileMenuPopoverProps {
   isOpen: boolean;
@@ -16,22 +17,7 @@ export function MobileMenuPopover({
   onClose,
   onNavigate,
 }: MobileMenuPopoverProps) {
-  const [shouldRender, setShouldRender] = useState(isOpen);
-  const [animateIn, setAnimateIn] = useState(false);
-
-  useEffect(() => {
-    if (isOpen) {
-      setShouldRender(true);
-      const raf = requestAnimationFrame(() => {
-        requestAnimationFrame(() => setAnimateIn(true));
-      });
-      return () => cancelAnimationFrame(raf);
-    } else {
-      setAnimateIn(false);
-      const timer = setTimeout(() => setShouldRender(false), 240);
-      return () => clearTimeout(timer);
-    }
-  }, [isOpen]);
+  const { shouldRender, animateIn } = useAnimatedOverlay(isOpen, { closeDelayMs: 240 });
 
   if (!shouldRender) return null;
 
