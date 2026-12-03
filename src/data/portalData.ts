@@ -1,4 +1,23 @@
-import { PageId, PageMeta, PotretSlideItem, SearchEntryItem } from '../types/smofbar';
+import { NavItem, PageId, PageMeta, PotretSlideItem, SearchEntryItem } from '../types';
+
+export const PRIMARY_NAV_ITEMS: NavItem[] = [
+  { id: '01', label: 'Beranda' },
+  { id: '02', label: 'Subbagian Umum' },
+  { id: '03', label: 'Manajemen SDM' },
+  { id: '04', label: 'Statistik Sosial' },
+  { id: '05', label: 'Statistik Produksi' },
+];
+
+export const MORE_MENU_ITEMS: NavItem[] = [
+  { id: '06', label: 'Statistik Distribusi', code: '06' },
+  { id: '07', label: 'Nerwilis (Neraca Wilayah)', code: '07' },
+  { id: '08', label: 'PTI (Pengolahan & TI)', code: '08' },
+  { id: '09', label: 'Manajemen Lapangan dan Mitra', code: '09' },
+  { id: '10', label: 'Pembinaan Sektoral & EPSS', code: '10' },
+  { id: '11', label: 'Reformasi Birokrasi (ZI)', code: '11' },
+];
+
+export const MORE_PAGE_IDS: PageId[] = ['06', '07', '08', '09', '10', '11', '12'];
 
 export const PAGES_META: Record<string, PageMeta> = {
   '00': {
