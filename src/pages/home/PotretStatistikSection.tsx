@@ -1,5 +1,5 @@
 import React from 'react';
-import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { LazyRevealSection, PotretSlideVisual } from '../../components';
 import { POTRET_SLIDES } from '../../data/portalData';
 import { useAutoSlide } from '../../hooks';
@@ -12,7 +12,7 @@ const MACRO_INDICATORS = [
 ];
 
 export function PotretStatistikSection() {
-  const { index, setIndex, paused, next, prev, togglePause } = useAutoSlide({
+  const { index, setIndex, next, prev } = useAutoSlide({
     total: POTRET_SLIDES.length,
     intervalMs: 5500,
   });
@@ -122,27 +122,12 @@ export function PotretStatistikSection() {
                     <ChevronLeft className="size-4" />
                   </button>
                   <button
+                    type="button"
                     onClick={next}
-                    className="group bg-[#134f5c] hover:bg-[#196373] cursor-pointer h-[32px] rounded-[8px] px-[12px] py-[6px] font-jakarta font-bold text-white text-[12px] flex items-center gap-1 transition-colors"
+                    className="group bg-[#134f5c] hover:bg-[#196373] h-[32px] rounded-[8px] px-[12px] py-[6px] font-jakarta font-bold text-white text-[12px] flex items-center gap-1 transition-colors"
                   >
                     <span>Berikutnya</span>
                     <ChevronRight className="size-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
-                  </button>
-                  <button
-                    onClick={togglePause}
-                    className="bg-white hover:bg-[#eef3f1] border border-[rgba(19,79,92,0.35)] h-[32px] rounded-[999px] px-[11px] py-[7px] font-fira font-bold text-[#134f5c] text-[10px] cursor-pointer flex items-center gap-1 transition-colors"
-                  >
-                    {paused ? (
-                      <>
-                        <Play className="size-2.5 fill-current" />
-                        <span>Putar</span>
-                      </>
-                    ) : (
-                      <>
-                        <Pause className="size-2.5 fill-current" />
-                        <span>Jeda</span>
-                      </>
-                    )}
                   </button>
                 </div>
               </div>

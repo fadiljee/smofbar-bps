@@ -10,8 +10,6 @@ import {
   Database,
   FileSpreadsheet,
   Layers,
-  Pause,
-  Play,
   TrendingUp,
   Wallet,
 } from 'lucide-react';
@@ -441,27 +439,12 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
                 <ChevronLeft className="size-4" />
               </button>
               <button
+                type="button"
                 onClick={docSlider.next}
-                className="group bg-[#134f5c] hover:bg-[#0c343d] text-white h-8 px-3 rounded-[8px] font-jakarta font-bold text-[12px] flex items-center gap-1 cursor-pointer transition-colors"
+                className="group bg-[#134f5c] hover:bg-[#0c343d] text-white h-8 px-3 rounded-[8px] font-jakarta font-bold text-[12px] flex items-center gap-1 transition-colors"
               >
                 <span>Foto Berikutnya</span>
                 <ChevronRight className="size-3.5 text-[#facc15] transition-transform duration-150 group-hover:translate-x-0.5" />
-              </button>
-              <button
-                onClick={docSlider.togglePause}
-                className="bg-white hover:bg-[#eef3f1] border border-[#134f5c]/35 h-8 px-2.5 rounded-full font-fira font-bold text-[#134f5c] text-[10px] flex items-center gap-1 cursor-pointer transition-colors"
-              >
-                {docSlider.paused ? (
-                  <>
-                    <Play className="size-2.5 fill-current" />
-                    <span>Putar</span>
-                  </>
-                ) : (
-                  <>
-                    <Pause className="size-2.5 fill-current" />
-                    <span>Jeda</span>
-                  </>
-                )}
               </button>
             </div>
           </div>
@@ -524,27 +507,12 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
                 <ChevronLeft className="size-4" />
               </button>
               <button
+                type="button"
                 onClick={inflasiSlider.next}
-                className="group bg-[#0c343d] hover:bg-[#134f5c] text-white h-8 px-3 rounded-[8px] font-jakarta font-bold text-[12px] flex items-center gap-1 cursor-pointer transition-colors"
+                className="group bg-[#0c343d] hover:bg-[#134f5c] text-white h-8 px-3 rounded-[8px] font-jakarta font-bold text-[12px] flex items-center gap-1 transition-colors"
               >
                 <span>Slide Berikutnya</span>
                 <ChevronRight className="size-3.5 text-[#facc15] transition-transform duration-150 group-hover:translate-x-0.5" />
-              </button>
-              <button
-                onClick={inflasiSlider.togglePause}
-                className="bg-white hover:bg-[#f7f9f8] border border-[#0c343d]/35 h-8 px-2.5 rounded-full font-fira font-bold text-[#0c343d] text-[10px] flex items-center gap-1 cursor-pointer transition-colors"
-              >
-                {inflasiSlider.paused ? (
-                  <>
-                    <Play className="size-2.5 fill-current" />
-                    <span>Putar</span>
-                  </>
-                ) : (
-                  <>
-                    <Pause className="size-2.5 fill-current" />
-                    <span>Jeda</span>
-                  </>
-                )}
               </button>
             </div>
           </div>
