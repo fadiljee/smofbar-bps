@@ -99,19 +99,6 @@ export function MobileMenuPopover({
               <ArrowRight aria-hidden="true" className="size-3" />
             </span>
           </button>
-          <button
-            type="button"
-            onClick={() => handleSelect('00')}
-            className="bg-[#14363f] hover:bg-[#1e4f5b] border border-[#346571] rounded-[8px] px-3 py-2.5 min-h-[44px] flex items-center justify-between text-left transition-colors"
-          >
-            <span className="font-fira font-semibold text-[11px] text-[#cadce0]">
-              Peta Situs &amp; Alur Presentasi
-            </span>
-            <span className="font-fira font-bold text-[10px] text-[#e5c158] flex items-center gap-1">
-              <span>00</span>
-              <ArrowRight aria-hidden="true" className="size-3" />
-            </span>
-          </button>
         </div>
       </div>
     </div>

@@ -20,15 +20,6 @@ export const MORE_MENU_ITEMS: NavItem[] = [
 export const MORE_PAGE_IDS: PageId[] = ['06', '07', '08', '09', '10', '11', '12'];
 
 export const PAGES_META: Record<string, PageMeta> = {
-  '00': {
-    id: '00',
-    code: '00',
-    fileName: 'peta-situs.html',
-    title: 'Panduan Alur Presentasi & Peta Situs (12 Halaman)',
-    shortTitle: 'Peta Situs (00)',
-    summary: 'Panduan alur presentasi interaktif 12 halaman HTML + 21 aset & pratinjau mobile 390px.',
-    flowGroup: '00',
-  },
   '01': {
     id: '01',
     code: '01',
