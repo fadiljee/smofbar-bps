@@ -13,7 +13,7 @@ const MOBILE_MATRIX_CARDS: { label: string; v: 1 | 2 | 3 | 4; target: PageId }[]
   { label: '2024 - Matriks Kegiatan', v: 1, target: '01' },
   { label: 'Beban Kerja & Honor', v: 2, target: '01' },
   { label: 'List to Do SMOFBAR', v: 3, target: '01' },
-  { label: 'Evaluasi & Analisis', v: 4, target: '12' },
+  { label: 'Evaluasi & Analisis', v: 4, target: '13' },
 ];
 
 export function MobileBerandaPage({
@@ -46,7 +46,7 @@ export function MobileBerandaPage({
           Satu Kendali Kerja &amp; Data Statistik Bangka Barat.
         </h1>
         <p className="font-jakarta text-[13px] text-[#c2d8dc]">
-          Portal SMOFBAR BPS Kabupaten Bangka Barat (12 halaman layanan &amp; direktori fungsi).
+          Portal SMOFBAR BPS Kabupaten Bangka Barat (13 halaman layanan &amp; direktori fungsi).
         </p>
       </div>
 

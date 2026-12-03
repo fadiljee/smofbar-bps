@@ -15,18 +15,19 @@ export const MORE_MENU_ITEMS: NavItem[] = [
   { id: '09', label: 'Manajemen Lapangan dan Mitra', code: '09' },
   { id: '10', label: 'Pembinaan Sektoral & EPSS', code: '10' },
   { id: '11', label: 'Reformasi Birokrasi (ZI)', code: '11' },
+  { id: '12', label: 'Tim Humas (Sipalink)', code: '12' },
 ];
 
-export const MORE_PAGE_IDS: PageId[] = ['06', '07', '08', '09', '10', '11', '12'];
+export const MORE_PAGE_IDS: PageId[] = ['06', '07', '08', '09', '10', '11', '12', '13'];
 
 export const PAGES_META: Record<string, PageMeta> = {
   '00': {
     id: '00',
     code: '00',
     fileName: 'peta-situs.html',
-    title: 'Panduan Alur Presentasi & Peta Situs (12 Halaman)',
+    title: 'Panduan Alur Presentasi & Peta Situs (13 Halaman)',
     shortTitle: 'Peta Situs (00)',
-    summary: 'Panduan alur presentasi interaktif 12 halaman HTML + 21 aset & pratinjau mobile 390px.',
+    summary: 'Panduan alur presentasi interaktif 13 halaman HTML + 21 aset & pratinjau mobile 390px.',
     flowGroup: '00',
   },
   '01': {
@@ -137,6 +138,16 @@ export const PAGES_META: Record<string, PageMeta> = {
   '12': {
     id: '12',
     code: '12',
+    fileName: 'tim-humas.html',
+    title: 'Tim Humas',
+    shortTitle: 'Tim Humas',
+    summary: 'Sipalink Humas 1903 & kanal media sosial resmi',
+    flowGroup: '04',
+    moreLabel: 'More: Tim Humas',
+  },
+  '13': {
+    id: '13',
+    code: '13',
     fileName: 'analisis-evaluasi.html',
     title: 'Analisis Evaluasi SMOFBAR',
     shortTitle: 'Analisis Evaluasi',
@@ -159,6 +170,7 @@ export const ORDERED_PAGE_IDS: PageId[] = [
   '10',
   '11',
   '12',
+  '13',
 ];
 
 export const SEARCH_ENTRIES_20: SearchEntryItem[] = [
@@ -173,11 +185,12 @@ export const SEARCH_ENTRIES_20: SearchEntryItem[] = [
   { id: 9, label: '09. Manajemen Lapangan dan Mitra', pageId: '09', keywords: 'mitra lapangan mitbar 2026 kepka penilaian kinerja' },
   { id: 10, label: '10. Pembinaan Sektoral & EPSS', pageId: '10', keywords: 'sektoral epss asistensi opd romantik satu data' },
   { id: 11, label: '11. Reformasi Birokrasi (ZI)', pageId: '11', keywords: 'rb reformasi birokrasi zi zona integritas wbk wbbm 6 pilar' },
-  { id: 12, label: '12. Analisis Evaluasi SMOFBAR', pageId: '12', keywords: 'evaluasi angket kepuasan 5 dimensi akses tampilan kemudahan editing fitur' },
-  { id: 13, label: '13. # Struktur Tim Kerja Bangka Barat', pageId: '01', sectionAnchor: 'section-struktur', isHighlightSage: true, keywords: 'struktur tim kerja bagan organisasi ta 2024' },
-  { id: 14, label: '14. # Matriks Kegiatan, Beban Kerja & To Do', pageId: '01', sectionAnchor: 'section-matriks', isHighlightSage: true, keywords: 'matriks kegiatan beban kerja honor list to do spreadsheet' },
-  { id: 15, label: '15. # Potret Statistik Bangka Barat (8 Slide)', pageId: '01', sectionAnchor: 'section-potret', isHighlightSage: true, keywords: 'potret statistik bangka barat ipm penduduk kemiskinan pertanian st2023' },
-  { id: 16, label: '16. # Media Sosial (IG, YouTube, Facebook)', pageId: '01', sectionAnchor: 'section-footer', isHighlightSage: true, keywords: 'media sosial instagram youtube facebook skd' },
+  { id: 12, label: '12. Tim Humas (Sipalink)', pageId: '12', keywords: 'humas sipalink media sosial publikasi dokumentasi instagram youtube facebook' },
+  { id: 13, label: '13. Analisis Evaluasi SMOFBAR', pageId: '13', keywords: 'evaluasi angket kepuasan 5 dimensi akses tampilan kemudahan editing fitur' },
+  { id: 14, label: '14. # Struktur Tim Kerja Bangka Barat', pageId: '01', sectionAnchor: 'section-struktur', isHighlightSage: true, keywords: 'struktur tim kerja bagan organisasi ta 2024' },
+  { id: 15, label: '15. # Matriks Kegiatan, Beban Kerja & To Do', pageId: '01', sectionAnchor: 'section-matriks', isHighlightSage: true, keywords: 'matriks kegiatan beban kerja honor list to do spreadsheet' },
+  { id: 16, label: '16. # Potret Statistik Bangka Barat (8 Slide)', pageId: '01', sectionAnchor: 'section-potret', isHighlightSage: true, keywords: 'potret statistik bangka barat ipm penduduk kemiskinan pertanian st2023' },
+  { id: 17, label: '17. # Media Sosial (IG, YouTube, Facebook)', pageId: '01', sectionAnchor: 'section-footer', isHighlightSage: true, keywords: 'media sosial instagram youtube facebook skd' },
 ];
 
 export const POTRET_SLIDES: PotretSlideItem[] = [

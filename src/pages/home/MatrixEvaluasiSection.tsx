@@ -160,10 +160,10 @@ export function MatrixEvaluasiSection({ onNavigate }: MatrixEvaluasiSectionProps
               <div className="flex flex-wrap gap-[10px] items-center shrink-0">
                 <button
                   type="button"
-                  onClick={() => onNavigate('12')}
+                  onClick={() => onNavigate('13')}
                   className="bg-white hover:bg-[#f7f9f8] border border-[#8fa4a8] min-h-[44px] rounded-[8px] px-[18px] py-[10px] font-jakarta font-bold text-[13px] text-[#0e1d21] cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134f5c]"
                 >
-                  Lihat Analisis Evaluasi (12)
+                  Lihat Analisis Evaluasi (13)
                 </button>
                 <a
                   href="http://s.bps.go.id/evalsmofbar"

@@ -75,7 +75,7 @@ export function HeroSection({ onScrollToSection }: HeroSectionProps) {
             >
               <div className="flex flex-col gap-[2px]">
                 <span className="font-jakarta font-extrabold text-[#f8faf9] text-[20px] tabular-nums">
-                  12 Portal
+                  13 Portal
                 </span>
                 <span className="font-jakarta font-medium text-[#9ec0c7] text-[12px]">
                   Halaman &amp; Subpage Fungsi

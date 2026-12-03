@@ -35,7 +35,7 @@ export function SearchModalOverlay({
       )
     : SEARCH_ENTRIES_20;
 
-  const midpoint = normalized ? Math.ceil(filtered.length / 2) : 8;
+  const midpoint = Math.ceil(filtered.length / 2);
   const columns = [filtered.slice(0, midpoint), filtered.slice(midpoint)];
 
   const handleSelect = (item: SearchEntryItem) => {
@@ -85,7 +85,7 @@ export function SearchModalOverlay({
         </div>
 
         <p className="font-fira font-bold text-[#546a70] text-[10px]">
-          INDEKS PENCARIAN INSTAN (16 ENTRI TERINDEKS) - KLIK UNTUK NAVIGASI
+          INDEKS PENCARIAN INSTAN ({SEARCH_ENTRIES_20.length} ENTRI TERINDEKS) - KLIK UNTUK NAVIGASI
         </p>
 
         {filtered.length === 0 ? (

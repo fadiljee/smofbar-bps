@@ -98,7 +98,7 @@ export function Navbar({
                     : 'bg-[#092830] text-[#c2d8dc] border-[#245866]'
                 } border font-fira text-[10px] font-bold px-1.5 py-0.5 rounded-[5px] leading-none`}
               >
-                7
+                {MORE_PAGE_IDS.length}
               </span>
               <ChevronDown
                 className={`size-4 transition-transform duration-300 ease-out ${

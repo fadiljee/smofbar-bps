@@ -21,8 +21,8 @@ const FLOW_CARDS: { code: string; desc: string; target: PageId }[] = [
     target: '06',
   },
   {
-    code: 'ALUR 04 / RB & EVALUASI (11-12)',
-    desc: 'Zona Integritas & Analisis Angket Evaluasi',
+    code: 'ALUR 04 / RB, HUMAS & EVALUASI (11-13)',
+    desc: 'Zona Integritas, Tim Humas & Analisis Evaluasi',
     target: '11',
   },
 ];
@@ -32,7 +32,7 @@ export function PetaSitusPage({ onNavigate }: PageNavigationProps) {
     <div
       className="bg-[#09252c] min-h-screen w-full text-white flex flex-col justify-between"
       data-node-id="1:1461"
-      data-name="00 / Panduan Alur Presentasi & Peta Situs (12 Halaman)"
+      data-name="00 / Panduan Alur Presentasi & Peta Situs (13 Halaman)"
     >
       <div className="max-w-[1440px] mx-auto w-full px-4 sm:px-8 lg:px-[56px] py-[32px] flex flex-col gap-[24px]">
         {/* Presentation Header */}
@@ -44,7 +44,7 @@ export function PetaSitusPage({ onNavigate }: PageNavigationProps) {
             <BpsLogoBadge className="h-[48px] w-[96px]" />
             <div>
               <p className="font-fira font-bold text-[11px] text-[#facc15]">
-                PANDUAN ALUR PRESENTASI INTERAKTIF &nbsp;|&nbsp; 12 HALAMAN PORTAL + 21 ASET
+                PANDUAN ALUR PRESENTASI INTERAKTIF &nbsp;|&nbsp; 13 HALAMAN PORTAL + 21 ASET
               </p>
               <h1 className="font-jakarta font-extrabold text-[24px] sm:text-[28px] text-[#f8faf9]">
                 SMOFBAR Peta Situs &amp; Alur Presentasi
@@ -92,13 +92,13 @@ export function PetaSitusPage({ onNavigate }: PageNavigationProps) {
           ))}
         </div>
 
-        {/* Interactive 12-Page Sitemap Matrix */}
+        {/* Interactive 13-Page Sitemap Matrix */}
         <div
           className="bg-[#0c343d] border border-[#245866] rounded-[16px] p-[25px] flex flex-col gap-[18px] w-full"
           data-node-id="1:1486"
         >
           <p className="font-fira font-bold text-[#facc15] text-[11px]">
-            PETA SITUS INTERAKTIF (12 HALAMAN LENGKAP PORTAL SMOFBAR) — KLIK KARTU UNTUK
+            PETA SITUS INTERAKTIF (13 HALAMAN LENGKAP PORTAL SMOFBAR) - KLIK KARTU UNTUK
             MEMBUKA HALAMAN
           </p>
 

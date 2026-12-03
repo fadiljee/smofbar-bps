@@ -154,7 +154,7 @@ export function HomeFooterSection({ onNavigate }: HomeFooterSectionProps) {
             data-node-id="1:210"
           >
             <p className="font-fira font-medium text-[#a3bec4] text-[12px] tabular-nums">
-              ALUR PRESENTASI: 01 / 12 &nbsp;|&nbsp; BERANDA PORTAL SMOFBAR
+              ALUR PRESENTASI: 01 / 13 &nbsp;|&nbsp; BERANDA PORTAL SMOFBAR
             </p>
             <div className="flex flex-wrap gap-[10px] items-center">
               <button
