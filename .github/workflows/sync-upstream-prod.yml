@@ -71,12 +71,13 @@ jobs:
 
           # Daftar file milik dev/fadil yang TIDAK boleh ditimpa dari repo utama:
           # - Font (Geist & Geist Mono): index.html, src/index.css
+          # - Layout Navbar 1 baris rapi: src/components/layout/Navbar.tsx
           # - Konfigurasi & workflows fork: AGENTS.md, .github/, package*.json, vite.config.ts
           # - 6 fitur milik Fadil: Subbagian Umum, Manajemen SDM, Statistik Sosial,
           #   Nerwilis (+ news/scraper), Pembinaan Sektoral, Reformasi Birokrasi
           # - Metadata portal (menjaga deskripsi & keyword 6 fitur): src/data/portalData.ts
           mapfile -t UPSTREAM_FILES < <(
-            git ls-tree -r --name-only refs/remotes/upstream/main | grep -vE '^(index\.html|src/index\.css|package\.json|package-lock\.json|vite\.config\.ts|AGENTS\.md|\.github/|docs/news/|scripts/fetch-nerwilis-news\.mjs|public/data/nerwilis-news\.json|src/data/portalData\.ts|src/data/nerwilisNewsData\.ts|src/data/sektoralData\.ts|src/data/reformasiBirokrasiData\.ts|src/components/nerwilis/|src/pages/subpages/SubbagianUmumPage\.tsx|src/pages/subpages/ManajemenSdmPage\.tsx|src/pages/subpages/StatistikSosialPage\.tsx|src/pages/subpages/NerwilisPage\.tsx|src/pages/subpages/PembinaanSektoralPage\.tsx|src/pages/subpages/ReformasiBirokrasiPage\.tsx)$'
+            git ls-tree -r --name-only refs/remotes/upstream/main | grep -vE '^(index\.html|src/index\.css|src/components/layout/Navbar\.tsx|package\.json|package-lock\.json|vite\.config\.ts|AGENTS\.md|\.github/|docs/news/|scripts/fetch-nerwilis-news\.mjs|public/data/nerwilis-news\.json|src/data/portalData\.ts|src/data/nerwilisNewsData\.ts|src/data/sektoralData\.ts|src/data/reformasiBirokrasiData\.ts|src/components/nerwilis/|src/pages/subpages/SubbagianUmumPage\.tsx|src/pages/subpages/ManajemenSdmPage\.tsx|src/pages/subpages/StatistikSosialPage\.tsx|src/pages/subpages/NerwilisPage\.tsx|src/pages/subpages/PembinaanSektoralPage\.tsx|src/pages/subpages/ReformasiBirokrasiPage\.tsx)$'
           )
 
           if [ "${#UPSTREAM_FILES[@]}" -gt 0 ]; then
