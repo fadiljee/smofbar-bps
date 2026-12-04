@@ -45,7 +45,7 @@ export function HeroSection({ onScrollToSection }: HeroSectionProps) {
               data-node-id="1:35"
             >
               Akses terpusat matriks kegiatan tahunan, distribusi beban kerja organik dan mitra,
-              administrasi persuratan SRIKANDI, struktur tim kerja, hingga potret statistik daerah.
+              administrasi persuratan, struktur tim kerja, hingga potret statistik daerah.
             </p>
 
             {/* Hero CTA Row */}
