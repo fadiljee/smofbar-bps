@@ -2,6 +2,7 @@ import React from 'react';
 import { Navbar } from '../../components';
 import { PageNavigationProps } from '../../types';
 import { BentoDirectorySection } from './BentoDirectorySection';
+import { EvaluasiPengembanganSection } from './EvaluasiPengembanganSection';
 import { HeroSection } from './HeroSection';
 import { HomeFooterSection } from './HomeFooterSection';
 import { MatrixEvaluasiSection } from './MatrixEvaluasiSection';
@@ -37,9 +38,10 @@ export function BerandaPage({
 
       <HeroSection onScrollToSection={scrollToSection} />
       <BentoDirectorySection onNavigate={onNavigate} />
-      <MatrixEvaluasiSection onNavigate={onNavigate} />
+      <MatrixEvaluasiSection />
       <StrukturTimSection />
       <PotretStatistikSection />
+      <EvaluasiPengembanganSection onNavigate={onNavigate} />
       <HomeFooterSection onNavigate={onNavigate} />
     </div>
   );
