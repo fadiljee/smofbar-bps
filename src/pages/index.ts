@@ -6,6 +6,7 @@ import { PrivacyPolicyPage } from './legal/PrivacyPolicyPage';
 import { TermsConditionsPage } from './legal/TermsConditionsPage';
 import { MobileBerandaPage } from './preview/MobileBerandaPage';
 import { MobileSubbagianUmumPage } from './preview/MobileSubbagianUmumPage';
+import { PetaSitusPage } from './preview/PetaSitusPage';
 import { AnalisisEvaluasiPage } from './subpages/AnalisisEvaluasiPage';
 import { LapanganMitraPage } from './subpages/LapanganMitraPage';
 import { ManajemenSdmPage } from './subpages/ManajemenSdmPage';
@@ -20,6 +21,7 @@ import { SubbagianUmumPage } from './subpages/SubbagianUmumPage';
 import { TimHumasPage } from './subpages/TimHumasPage';
 
 export const PAGE_REGISTRY: Record<PageId, React.ComponentType<PageNavigationProps>> = {
+  '00': PetaSitusPage,
   '01': BerandaPage,
   '02': SubbagianUmumPage,
   '03': ManajemenSdmPage,

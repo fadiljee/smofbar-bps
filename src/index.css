@@ -15,22 +15,22 @@
     --fs-section: clamp(1.65rem, 2vw + 0.85rem, 2.25rem);
     --fs-lead: clamp(0.95rem, 0.35vw + 0.85rem, 1.075rem);
 
-    --surface-page: #f4f7f6;
-    --surface-card: #fbfcfc;
-    --surface-sunken: #eaf0ee;
-    --surface-sage: #e6efe8;
-    --surface-brand-deep: #1a454f;
-    --surface-brand-deeper: #14363f;
-    --surface-footer: #1d2b30;
-    --action-primary: #235c69;
-    --action-primary-hover: #2b6d7c;
-    --accent-gold: #e5c158;
-    --accent-gold-hover: #ecd075;
-    --text-primary: #1e2f34;
-    --text-secondary: #465c62;
-    --text-muted: #566c72;
-    --border-subtle: #d2ddda;
-    --border-strong: #9ab0b5;
+    --surface-page: #f7f9f8;
+    --surface-card: #ffffff;
+    --surface-sunken: #eef3f1;
+    --surface-sage: #e7f0e4;
+    --surface-brand-deep: #0c343d;
+    --surface-brand-deeper: #092830;
+    --surface-footer: #141c1e;
+    --action-primary: #134f5c;
+    --action-primary-hover: #195f6f;
+    --accent-gold: #facc15;
+    --accent-gold-hover: #fde047;
+    --text-primary: #0e1d21;
+    --text-secondary: #3d5258;
+    --text-muted: #546a70;
+    --border-subtle: #d6e0de;
+    --border-strong: #8fa4a8;
   }
 
   html {

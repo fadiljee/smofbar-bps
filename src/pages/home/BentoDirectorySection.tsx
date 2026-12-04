@@ -58,18 +58,13 @@ export function BentoDirectorySection({ onNavigate }: BentoDirectorySectionProps
         <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-[80px] py-[68px]">
           <div className="max-w-[1280px] mx-auto flex flex-col gap-[24px]" data-node-id="1:53">
             {/* Section Header */}
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 w-full">
-              <div className="flex flex-col gap-[8px]">
-                <p className="font-fira font-medium text-[12px] text-[#1a454f] tracking-[1px]">
-                  NAVIGASI LANGSUNG / 12 KANAL SUBPAGE BPS BANGKA BARAT
-                </p>
-                <h2 className="font-display font-extrabold text-[length:var(--fs-section)] text-[#1e2f34] leading-tight">
-                  Direktori Fungsi &amp; Unit Kerja Terpadu
-                </h2>
-              </div>
-              <p className="font-jakarta font-medium text-[14px] text-[#465c62]">
-                Klik kartu unit untuk berpindah halaman secara interaktif
+            <div className="flex flex-col gap-[6px]">
+              <p className="font-fira font-medium text-[11.5px] text-[#134f5c] tracking-[1px]">
+                NAVIGASI LANGSUNG / 12 KANAL SUBPAGE BPS BANGKA BARAT
               </p>
+              <h2 className="font-jakarta font-extrabold text-[28px] sm:text-[34px] text-[#0e1d21] tracking-[-0.8px]">
+                Direktori Fungsi &amp; Unit Kerja Terpadu
+              </h2>
             </div>
 
             {/* Tier 1: Administrasi Utama + SDM & Evaluasi */}
@@ -77,14 +72,14 @@ export function BentoDirectorySection({ onNavigate }: BentoDirectorySectionProps
               <button
                 type="button"
                 onClick={() => onNavigate('02')}
-                className="group w-full lg:w-[560px] shrink-0 bg-[#1a454f] hover:bg-[#1e4f5b] min-h-[214px] rounded-[14px] p-[28px] flex flex-col items-start justify-between text-left cursor-pointer transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1a454f]"
+                className="group w-full lg:w-[560px] shrink-0 bg-[#0c343d] hover:bg-[#103e4a] min-h-[214px] rounded-[14px] p-[28px] flex flex-col items-start justify-between text-left cursor-pointer transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#134f5c]"
                 data-node-id="1:60"
               >
                 <div className="flex items-center justify-between w-full">
-                  <span className="font-fira font-medium text-[#e5c158] text-[11px]">
-                    02 / PUSAT ADMINISTRASI (30 TAUTAN)
+                  <span className="font-fira font-medium text-[#facc15] text-[11px]">
+                    02 / PUSAT ADMINISTRASI (51 TAUTAN)
                   </span>
-                  <span className="font-jakarta font-bold text-[#f3f7f6] group-hover:text-[#e5c158] text-[13px] flex items-center gap-1.5 transition-colors">
+                  <span className="font-jakarta font-bold text-[#f8faf9] group-hover:text-[#facc15] text-[13px] flex items-center gap-1.5 transition-colors">
                     <span>Buka Halaman</span>
                     <ArrowRight
                       className="size-3.5 transition-transform duration-150 group-hover:translate-x-0.5"
@@ -93,12 +88,12 @@ export function BentoDirectorySection({ onNavigate }: BentoDirectorySectionProps
                   </span>
                 </div>
                 <div className="space-y-2 my-2">
-                  <h3 className="font-jakarta font-extrabold text-[#f3f7f6] text-[24px] tracking-[-0.4px]">
+                  <h3 className="font-jakarta font-extrabold text-[#f8faf9] text-[24px] tracking-[-0.4px]">
                     Subbagian Umum &amp; Perbendaharaan
                   </h3>
-                  <p className="font-jakarta font-normal leading-[22px] text-[#cadce0] text-[14px]">
-                    Persuratan SRIKANDI, SIMORAT 2025, SK KPA, CKP, Materi Umum Administrasi,
-                    DIPA &amp; POK, E-Monev, BOS, SAKTI, E-Calk LK, dan SIMPONI.
+                  <p className="font-jakarta font-normal leading-[22px] text-[#c2d8dc] text-[14px]">
+                    Persuratan SRIKANDI, SIMORAT 2025, SK KPA, CKP, Realisasi Anggaran (LDS), RPD,
+                    FRA 2022-2025, E-Monev, BOS, SAKTI, dan SPAN.
                   </p>
                 </div>
               </button>

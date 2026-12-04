@@ -26,11 +26,10 @@ export function MobileBerandaPage({
       topLabel="ALUR 05  |  RESPONSIF MOBILE (390px): M1 BERANDA"
       topAction={
         <button
-          type="button"
-          onClick={() => onNavigate('01')}
-          className="bg-[#235c69] text-[#f8faf9] font-fira text-[11px] px-3 py-1 rounded"
+          onClick={() => onNavigate('00')}
+          className="bg-[#134f5c] text-white font-fira text-[11px] px-3 py-1 rounded cursor-pointer"
         >
-          Kembali ke Beranda (01)
+          Kembali ke Peta Situs (00)
         </button>
       }
       nodeId="1:1556"
@@ -78,37 +77,35 @@ export function MobileBerandaPage({
         </p>
         <div className="grid grid-cols-2 gap-[10px]">
           {MOBILE_MATRIX_CARDS.map((card) => (
-            <button
-              type="button"
+            <div
               key={card.label}
               onClick={() => onNavigate(card.target)}
-              className="bg-[#fbfcfc] border border-[#d2ddda] rounded-[10px] p-[11px] flex flex-col gap-[8px] text-left"
+              className="bg-white border border-[#d6e0de] rounded-[10px] p-[11px] flex flex-col gap-[8px] cursor-pointer"
             >
               <div className="h-[90px] w-full rounded-[8px] overflow-hidden">
                 <MatrixCardArtwork variant={card.v} />
               </div>
-              <span className="font-jakarta font-bold text-[12px] text-[#1e2f34] truncate w-full">
+              <span className="font-jakarta font-bold text-[12px] text-[#0e1d21] truncate">
                 {card.label}
               </span>
-            </button>
+            </div>
           ))}
         </div>
 
-        <p className="font-fira font-bold text-[10px] text-[#235c69]">
+        <p className="font-fira font-bold text-[10px] text-[#134f5c]">
           STRUKTUR TIM KERJA TA 2024 (SAGE)
         </p>
-        <button
-          type="button"
+        <div
           onClick={() => onNavigate('01')}
-          className="bg-[#e6efe8] border border-[#c5d7ca] rounded-[12px] p-3 text-left w-full"
+          className="bg-[#e7f0e4] border border-[#c5d9bf] rounded-[12px] p-3 cursor-pointer"
         >
-          <p className="font-jakarta font-bold text-[13px] text-[#1a454f]">
+          <p className="font-jakarta font-bold text-[13px] text-[#0c343d]">
             Bagan Struktur Tim Kerja TA 2024
           </p>
-          <p className="font-jakarta text-[11px] text-[#3d524c] mt-1">
+          <p className="font-jakarta text-[11px] text-[#354b45] mt-1">
             6 Fungsi Utama &amp; Tim Lintas Sektor BPS Kab. Bangka Barat
           </p>
-        </button>
+        </div>
 
         <p className="font-fira font-bold text-[10px] text-[#134f5c]">
           POTRET STATISTIK BANGKA BARAT (1/8)
@@ -145,12 +142,11 @@ export function MobileBerandaPage({
           copyright @ BPS Kabupaten Bangka Barat
         </p>
         <button
-          type="button"
-          onClick={() => onNavigate('01')}
-          className="bg-[#235c69] rounded-[8px] py-[8px] font-jakarta font-bold text-[12px] text-[#f8faf9] flex items-center justify-center gap-1.5"
+          onClick={() => onNavigate('00')}
+          className="bg-[#134f5c] rounded-[8px] py-[8px] font-jakarta font-bold text-[12px] text-white cursor-pointer flex items-center justify-center gap-1.5"
         >
-          <span>Kembali ke Beranda Desktop (01)</span>
-          <ArrowRight aria-hidden="true" className="size-3.5 text-[#e5c158]" />
+          <span>Kembali ke Peta Situs Desktop (00)</span>
+          <ArrowRight className="size-3.5 text-[#facc15]" />
         </button>
       </div>
     </MobilePreviewShell>

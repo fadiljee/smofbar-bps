@@ -429,28 +429,28 @@ export function StrukturTimKerjaDiagram({ slide }: { slide: 1 | 2 }) {
           {
             group: 'SUBBAGIAN UMUM, AKUNTANSI & SDM',
             items: [
-              'Ardian Arriyanto, SP (Kasubbag Umum / KPA Support)',
-              'Naufal Asykarulloh, SST. (Perencanaan, Anggaran & FRA)',
-              'Amri Rezaldi, A.Md.Stat (Perbendaharaan, SAKTI & SPAN)',
-              'Dinta Lutfiani, A.Md.Stat (Persuratan SRIKANDI & Arsip SEKAR)',
+              'Ardian Arriyanto, SP — Kasubbag Umum / KPA Support',
+              'Naufal Asykarulloh, SST. — Perencanaan, Anggaran & FRA',
+              'Amri Rezaldi, A.Md.Stat — Perbendaharaan, SAKTI & SPAN',
+              'Dinta Lutfiani, A.Md.Stat — Persuratan SRIKANDI & Arsip SEKAR',
             ],
           },
           {
             group: 'STATISTIK SOSIAL & STATISTIK PRODUKSI',
             items: [
-              'Kristin Verahditiya, S.Si (Koordinator Statistik Sosial)',
-              'Hussein Adi P, S.Tr.Stat (Sakernas, Susenas & Podes)',
-              'Haris Zirtana, SST., M.Sc. (Koordinator Statistik Produksi)',
-              'Aulia Rahman Prayuza, S.ST. & M. Ibnu Ma’ruf, S.Tr.Stat (KSA & SITOPI)',
+              'Kristin Verahditiya, S.Si — Koordinator Statistik Sosial',
+              'Hussein Adi P, S.Tr.Stat — Sakernas, Susenas & Podes',
+              'Haris Zirtana, SST., M.Sc. — Koordinator Statistik Produksi',
+              'Aulia Rahman Prayuza, S.ST. & M. Ibnu Ma’ruf, S.Tr.Stat — KSA & SITOPI',
             ],
           },
           {
             group: 'DISTRIBUSI, NERWILIS & PTI (IPDS)',
             items: [
-              'Diah Novita Sari, S.Tr.Stat (Koordinator Distribusi & Nerwilis)',
-              'M. Sefta Aquinaldo M. & Aldi Rochman N. (SHK, SHP, SHPed & Inflasi)',
-              "Ryan Giggs Khikta'Awan Utomo, S.Tr.Stat (PDRB & Neraca Wilayah)",
-              'Ridho Juniar, S.ST & M. Raqi Tama, S.Tr.Stat (PTI, BBDA, DDA & SMOFBAR)',
+              'Diah Novita Sari, S.Tr.Stat — Koordinator Distribusi & Nerwilis',
+              'M. Sefta Aquinaldo M. & Aldi Rochman N. — SHK, SHP, SHPed & Inflasi',
+              "Ryan Giggs Khikta'Awan Utomo, S.Tr.Stat — PDRB & Neraca Wilayah",
+              'Ridho Juniar, S.ST & M. Raqi Tama, S.Tr.Stat — PTI, BBDA, DDA & SMOFBAR',
             ],
           },
         ].map((col) => (

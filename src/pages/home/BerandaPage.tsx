@@ -2,6 +2,7 @@ import React from 'react';
 import { Navbar } from '../../components';
 import { PageNavigationProps } from '../../types';
 import { BentoDirectorySection } from './BentoDirectorySection';
+import { EvaluasiPengembanganSection } from './EvaluasiPengembanganSection';
 import { HeroSection } from './HeroSection';
 import { HomeFooterSection } from './HomeFooterSection';
 import { MatrixEvaluasiSection } from './MatrixEvaluasiSection';
@@ -22,7 +23,7 @@ export function BerandaPage({
 
   return (
     <div
-      className="bg-[#f4f7f6] flex flex-col items-start relative w-full min-h-screen"
+      className="bg-[#f7f9f8] flex flex-col items-start relative w-full min-h-screen"
       data-node-id="1:2"
       data-name="01 / Beranda - SMOFBAR"
     >
@@ -35,13 +36,12 @@ export function BerandaPage({
         onOpenMobileMenu={onOpenMobileMenu}
       />
 
-      <main id="main-content" tabIndex={-1} className="w-full">
-        <HeroSection onScrollToSection={scrollToSection} />
-        <BentoDirectorySection onNavigate={onNavigate} />
-        <MatrixEvaluasiSection onNavigate={onNavigate} />
-        <StrukturTimSection />
-        <PotretStatistikSection />
-      </main>
+      <HeroSection onScrollToSection={scrollToSection} />
+      <BentoDirectorySection onNavigate={onNavigate} />
+      <MatrixEvaluasiSection />
+      <StrukturTimSection />
+      <PotretStatistikSection />
+      <EvaluasiPengembanganSection onNavigate={onNavigate} />
       <HomeFooterSection onNavigate={onNavigate} />
     </div>
   );
