@@ -102,7 +102,7 @@ export function Navbar({
                   : 'bg-[#14363f] text-[#cadce0] border-[#346571]'
               }`}
             >
-              7
+              {MORE_PAGE_IDS.length}
             </span>
             <ChevronDown
               aria-hidden="true"

@@ -88,8 +88,8 @@ export function SubpageLayout({
         <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-[80px] py-[22px] flex flex-col lg:flex-row items-center justify-between gap-4">
           <div className="flex flex-col gap-1.5 items-center lg:items-start text-center lg:text-left min-w-0">
             <p className="font-jakarta font-semibold text-[#c5d8dc] text-[13px] whitespace-nowrap">
-              copyright @ BPS Kabupaten Bangka Barat &nbsp;|&nbsp; {currentMeta?.code || pageId} / 12{' '}
-              {currentMeta?.shortTitle || title}
+              copyright @ BPS Kabupaten Bangka Barat &nbsp;|&nbsp; {currentMeta?.code || pageId} /{' '}
+              {ORDERED_PAGE_IDS.length} {currentMeta?.shortTitle || title}
             </p>
             <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2.5 text-[11px] font-jakarta text-[#a6bec3]">
               <button
@@ -144,7 +144,7 @@ export function SubpageLayout({
               className="group bg-[#235c69] hover:bg-[#2b6d7c] min-h-[44px] sm:min-h-0 rounded-[8px] px-[14px] py-[9px] font-jakarta font-bold text-[#f8faf9] text-[12px] flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
             >
               <span>
-                {pageId === '12'
+                {pageId === ORDERED_PAGE_IDS[ORDERED_PAGE_IDS.length - 1]
                   ? 'Kembali ke 01 Beranda'
                   : `${nextMeta?.code} ${nextMeta?.shortTitle}`}
               </span>
