@@ -1,0 +1,41 @@
+name: Sync Upstream Main to prod/smof
+
+on:
+  schedule:
+    # Cek update repo utama setiap 30 menit
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-upstream-prod
+  cancel-in-progress: false
+
+jobs:
+  sync-prod-smof:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Sync jmyyyr14/Smofbar-bpsbabar:main to prod/smof
+        run: |
+          set -euo pipefail
+
+          git fetch origin prod/smof:refs/remotes/origin/prod/smof || true
+          git fetch https://github.com/jmyyyr14/Smofbar-bpsbabar.git main:refs/remotes/upstream/main
+
+          UPSTREAM_SHA="$(git rev-parse refs/remotes/upstream/main)"
+          PROD_SHA="$(git rev-parse refs/remotes/origin/prod/smof 2>/dev/null || echo '')"
+
+          if [ "$UPSTREAM_SHA" = "$PROD_SHA" ]; then
+            echo "prod/smof sudah up-to-date dengan upstream/main ($UPSTREAM_SHA). Skip push."
+            exit 0
+          fi
+
+          echo "Updating prod/smof: ${PROD_SHA:-none} -> $UPSTREAM_SHA"
+          git push --force origin refs/remotes/upstream/main:refs/heads/prod/smof
