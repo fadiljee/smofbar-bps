@@ -44,7 +44,7 @@ const EVALUATION_DIMENSIONS = [
 export function AnalisisEvaluasiPage(props: PageNavigationProps) {
   return (
     <SubpageLayout
-      pageId="12"
+      pageId="13"
       badgeText="BERANDA / EVALUASI SMOFBAR / ANALISIS ANGKET  |  5 VARIABEL EVALUASI & 2 PANEL GRAFIK"
       title="Analisis Evaluasi"
       subtitle="Evaluasi kepuasan penggunaan SMOFBAR berdasarkan 5 variabel utama dan laporan grafik survei internal BPS Bangka Barat."
@@ -138,7 +138,7 @@ export function AnalisisEvaluasiPage(props: PageNavigationProps) {
               </div>
               <div className="bg-white border border-[#d6e0de] rounded-[8px] p-3 text-center">
                 <div className="font-jakarta font-extrabold text-[22px] text-[#134f5c] tabular-nums">
-                  12 Kanal
+                  13 Kanal
                 </div>
                 <div className="font-jakarta text-[11px] text-[#3d5258]">Tersinkronisasi</div>
               </div>

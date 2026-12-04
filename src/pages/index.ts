@@ -17,6 +17,7 @@ import { StatistikDistribusiPage } from './subpages/StatistikDistribusiPage';
 import { StatistikProduksiPage } from './subpages/StatistikProduksiPage';
 import { StatistikSosialPage } from './subpages/StatistikSosialPage';
 import { SubbagianUmumPage } from './subpages/SubbagianUmumPage';
+import { TimHumasPage } from './subpages/TimHumasPage';
 
 export const PAGE_REGISTRY: Record<PageId, React.ComponentType<PageNavigationProps>> = {
   '01': BerandaPage,
@@ -30,7 +31,8 @@ export const PAGE_REGISTRY: Record<PageId, React.ComponentType<PageNavigationPro
   '09': LapanganMitraPage,
   '10': PembinaanSektoralPage,
   '11': ReformasiBirokrasiPage,
-  '12': AnalisisEvaluasiPage,
+  '12': TimHumasPage,
+  '13': AnalisisEvaluasiPage,
   M1: MobileBerandaPage,
   M2: MobileSubbagianUmumPage,
   privacy: PrivacyPolicyPage,

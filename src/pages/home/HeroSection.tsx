@@ -21,13 +21,19 @@ export function HeroSection({ onScrollToSection }: HeroSectionProps) {
       data-node-id="1:28"
       data-name="Section 01 / Asymmetric Split Hero"
     >
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-[80px] pt-[64px] pb-[72px]">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-[80px] pt-[56px] pb-[68px]">
         <div
           className="flex flex-col xl:flex-row items-center justify-between gap-10 w-full max-w-[1280px] mx-auto"
           data-node-id="1:29"
         >
-          {/* Hero Editorial Column (7 Col) */}
-          <div className="w-full xl:w-[712px] flex flex-col gap-[20px] items-start" data-node-id="1:30">
+          {/* Hero Editorial Column */}
+          <div
+            className="w-full xl:w-[700px] flex flex-col gap-[20px] items-start"
+            data-node-id="1:30"
+          >
+            <p className="font-fira font-bold text-[11px] text-[#facc15] tracking-wider uppercase">
+              BPS KABUPATEN BANGKA BARAT (1903)
+            </p>
             <h1
               className="font-display font-extrabold text-[length:var(--fs-hero)] leading-[1.1] text-[#f3f7f6]"
               data-node-id="1:34"
@@ -43,7 +49,7 @@ export function HeroSection({ onScrollToSection }: HeroSectionProps) {
             </p>
 
             {/* Hero CTA Row */}
-            <div className="flex flex-wrap gap-[14px] items-center py-[6px]" data-node-id="1:36">
+            <div className="flex flex-wrap gap-[12px] items-center py-[4px]" data-node-id="1:36">
               <button
                 type="button"
                 onClick={() => onScrollToSection('section-matriks')}
@@ -64,27 +70,27 @@ export function HeroSection({ onScrollToSection }: HeroSectionProps) {
 
             {/* Hero Metrics Strip */}
             <div
-              className="border-t border-[#1e4e5a] w-full flex flex-wrap gap-[32px] items-center pt-[21px] pb-[4px]"
+              className="border-t border-[#1e4e5a] w-full flex flex-wrap gap-x-10 gap-y-4 items-center pt-[20px]"
               data-node-id="1:41"
             >
-              <div className="flex flex-col gap-[4px]">
-                <span className="font-jakarta font-extrabold text-[#f8faf9] text-[20px]">
-                  12 Portal
+              <div className="flex flex-col gap-[2px]">
+                <span className="font-jakarta font-extrabold text-[#f8faf9] text-[20px] tabular-nums">
+                  13 Portal
                 </span>
                 <span className="font-jakarta font-medium text-[#9ec0c7] text-[12px]">
                   Halaman &amp; Subpage Fungsi
                 </span>
               </div>
-              <div className="flex flex-col gap-[4px]">
-                <span className="font-jakarta font-extrabold text-[#f8faf9] text-[20px]">
+              <div className="flex flex-col gap-[2px]">
+                <span className="font-jakarta font-extrabold text-[#f8faf9] text-[20px] tabular-nums">
                   6 Fungsi Utama
                 </span>
                 <span className="font-jakarta font-medium text-[#9ec0c7] text-[12px]">
                   Umum, Sosial, Prod, Dist, Nerwilis, PTI
                 </span>
               </div>
-              <div className="flex flex-col gap-[4px]">
-                <span className="font-jakarta font-extrabold text-[#e5c158] text-[20px]">
+              <div className="flex flex-col gap-[2px]">
+                <span className="font-jakarta font-extrabold text-[#e5c158] text-[20px] tabular-nums">
                   TA 2024/2025
                 </span>
                 <span className="font-jakarta font-medium text-[#9ec0c7] text-[12px]">
@@ -94,6 +100,7 @@ export function HeroSection({ onScrollToSection }: HeroSectionProps) {
             </div>
           </div>
 
+          {/* Hero Office Showcase */}
           <div
             className="bg-[#14363f] border border-[#316370] flex flex-col gap-[12px] items-start p-[15px] relative rounded-[16px] w-full xl:w-[520px] shrink-0"
             data-node-id="1:1685"
@@ -104,59 +111,58 @@ export function HeroSection({ onScrollToSection }: HeroSectionProps) {
             >
               <HeroVisualArtwork slide={heroSlide} />
 
-              <div className="flex flex-col items-start justify-between p-[13px] relative size-full z-10">
-                <div className="flex items-center justify-between w-full">
-                  <div className="bg-[rgba(20,54,63,0.88)] border border-[rgba(229,193,88,0.5)] rounded-[999px] px-[11px] py-[6px]">
-                    <p className="font-fira font-bold text-[#e5c158] text-[10px]">
-                      {heroSlide === 1
-                        ? '01 / 02  HERO COVER SMOFBAR'
-                        : '02 / 02  GEDUNG KANTOR BPS 1903'}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="bg-[rgba(20,54,63,0.92)] border border-[rgba(255,255,255,0.15)] rounded-[8px] w-full px-[13px] py-[9px] flex items-center justify-between">
-                  <p className="font-jakarta font-bold text-[#f3f7f6] text-[12px]">
+              <div className="flex flex-col items-start justify-end p-[12px] relative size-full z-10">
+                <div className="bg-[rgba(20,54,63,0.92)] border border-[rgba(255,255,255,0.15)] rounded-[8px] w-full px-[14px] py-[10px] flex items-center justify-between gap-2">
+                  <p className="font-jakarta font-bold text-[#f3f7f6] text-[12.5px]">
                     {heroSlide === 1
                       ? 'Smart Office of BPS Kabupaten Bangka Barat'
                       : 'Gedung Kantor BPS Kabupaten Bangka Barat (Mentok)'}
                   </p>
-                  <p className="font-fira font-medium text-[#cadce0] text-[10px]">
-                    {heroSlide === 1 ? 'hero-bg.webp (66 KB)' : 'office-1.webp (84 KB)'}
-                  </p>
+                  <span className="font-fira font-bold text-[#e5c158] text-[10.5px] tabular-nums shrink-0">
+                    0{heroSlide} / 02
+                  </span>
                 </div>
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 w-full" data-node-id="1:1695">
-              <div className="flex gap-[8px] items-start">
+            {/* Clean Architectural Switcher Bar */}
+            <div
+              className="flex flex-wrap items-center justify-between gap-2 w-full"
+              data-node-id="1:1695"
+            >
+              <div className="flex flex-wrap gap-[8px] items-center" role="tablist" aria-label="Tampilan sampul beranda">
                 <button
                   type="button"
+                  role="tab"
+                  aria-selected={heroSlide === 1}
                   onClick={() => setHeroSlide(1)}
                   className={`${
                     heroSlide === 1
                       ? 'bg-[#e5c158] text-[#1a454f] font-bold'
                       : 'bg-[#235c69] text-[#dcebee] font-semibold hover:bg-[#2b6d7c]'
-                  } min-h-[38px] rounded-[8px] px-[12px] py-[6px] font-jakarta text-[12px] transition-colors`}
+                  } min-h-[44px] rounded-[8px] px-[14px] py-[8px] font-jakarta text-[12.5px] cursor-pointer transition-colors`}
                 >
                   01 Identitas SMOFBAR
                 </button>
                 <button
                   type="button"
+                  role="tab"
+                  aria-selected={heroSlide === 2}
                   onClick={() => setHeroSlide(2)}
                   className={`${
                     heroSlide === 2
                       ? 'bg-[#e5c158] text-[#1a454f] font-bold'
                       : 'bg-[#235c69] text-[#dcebee] font-semibold hover:bg-[#2b6d7c]'
-                  } min-h-[38px] rounded-[8px] px-[12px] py-[6px] font-jakarta text-[12px] transition-colors`}
+                  } min-h-[44px] rounded-[8px] px-[14px] py-[8px] font-jakarta text-[12.5px] cursor-pointer transition-colors`}
                 >
                   02 Gedung Kantor BPS
                 </button>
               </div>
+
               <button
                 type="button"
                 onClick={() => setHeroSlide(heroSlide === 1 ? 2 : 1)}
-                className="group bg-[#235c69] hover:bg-[#2b6d7c] border border-[#3a7482] min-h-[38px] rounded-[8px] px-[14px] py-[7px] font-jakarta font-semibold text-[#f3f7f6] text-[12px] flex items-center gap-1.5 transition-all"
+                className="group bg-[#235c69] hover:bg-[#2b6d7c] border border-[#3a7482] min-h-[44px] rounded-[8px] px-[14px] py-[8px] font-jakarta font-semibold text-[#f3f7f6] text-[12px] flex items-center gap-1.5 transition-all"
               >
                 {heroSlide === 1 ? (
                   <>

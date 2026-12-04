@@ -48,7 +48,7 @@ export function MobileMenuPopover({
       >
         <div className="flex items-center justify-between border-b border-[#346571] pb-2.5 mb-1">
           <span className="font-fira font-bold text-[10.5px] text-[#e5c158]">
-            MENU MOBILE SMOFBAR (12 KANAL)
+            MENU MOBILE SMOFBAR ({ORDERED_PAGE_IDS.length} KANAL)
           </span>
           <button
             type="button"

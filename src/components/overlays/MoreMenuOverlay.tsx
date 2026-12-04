@@ -48,7 +48,7 @@ export function MoreMenuOverlay({
       >
         <div className="border-b border-[#346571] relative shrink-0 w-full pb-[10px] mb-1 px-[4px] flex items-center justify-between">
           <p className="font-fira font-bold text-[#e5c158] text-[10.5px] tracking-wide">
-            MENU LAINNYA • 6 SUBPAGE + EVALUASI
+            MENU LAINNYA • {MORE_MENU_ITEMS.length} SUBPAGE + EVALUASI
           </p>
           <button
             type="button"
@@ -86,9 +86,9 @@ export function MoreMenuOverlay({
 
         <button
           type="button"
-          onClick={() => handleSelect('12')}
+          onClick={() => handleSelect('13')}
           className={`${
-            currentPage === '12'
+            currentPage === '13'
               ? 'bg-[#2b6d7c] border-[#e5c158]'
               : 'bg-[#235c69] hover:bg-[#2b6d7c] border-[rgba(229,193,88,0.45)]'
           } border rounded-[8px] w-full px-[13px] py-[10px] mt-0.5 flex items-center justify-between text-[#e5c158] text-left transition-all duration-150 hover:translate-x-0.5`}
@@ -97,7 +97,7 @@ export function MoreMenuOverlay({
             Analisis Angket Evaluasi SMOFBAR
           </span>
           <span className="font-fira font-bold text-[10px] flex items-center gap-1">
-            <span>12</span>
+            <span>13</span>
             <ArrowRight aria-hidden="true" className="size-3" />
           </span>
         </button>
