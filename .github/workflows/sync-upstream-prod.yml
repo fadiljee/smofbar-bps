@@ -1,4 +1,4 @@
-name: Sync Upstream Main to prod/smof
+name: Sync Upstream Main to prod/smof & dev/fadil
 
 on:
   schedule:
@@ -10,10 +10,11 @@ permissions:
   contents: write
 
 concurrency:
-  group: sync-upstream-prod
+  group: sync-upstream-main
   cancel-in-progress: false
 
 jobs:
+  # Job 1: Mirror murni upstream/main -> prod/smof (TIDAK pernah di-merge ke main)
   sync-prod-smof:
     runs-on: ubuntu-latest
     steps:
@@ -39,3 +40,77 @@ jobs:
 
           echo "Updating prod/smof: ${PROD_SHA:-none} -> $UPSTREAM_SHA"
           git push --force origin refs/remotes/upstream/main:refs/heads/prod/smof
+
+  # Job 2: Sync file non-milik dari upstream/main -> dev/fadil -> merge ke main
+  sync-dev-fadil-and-main:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout dev/fadil
+        uses: actions/checkout@v4
+        with:
+          ref: dev/fadil
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Pull non-owned files from upstream/main
+        id: pull_upstream
+        run: |
+          set -euo pipefail
+
+          git fetch origin main:refs/remotes/origin/main
+          git merge --ff-only refs/remotes/origin/main || true
+
+          git fetch https://github.com/jmyyyr14/Smofbar-bpsbabar.git main:refs/remotes/upstream/main
+          UPSTREAM_SHORT="$(git rev-parse --short refs/remotes/upstream/main)"
+          echo "upstream_short=$UPSTREAM_SHORT" >> "$GITHUB_OUTPUT"
+
+          # Daftar file milik dev/fadil yang TIDAK boleh ditimpa dari repo utama:
+          # - Font (Geist & Geist Mono): index.html, src/index.css
+          # - Konfigurasi & workflows fork: AGENTS.md, .github/, package*.json, vite.config.ts
+          # - 6 fitur milik Fadil: Subbagian Umum, Manajemen SDM, Statistik Sosial,
+          #   Nerwilis (+ news/scraper), Pembinaan Sektoral, Reformasi Birokrasi
+          # - Metadata portal (menjaga deskripsi & keyword 6 fitur): src/data/portalData.ts
+          mapfile -t UPSTREAM_FILES < <(
+            git ls-tree -r --name-only refs/remotes/upstream/main | grep -vE '^(index\.html|src/index\.css|package\.json|package-lock\.json|vite\.config\.ts|AGENTS\.md|\.github/|docs/news/|scripts/fetch-nerwilis-news\.mjs|public/data/nerwilis-news\.json|src/data/portalData\.ts|src/data/nerwilisNewsData\.ts|src/data/sektoralData\.ts|src/data/reformasiBirokrasiData\.ts|src/components/nerwilis/|src/pages/subpages/SubbagianUmumPage\.tsx|src/pages/subpages/ManajemenSdmPage\.tsx|src/pages/subpages/StatistikSosialPage\.tsx|src/pages/subpages/NerwilisPage\.tsx|src/pages/subpages/PembinaanSektoralPage\.tsx|src/pages/subpages/ReformasiBirokrasiPage\.tsx)$'
+          )
+
+          if [ "${#UPSTREAM_FILES[@]}" -gt 0 ]; then
+            git checkout refs/remotes/upstream/main -- "${UPSTREAM_FILES[@]}"
+          fi
+
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "dev/fadil sudah up-to-date dengan file non-milik upstream/main ($UPSTREAM_SHORT). Skip."
+            echo "has_changes=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "Ditemukan perubahan dari upstream/main ($UPSTREAM_SHORT):"
+            git status --short
+            echo "has_changes=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install dependencies & verify build
+        if: steps.pull_upstream.outputs.has_changes == 'true'
+        run: |
+          npm ci
+          npm run build
+
+      - name: Commit to dev/fadil and merge to main
+        if: steps.pull_upstream.outputs.has_changes == 'true'
+        run: |
+          set -euo pipefail
+          UPSTREAM_SHORT="${{ steps.pull_upstream.outputs.upstream_short }}"
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add -A
+          git commit -m "chore(sync): auto-sync upstream non-owned files (${UPSTREAM_SHORT})"
+          git push origin dev/fadil
+
+          git checkout -B main refs/remotes/origin/main
+          git merge --no-ff dev/fadil -m "Merge branch 'dev/fadil' into main (auto-sync upstream ${UPSTREAM_SHORT})"
+          git push origin main
