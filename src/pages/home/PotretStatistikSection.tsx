@@ -1,5 +1,5 @@
 import React from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import { LazyRevealSection, PotretSlideVisual } from '../../components';
 import { POTRET_SLIDES } from '../../data/portalData';
 import { useAutoSlide } from '../../hooks';
@@ -12,7 +12,7 @@ const MACRO_INDICATORS = [
 ];
 
 export function PotretStatistikSection() {
-  const { index, setIndex, next, prev } = useAutoSlide({
+  const { index, setIndex, paused, next, prev, togglePause } = useAutoSlide({
     total: POTRET_SLIDES.length,
     intervalMs: 5500,
   });
@@ -44,13 +44,13 @@ export function PotretStatistikSection() {
               data-node-id="1:161"
             >
               <div className="space-y-2">
-                <p className="font-fira font-medium text-[12px] text-[#1a454f] tracking-[1px]">
+                <p className="font-fira font-medium text-[11.5px] text-[#134f5c] tracking-[1px]">
                   RINGKASAN INDIKATOR MAKRO DAERAH
                 </p>
-                <h2 className="font-display font-extrabold leading-[1.15] text-[length:var(--fs-section)] text-[#1e2f34]">
+                <h2 className="font-jakarta font-extrabold leading-[38px] text-[30px] sm:text-[34px] text-[#0e1d21] tracking-[-0.8px]">
                   Potret Statistik Bangka Barat
                 </h2>
-                <p className="font-jakarta font-normal leading-[24px] text-[15px] text-[#465c62]">
+                <p className="font-jakarta font-normal leading-[24px] text-[15px] text-[#3d5258]">
                   Sorotan indikator strategis pembangunan manusia, demografi, kemiskinan, dan
                   struktur lapangan usaha Kabupaten Bangka Barat.
                 </p>
@@ -134,13 +134,31 @@ export function PotretStatistikSection() {
                   <button
                     type="button"
                     onClick={next}
-                    className="group bg-[#1a454f] hover:bg-[#235c69] cursor-pointer min-h-[40px] rounded-[8px] px-[14px] py-[6px] font-jakarta font-bold text-white text-[12px] flex items-center gap-1 transition-colors"
+                    className="group bg-[#134f5c] hover:bg-[#0c343d] cursor-pointer min-h-[40px] rounded-[8px] px-[14px] py-[6px] font-jakarta font-bold text-white text-[12px] flex items-center gap-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#134f5c]"
                   >
                     <span>Berikutnya</span>
                     <ChevronRight
                       className="size-3.5 transition-transform duration-150 group-hover:translate-x-0.5"
                       aria-hidden="true"
                     />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={togglePause}
+                    aria-label={paused ? 'Putar rotasi otomatis potret' : 'Jeda rotasi otomatis potret'}
+                    className="bg-white hover:bg-[#eef3f1] border border-[#8fa4a8] min-h-[40px] rounded-[8px] px-[12px] py-[6px] font-fira font-bold text-[#134f5c] text-[11px] cursor-pointer flex items-center gap-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134f5c]"
+                  >
+                    {paused ? (
+                      <>
+                        <Play className="size-3 fill-current" aria-hidden="true" />
+                        <span>Putar</span>
+                      </>
+                    ) : (
+                      <>
+                        <Pause className="size-3 fill-current" aria-hidden="true" />
+                        <span>Jeda</span>
+                      </>
+                    )}
                   </button>
                 </div>
               </div>

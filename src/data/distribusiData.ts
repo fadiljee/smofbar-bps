@@ -99,7 +99,7 @@ export const INFLASI_SLIDES: InflasiSlide[] = [
     title: 'Pemantauan Mingguan IPH & Komoditas Pangan Strategis TPID',
     period: 'Monitoring Mingguan Pasar Mentok',
     headlineValue: '-0,42%',
-    headlineLabel: 'Perubahan IPH Mingguan (Tren Harga Pangan Pokok Melandai)',
+    headlineLabel: 'Perubahan IPH Mingguan: Tren Harga Pangan Pokok Melandai',
     commodities: [
       { name: 'Bawang Merah', change: '-0,19%', trend: 'down' },
       { name: 'Daging Ayam Ras', change: '-0,15%', trend: 'down' },

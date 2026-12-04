@@ -34,10 +34,7 @@ export function MoreMenuOverlay({
       onClick={onClose}
     >
       <div
-        role="dialog"
-        aria-modal="true"
-        aria-label="Menu Lainnya"
-        className={`bg-[#1a454f] border border-[#3a6e7c] flex flex-col gap-[6px] items-start overflow-clip p-[17px] relative rounded-[14px] shadow-[0px_20px_44px_0px_rgba(0,0,0,0.28)] w-[350px] origin-top-right transition-all duration-250 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+        className={`bg-[#0c343d] border border-[#2b6b79] flex flex-col gap-[6px] items-start overflow-clip p-[17px] relative rounded-[14px] shadow-[0px_20px_44px_0px_rgba(0,0,0,0.38)] w-[350px] origin-top-right transition-all duration-250 ease-[cubic-bezier(0.16,1,0.3,1)] ${
           animateIn
             ? 'opacity-100 translate-y-0 scale-100'
             : 'opacity-0 -translate-y-3 scale-95 pointer-events-none'
@@ -46,59 +43,72 @@ export function MoreMenuOverlay({
         data-name="Overlay / Menu More (10 Halaman)"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="border-b border-[#346571] relative shrink-0 w-full pb-[10px] mb-1 px-[4px] flex items-center justify-between">
-          <p className="font-fira font-bold text-[#e5c158] text-[10.5px] tracking-wide">
+        {/* Header */}
+        <div className="border-b border-[#245866] relative shrink-0 w-full pb-[10px] mb-1 px-[4px] flex items-center justify-between">
+          <p className="font-fira font-bold text-[#facc15] text-[10.5px] tracking-wide">
             MENU LAINNYA • {MORE_MENU_ITEMS.length} SUBPAGE + EVALUASI
           </p>
           <button
-            type="button"
             onClick={onClose}
-            aria-label="Tutup menu lainnya"
-            className="bg-[#235c69] hover:bg-[#2b6d7c] rounded-[6px] px-[8px] py-[4px] flex items-center gap-1 transition-colors"
+            className="bg-[#134f5c] hover:bg-[#1a6676] cursor-pointer rounded-[6px] px-[8px] py-[4px] flex items-center gap-1 transition-colors"
           >
-            <span className="font-fira font-bold text-[#f3f7f6] text-[10px]">ESC</span>
-            <X aria-hidden="true" className="size-3 text-[#cadce0]" />
+            <span className="font-fira font-bold text-[#f8faf9] text-[10px]">ESC</span>
+            <X className="size-3 text-[#c2d8dc]" />
           </button>
         </div>
 
+        {/* Main 6 Items with smooth staggered appearance */}
         {MORE_MENU_ITEMS.map((item, idx) => {
           const active = currentPage === item.id;
           return (
             <button
-              type="button"
               key={item.id}
               onClick={() => handleSelect(item.id)}
               style={{ transitionDelay: animateIn ? `${idx * 18}ms` : '0ms' }}
               className={`${
                 active
-                  ? 'bg-[#235c69] border border-[#e5c158]/60 text-[#e5c158]'
-                  : 'bg-[#1e4f5b] hover:bg-[#265f6e] border border-transparent text-[#f3f7f6]'
-              } group rounded-[8px] w-full px-[12px] py-[9px] flex items-center justify-between text-left transition-all duration-150 hover:translate-x-0.5`}
+                  ? 'bg-[#134f5c] border border-[#facc15]/60 text-[#facc15]'
+                  : 'bg-[#103e4a] hover:bg-[#154d5c] border border-transparent text-[#f8faf9]'
+              } group cursor-pointer rounded-[8px] w-full px-[12px] py-[8.5px] flex items-center justify-between text-left transition-all duration-150 hover:translate-x-0.5`}
             >
               <span className="font-jakarta font-semibold text-[13px]">{item.label}</span>
-              <span className="font-fira text-[#b6cdd3] group-hover:text-[#e5c158] text-[10px] flex items-center gap-1 transition-colors">
+              <span className="font-fira text-[#9bb6bc] group-hover:text-[#facc15] text-[10px] flex items-center gap-1 transition-colors">
                 <span>{item.code}</span>
-                <ArrowRight aria-hidden="true" className="size-3 transition-transform duration-150 group-hover:translate-x-0.5" />
+                <ArrowRight className="size-3 transition-transform duration-150 group-hover:translate-x-0.5" />
               </span>
             </button>
           );
         })}
 
+        {/* Evaluasi Highlight Item */}
         <button
-          type="button"
           onClick={() => handleSelect('13')}
           className={`${
             currentPage === '13'
-              ? 'bg-[#2b6d7c] border-[#e5c158]'
-              : 'bg-[#235c69] hover:bg-[#2b6d7c] border-[rgba(229,193,88,0.45)]'
-          } border rounded-[8px] w-full px-[13px] py-[10px] mt-0.5 flex items-center justify-between text-[#e5c158] text-left transition-all duration-150 hover:translate-x-0.5`}
+              ? 'bg-[#195e6d] border-[#facc15]'
+              : 'bg-[#134f5c] hover:bg-[#195e6d] border-[rgba(250,204,21,0.45)]'
+          } border cursor-pointer rounded-[8px] w-full px-[13px] py-[10px] mt-0.5 flex items-center justify-between text-[#facc15] text-left transition-all duration-150 hover:translate-x-0.5`}
         >
           <span className="font-jakarta font-bold text-[13px]">
             Analisis Angket Evaluasi SMOFBAR
           </span>
           <span className="font-fira font-bold text-[10px] flex items-center gap-1">
             <span>13</span>
-            <ArrowRight aria-hidden="true" className="size-3" />
+            <ArrowRight className="size-3" />
+          </span>
+        </button>
+
+        {/* Peta Situs Item */}
+        <button
+          onClick={() => handleSelect('00')}
+          className="bg-[#09252c] hover:bg-[#103e4a] border border-[#245866] cursor-pointer rounded-[8px] w-full px-[13px] py-[9px] flex items-center justify-between text-left transition-all duration-150 hover:translate-x-0.5"
+        >
+          <span className="font-fira font-semibold text-[#c2d8dc] text-[11px]">
+            Lihat Peta Situs &amp; Alur Presentasi
+          </span>
+          <span className="font-fira font-bold text-[#facc15] text-[10px] flex items-center gap-1">
+            <span>00</span>
+            <ArrowRight className="size-3" />
           </span>
         </button>
       </div>

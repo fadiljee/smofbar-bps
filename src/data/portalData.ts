@@ -21,6 +21,15 @@ export const MORE_MENU_ITEMS: NavItem[] = [
 export const MORE_PAGE_IDS: PageId[] = ['06', '07', '08', '09', '10', '11', '12', '13'];
 
 export const PAGES_META: Record<string, PageMeta> = {
+  '00': {
+    id: '00',
+    code: '00',
+    fileName: 'peta-situs.html',
+    title: 'Panduan Alur Presentasi & Peta Situs (13 Halaman)',
+    shortTitle: 'Peta Situs (00)',
+    summary: 'Panduan alur presentasi interaktif 13 halaman HTML + 21 aset & pratinjau mobile 390px.',
+    flowGroup: '00',
+  },
   '01': {
     id: '01',
     code: '01',
@@ -172,7 +181,7 @@ export const SEARCH_ENTRIES_20: SearchEntryItem[] = [
   { id: 5, label: '05. Statistik Produksi', pageId: '05', keywords: 'produksi sumber daya hayati mineral konstruksi industri ksa ubinan horti stpim ibs imk dpa' },
   { id: 6, label: '06. Statistik Distribusi', pageId: '06', keywords: 'distribusi brs jadwal piket rax-al shp shped shk shpb vhts inflasi pariwisata sampel anggaran' },
   { id: 7, label: '07. Nerwilis', pageId: '07', keywords: 'nerwilis neraca wilayah pdrb target realisasi snapshot perekonomian mitra cak nun sksppi lnprt pmtb smak' },
-  { id: 8, label: '08. PTI (Pengolahan & TI)', pageId: '08', keywords: 'pti ipds sis pengolahan teknologi informasi mania sso vpn pst pestara dda kcda simdasi ppid pekppp fasih ipd frs gs peta bbda halo ipds' },
+  { id: 8, label: '08. PTI (Pengolahan & TI)', pageId: '08', keywords: 'pti ipds sis pengolahan teknologi informasi mania sso vpn pst pestara dda kcda simdasi ppid pekppp fasih ipd frs gs peta' },
   { id: 9, label: '09. Manajemen Lapangan dan Mitra', pageId: '09', keywords: 'mitra lapangan mitbar 2026 kepka penilaian kinerja' },
   { id: 10, label: '10. Pembinaan Statistik Sektoral', pageId: '10', keywords: 'sektoral pss epss pembinaan modul agenda 2026 bimtek 2025 series zoom daftar hadir sertifikat romantik satu data' },
   { id: 11, label: '11. Reformasi Birokrasi & Monitoring ZI', pageId: '11', keywords: 'rb reformasi birokrasi zi zona integritas monitoring 2027 lke pemenuhan reform 6 pilar presizi ziapp wbk wbbm' },
@@ -191,7 +200,7 @@ export const POTRET_SLIDES: PotretSlideItem[] = [
     title: 'Potret Sensus Pertanian 2023 & Indikator Makro Daerah',
     subtitle: 'Kabupaten Bangka Barat dalam Angka & Sorotan Strategis Pembangunan Daerah',
     metricValue: 'ST2023',
-    metricLabel: 'Mencatat Pertanian Indonesia: Kedaulatan Pangan & Kesejahteraan Petani',
+    metricLabel: 'Mencatat Pertanian Indonesia — Kedaulatan Pangan & Kesejahteraan Petani',
     highlights: [
       '6 Kecamatan & 64 Desa/Kelurahan di Kabupaten Bangka Barat',
       'Integrasi Data Makro: Demografi, IPM, Kemiskinan, Ketahanan Pangan & PDRB',
@@ -219,7 +228,7 @@ export const POTRET_SLIDES: PotretSlideItem[] = [
     title: 'Peningkatan Kualitas Pembangunan Manusia (IPM)',
     subtitle: 'Dimensi Umur Panjang, Pengetahuan, dan Standar Hidup Layak',
     metricValue: '69,60 Poin',
-    metricLabel: 'Kategori IPM Sedang Menuju Tinggi (Tren Meningkat Konsisten)',
+    metricLabel: 'Kategori IPM Sedang Menuju Tinggi — Tren Meningkat Konsisten',
     highlights: [
       'Umur Harapan Hidup saat Lahir (UHH) mencapai 71,24 Tahun',
       'Harapan Lama Sekolah (HLS) 12,18 Tahun & Rata-rata Lama Sekolah 8,15 Tahun',
