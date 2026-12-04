@@ -1,24 +1,12 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { ImagePlus, X, ZoomIn } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { ImageIcon, X, ZoomIn } from 'lucide-react';
 import { LazyRevealSection } from '../../components';
 
-const DEFAULT_STRUKTUR_IMAGE = '/images/struktur-tim-kerja.png';
+const STRUKTUR_IMAGE_SRC = '/images/struktur-tim-kerja.png';
 
 export function StrukturTimSection() {
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [imageError, setImageError] = useState(false);
   const [isZoomOpen, setIsZoomOpen] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
-
-  const activeImageSrc = previewUrl || DEFAULT_STRUKTUR_IMAGE;
-
-  useEffect(() => {
-    return () => {
-      if (previewUrl) {
-        URL.revokeObjectURL(previewUrl);
-      }
-    };
-  }, [previewUrl]);
 
   useEffect(() => {
     if (!isZoomOpen) return;
@@ -30,17 +18,6 @@ export function StrukturTimSection() {
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isZoomOpen]);
-
-  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
-    const nextUrl = URL.createObjectURL(file);
-    setPreviewUrl((prev) => {
-      if (prev) URL.revokeObjectURL(prev);
-      return nextUrl;
-    });
-    setImageError(false);
-  };
 
   return (
     <LazyRevealSection
@@ -66,7 +43,7 @@ export function StrukturTimSection() {
               </h2>
             </div>
 
-            {/* Single Photo-Based Org Chart Frame */}
+            {/* Read-Only Photo-Based Org Chart Frame */}
             <div
               className="bg-white border border-[#c4d5c0] rounded-[14px] overflow-hidden w-full"
               data-node-id="1:1722"
@@ -76,77 +53,41 @@ export function StrukturTimSection() {
                   BAGAN STRUKTUR TIM KERJA BPS KABUPATEN BANGKA BARAT
                 </p>
 
-                <div className="flex flex-wrap items-center gap-2">
-                  <input
-                    ref={fileInputRef}
-                    id="struktur-photo-input"
-                    type="file"
-                    accept="image/*"
-                    onChange={handleFileChange}
-                    className="sr-only"
-                  />
-                  <label
-                    htmlFor="struktur-photo-input"
-                    tabIndex={0}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        fileInputRef.current?.click();
-                      }
-                    }}
-                    className="bg-white hover:bg-[#eef3f1] border border-[#8fa4a8] min-h-[44px] rounded-[8px] px-[14px] py-[8px] font-jakarta font-bold text-[12.5px] text-[#134f5c] inline-flex items-center gap-2 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c343d]"
+                {!imageError && (
+                  <button
+                    type="button"
+                    onClick={() => setIsZoomOpen(true)}
+                    className="bg-[#0c343d] hover:bg-[#134f5c] min-h-[44px] rounded-[8px] px-[14px] py-[8px] font-jakarta font-bold text-[12.5px] text-[#f8faf9] inline-flex items-center gap-2 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#0c343d]"
                   >
-                    <ImagePlus className="size-4" aria-hidden="true" />
-                    <span>Pilih Foto</span>
-                  </label>
-
-                  {!imageError && (
-                    <button
-                      type="button"
-                      onClick={() => setIsZoomOpen(true)}
-                      className="bg-[#0c343d] hover:bg-[#134f5c] min-h-[44px] rounded-[8px] px-[14px] py-[8px] font-jakarta font-bold text-[12.5px] text-[#f8faf9] inline-flex items-center gap-2 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#0c343d]"
-                    >
-                      <ZoomIn className="size-4 text-[#facc15]" aria-hidden="true" />
-                      <span>Perbesar</span>
-                    </button>
-                  )}
-                </div>
+                    <ZoomIn className="size-4 text-[#facc15]" aria-hidden="true" />
+                    <span>Perbesar</span>
+                  </button>
+                )}
               </div>
 
               <div className="p-[16px] sm:p-[24px] flex items-center justify-center bg-white">
                 {!imageError ? (
                   <img
-                    src={activeImageSrc}
+                    src={STRUKTUR_IMAGE_SRC}
                     alt="Bagan Struktur Tim Kerja BPS Kabupaten Bangka Barat"
                     onError={() => setImageError(true)}
                     onClick={() => setIsZoomOpen(true)}
                     className="w-full max-h-[680px] object-contain rounded-[8px] cursor-zoom-in"
                   />
                 ) : (
-                  <div className="w-full min-h-[340px] rounded-[10px] border border-dashed border-[#b6c9b2] bg-[#f7f9f8] p-6 sm:p-10 flex flex-col items-center justify-center text-center gap-4">
+                  <div className="w-full min-h-[300px] rounded-[10px] border border-dashed border-[#b6c9b2] bg-[#f7f9f8] p-6 sm:p-10 flex flex-col items-center justify-center text-center gap-3">
                     <div className="size-12 rounded-[10px] bg-[#e7f0e4] border border-[#c4d5c0] flex items-center justify-center text-[#0c343d]">
-                      <ImagePlus className="size-6" aria-hidden="true" />
+                      <ImageIcon className="size-6" aria-hidden="true" />
                     </div>
-                    <div className="space-y-1.5 max-w-[540px]">
+                    <div className="space-y-1 max-w-[460px]">
                       <h3 className="font-jakarta font-bold text-[17px] text-[#0e1d21]">
-                        Foto Bagan Struktur Tim Kerja Belum Terpasang
+                        Bagan Struktur Tim Kerja Sedang Disiapkan
                       </h3>
                       <p className="font-jakarta text-[13.5px] text-[#3d5258] leading-relaxed">
-                        Simpan gambar bagan struktur ke{' '}
-                        <code className="font-fira text-[12px] bg-white border border-[#d6e0de] px-1.5 py-0.5 rounded-[4px] text-[#0c343d]">
-                          public/images/struktur-tim-kerja.png
-                        </code>{' '}
-                        atau klik tombol di bawah untuk pratinjau langsung dari perangkat Anda.
+                        Bagan struktur tim kerja BPS Kabupaten Bangka Barat akan ditampilkan di
+                        area ini.
                       </p>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => fileInputRef.current?.click()}
-                      className="bg-[#134f5c] hover:bg-[#0c343d] min-h-[44px] rounded-[8px] px-[18px] py-[10px] font-jakarta font-bold text-[13px] text-[#f8faf9] inline-flex items-center gap-2 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#134f5c]"
-                    >
-                      <ImagePlus className="size-4 text-[#facc15]" aria-hidden="true" />
-                      <span>Pilih Foto Struktur</span>
-                    </button>
                   </div>
                 )}
               </div>
@@ -183,7 +124,7 @@ export function StrukturTimSection() {
             </div>
             <div className="p-4 overflow-auto flex items-center justify-center bg-white">
               <img
-                src={activeImageSrc}
+                src={STRUKTUR_IMAGE_SRC}
                 alt="Bagan Struktur Tim Kerja BPS Kabupaten Bangka Barat"
                 className="max-w-full max-h-[78vh] object-contain"
               />
