@@ -1,546 +1,153 @@
 import React from 'react';
-import {
-  ArrowUpRight,
-  Building2,
-  CalendarClock,
-  ChevronLeft,
-  ChevronRight,
-  Database,
-  FileSpreadsheet,
-  Layers,
-  Pause,
-  Play,
-  TrendingUp,
-  Wallet,
-} from 'lucide-react';
-import { SubpageLayout } from '../../components';
-import { DokumentasiSlideArtwork } from '../../components/distribusi/DokumentasiSlideArtwork';
-import { InflasiSlideArtwork } from '../../components/distribusi/InflasiSlideArtwork';
-import { DOKUMENTASI_SLIDES, INFLASI_SLIDES } from '../../data/distribusiData';
-import { useAutoSlide } from '../../hooks';
-import { PageNavigationProps } from '../../types';
-
-const HARGA_SURVEYS = [
-  {
-    code: 'SHPed',
-    title: 'Survei Harga Pedesaan',
-    desc: 'Pemantauan harga produsen pertanian & konsumsi rumah tangga perdesaan.',
-    href: 'https://webentry.bps.go.id',
-  },
-  {
-    code: 'SHPB',
-    title: 'Perdagangan Pasar',
-    desc: 'Survei harga perdagangan besar & dinamika pasokan komoditas pasar daerah.',
-    href: 'https://webentry.bps.go.id',
-  },
-  {
-    code: 'SHK',
-    title: 'Konsumen',
-    desc: 'Survei harga konsumen bulanan penyusun indikator inflasi daerah.',
-    href: 'https://shk.bps.go.id/site/index',
-  },
-  {
-    code: 'SHP',
-    title: 'Harga Produsen',
-    desc: 'Survei harga tingkat produsen lintas sektor komoditas utama.',
-    href: 'https://webentry.bps.go.id',
-  },
-];
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ApiErrorCard, ApiLinkButton, ApiLoadingCard, SubpageLayout } from '../../components';
+import { useApiQuery, useAutoSlide } from '../../hooks';
+import { ApiPageDetail, ApiSlide, PageNavigationProps } from '../../types';
 
 export function StatistikDistribusiPage(props: PageNavigationProps) {
-  const docSlider = useAutoSlide({
-    total: DOKUMENTASI_SLIDES.length,
-    intervalMs: 4500,
-  });
+  const pageRes = useApiQuery<ApiPageDetail>('/api/pages/statistik-distribusi');
+  const docRes = useApiQuery<{ data: ApiSlide[] }>('/api/slides?context=distribusi_dokumentasi');
+  const inflasiRes = useApiQuery<{ data: ApiSlide[] }>('/api/slides?context=distribusi_inflasi');
 
+  const docSlides = docRes.data?.data ?? [];
+  const inflasiSlides = inflasiRes.data?.data ?? [];
+  const linksBySection = pageRes.data?.links ?? {};
+
+  const docSlider = useAutoSlide({ total: Math.max(1, docSlides.length), intervalMs: 5000 });
   const inflasiSlider = useAutoSlide({
-    total: INFLASI_SLIDES.length,
-    intervalMs: 5200,
+    total: Math.max(1, inflasiSlides.length),
+    intervalMs: 5500,
   });
 
-  const currentDoc = DOKUMENTASI_SLIDES[docSlider.index] || DOKUMENTASI_SLIDES[0];
-  const currentInflasi = INFLASI_SLIDES[inflasiSlider.index] || INFLASI_SLIDES[0];
+  const currentDoc = docSlides[docSlider.index];
+  const currentInflasi = inflasiSlides[inflasiSlider.index];
 
   return (
     <SubpageLayout
       pageId="06"
-      badgeText="BERANDA / MORE / STATISTIK DISTRIBUSI  |  BRS, 3 SUBFUNGSI, SAMPEL, ANGGARAN, DOKUMENTASI & INFLASI"
-      title="Statistik Distribusi"
-      subtitle="Tim Statistik Distribusi: Diah Novita Sari, S.Tr.Stat  |  Muhammad Sefta Aquinaldo Muslimin, A.Md.  |  Aldi Rochman Nulkarim, S.Tr.Stat."
+      badgeText="BERANDA / MORE / STATISTIK DISTRIBUSI  |  BRS, HARGA, VHTS & SLIDE API"
+      title={pageRes.data?.page.title || 'Statistik Distribusi'}
+      subtitle={
+        pageRes.data?.page.subtitle ||
+        'BRS Jadwal Piket, RAX-AL, 4 Survei Harga, VHTS, Sampel & Anggaran.'
+      }
       {...props}
     >
-      {/* SECTION 01: Berita Rilis Statistik (BRS) - Grounded Sage Strip */}
-      <div
-        className="bg-[#e7f0e4] border border-[#c5d9bf] rounded-[14px] w-full p-5 sm:px-[28px] sm:py-[22px] flex flex-col lg:flex-row lg:items-center justify-between gap-5"
-        data-node-id="1:739-brs"
-      >
-        <div className="flex items-start gap-4">
-          <div className="size-11 rounded-[10px] bg-white border border-[#c5d9bf] flex items-center justify-center shrink-0 mt-0.5 text-[#0c343d]">
-            <CalendarClock className="size-5" aria-hidden="true" />
-          </div>
-          <div className="space-y-1">
-            <p className="font-fira font-bold text-[10.5px] text-[#0c343d] tracking-wider uppercase">
-              BERITA RILIS STATISTIK (BRS)
-            </p>
-            <h2 className="font-jakarta font-extrabold text-[21px] sm:text-[23px] text-[#0e1d21] tracking-tight">
-              Berita Rilis Statistik
-            </h2>
-            <p className="font-jakarta text-[13.5px] text-[#354b45] max-w-2xl leading-relaxed">
-              Koordinasi jadwal piket petugas layanan rilis, pemantauan publikasi indikator
-              strategis, dan kesiapan diseminasi Berita Resmi Statistik BPS Kabupaten Bangka Barat.
-            </p>
-          </div>
-        </div>
+      {pageRes.loading && <ApiLoadingCard label="Memuat tautan Statistik Distribusi..." />}
+      {pageRes.error && <ApiErrorCard message={pageRes.error} onRetry={pageRes.refetch} />}
 
-        <a
-          href="https://docs.google.com/spreadsheets/"
-          target="_blank"
-          rel="noreferrer"
-          className="group bg-[#0c343d] hover:bg-[#134f5c] text-white min-h-[46px] px-5 py-2.5 rounded-[8px] font-jakarta font-bold text-[13.5px] inline-flex items-center justify-center gap-2.5 shrink-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#0c343d]"
-        >
-          <FileSpreadsheet className="size-4 text-[#facc15] shrink-0" aria-hidden="true" />
-          <span>Jadwal Piket Petugas</span>
-          <ArrowUpRight
-            className="size-4 text-[#facc15] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-            aria-hidden="true"
-          />
-        </a>
-      </div>
-
-      {/* SECTION 02: 3 Subfungsi Utama (Unified 12-Col Hairline-Divided Directory) */}
-      <div
-        className="bg-white border border-[#d6e0de] rounded-[14px] w-full overflow-hidden"
-        data-node-id="1:739"
-      >
-        <div className="px-5 sm:px-7 py-4 border-b border-[#e2eae8] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div className="space-y-0.5">
-            <p className="font-fira font-bold text-[#134f5c] text-[10.5px] tracking-wide uppercase">
-              3 SUBFUNGSI STATISTIK DISTRIBUSI
-            </p>
-            <h2 className="font-jakarta font-extrabold text-[#0e1d21] text-[20px]">
-              Portal Aplikasi Entri &amp; Survei
-            </h2>
-          </div>
-          <span className="font-fira font-bold text-[11px] text-[#546a70] tabular-nums">
-            6 kanal aktif
-          </span>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-[#e2eae8]">
-          {/* Col 1: Statistik Distribusi */}
-          <div className="lg:col-span-3 flex flex-col">
-            <div className="p-5 border-b border-[#eef3f1] space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="font-fira font-bold text-[10px] text-[#134f5c] uppercase">
-                  01 / DISTRIBUSI
-                </span>
-                <Database className="size-4 text-[#134f5c]" aria-hidden="true" />
-              </div>
-              <h3 className="font-jakarta font-extrabold text-[17px] text-[#0e1d21]">
-                Statistik Distribusi
-              </h3>
-              <p className="font-jakarta text-[12.5px] text-[#546a70] leading-relaxed">
-                Pengolahan data angkutan, logistik, dan arus distribusi perdagangan wilayah.
-              </p>
-            </div>
-
-            <a
-              href="https://webentry.bps.go.id"
-              target="_blank"
-              rel="noreferrer"
-              className="group flex-1 p-5 bg-[#f7f9f8] hover:bg-[#134f5c] flex flex-col justify-between gap-4 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#134f5c]"
+      {!pageRes.loading && !pageRes.error && (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-[20px]">
+          {Object.entries(linksBySection).map(([sectionKey, items]) => (
+            <div
+              key={sectionKey}
+              className="bg-white border border-[#d6e0de] rounded-[14px] p-[25px] flex flex-col gap-[12px]"
             >
-              <div className="space-y-2">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-fira font-bold text-[10.5px] text-[#134f5c] group-hover:text-[#facc15] transition-colors">
-                    FAX-AL / WEBENTRY BPS
-                  </span>
-                  <ArrowUpRight
-                    className="size-4 text-[#546a70] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 group-hover:text-[#facc15] transition-all duration-150"
-                    aria-hidden="true"
-                  />
-                </div>
-                <p className="font-jakarta font-extrabold text-[16px] text-[#0e1d21] group-hover:text-white transition-colors">
-                  Entri FAX-AL
-                </p>
-                <p className="font-jakarta text-[12.5px] text-[#3d5258] group-hover:text-[#c2d8dc] leading-relaxed transition-colors">
-                  Kompilasi data angkutan laut, aktivitas bongkar muat pelabuhan, dan arus
-                  distribusi barang antarwilayah.
-                </p>
+              <p className="font-fira font-bold text-[#134f5c] text-[11px] uppercase">
+                {sectionKey.replace(/_/g, ' ')} ({items.length})
+              </p>
+              <div className="flex flex-wrap gap-[10px]">
+                {items.map((link) => (
+                  <ApiLinkButton key={link.id} link={link} />
+                ))}
               </div>
-              <span className="font-fira font-semibold text-[11px] text-[#134f5c] group-hover:text-[#facc15] transition-colors">
-                Angkutan &amp; Logistik • Rutin Bulanan
-              </span>
-            </a>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Carousel Dokumentasi & Inflasi dari /api/slides */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-[20px]">
+        <div className="bg-white border border-[#d6e0de] rounded-[14px] p-[22px] flex flex-col justify-between gap-4">
+          <div className="space-y-2">
+            <p className="font-fira font-bold text-[#134f5c] text-[10.5px]">
+              DOKUMENTASI LAPANGAN DISTRIBUSI ({docSlides.length} SLIDE)
+            </p>
+            {currentDoc ? (
+              <>
+                <h3 className="font-jakarta font-extrabold text-[19px] text-[#0e1d21]">
+                  {currentDoc.title}
+                </h3>
+                <p className="font-jakarta text-[13.5px] text-[#3d5258] leading-relaxed">
+                  {currentDoc.caption}
+                </p>
+              </>
+            ) : (
+              <p className="font-jakarta text-[13px] text-[#546a70]">Belum ada slide dokumentasi.</p>
+            )}
           </div>
 
-          {/* Col 2: Statistik Harga (4 Survei) */}
-          <div className="lg:col-span-6 flex flex-col">
-            <div className="p-5 border-b border-[#eef3f1] space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="font-fira font-bold text-[10px] text-[#134f5c] uppercase">
-                  02 / HARGA (4 SURVEI)
-                </span>
-                <TrendingUp className="size-4 text-[#134f5c]" aria-hidden="true" />
-              </div>
-              <h3 className="font-jakarta font-extrabold text-[17px] text-[#0e1d21]">
-                Statistik Harga
-              </h3>
-              <p className="font-jakarta text-[12.5px] text-[#546a70] leading-relaxed">
-                Pemantauan berkala indeks harga perdesaan, pasar, konsumen, dan produsen.
-              </p>
-            </div>
-
-            <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-[#eef3f1]">
-              {HARGA_SURVEYS.map((srv, idx) => (
-                <a
-                  key={srv.code}
-                  href={srv.href}
-                  target="_blank"
-                  rel="noreferrer"
-                  className={`group p-5 hover:bg-[#134f5c] flex flex-col justify-between gap-3 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#134f5c] ${
-                    idx < 2 ? 'sm:border-b sm:border-[#eef3f1]' : ''
-                  }`}
+          {docSlides.length > 1 && (
+            <div className="flex items-center justify-between pt-3 border-t border-[#e2eae8]">
+              <span className="font-fira text-[11px] text-[#546a70]">
+                {docSlider.index + 1} / {docSlides.length}
+              </span>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={docSlider.prev}
+                  aria-label="Slide Sebelumnya"
+                  className="min-h-[38px] min-w-[38px] rounded-[8px] border border-[#d6e0de] bg-[#eef3f1] flex items-center justify-center"
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-fira font-bold text-[10.5px] text-[#134f5c] group-hover:text-[#facc15] transition-colors">
-                      {srv.code}
-                    </span>
-                    <ArrowUpRight
-                      className="size-4 text-[#546a70] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 group-hover:text-[#facc15] transition-all duration-150"
-                      aria-hidden="true"
-                    />
-                  </div>
-                  <div className="space-y-1">
-                    <p className="font-jakarta font-bold text-[14.5px] text-[#0e1d21] group-hover:text-white transition-colors">
-                      {srv.title}
-                    </p>
-                    <p className="font-jakarta text-[12px] text-[#546a70] group-hover:text-[#c2d8dc] leading-relaxed transition-colors">
-                      {srv.desc}
-                    </p>
-                  </div>
-                </a>
-              ))}
-            </div>
-          </div>
-
-          {/* Col 3: Statistik Keuangan, Teknologi Informasi dan Pariwisata */}
-          <div className="lg:col-span-3 flex flex-col">
-            <div className="p-5 border-b border-[#eef3f1] space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="font-fira font-bold text-[10px] text-[#0c343d] uppercase">
-                  03 / KTIP
-                </span>
-                <Building2 className="size-4 text-[#0c343d]" aria-hidden="true" />
+                  <ChevronLeft aria-hidden="true" className="size-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={docSlider.next}
+                  className="min-h-[38px] px-3 rounded-[8px] bg-[#134f5c] text-white font-jakarta text-[12px] font-bold flex items-center gap-1"
+                >
+                  <span>Berikutnya</span>
+                  <ChevronRight aria-hidden="true" className="size-3.5 text-[#facc15]" />
+                </button>
               </div>
-              <h3 className="font-jakarta font-extrabold text-[16px] text-[#0e1d21] leading-snug">
-                Statistik Keuangan, Teknologi Informasi dan Pariwisata
-              </h3>
-              <p className="font-jakarta text-[12.5px] text-[#546a70] leading-relaxed">
-                Pemantauan tingkat penghunian kamar hotel &amp; jasa akomodasi daerah.
-              </p>
             </div>
+          )}
+        </div>
 
-            <a
-              href="https://webentry.bps.go.id"
-              target="_blank"
-              rel="noreferrer"
-              className="group flex-1 p-5 bg-[#e7f0e4]/70 hover:bg-[#0c343d] flex flex-col justify-between gap-4 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#0c343d]"
-            >
-              <div className="space-y-2">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-fira font-bold text-[10.5px] text-[#0c343d] group-hover:text-[#facc15] transition-colors">
-                    VHTS / WEBENTRY BPS
-                  </span>
-                  <ArrowUpRight
-                    className="size-4 text-[#0c343d] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 group-hover:text-[#facc15] transition-all duration-150"
-                    aria-hidden="true"
-                  />
-                </div>
-                <p className="font-jakarta font-extrabold text-[15.5px] text-[#0e1d21] group-hover:text-white leading-snug transition-colors">
-                  Survei Jasa Akomodasi Bulanan (VHTS)
+        <div className="bg-[#e7f0e4] border border-[#c5d9bf] rounded-[14px] p-[22px] flex flex-col justify-between gap-4">
+          <div className="space-y-2">
+            <p className="font-fira font-bold text-[#0c343d] text-[10.5px]">
+              INFLASI &amp; PERKEMBANGAN HARGA ({inflasiSlides.length} SLIDE)
+            </p>
+            {currentInflasi ? (
+              <>
+                <h3 className="font-jakarta font-extrabold text-[19px] text-[#0e1d21]">
+                  {currentInflasi.title}
+                </h3>
+                <p className="font-jakarta text-[13.5px] text-[#354b45] leading-relaxed">
+                  {currentInflasi.caption}
                 </p>
-                <p className="font-jakarta text-[12.5px] text-[#354b45] group-hover:text-[#c2d8dc] leading-relaxed transition-colors">
-                  Pendataan Tingkat Penghunian Kamar (TPK) hotel, jumlah tamu menginap, dan
-                  rata-rata lama menginap.
-                </p>
+              </>
+            ) : (
+              <p className="font-jakarta text-[13px] text-[#546a70]">Belum ada slide inflasi.</p>
+            )}
+          </div>
+
+          {inflasiSlides.length > 1 && (
+            <div className="flex items-center justify-between pt-3 border-t border-[#c5d9bf]">
+              <span className="font-fira text-[11px] text-[#354b45]">
+                {inflasiSlider.index + 1} / {inflasiSlides.length}
+              </span>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={inflasiSlider.prev}
+                  aria-label="Slide Inflasi Sebelumnya"
+                  className="min-h-[38px] min-w-[38px] rounded-[8px] border border-[#c5d9bf] bg-white flex items-center justify-center"
+                >
+                  <ChevronLeft aria-hidden="true" className="size-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={inflasiSlider.next}
+                  className="min-h-[38px] px-3 rounded-[8px] bg-[#0c343d] text-white font-jakarta text-[12px] font-bold flex items-center gap-1"
+                >
+                  <span>Berikutnya</span>
+                  <ChevronRight aria-hidden="true" className="size-3.5 text-[#facc15]" />
+                </button>
               </div>
-              <span className="font-fira font-semibold text-[11px] text-[#0c343d] group-hover:text-[#facc15] transition-colors">
-                TPK Hotel • Rutin Bulanan
-              </span>
-            </a>
-          </div>
-        </div>
-      </div>
-
-      {/* SECTION 03: Kendali Operasional (Unified 2-Col Panel) */}
-      <div
-        className="bg-white border border-[#d6e0de] rounded-[14px] w-full overflow-hidden grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-[#e2eae8]"
-        data-node-id="1:770-ops"
-      >
-        {/* Alokasi Sampel */}
-        <div className="p-6 flex flex-col justify-between gap-5">
-          <div className="space-y-2.5">
-            <div className="flex items-center justify-between">
-              <span className="font-fira font-bold text-[#134f5c] text-[10.5px]">
-                OPERASIONAL 01 / MANAJEMEN SAMPEL
-              </span>
-              <Layers className="size-4.5 text-[#134f5c]" aria-hidden="true" />
             </div>
-            <h2 className="font-jakarta font-extrabold text-[#0e1d21] text-[20px]">
-              Alokasi Sampel
-            </h2>
-            <p className="font-jakarta font-normal text-[#3d5258] text-[13.5px] leading-relaxed">
-              Distribusi beban tugas pencacahan, daftar direktori sampel responden pasar/perusahaan,
-              dan cakupan wilayah tugas tim Statistik Distribusi.
-            </p>
-          </div>
-
-          <a
-            href="https://docs.google.com/spreadsheets/"
-            target="_blank"
-            rel="noreferrer"
-            className="group bg-[#134f5c] hover:bg-[#0c343d] text-white min-h-[44px] rounded-[8px] px-4 py-2.5 font-jakarta font-bold text-[13px] flex items-center justify-between transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#134f5c]"
-          >
-            <span>Buka Spreadsheet Alokasi Sampel</span>
-            <ArrowUpRight
-              className="size-4 text-[#facc15] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-              aria-hidden="true"
-            />
-          </a>
-        </div>
-
-        {/* Anggaran Distribusi */}
-        <div className="p-6 bg-[#f7f9f8] flex flex-col justify-between gap-5">
-          <div className="space-y-2.5">
-            <div className="flex items-center justify-between">
-              <span className="font-fira font-bold text-[#0c343d] text-[10.5px]">
-                OPERASIONAL 02 / ANGGARAN &amp; RPD
-              </span>
-              <Wallet className="size-4.5 text-[#0c343d]" aria-hidden="true" />
-            </div>
-            <h2 className="font-jakarta font-extrabold text-[#0e1d21] text-[20px]">
-              Anggaran Distribusi
-            </h2>
-            <p className="font-jakarta font-normal text-[#3d5258] text-[13.5px] leading-relaxed">
-              Monitoring realisasi anggaran fungsi distribusi, Rencana Penarikan Dana (RPD), serta
-              alokasi belanja perjalanan dinas dan honorarium kegiatan.
-            </p>
-          </div>
-
-          <a
-            href="https://docs.google.com/spreadsheets/"
-            target="_blank"
-            rel="noreferrer"
-            className="group bg-[#0c343d] hover:bg-[#134f5c] text-white min-h-[44px] rounded-[8px] px-4 py-2.5 font-jakarta font-bold text-[13px] flex items-center justify-between transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#0c343d]"
-          >
-            <span>Buka Monitoring Anggaran Distribusi</span>
-            <ArrowUpRight
-              className="size-4 text-[#facc15] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-              aria-hidden="true"
-            />
-          </a>
-        </div>
-      </div>
-
-      {/* SECTION 04: 2 Auto-Sliding Showcases (Dokumentasi Lapangan & Inflasi Bangka Barat) */}
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-[20px] w-full" data-node-id="1:770-carousels">
-        {/* Carousel 1: Dokumentasi Kegiatan */}
-        <div className="bg-white border border-[#d6e0de] rounded-[14px] p-5 sm:p-[22px] flex flex-col gap-4">
-          <div className="flex items-center justify-between gap-2">
-            <div>
-              <p className="font-fira font-bold text-[#134f5c] text-[10.5px]">
-                DOKUMENTASI LAPANGAN
-              </p>
-              <h2 className="font-jakarta font-extrabold text-[#0e1d21] text-[20px]">
-                Dokumentasi Kegiatan Distribusi
-              </h2>
-            </div>
-            <a
-              href="https://drive.google.com/"
-              target="_blank"
-              rel="noreferrer"
-              className="group bg-[#eef3f1] hover:bg-[#134f5c] border border-[#d6e0de] text-[#0e1d21] hover:text-white min-h-[38px] rounded-[8px] px-3 py-1.5 font-jakarta font-bold text-[12px] flex items-center gap-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134f5c]"
-            >
-              <span>Folder Drive</span>
-              <ArrowUpRight
-                className="size-3.5 text-[#134f5c] group-hover:text-[#facc15]"
-                aria-hidden="true"
-              />
-            </a>
-          </div>
-
-          <div className="border border-[#d6e0de] h-[290px] sm:h-[310px] rounded-[10px] w-full overflow-hidden relative">
-            <DokumentasiSlideArtwork slide={currentDoc} />
-          </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-            <div
-              className="flex items-center gap-1.5"
-              role="tablist"
-              aria-label="Pilih slide dokumentasi kegiatan"
-            >
-              {DOKUMENTASI_SLIDES.map((s, idx) => {
-                const active = idx === docSlider.index;
-                return (
-                  <button
-                    key={s.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    aria-label={`Dokumentasi ${s.id}: ${s.title}`}
-                    onClick={() => docSlider.setIndex(idx)}
-                    className={`${
-                      active
-                        ? 'bg-[#0c343d] text-[#facc15] font-bold'
-                        : 'bg-[#eef3f1] hover:bg-[#dce6e3] text-[#3d5258] font-medium'
-                    } min-h-[36px] min-w-[36px] rounded-[8px] font-fira text-[11px] tabular-nums flex items-center justify-center cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134f5c]`}
-                  >
-                    {s.id}
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={docSlider.prev}
-                aria-label="Foto Sebelumnya"
-                className="bg-[#eef3f1] hover:bg-[#dce6e3] border border-[#d6e0de] min-h-[40px] min-w-[40px] rounded-[8px] flex items-center justify-center text-[#0e1d21] cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134f5c]"
-              >
-                <ChevronLeft className="size-4" aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                onClick={docSlider.next}
-                className="group bg-[#134f5c] hover:bg-[#0c343d] text-white min-h-[40px] px-3.5 rounded-[8px] font-jakarta font-bold text-[12px] flex items-center gap-1 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#134f5c]"
-              >
-                <span>Berikutnya</span>
-                <ChevronRight
-                  className="size-3.5 text-[#facc15] transition-transform duration-150 group-hover:translate-x-0.5"
-                  aria-hidden="true"
-                />
-              </button>
-              <button
-                type="button"
-                onClick={docSlider.togglePause}
-                aria-label={docSlider.paused ? 'Putar slide dokumentasi' : 'Jeda slide dokumentasi'}
-                className="bg-white hover:bg-[#eef3f1] border border-[#8fa4a8] min-h-[40px] px-3 rounded-[8px] font-fira font-bold text-[#134f5c] text-[11px] flex items-center gap-1.5 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134f5c]"
-              >
-                {docSlider.paused ? (
-                  <>
-                    <Play className="size-3 fill-current" aria-hidden="true" />
-                    <span>Putar</span>
-                  </>
-                ) : (
-                  <>
-                    <Pause className="size-3 fill-current" aria-hidden="true" />
-                    <span>Jeda</span>
-                  </>
-                )}
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* Carousel 2: Inflasi Bangka Barat */}
-        <div className="bg-[#e7f0e4] border border-[#c5d9bf] rounded-[14px] p-5 sm:p-[22px] flex flex-col gap-4">
-          <div className="flex items-center justify-between gap-2">
-            <div>
-              <p className="font-fira font-bold text-[#0c343d] text-[10.5px]">
-                INDIKATOR HARGA DAERAH
-              </p>
-              <h2 className="font-jakarta font-extrabold text-[#0e1d21] text-[20px]">
-                Inflasi &amp; Perkembangan Harga
-              </h2>
-            </div>
-            <a
-              href="https://bangkabaratkab.bps.go.id"
-              target="_blank"
-              rel="noreferrer"
-              className="group bg-white hover:bg-[#0c343d] border border-[#c5d9bf] text-[#0c343d] hover:text-white min-h-[38px] rounded-[8px] px-3 py-1.5 font-jakarta font-bold text-[12px] flex items-center gap-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c343d]"
-            >
-              <span>Data BRS Inflasi</span>
-              <ArrowUpRight
-                className="size-3.5 text-[#134f5c] group-hover:text-[#facc15]"
-                aria-hidden="true"
-              />
-            </a>
-          </div>
-
-          <div className="border border-[#c5d9bf] h-[290px] sm:h-[310px] rounded-[10px] w-full overflow-hidden relative">
-            <InflasiSlideArtwork slide={currentInflasi} />
-          </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-            <div
-              className="flex items-center gap-1.5"
-              role="tablist"
-              aria-label="Pilih slide indikator inflasi"
-            >
-              {INFLASI_SLIDES.map((s, idx) => {
-                const active = idx === inflasiSlider.index;
-                return (
-                  <button
-                    key={s.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    aria-label={`Inflasi ${s.id}: ${s.title}`}
-                    onClick={() => inflasiSlider.setIndex(idx)}
-                    className={`${
-                      active
-                        ? 'bg-[#0c343d] text-[#facc15] font-bold'
-                        : 'bg-white/85 hover:bg-white text-[#3d5258] font-medium'
-                    } min-h-[36px] min-w-[36px] rounded-[8px] font-fira text-[11px] tabular-nums flex items-center justify-center cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c343d]`}
-                  >
-                    {s.id}
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={inflasiSlider.prev}
-                aria-label="Slide Inflasi Sebelumnya"
-                className="bg-white hover:bg-[#f7f9f8] border border-[#c5d9bf] min-h-[40px] min-w-[40px] rounded-[8px] flex items-center justify-center text-[#0e1d21] cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c343d]"
-              >
-                <ChevronLeft className="size-4" aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                onClick={inflasiSlider.next}
-                className="group bg-[#0c343d] hover:bg-[#134f5c] text-white min-h-[40px] px-3.5 rounded-[8px] font-jakarta font-bold text-[12px] flex items-center gap-1 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#0c343d]"
-              >
-                <span>Berikutnya</span>
-                <ChevronRight
-                  className="size-3.5 text-[#facc15] transition-transform duration-150 group-hover:translate-x-0.5"
-                  aria-hidden="true"
-                />
-              </button>
-              <button
-                type="button"
-                onClick={inflasiSlider.togglePause}
-                aria-label={inflasiSlider.paused ? 'Putar slide inflasi' : 'Jeda slide inflasi'}
-                className="bg-white hover:bg-[#f7f9f8] border border-[#8fa4a8] min-h-[40px] px-3 rounded-[8px] font-fira font-bold text-[#0c343d] text-[11px] flex items-center gap-1.5 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c343d]"
-              >
-                {inflasiSlider.paused ? (
-                  <>
-                    <Play className="size-3 fill-current" aria-hidden="true" />
-                    <span>Putar</span>
-                  </>
-                ) : (
-                  <>
-                    <Pause className="size-3 fill-current" aria-hidden="true" />
-                    <span>Jeda</span>
-                  </>
-                )}
-              </button>
-            </div>
-          </div>
+          )}
         </div>
       </div>
     </SubpageLayout>
