@@ -20,6 +20,7 @@ import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
 import { Input } from '../../components/ui/input';
 import { Label } from '../../components/ui/label';
+import { PaginationBar } from '../../components/ui/pagination';
 import {
   Table,
   TableBody,
@@ -103,6 +104,14 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
   const [feedback, setFeedback] = useState<string | null>(null);
   const [actionErr, setActionErr] = useState<string | null>(null);
 
+  // Pagination states per tab
+  const [usersPage, setUsersPage] = useState(1);
+  const [importsPage, setImportsPage] = useState(1);
+  const [logsPage, setLogsPage] = useState(1);
+  const [linksPage, setLinksPage] = useState(1);
+  const [newsPage, setNewsPage] = useState(1);
+  const [partnersPage, setPartnersPage] = useState(1);
+
   // Forms
   const [linkTeamId, setLinkTeamId] = useState<string>('');
   const [linkSection, setLinkSection] = useState('');
@@ -112,28 +121,40 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
 
   // Super Admin Queries
   const usersRes = useApiQuery<PaginatedResponse<ApiAdminUser>>(
-    isSuperAdmin && activeTab === 'users' ? '/api/admin/users?per_page=50' : null
+    isSuperAdmin && activeTab === 'users' ? `/api/admin/users?per_page=10&page=${usersPage}` : null
   );
   const importsRes = useApiQuery<PaginatedResponse<ApiImportBatch>>(
-    isSuperAdmin && activeTab === 'imports' ? '/api/admin/imports' : null
+    isSuperAdmin && activeTab === 'imports' ? `/api/admin/imports?page=${importsPage}` : null
   );
   const teamsRes = useApiQuery<{ data: ApiAdminTeam[] }>(
     isSuperAdmin && (activeTab === 'teams' || activeTab === 'users') ? '/api/admin/teams' : null
   );
   const logsRes = useApiQuery<PaginatedResponse<ApiActivityLog>>(
-    isSuperAdmin && activeTab === 'logs' ? '/api/admin/activity-logs?per_page=40' : null
+    isSuperAdmin && activeTab === 'logs'
+      ? `/api/admin/activity-logs?per_page=15&page=${logsPage}`
+      : null
   );
 
   // Ketua Tim Queries
-  const linksRes = useApiQuery<{ data: ApiLink[] }>(
-    isTeamLeader && activeTab === 'links' ? '/api/links' : null
+  const linksRes = useApiQuery<PaginatedResponse<ApiLink>>(
+    isTeamLeader && activeTab === 'links' ? `/api/links?page=${linksPage}` : null
   );
   const newsRes = useApiQuery<PaginatedResponse<ApiNewsItem>>(
-    isTeamAdmin('nerwilis') && activeTab === 'news' ? '/api/news?per_page=20' : null
+    isTeamAdmin('nerwilis') && activeTab === 'news'
+      ? `/api/news?per_page=10&page=${newsPage}`
+      : null
   );
   const partnersRes = useApiQuery<PaginatedResponse<ApiPartner>>(
-    isTeamAdmin('lapangan') && activeTab === 'partners' ? '/api/partners?per_page=50' : null
+    isTeamAdmin('lapangan') && activeTab === 'partners'
+      ? `/api/partners?per_page=15&page=${partnersPage}`
+      : null
   );
+
+  const getPageMeta = <T,>(res: PaginatedResponse<T> | null, fallbackPage: number) => ({
+    currentPage: res?.meta?.current_page ?? res?.current_page ?? fallbackPage,
+    lastPage: res?.meta?.last_page ?? res?.last_page ?? 1,
+    total: res?.meta?.total ?? res?.total ?? res?.data.length ?? 0,
+  });
 
   const runAction = async (fn: () => Promise<void>, successMsg: string) => {
     setFeedback(null);
@@ -367,6 +388,12 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
                     </TableBody>
                   </Table>
                 )}
+                {!usersRes.loading && (
+                  <PaginationBar
+                    {...getPageMeta(usersRes.data, usersPage)}
+                    onPageChange={setUsersPage}
+                  />
+                )}
               </CardContent>
             </Card>
           )}
@@ -453,6 +480,10 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
                       ))}
                     </TableBody>
                   </Table>
+                  <PaginationBar
+                    {...getPageMeta(importsRes.data, importsPage)}
+                    onPageChange={setImportsPage}
+                  />
                 </CardContent>
               </Card>
             </div>
@@ -511,6 +542,10 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
                     ))}
                   </TableBody>
                 </Table>
+                <PaginationBar
+                  {...getPageMeta(logsRes.data, logsPage)}
+                  onPageChange={setLogsPage}
+                />
               </CardContent>
             </Card>
           )}
@@ -623,6 +658,10 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
                       ))}
                     </TableBody>
                   </Table>
+                  <PaginationBar
+                    {...getPageMeta(linksRes.data, linksPage)}
+                    onPageChange={setLinksPage}
+                  />
                 </CardContent>
               </Card>
             </div>
@@ -666,6 +705,10 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
                     ))}
                   </TableBody>
                 </Table>
+                <PaginationBar
+                  {...getPageMeta(newsRes.data, newsPage)}
+                  onPageChange={setNewsPage}
+                />
               </CardContent>
             </Card>
           )}
@@ -695,6 +738,10 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
                     ))}
                   </TableBody>
                 </Table>
+                <PaginationBar
+                  {...getPageMeta(partnersRes.data, partnersPage)}
+                  onPageChange={setPartnersPage}
+                />
               </CardContent>
             </Card>
           )}
