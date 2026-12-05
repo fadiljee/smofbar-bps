@@ -3,6 +3,7 @@ import {
   Activity,
   ArrowLeft,
   BookOpen,
+  ChevronRight,
   Download,
   Factory,
   KeyRound,
@@ -10,6 +11,8 @@ import {
   Layers,
   LogOut,
   Newspaper,
+  PanelLeft,
+  Search,
   Shield,
   ShieldCheck,
   Upload,
@@ -22,6 +25,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../..
 import { ConfirmDialog } from '../../components/ui/confirm-dialog';
 import { Input } from '../../components/ui/input';
 import { PaginationBar } from '../../components/ui/pagination';
+import { Separator } from '../../components/ui/separator';
+import { Sheet } from '../../components/ui/sheet';
 import {
   Table,
   TableBody,
@@ -53,61 +58,68 @@ import {
 export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
   const { user, isSuperAdmin, adminTeams, isTeamAdmin, logout } = useAuth();
 
-  const navItems = useMemo(() => {
-    const items: { id: string; label: string; icon: React.ReactNode }[] = [];
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
-    // Admin Super: HANYA kelola data user tiap tim, impor CSV, tim, dan log aktivitas
+  const navItems = useMemo(() => {
+    const items: { id: string; label: string; group: string; icon: React.ReactNode }[] = [];
+
     if (isSuperAdmin) {
       items.push(
-        { id: 'users', label: 'Pengguna & Peran Tim', icon: <Users className="size-4" /> },
-        { id: 'imports', label: 'Impor CSV Pegawai', icon: <Upload className="size-4" /> },
-        { id: 'teams', label: 'Tim Kerja', icon: <Layers className="size-4" /> },
-        { id: 'logs', label: 'Log Aktivitas', icon: <Activity className="size-4" /> }
+        { id: 'users', label: 'Pengguna & Peran Tim', group: 'Administrasi', icon: <Users className="size-4 shrink-0" /> },
+        { id: 'imports', label: 'Impor CSV Pegawai', group: 'Administrasi', icon: <Upload className="size-4 shrink-0" /> },
+        { id: 'teams', label: 'Tim Kerja', group: 'Administrasi', icon: <Layers className="size-4 shrink-0" /> },
+        { id: 'logs', label: 'Log Aktivitas', group: 'Administrasi', icon: <Activity className="size-4 shrink-0" /> }
       );
     }
 
-    // Ketua Tim: CRUD per Card sesuai halaman tim yang dipimpin
     for (const team of adminTeams) {
       if (team.code !== 'produksi') {
         items.push({
           id: `team:${team.code}`,
           label: `Card ${team.name}`,
-          icon: <LayoutGrid className="size-4" />,
+          group: 'Konten Tim Kerja',
+          icon: <LayoutGrid className="size-4 shrink-0" />,
         });
       }
       if (team.code === 'nerwilis') {
         items.push({
           id: 'mod:news',
           label: 'Berita Nerwilis',
-          icon: <Newspaper className="size-4" />,
+          group: 'Konten Tim Kerja',
+          icon: <Newspaper className="size-4 shrink-0" />,
         });
       }
       if (team.code === 'pss') {
         items.push({
           id: 'mod:sektoral',
           label: 'Agenda & Modul PSS',
-          icon: <BookOpen className="size-4" />,
+          group: 'Konten Tim Kerja',
+          icon: <BookOpen className="size-4 shrink-0" />,
         });
       }
       if (team.code === 'rb') {
         items.push({
           id: 'mod:zi',
           label: 'Bukti Dukung ZI',
-          icon: <ShieldCheck className="size-4" />,
+          group: 'Konten Tim Kerja',
+          icon: <ShieldCheck className="size-4 shrink-0" />,
         });
       }
       if (team.code === 'produksi') {
         items.push({
           id: 'mod:produksi',
           label: 'Pilar & Survei Produksi',
-          icon: <Factory className="size-4" />,
+          group: 'Konten Tim Kerja',
+          icon: <Factory className="size-4 shrink-0" />,
         });
       }
       if (team.code === 'lapangan') {
         items.push({
           id: 'mod:partners',
           label: 'Mitra Lapangan',
-          icon: <Users className="size-4" />,
+          group: 'Konten Tim Kerja',
+          icon: <Users className="size-4 shrink-0" />,
         });
       }
     }
@@ -137,7 +149,8 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
     onConfirm: () => Promise<void>;
   } | null>(null);
 
-  // Pagination states (Super Admin)
+  // Pagination & search states (Super Admin)
+  const [usersSearch, setUsersSearch] = useState('');
   const [usersPage, setUsersPage] = useState(1);
   const [importsPage, setImportsPage] = useState(1);
   const [logsPage, setLogsPage] = useState(1);
@@ -145,18 +158,20 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
 
   // Super Admin Queries
   const usersRes = useApiQuery<PaginatedResponse<ApiAdminUser>>(
-    isSuperAdmin && activeTab === 'users' ? `/api/admin/users?per_page=10&page=${usersPage}` : null
+    isSuperAdmin
+      ? `/api/admin/users?per_page=10&page=${usersPage}${
+          usersSearch.trim() ? `&q=${encodeURIComponent(usersSearch.trim())}` : ''
+        }`
+      : null
   );
   const importsRes = useApiQuery<PaginatedResponse<ApiImportBatch>>(
     isSuperAdmin && activeTab === 'imports' ? `/api/admin/imports?page=${importsPage}` : null
   );
   const teamsRes = useApiQuery<{ data: ApiAdminTeam[] }>(
-    isSuperAdmin && (activeTab === 'teams' || activeTab === 'users') ? '/api/admin/teams' : null
+    isSuperAdmin ? '/api/admin/teams' : null
   );
   const logsRes = useApiQuery<PaginatedResponse<ApiActivityLog>>(
-    isSuperAdmin && activeTab === 'logs'
-      ? `/api/admin/activity-logs?per_page=15&page=${logsPage}`
-      : null
+    isSuperAdmin ? `/api/admin/activity-logs?per_page=15&page=${logsPage}` : null
   );
 
   const getPageMeta = <T,>(res: PaginatedResponse<T> | null, fallbackPage: number) => ({
@@ -185,6 +200,18 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
     setConfirmState({ open: true, ...opts });
   };
 
+  const handleSelectTab = (id: string) => {
+    setActiveTab(id);
+    setMobileNavOpen(false);
+    try {
+      localStorage.setItem('smofbar:admin_tab', id);
+    } catch {
+      // abaikan
+    }
+    setFeedback(null);
+    setActionErr(null);
+  };
+
   const handleUploadCsv = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!csvFile) return;
@@ -197,110 +224,281 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
     }, 'CSV berhasil diunggah & dipratinjau.');
   };
 
+  const activeNavMeta = navItems.find((n) => n.id === activeTab);
   const activeTeamForCards = activeTab.startsWith('team:')
     ? adminTeams.find((t) => t.code === activeTab.slice(5))
     : undefined;
 
-  return (
-    <div className="min-h-screen bg-slate-50 flex flex-col lg:flex-row text-slate-950">
-      {/* Sidebar shadcn/ui */}
-      <aside className="w-full lg:w-[270px] bg-white border-b lg:border-b-0 lg:border-r border-slate-200 flex flex-col justify-between shrink-0">
-        <div className="p-5 space-y-6">
-          <div className="flex items-center gap-2.5">
-            <div className="size-9 rounded-lg bg-slate-900 text-amber-400 flex items-center justify-center shrink-0">
-              <Shield aria-hidden="true" className="size-4" />
-            </div>
+  const groupedNav = useMemo(() => {
+    const groups: Record<string, typeof navItems> = {};
+    for (const item of navItems) {
+      if (!groups[item.group]) groups[item.group] = [];
+      groups[item.group].push(item);
+    }
+    return Object.entries(groups);
+  }, [navItems]);
+
+  const renderSidebarInner = (collapsed: boolean) => (
+    <div className="flex flex-col justify-between h-full">
+      <div className="p-3 space-y-4 overflow-y-auto">
+        {/* Brand Header (sidebar-07 style) */}
+        <div
+          className={`flex items-center gap-2.5 px-2 py-1.5 ${
+            collapsed ? 'justify-center' : ''
+          }`}
+        >
+          <div className="size-8 rounded-lg bg-slate-900 text-amber-400 flex items-center justify-center shrink-0">
+            <Shield aria-hidden="true" className="size-4" />
+          </div>
+          {!collapsed && (
             <div className="min-w-0">
-              <p className="text-sm font-bold leading-tight truncate">SMOFBAR Panel</p>
-              <p className="text-xs text-slate-500 truncate">
+              <p className="text-sm font-semibold leading-tight truncate text-slate-950">
+                SMOFBAR
+              </p>
+              <p className="text-[11px] text-slate-500 truncate">
                 {isSuperAdmin ? 'Admin Super' : 'Ketua Tim Kerja'}
               </p>
             </div>
-          </div>
-
-          <nav className="space-y-1" aria-label="Menu Dashboard">
-            {navItems.map((item) => {
-              const active = activeTab === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => {
-                    setActiveTab(item.id);
-                    try {
-                      localStorage.setItem('smofbar:admin_tab', item.id);
-                    } catch {
-                      // abaikan
-                    }
-                    setFeedback(null);
-                    setActionErr(null);
-                  }}
-                  className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-md text-sm font-medium transition-colors text-left ${
-                    active
-                      ? 'bg-slate-900 text-white'
-                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-                  }`}
-                >
-                  {item.icon}
-                  <span className="truncate">{item.label}</span>
-                </button>
-              );
-            })}
-          </nav>
+          )}
         </div>
 
-        <div className="p-4 border-t border-slate-200 space-y-2">
-          <div className="px-2 py-1">
+        <Separator />
+
+        {/* Grouped Navigation */}
+        <nav className="space-y-4" aria-label="Menu Dashboard">
+          {groupedNav.map(([groupLabel, items]) => (
+            <div key={groupLabel} className="space-y-1">
+              {!collapsed && (
+                <p className="px-2.5 text-[11px] font-medium uppercase tracking-wider text-slate-400">
+                  {groupLabel}
+                </p>
+              )}
+              {items.map((item) => {
+                const active = activeTab === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    title={collapsed ? item.label : undefined}
+                    onClick={() => handleSelectTab(item.id)}
+                    className={`w-full flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium transition-colors ${
+                      collapsed ? 'justify-center' : 'text-left'
+                    } ${
+                      active
+                        ? 'bg-slate-900 text-white shadow-xs'
+                        : 'text-slate-600 hover:bg-slate-100 hover:text-slate-950'
+                    }`}
+                  >
+                    {item.icon}
+                    {!collapsed && <span className="truncate">{item.label}</span>}
+                  </button>
+                );
+              })}
+            </div>
+          ))}
+        </nav>
+      </div>
+
+      {/* Sidebar Footer */}
+      <div className="p-3 border-t border-slate-200 space-y-1.5">
+        {!collapsed && (
+          <div className="px-2.5 py-1.5 rounded-md bg-slate-50 border border-slate-200/70 mb-1">
             <p className="text-xs font-semibold text-slate-900 truncate">{user?.name}</p>
             <p className="text-[11px] font-mono text-slate-500 truncate">{user?.nip}</p>
           </div>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => onNavigate('01')}
-            className="w-full justify-start"
-          >
-            <ArrowLeft className="size-3.5" />
-            <span>Kembali ke Home Page</span>
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() =>
-              requestConfirm({
-                title: 'Keluar dari SMOFBAR?',
-                description: `Sesi aktif akun ${user?.name || 'Anda'} akan diakhiri.`,
-                confirmLabel: 'Ya, Keluar',
-                onConfirm: async () => {
-                  await logout();
-                },
-              })
-            }
-            className="w-full justify-start text-red-600 hover:text-red-700 hover:bg-red-50"
-          >
-            <LogOut className="size-3.5" />
-            <span>Keluar</span>
-          </Button>
-        </div>
+        )}
+        <Button
+          variant="outline"
+          size={collapsed ? 'icon' : 'sm'}
+          title="Kembali ke Home Page"
+          onClick={() => onNavigate('01')}
+          className={collapsed ? 'w-full' : 'w-full justify-start'}
+        >
+          <ArrowLeft className="size-4 shrink-0" />
+          {!collapsed && <span>Home Page</span>}
+        </Button>
+        <Button
+          variant="ghost"
+          size={collapsed ? 'icon' : 'sm'}
+          title="Keluar"
+          onClick={() =>
+            requestConfirm({
+              title: 'Keluar dari SMOFBAR?',
+              description: `Sesi aktif akun ${user?.name || 'Anda'} akan diakhiri.`,
+              confirmLabel: 'Ya, Keluar',
+              onConfirm: async () => {
+                await logout();
+              },
+            })
+          }
+          className={`${
+            collapsed ? 'w-full' : 'w-full justify-start'
+          } text-red-600 hover:text-red-700 hover:bg-red-50`}
+        >
+          <LogOut className="size-4 shrink-0" />
+          {!collapsed && <span>Keluar</span>}
+        </Button>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="min-h-screen bg-slate-50/80 flex text-slate-950">
+      {/* Desktop Collapsible Sidebar (shadcn sidebar-07) */}
+      <aside
+        className={`hidden lg:flex flex-col bg-white border-r border-slate-200 shrink-0 sticky top-0 h-screen transition-[width] duration-200 ${
+          sidebarCollapsed ? 'w-[68px]' : 'w-[260px]'
+        }`}
+      >
+        {renderSidebarInner(sidebarCollapsed)}
       </aside>
 
-      {/* Main Content */}
+      {/* Mobile Sidebar Drawer Sheet */}
+      <Sheet
+        open={mobileNavOpen}
+        onClose={() => setMobileNavOpen(false)}
+        side="left"
+        className="p-0"
+      >
+        {renderSidebarInner(false)}
+      </Sheet>
+
+      {/* Main Inset Canvas (shadcn dashboard-01) */}
       <div className="flex-1 min-w-0 flex flex-col">
-        <header className="h-14 bg-white border-b border-slate-200 px-6 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-2 min-w-0">
-            <h1 className="text-base font-semibold text-slate-900 truncate">
-              {navItems.find((n) => n.id === activeTab)?.label || 'Dashboard Panel'}
-            </h1>
+        {/* Sticky Breadcrumb Topbar */}
+        <header className="sticky top-0 z-30 h-14 bg-white/95 backdrop-blur border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label="Toggle sidebar"
+              onClick={() => {
+                if (window.innerWidth < 1024) {
+                  setMobileNavOpen(true);
+                } else {
+                  setSidebarCollapsed((v) => !v);
+                }
+              }}
+            >
+              <PanelLeft className="size-4 text-slate-700" />
+            </Button>
+            <Separator orientation="vertical" className="h-5" />
+            <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-sm min-w-0">
+              <span className="text-slate-500 hidden sm:inline">SMOFBAR</span>
+              <ChevronRight className="size-3.5 text-slate-400 hidden sm:inline shrink-0" />
+              <span className="text-slate-500 hidden md:inline">
+                {activeNavMeta?.group || 'Dashboard'}
+              </span>
+              <ChevronRight className="size-3.5 text-slate-400 hidden md:inline shrink-0" />
+              <span className="font-semibold text-slate-950 truncate">
+                {activeNavMeta?.label || 'Dashboard Panel'}
+              </span>
+            </nav>
+          </div>
+
+          <div className="flex items-center gap-1.5 shrink-0">
             {isSuperAdmin && <Badge>Admin Super</Badge>}
-            {adminTeams.map((t) => (
-              <Badge key={t.code} variant="secondary">
-                Ketua Tim: {t.name}
+            {adminTeams.slice(0, 2).map((t) => (
+              <Badge key={t.code} variant="secondary" className="hidden sm:inline-flex">
+                Ketua {t.code.toUpperCase()}
               </Badge>
             ))}
           </div>
         </header>
 
-        <main className="p-6 max-w-6xl w-full space-y-5">
+        <main className="p-4 sm:p-6 max-w-6xl w-full mx-auto space-y-6">
+          {/* KPI Summary Row (shadcn dashboard-01) */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {isSuperAdmin ? (
+              <>
+                <Card>
+                  <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
+                    <CardDescription className="text-xs font-medium">Total Pengguna</CardDescription>
+                    <Users className="size-4 text-slate-400" />
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-2xl font-bold tabular-nums">
+                      {getPageMeta(usersRes.data, 1).total}
+                    </p>
+                    <p className="text-xs text-slate-500 mt-1">Akun pegawai terdaftar</p>
+                  </CardContent>
+                </Card>
+                <Card>
+                  <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
+                    <CardDescription className="text-xs font-medium">Tim Kerja Aktif</CardDescription>
+                    <Layers className="size-4 text-slate-400" />
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-2xl font-bold tabular-nums">
+                      {teamsRes.data?.data.length ?? 0}
+                    </p>
+                    <p className="text-xs text-slate-500 mt-1">Unit fungsi BPS 1903</p>
+                  </CardContent>
+                </Card>
+                <Card>
+                  <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
+                    <CardDescription className="text-xs font-medium">Log Aktivitas</CardDescription>
+                    <Activity className="size-4 text-slate-400" />
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-2xl font-bold tabular-nums">
+                      {getPageMeta(logsRes.data, 1).total}
+                    </p>
+                    <p className="text-xs text-slate-500 mt-1">Tercatat pada audit trail</p>
+                  </CardContent>
+                </Card>
+                <Card>
+                  <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
+                    <CardDescription className="text-xs font-medium">Peran Sesi</CardDescription>
+                    <Shield className="size-4 text-slate-400" />
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-2xl font-bold">Admin Super</p>
+                    <p className="text-xs text-slate-500 mt-1">Kelola user &amp; log sistem</p>
+                  </CardContent>
+                </Card>
+              </>
+            ) : (
+              <>
+                <Card>
+                  <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
+                    <CardDescription className="text-xs font-medium">Tim Dipimpin</CardDescription>
+                    <Layers className="size-4 text-slate-400" />
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-2xl font-bold tabular-nums">{adminTeams.length}</p>
+                    <p className="text-xs text-slate-500 mt-1 truncate">
+                      {adminTeams.map((t) => t.name).join(', ')}
+                    </p>
+                  </CardContent>
+                </Card>
+                <Card>
+                  <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
+                    <CardDescription className="text-xs font-medium">Modul Aktif</CardDescription>
+                    <LayoutGrid className="size-4 text-slate-400" />
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-2xl font-bold tabular-nums">{navItems.length}</p>
+                    <p className="text-xs text-slate-500 mt-1">Panel CRUD siap kelola</p>
+                  </CardContent>
+                </Card>
+                <Card className="sm:col-span-2">
+                  <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
+                    <CardDescription className="text-xs font-medium">Akses Ketua Tim</CardDescription>
+                    <ShieldCheck className="size-4 text-slate-400" />
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-lg font-bold truncate">{user?.name}</p>
+                    <p className="text-xs text-slate-500 mt-1">
+                      Anda dapat menambah card baru, mengubah, dan menghapus data pada halaman tim
+                      kerja Anda.
+                    </p>
+                  </CardContent>
+                </Card>
+              </>
+            )}
+          </div>
+
           {feedback && (
             <Alert variant="success">
               <AlertDescription>{feedback}</AlertDescription>
@@ -315,11 +513,28 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
           {/* SUPER ADMIN: PENGGUNA & PERAN TIM */}
           {isSuperAdmin && activeTab === 'users' && (
             <Card>
-              <CardHeader>
-                <CardTitle>Manajemen Pengguna &amp; Peran Tim</CardTitle>
-                <CardDescription>
-                  Kelola status akun pegawai, reset kata sandi, dan penunjukan peran Ketua Tim.
-                </CardDescription>
+              <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <CardTitle>Manajemen Pengguna &amp; Peran Tim</CardTitle>
+                  <CardDescription>
+                    Kelola status akun pegawai, reset kata sandi, dan penunjukan peran Ketua Tim.
+                  </CardDescription>
+                </div>
+                <div className="relative w-full sm:w-[260px]">
+                  <Search
+                    aria-hidden="true"
+                    className="size-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"
+                  />
+                  <Input
+                    value={usersSearch}
+                    onChange={(e) => {
+                      setUsersSearch(e.target.value);
+                      setUsersPage(1);
+                    }}
+                    placeholder="Cari nama / NIP..."
+                    className="pl-9"
+                  />
+                </div>
               </CardHeader>
               <CardContent>
                 {usersRes.loading ? (
