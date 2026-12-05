@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Activity,
   ArrowLeft,
@@ -36,6 +36,7 @@ import {
 import { useAuth } from '../../context/AuthContext';
 import { useApiQuery } from '../../hooks';
 import { API_BASE_URL, api, extractErrorMessage } from '../../lib/api';
+import { adminTabToPath, pathToAdminTab, pushUrl } from '../../lib/routes';
 import {
   ApiActivityLog,
   ApiAdminTeam,
@@ -128,6 +129,10 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
 
   const defaultTab = navItems[0]?.id ?? 'users';
   const [activeTab, setActiveTab] = useState<string>(() => {
+    if (typeof window !== 'undefined') {
+      const fromUrl = pathToAdminTab(window.location.pathname);
+      if (fromUrl && navItems.some((n) => n.id === fromUrl)) return fromUrl;
+    }
     try {
       const saved = localStorage.getItem('smofbar:admin_tab');
       if (saved && navItems.some((n) => n.id === saved)) return saved;
@@ -136,6 +141,26 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
     }
     return defaultTab;
   });
+
+  // Pastikan URL /dashboard/... selalu selaras dengan tab aktif & tombol Back/Forward
+  useEffect(() => {
+    const validTab = navItems.some((n) => n.id === activeTab) ? activeTab : defaultTab;
+    if (validTab !== activeTab) {
+      setActiveTab(validTab);
+    }
+    pushUrl(adminTabToPath(validTab), true);
+  }, [activeTab, defaultTab, navItems]);
+
+  useEffect(() => {
+    const onPopState = () => {
+      const fromUrl = pathToAdminTab(window.location.pathname);
+      if (fromUrl && navItems.some((n) => n.id === fromUrl)) {
+        setActiveTab(fromUrl);
+      }
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, [navItems]);
 
   const [feedback, setFeedback] = useState<string | null>(null);
   const [actionErr, setActionErr] = useState<string | null>(null);
@@ -196,6 +221,7 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
   const handleSelectTab = (id: string) => {
     setActiveTab(id);
     setMobileNavOpen(false);
+    pushUrl(adminTabToPath(id));
     try {
       localStorage.setItem('smofbar:admin_tab', id);
     } catch {

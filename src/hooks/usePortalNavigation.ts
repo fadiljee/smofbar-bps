@@ -1,9 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
+import { pageIdToPath, pathToPageId, pushUrl } from '../lib/routes';
 import { PageId } from '../types';
 
 const PAGE_STORAGE_KEY = 'smofbar:current_page';
 
-function readStoredPage(fallback: PageId): PageId {
+function readInitialPage(fallback: PageId): PageId {
+  if (typeof window !== 'undefined') {
+    const fromUrl = pathToPageId(window.location.pathname);
+    if (fromUrl) return fromUrl;
+  }
   try {
     const saved = localStorage.getItem(PAGE_STORAGE_KEY) as PageId | null;
     return saved || fallback;
@@ -14,7 +19,7 @@ function readStoredPage(fallback: PageId): PageId {
 
 export function usePortalNavigation(initialPage: PageId = '01') {
   const [currentPage, setCurrentPage] = useState<PageId>(() =>
-    initialPage !== '01' ? initialPage : readStoredPage(initialPage)
+    initialPage !== '01' ? initialPage : readInitialPage(initialPage)
   );
   const [isMoreOpen, setIsMoreOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -34,6 +39,7 @@ export function usePortalNavigation(initialPage: PageId = '01') {
       } catch {
         // abaikan jika storage tidak tersedia
       }
+      pushUrl(pageIdToPath(page));
       closeAllOverlays();
 
       if (anchor) {
@@ -47,6 +53,24 @@ export function usePortalNavigation(initialPage: PageId = '01') {
     },
     [closeAllOverlays]
   );
+
+  // Sinkronkan tombol Back / Forward browser dengan state halaman
+  useEffect(() => {
+    const onPopState = () => {
+      const fromUrl = pathToPageId(window.location.pathname);
+      if (fromUrl) {
+        setCurrentPage(fromUrl);
+        try {
+          localStorage.setItem(PAGE_STORAGE_KEY, fromUrl);
+        } catch {
+          // abaikan
+        }
+        closeAllOverlays();
+      }
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, [closeAllOverlays]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
