@@ -6,13 +6,11 @@ import {
   ChevronRight,
   Download,
   Factory,
-  KeyRound,
   LayoutGrid,
   Layers,
   LogOut,
   Newspaper,
   PanelLeft,
-  Search,
   Shield,
   ShieldCheck,
   Upload,
@@ -46,6 +44,7 @@ import {
   PageNavigationProps,
   PaginatedResponse,
 } from '../../types';
+import { SuperAdminUsersPanel } from './SuperAdminUsersPanel';
 import { TeamCardsCrudPanel } from './TeamCardsCrudPanel';
 import {
   NerwilisNewsCrudCard,
@@ -149,20 +148,14 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
     onConfirm: () => Promise<void>;
   } | null>(null);
 
-  // Pagination & search states (Super Admin)
-  const [usersSearch, setUsersSearch] = useState('');
-  const [usersPage, setUsersPage] = useState(1);
+  // Pagination states (Super Admin)
   const [importsPage, setImportsPage] = useState(1);
   const [logsPage, setLogsPage] = useState(1);
   const [csvFile, setCsvFile] = useState<File | null>(null);
 
-  // Super Admin Queries
+  // Super Admin Queries (for KPI cards & tabs)
   const usersRes = useApiQuery<PaginatedResponse<ApiAdminUser>>(
-    isSuperAdmin
-      ? `/api/admin/users?per_page=10&page=${usersPage}${
-          usersSearch.trim() ? `&q=${encodeURIComponent(usersSearch.trim())}` : ''
-        }`
-      : null
+    isSuperAdmin ? '/api/admin/users?per_page=1' : null
   );
   const importsRes = useApiQuery<PaginatedResponse<ApiImportBatch>>(
     isSuperAdmin && activeTab === 'imports' ? `/api/admin/imports?page=${importsPage}` : null
@@ -510,138 +503,21 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
             </Alert>
           )}
 
-          {/* SUPER ADMIN: PENGGUNA & PERAN TIM */}
+          {/* SUPER ADMIN: PENGGUNA & PERAN 12 TIM KERJA (FULL CRUD) */}
           {isSuperAdmin && activeTab === 'users' && (
-            <Card>
-              <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div>
-                  <CardTitle>Manajemen Pengguna &amp; Peran Tim</CardTitle>
-                  <CardDescription>
-                    Kelola status akun pegawai, reset kata sandi, dan penunjukan peran Ketua Tim.
-                  </CardDescription>
-                </div>
-                <div className="relative w-full sm:w-[260px]">
-                  <Search
-                    aria-hidden="true"
-                    className="size-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"
-                  />
-                  <Input
-                    value={usersSearch}
-                    onChange={(e) => {
-                      setUsersSearch(e.target.value);
-                      setUsersPage(1);
-                    }}
-                    placeholder="Cari nama / NIP..."
-                    className="pl-9"
-                  />
-                </div>
-              </CardHeader>
-              <CardContent>
-                {usersRes.loading ? (
-                  <p className="text-sm text-slate-500">Memuat data pengguna...</p>
-                ) : (
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>Pegawai</TableHead>
-                        <TableHead>NIP</TableHead>
-                        <TableHead>Role</TableHead>
-                        <TableHead>Status</TableHead>
-                        <TableHead className="text-right">Aksi</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {(usersRes.data?.data ?? []).map((u) => {
-                        const leaderTeams = (u.teams ?? []).filter((t) => t.pivot?.role === 'admin');
-                        return (
-                          <TableRow key={u.id}>
-                            <TableCell className="font-medium">
-                              {u.employee?.name || u.email || `User #${u.id}`}
-                            </TableCell>
-                            <TableCell className="font-mono text-xs">{u.employee?.nip || '-'}</TableCell>
-                            <TableCell>
-                              <div className="flex flex-wrap gap-1">
-                                {u.is_super_admin ? (
-                                  <Badge>Admin Super</Badge>
-                                ) : leaderTeams.length > 0 ? (
-                                  leaderTeams.map((lt) => (
-                                    <Badge key={lt.id} variant="secondary">
-                                      Ketua {lt.code}
-                                    </Badge>
-                                  ))
-                                ) : (
-                                  <Badge variant="outline">Anggota Tim</Badge>
-                                )}
-                              </div>
-                            </TableCell>
-                            <TableCell>
-                              <Badge variant={u.is_active ? 'success' : 'destructive'}>
-                                {u.is_active ? 'Aktif' : 'Nonaktif'}
-                              </Badge>
-                            </TableCell>
-                            <TableCell className="text-right">
-                              <div className="inline-flex gap-2">
-                                <Button
-                                  size="sm"
-                                  variant="outline"
-                                  onClick={() =>
-                                    runAction(async () => {
-                                      const res = await api<{ temporary_password: string }>(
-                                        `/api/admin/users/${u.id}/reset-password`,
-                                        { method: 'POST' }
-                                      );
-                                      window.alert(
-                                        `Password sementara (hanya sekali tampil): ${res.temporary_password}`
-                                      );
-                                    }, 'Password berhasil direset.')
-                                  }
-                                >
-                                  <KeyRound className="size-3.5" />
-                                  <span>Reset</span>
-                                </Button>
-                                <Button
-                                  size="sm"
-                                  variant={u.is_active ? 'destructive' : 'default'}
-                                  onClick={() => {
-                                    const runToggle = async () => {
-                                      await runAction(async () => {
-                                        await api(
-                                          `/api/admin/users/${u.id}/${u.is_active ? 'deactivate' : 'activate'}`,
-                                          { method: 'POST' }
-                                        );
-                                        usersRes.refetch();
-                                      }, `Akun berhasil ${u.is_active ? 'dinonaktifkan' : 'diaktifkan'}.`);
-                                    };
-                                    if (u.is_active) {
-                                      requestConfirm({
-                                        title: 'Nonaktifkan Akun Pegawai?',
-                                        description: `Akun ${u.employee?.name || u.email} akan dinonaktifkan dan semua sesi aktifnya dicabut.`,
-                                        confirmLabel: 'Ya, Nonaktifkan',
-                                        onConfirm: runToggle,
-                                      });
-                                    } else {
-                                      void runToggle();
-                                    }
-                                  }}
-                                >
-                                  {u.is_active ? 'Nonaktifkan' : 'Aktifkan'}
-                                </Button>
-                              </div>
-                            </TableCell>
-                          </TableRow>
-                        );
-                      })}
-                    </TableBody>
-                  </Table>
-                )}
-                {!usersRes.loading && (
-                  <PaginationBar
-                    {...getPageMeta(usersRes.data, usersPage)}
-                    onPageChange={setUsersPage}
-                  />
-                )}
-              </CardContent>
-            </Card>
+            <SuperAdminUsersPanel
+              teams={teamsRes.data?.data ?? []}
+              onNotify={(msg) => {
+                setActionErr(null);
+                setFeedback(msg);
+                usersRes.refetch();
+              }}
+              onError={(msg) => {
+                setFeedback(null);
+                setActionErr(msg);
+              }}
+              onRequestConfirm={requestConfirm}
+            />
           )}
 
           {/* SUPER ADMIN: IMPOR CSV */}
