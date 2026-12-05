@@ -1,8 +1,21 @@
 import { useCallback, useEffect, useState } from 'react';
 import { PageId } from '../types';
 
+const PAGE_STORAGE_KEY = 'smofbar:current_page';
+
+function readStoredPage(fallback: PageId): PageId {
+  try {
+    const saved = localStorage.getItem(PAGE_STORAGE_KEY) as PageId | null;
+    return saved || fallback;
+  } catch {
+    return fallback;
+  }
+}
+
 export function usePortalNavigation(initialPage: PageId = '01') {
-  const [currentPage, setCurrentPage] = useState<PageId>(initialPage);
+  const [currentPage, setCurrentPage] = useState<PageId>(() =>
+    initialPage !== '01' ? initialPage : readStoredPage(initialPage)
+  );
   const [isMoreOpen, setIsMoreOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -16,6 +29,11 @@ export function usePortalNavigation(initialPage: PageId = '01') {
   const handleNavigate = useCallback(
     (page: PageId, anchor?: string) => {
       setCurrentPage(page);
+      try {
+        localStorage.setItem(PAGE_STORAGE_KEY, page);
+      } catch {
+        // abaikan jika storage tidak tersedia
+      }
       closeAllOverlays();
 
       if (anchor) {

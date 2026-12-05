@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { ChevronDown, LogOut, Menu, Search, Shield } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { MORE_PAGE_IDS, PAGES_META, PRIMARY_NAV_ITEMS } from '../../data/portalData';
 import { PageId } from '../../types';
 import { BpsLogoBadge } from '../common/VisualAssets';
+import { ConfirmDialog } from '../ui/confirm-dialog';
 
 interface NavbarProps {
   currentPage: PageId;
@@ -23,6 +24,8 @@ export function Navbar({
   onOpenMobileMenu,
 }: NavbarProps) {
   const { user, logout } = useAuth();
+  const [confirmLogoutOpen, setConfirmLogoutOpen] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
   const currentMeta = PAGES_META[currentPage];
   const isMorePage = MORE_PAGE_IDS.includes(currentPage);
 
@@ -155,7 +158,7 @@ export function Navbar({
           {user && (
             <button
               type="button"
-              onClick={logout}
+              onClick={() => setConfirmLogoutOpen(true)}
               title={`Keluar (${user.name})`}
               aria-label="Keluar dari SMOFBAR"
               className="bg-[#103e4a] hover:bg-red-900/70 border border-[#245866] min-h-[38px] rounded-[8px] px-2.5 py-1.5 text-[#e2eff2] hover:text-white flex items-center gap-1.5 text-[12px] font-jakarta font-semibold cursor-pointer transition-colors"
@@ -174,6 +177,26 @@ export function Navbar({
           </button>
         </div>
       </div>
+
+      <ConfirmDialog
+        open={confirmLogoutOpen}
+        title="Keluar dari SMOFBAR?"
+        description={`Sesi aktif akun ${user?.name || 'Anda'} akan diakhiri dan Anda perlu login kembali untuk mengakses portal.`}
+        confirmLabel="Ya, Keluar"
+        cancelLabel="Batal"
+        variant="destructive"
+        loading={loggingOut}
+        onCancel={() => setConfirmLogoutOpen(false)}
+        onConfirm={async () => {
+          setLoggingOut(true);
+          try {
+            await logout();
+          } finally {
+            setLoggingOut(false);
+            setConfirmLogoutOpen(false);
+          }
+        }}
+      />
     </header>
   );
 }
