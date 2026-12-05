@@ -313,9 +313,6 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
               </Badge>
             ))}
           </div>
-          <Button variant="outline" size="sm" onClick={() => onNavigate('dashboard-login')}>
-            Ganti Akun
-          </Button>
         </header>
 
         <main className="p-6 max-w-6xl w-full space-y-5">

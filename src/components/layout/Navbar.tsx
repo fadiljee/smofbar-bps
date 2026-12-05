@@ -135,20 +135,16 @@ export function Navbar({
             </span>
           </button>
 
-          {user && (
+          {user?.can_access_admin && (
             <button
               type="button"
-              onClick={() => onNavigate(user.can_access_admin ? 'admin' : 'dashboard-login')}
+              onClick={() => onNavigate('admin')}
               className={`min-h-[38px] rounded-[8px] px-2.5 py-1.5 border font-jakarta text-[12px] font-bold flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors ${
-                currentPage === 'admin' || currentPage === 'dashboard-login'
+                currentPage === 'admin'
                   ? 'bg-[#facc15] border-[#facc15] text-[#0c343d]'
                   : 'bg-[#103e4a] hover:bg-[#134f5c] border-[#245866] text-[#facc15]'
               }`}
-              title={
-                user.can_access_admin
-                  ? 'Buka Dashboard Panel'
-                  : 'Login Dashboard Panel (Ketua Tim / Admin Super)'
-              }
+              title="Buka Dashboard Panel"
             >
               <Shield aria-hidden="true" className="size-3.5" />
               <span className="hidden xl:inline">Dashboard</span>

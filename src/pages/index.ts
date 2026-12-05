@@ -37,7 +37,6 @@ export const PAGE_REGISTRY: Record<PageId, React.ComponentType<PageNavigationPro
   '12': TimHumasPage,
   '13': AnalisisEvaluasiPage,
   admin: AdminDashboardPage,
-  'dashboard-login': AdminDashboardPage,
   M1: MobileBerandaPage,
   M2: MobileSubbagianUmumPage,
   privacy: PrivacyPolicyPage,
