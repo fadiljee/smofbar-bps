@@ -1,9 +1,100 @@
 {
-  "updatedAt": "2026-12-04T12:44:46.308Z",
-  "updatedLabel": "4 Des 2026, 19.44 WIB",
+  "updatedAt": "2026-12-05T05:49:35.310Z",
+  "updatedLabel": "5 Des 2026, 12.49 WIB",
   "maxItems": 500,
-  "total": 161,
+  "total": 183,
   "items": [
+    {
+      "id": "news-UHVsaWhrYW4gRWtv",
+      "title": "Pulihkan Ekosistem Pascakebakaran, Polres Bangka Barat Hijaukan Kembali Lahan Eks Karhutla",
+      "summary": "Berita regional Bangka Barat dari Bangkapos.com. Klik tautan untuk membaca artikel lengkap pada portal sumber.",
+      "source": "Bangkapos.com",
+      "sourceDomain": "bangka.tribunnews.com",
+      "sourceUrl": "https://bangka.tribunnews.com",
+      "articleUrl": "https://news.google.com/rss/articles/CBMizgFBVV95cUxPQlpkY1YwTGhhck9JaVVsQmllWmNPa3VGTWxsa255U0pyU2lSbkxzcmdSX2hLYk1XMUhVUkVWWFREQk1OWG93cU1LQ2QyeWY0aGRxQ29DZXVvYy0wLVFad3J5MTdYMWxBOU9wcUxKSWZJeUlrQm5GUTBPd254TWdCVUY2LW44VHBxTTlOTDRVN3VRTnZIX29CVTI4VEZwVTdzNlFSRG1GRjl0MVczNjFTbWR5SUUxYVFsdGdka0lEcDFPZmhQcHZ2TWdsNWhBUQ?oc=5",
+      "publishedAt": "5 Des 2026",
+      "publishedIso": "2026-12-05T04:27:16.000Z",
+      "category": "Pemerintahan",
+      "location": "Bangka Barat"
+    },
+    {
+      "id": "news-VGVuaSBXYWh5dW5p",
+      "title": "Teni Wahyuni Paparkan Strategi Peningkatan Mutu Pendidikan Bangka Barat dalam Rakorda BAN-PDM Babel",
+      "summary": "Berita regional Bangka Barat dari Fakta Berita. Klik tautan untuk membaca artikel lengkap pada portal sumber.",
+      "source": "Fakta Berita",
+      "sourceDomain": "faktaberita.co.id",
+      "sourceUrl": "https://faktaberita.co.id",
+      "articleUrl": "https://news.google.com/rss/articles/CBMixAFBVV95cUxNOGM3cXN1bC1WZ2ZWVE9GQ1hEQWtNU3NGczV4SmJ0M3lqT0NMS2VQQkFFOWtwS25QV0xmRW45cW4yNUF0emV6S0xZSDNNbFBmampYdEZTTUpGR29Pc1JUMFFHMGl0Z2xiSUVmVnpvclIydEctVjgyS3pmR00zY1dUVUlVQmFuR0YzZ0ZwNnFHZWVQcXJ0aEJabnVBOHpnQ19fQi1CdmdJWEd1UUdFRnl3MVRCVXJoby1DNWNwbm1EdTg3c2Q2?oc=5",
+      "publishedAt": "5 Des 2026",
+      "publishedIso": "2026-12-05T03:30:07.000Z",
+      "category": "Pemerintahan",
+      "location": "Bangka Barat"
+    },
+    {
+      "id": "news-RGlzZGlrcG9yYSBC",
+      "title": "Disdikpora Bangka Barat Dorong Wirausaha Muda Kembangkan Usaha Berdampak Sosial",
+      "summary": "Berita regional Bangka Barat dari Fakta Berita. Klik tautan untuk membaca artikel lengkap pada portal sumber.",
+      "source": "Fakta Berita",
+      "sourceDomain": "faktaberita.co.id",
+      "sourceUrl": "https://faktaberita.co.id",
+      "articleUrl": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxQdDlZaEVYVVU4LXk2QlFlNDNrVmVWb3pQeGNraU5mQ2FfVTA0VVJDdl9rdEdxSlJ2X2FCYUpuNUhRQXNzUjhDWHVSWmRmNXpuMFY4VElSM2ZRTFEwZHkxemhPTzgzREJ1dnlQb1NYTHpZVmVmR3R4SXl4dFB5VmVXcWtaWHJZQks3WkN4TmFWYV9kcUh2MEdlRGdZUlFTX2IzR1ZRLUZ6QU54Zw?oc=5",
+      "publishedAt": "5 Des 2026",
+      "publishedIso": "2026-12-05T03:28:46.000Z",
+      "category": "Pemerintahan",
+      "location": "Bangka Barat"
+    },
+    {
+      "id": "news-QmFyZXNrcmltIEdl",
+      "title": "Bareskrim Gerebek Gudang Timah di Bangka Barat! 17 Ton Bijih Timah Diduga Ilegal, Pemilik Jadi Tersangka - Mapikor-News.com",
+      "summary": "Berita regional Bangka Barat dari Mapikor-News.com. Klik tautan untuk membaca artikel lengkap pada portal sumber.",
+      "source": "Mapikor-News.com",
+      "sourceDomain": "mapikornews.com",
+      "sourceUrl": "https://mapikornews.com",
+      "articleUrl": "https://news.google.com/rss/articles/CBMizgFBVV95cUxNRTRwSVJpU2czMXVkclAzeEFpODRsVE1PU2hEMG9Ic2FWdWxwdmZLTlprZzNEcU9OZGVlWFdrUmZaU3oxZlMzS011RWRYbEJLWjBNckdZWDZabk5FUnFWV3E4NHBneF9XdXVBMmNKQ0EtckRtU0xZeGFkNElBUmV3ekZwM1MtaUlMOElmQVlIM1FmdGRBNm1jdWxVckJhazN3WlpFYjY5bGRTUl9wczU1QWdZcF9fVXpmSkhtMlNCZ2x4aXUtbmNiMmY3NTFFdw?oc=5",
+      "publishedAt": "5 Des 2026",
+      "publishedIso": "2026-12-05T02:47:49.000Z",
+      "category": "Pertambangan",
+      "location": "Bangka Barat"
+    },
+    {
+      "id": "news-QmFyZXNrcmltIEdl",
+      "title": "Bareskrim Geledah Gudang Timah Milik Acong di Bangka Barat, 17,5 Ton Bijih Timah Disita",
+      "summary": "Berita regional Bangka Barat dari Target Berita. Klik tautan untuk membaca artikel lengkap pada portal sumber.",
+      "source": "Target Berita",
+      "sourceDomain": "targetberita.co.id",
+      "sourceUrl": "https://targetberita.co.id",
+      "articleUrl": "https://news.google.com/rss/articles/CBMiswFBVV95cUxOYjRtQmk2ZXl2aURxWnVELWw5VXhjRjRTTGJzaHNqNVpydDduSVoxVVkwNGhEaW1zeS0ycTFMNFJIeTlLVFFkRWE3QUVlYWVON0UwbnlrVzBxa2pURU5KVmVwN1BralpkR0xrdHBIUGVGbnQ4R1ZlZmUwd2ZDVUxNejVZcFhxaWt3SjE3SnZhZE0zNk9hQnJlTkpLcVMxZWhqcktyaVh1OXBfaGlFLWstM3JGZw?oc=5",
+      "publishedAt": "5 Des 2026",
+      "publishedIso": "2026-12-05T01:43:41.000Z",
+      "category": "Pertambangan",
+      "location": "Bangka Barat"
+    },
+    {
+      "id": "news-SnVtYXQgS2VsaWxp",
+      "title": "Jumat Keliling di Mentok, Wakapolres Bangka Barat Serap Keluhan Warga soal Pemuda Nongkrong hingga Bahaya Narkoba",
+      "summary": "Berita regional Mentok dari BabelReview. Klik tautan untuk membaca artikel lengkap pada portal sumber.",
+      "source": "BabelReview",
+      "sourceDomain": "babelreview.co.id",
+      "sourceUrl": "https://babelreview.co.id",
+      "articleUrl": "https://news.google.com/rss/articles/CBMi1gFBVV95cUxPVW5EV0xic0diMWJndnpxbUZsc2UzQ0tnc2dOWHo4d0FfNlgwUjV3T21uVjFXelluRUwxYm1aaWNUWjVjb2JkU3JYdU9td0k5aFJrRE5WR0NSY3UxQkRWRmJoTXBaWkdSaGdPN0R1bG1lczEyOFlSTUVwOXZDTG1qQ3h0V1NKOXlpZmZJeElHZzcyUWRyU1ZMcG9FVG1pazNfdU1oUG12aVBVWGF1WTgwdENjaE9ObXBpY1lZUkxXXzg2NDUyWFR1cUZ2TE4teGdlZzFid0R3?oc=5",
+      "publishedAt": "4 Des 2026",
+      "publishedIso": "2026-12-04T13:07:25.000Z",
+      "category": "Pemerintahan",
+      "location": "Mentok"
+    },
+    {
+      "id": "news-SnVtYXQgS2VsaWxp",
+      "title": "Jumat Keliling di Mentok, Polres Bangka Barat Ajak Warga Perketat Pengawasan Remaja dari Bahaya Narkoba",
+      "summary": "Berita regional Mentok dari Tribratanews Polda Babel. Klik tautan untuk membaca artikel lengkap pada portal sumber.",
+      "source": "Tribratanews Polda Babel",
+      "sourceDomain": "tribratanews.babel.polri.go.id",
+      "sourceUrl": "https://tribratanews.babel.polri.go.id",
+      "articleUrl": "https://news.google.com/rss/articles/CBMi6AFBVV95cUxOUENiOFdJX2xBc0FrTWJuTk45eThrTF9GYTJ6ajYwQW5SSXc3eWJ5T3NEVVlib211bUJzRVYtUXlwNmxVV3czYWpOTDhVN29tN1RRYTVrWExoOWtLS29nX1hyblZuX3gxREs5QklXZ1oyWDctZEduUDRaWks5TUw5OGNhMkEwRHZZbkNrbHIyLVdPMjJpUDE3djdNLTQ0UjV6UzJxZEt4X0xFRzd6UU0wY2NXOXFCRWI4RUdMcFJwc3dPdWM5ZEdkblh3azlYQkdyT2hVdVhCUWtrVXBsODlwb2lnRGd2TEc2?oc=5",
+      "publishedAt": "4 Des 2026",
+      "publishedIso": "2026-12-04T08:36:45.000Z",
+      "category": "Pemerintahan",
+      "location": "Mentok"
+    },
     {
       "id": "news-UG9saXNpIEdhbmRl",
       "title": "Polisi Gandeng BUMDes Belo Laut Ajari Calon Pekerja Budi Daya Melon",
@@ -37,7 +128,7 @@
       "source": "Databoks",
       "sourceDomain": "databoks.katadata.co.id",
       "sourceUrl": "https://databoks.katadata.co.id",
-      "articleUrl": "https://news.google.com/rss/articles/CBMi1wFBVV95cUxOcXJGODIxMmE3aTRCaHJvMnpIOUlQR2hBeHlnMnFwN2REOUlpTldNVVNJV0VwZmNRYUtPa2NTc1ZIQjFLVHBJYXB6YUs4UWt0VnVMaGRqQ1FJdy1tTUMxOHJhNC1JT0dJdXR1WnF0eEJXRW5BTnpXUi00Q3ZSUzNOdjNDYWhkMV91clVsNjkwdHdHa3NPdWlObW9pbXhlNEtOdVFxZUM4U3F4U3JURVlsOTFDWG5TcWpZSS1LMWJWbHZJMmdQNE9XMnVfRzFyam1tTFAzR3pXbw?oc=5",
+      "articleUrl": "https://news.google.com/rss/articles/CBMivgFBVV95cUxQZ0VZNVA1Vklhb0xjNWQtYlU3RU13QldhMnBGenBZZl94ckc4Uzd5aC1wTE5kbFVKSTNHVi1adVZ1QVR0eW15UjRhWUZLYnlLQ0tERDBPMDhwM2JBT21MdDdlRklmMnd1QmpVLVNtSVNTVjdDX1ctNkxpUHF5UTV2cW9SODFCMTlFY285dWI2aEthTnZuNnlIUkxjNDBrU3JWakFheXdzOHBTSE0xZ0FBUERBbzROZlhCYXFwaUxn?oc=5",
       "publishedAt": "4 Des 2026",
       "publishedIso": "2026-12-04T04:23:19.000Z",
       "category": "Pemerintahan",
@@ -400,8 +491,8 @@
       "summary": "Berita regional Bangka Barat dari Mcwnews.com. Klik tautan untuk membaca artikel lengkap pada portal sumber.",
       "source": "Mcwnews.com",
       "sourceDomain": "mcwnews.com",
-      "sourceUrl": "https://www.mcwnews.com",
-      "articleUrl": "https://news.google.com/rss/articles/CBMikAFBVV95cUxOZ2R5bkNCRERMU2FhVzlSbmpwbWNFNEpiOXhfMXlDRXVkVXF5ZmhUTlN3ckJWV0E0ZFVKYW1vbWJtSk5kTUdzSnpoT1g0RWZOdkxldFdwNURNQ01vM0UzMjB3X3kxaFlKZl9BekJQMDdlaUp3MWg4d2Ruc3d6VzJsbVl5OGpuUWlCQXlDSFc3RUs?oc=5",
+      "sourceUrl": "https://mcwnews.com",
+      "articleUrl": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxNMXZJSTZ5OVhFLWFrLWluYVJpM0JHWnltVmZXRGR4dnc3UjZ1Z011Mnd1M2pMSzJxeG5sbWp0WXRWdGNrSHY4aVVOUWJGUFAtNDVjT2daMUd1Z21YV2p4dTFzcjFlSVZQRm1MNTVkYlpXeGtneElLR3poRGlGakE5S2dBemFRVW8tN3Nr?oc=5",
       "publishedAt": "2 Des 2026",
       "publishedIso": "2026-12-02T04:26:07.000Z",
       "category": "Pertambangan",
@@ -460,6 +551,19 @@
       "location": "Bangka Barat"
     },
     {
+      "id": "news-UFQgVElNQUggVGVy",
+      "title": "PT TIMAH Terima Penghargaan dari TP PKK Bangka Barat",
+      "summary": "Berita regional Bangka Barat dari kabarbangka.com. Klik tautan untuk membaca artikel lengkap pada portal sumber.",
+      "source": "kabarbangka.com",
+      "sourceDomain": "kabarbangka.com",
+      "sourceUrl": "https://kabarbangka.com",
+      "articleUrl": "https://news.google.com/rss/articles/CBMigwFBVV95cUxQVWhhb1ljcmtHTnlseGdmLWsxWU5ETU9ua2xmLTNTUjlxdkt2RjBZTWtqODhZb3U3NF9LTTBEWllJRlRsOWpzaWlmVUxWcVdSWVIzUmNwVVRNLV9jNXNLemtTQzBMMk9tSHBiajBUUEMwVVljRmMyc1RidllITWJQR0pPSQ?oc=5",
+      "publishedAt": "1 Des 2026",
+      "publishedIso": "2026-12-01T16:06:28.000Z",
+      "category": "Pertambangan",
+      "location": "Bangka Barat"
+    },
+    {
       "id": "news-QnVwYXRpIE1hcmt1",
       "title": "Bupati Markus Apresiasi Kejari Bangka Barat, Pidana Kerja Sosial Mulai Diterapkan",
       "summary": "Berita regional Bangka Barat dari Fakta Berita. Klik tautan untuk membaca artikel lengkap pada portal sumber.",
@@ -471,6 +575,19 @@
       "publishedIso": "2026-12-01T14:08:00.000Z",
       "category": "Pemerintahan",
       "location": "Bangka Barat"
+    },
+    {
+      "id": "news-S2FwYWwgUGF0cm9s",
+      "title": "Kapal Patroli Jadi Jendela Ilmu: Ditpolairud Polda Babel Gelar Perpustakaan Terapung untuk Anak Pesisir Mentok",
+      "summary": "Berita regional Mentok dari Tribratanews. Klik tautan untuk membaca artikel lengkap pada portal sumber.",
+      "source": "Tribratanews",
+      "sourceDomain": "tribratanews.polri.go.id",
+      "sourceUrl": "https://tribratanews.polri.go.id",
+      "articleUrl": "https://news.google.com/rss/articles/CBMi5AFBVV95cUxQTUI3aFNJSVFmWG95Tm9GRGJjeVJUQ2lHTUZieHVvQXF2QXVvR29mMDduR3RlR2poWGdNSUh1dkpCbGNFMWItdzFoS3g1bk1tcVNFVTkyemtnV2FNcXlZTlY0bG5nWlg0QVFkZ0tGd01iS2JJR0FBaGkxTjAwa1h5NlVjTHIzajRtTVprUEM4bWhRc3FyWGFWMXhWTFl1czRMWXFLbmhGTlhrck9hOVNReDJKUjM3Y01ZaFV4V3hhZXBRdXZKb3kzWTUtSWt0VVFlSHN1SkxybGY5S1QyMi03Wmt2LXU?oc=5",
+      "publishedAt": "1 Des 2026",
+      "publishedIso": "2026-12-01T14:00:00.000Z",
+      "category": "Perikanan",
+      "location": "Mentok"
     },
     {
       "id": "news-SEtHIFBLSyBrZS01",
@@ -501,8 +618,8 @@
     {
       "id": "news-RHVrdW5nIFBlbWJl",
       "title": "Dukung Pemberdayaan Keluarga, PT TIMAH Terima Penghargaan dari TP PKK Bangka Barat",
-      "summary": "Berita regional Bangka Barat dari BabelReview. Klik tautan untuk membaca artikel lengkap pada portal sumber.",
-      "source": "BabelReview",
+      "summary": "Berita regional Bangka Barat dari babelreview.co.id. Klik tautan untuk membaca artikel lengkap pada portal sumber.",
+      "source": "babelreview.co.id",
       "sourceDomain": "babelreview.co.id",
       "sourceUrl": "https://babelreview.co.id",
       "articleUrl": "https://news.google.com/rss/articles/CBMirAFBVV95cUxPRktyWHdHUDRFXzZpWTZiUFBuTmN0T2cwQXJFTm9rRVUtX3d2b2tQaExEbUNQZHZIRkFaSXV1aU56ajNuODJ0bUxqWFVDa2QxQ3lLZWhzZVo5S19CT19XTlNMalpvYUdRdHdIbktld254VzhRd0FhNzc4LUFfbl9CdHZZRG40MFNqczVfSkREUW1iZk95Q296OGNaZXQ5cGFOb0JkWGJEd3BpV2oz?oc=5",
@@ -536,6 +653,19 @@
       "publishedIso": "2026-12-01T10:10:38.000Z",
       "category": "Pemerintahan",
       "location": "Simpang Teritip"
+    },
+    {
+      "id": "news-UGVyZGFuYSBkaSBC",
+      "title": "Perdana di Bangka Barat, Kejari Mulai Terapkan Pidana Kerja Sosial Selama 30 Jam di Desa Kacung",
+      "summary": "Berita regional Bangka Barat dari Fakta Berita. Klik tautan untuk membaca artikel lengkap pada portal sumber.",
+      "source": "Fakta Berita",
+      "sourceDomain": "faktaberita.co.id",
+      "sourceUrl": "https://faktaberita.co.id",
+      "articleUrl": "https://news.google.com/rss/articles/CBMivgFBVV95cUxNV1pXejBhVkE3c3ktYnlQTjhjeURUZmhNYk4xdFJCZHB2dVpXcnN4M01CdFFFR2xtdVZQSUFSR3hkSUZzeHFsZWN3ZjRzaXhLVlJCZER5bGEzWGJuWHg2cGVNQlpNVE1EaVZZWmt5ZFpWcDFLMENVSHNRblozSmZ4ZHBuV2dJNWxsUHJOX2k1aU4tdFBBeEp0V3FxVzdBUTQ3My14V25NTWVfOWN3dHlpZzJlMEVySkNFY0NSNktB?oc=5",
+      "publishedAt": "1 Des 2026",
+      "publishedIso": "2026-12-01T09:28:05.000Z",
+      "category": "Pemerintahan",
+      "location": "Bangka Barat"
     },
     {
       "id": "news-YWRpbmtlcyBCYW5n",
@@ -601,19 +731,6 @@
       "publishedIso": "2026-12-01T06:34:23.000Z",
       "category": "Perikanan",
       "location": "Bangka Barat"
-    },
-    {
-      "id": "news-S2FwYWwgUGF0cm9s",
-      "title": "Kapal Patroli Jadi Jendela Ilmu: Ditpolairud Polda Babel Gelar Perpustakaan Terapung untuk Anak Pesisir Mentok",
-      "summary": "Berita regional Mentok dari Tribratanews Polda Babel. Klik tautan untuk membaca artikel lengkap pada portal sumber.",
-      "source": "Tribratanews Polda Babel",
-      "sourceDomain": "tribratanews.babel.polri.go.id",
-      "sourceUrl": "https://tribratanews.babel.polri.go.id",
-      "articleUrl": "https://news.google.com/rss/articles/CBMi8gFBVV95cUxOdGlONVpoaENFNUY4bEtfM2hNOElsbG9ORWo5a2g4dUhZT3RwYW5QN1QtYlI0N0JjY3pGYXJNcVpTbWItZnQyYmk0M2JkS1BHeTZtMGZobEN2WWxCQl9QSDR0ZzhCTGdXM3ZsVnM3R25VRS0zOGJQZlp0bGZJRDR3ckpWT29IYmNqU01hbG5ybmlmMmc4dmlNVFlZaHdCWVAtbzVYMzMyRkxuSVJzVHp5cExvNGt4dkNhcFZpZXV1UzR2Z0NLNzVQSFoxcHhVNzFwUUN6dEUxUVdwdTRzUXR2WDZUajFxM3YzRnlaaUFUTnZtQQ?oc=5",
-      "publishedAt": "1 Des 2026",
-      "publishedIso": "2026-12-01T05:53:30.000Z",
-      "category": "Perikanan",
-      "location": "Mentok"
     },
     {
       "id": "news-QnVwYXRpIE1hcmt1",
@@ -824,6 +941,19 @@
       "location": "Bangka Barat"
     },
     {
+      "id": "news-TUlOR0dVIEtBU0lI",
+      "title": "MINGGU KASIH DI GBI KADUR, PASTOR AGUS APRESIASI KEHADIRAN KAPOLRES BANGKA BARAT",
+      "summary": "Berita regional Bangka Barat dari BabelReview. Klik tautan untuk membaca artikel lengkap pada portal sumber.",
+      "source": "BabelReview",
+      "sourceDomain": "babelreview.co.id",
+      "sourceUrl": "https://babelreview.co.id",
+      "articleUrl": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxORl9wMkk4d3cxTk5YZGtIcHk5QzJLRm0yQ0d5bWl2czFuakFkSFVWek9CYjdPZWNGbGQzZHZfdUpiSVBqRTVvLWltcEhMem9nQV95djJtdE90WlRtTGE1Qk5YY3JBdUdWYUY3alFYcElsMzJUZElSRUF4OFBlZE9CckFHcFhWOEtDVnBoR0FZMWJDVWp0MlBOck81N0NicVpLWmNMeFNyRGZPZw?oc=5",
+      "publishedAt": "29 Nov 2026",
+      "publishedIso": "2026-11-29T07:07:00.000Z",
+      "category": "Pemerintahan",
+      "location": "Bangka Barat"
+    },
+    {
       "id": "news-S0FQT0xSRVMgQkFO",
       "title": "KAPOLRES BANGKA BARAT AJAK PENUMPANG TANJUNG KALIAN MANFAATKAN 110, CEGAH GANGGUAN KAMTIBMAS",
       "summary": "Berita regional Mentok dari BabelReview. Klik tautan untuk membaca artikel lengkap pada portal sumber.",
@@ -954,19 +1084,6 @@
       "location": "Bangka Barat"
     },
     {
-      "id": "news-UGVtYmFuZ3VuYW4g",
-      "title": "Pembangunan PLTN 250 MW Bangka Barat Mulai Disiapkan",
-      "summary": "Berita regional Bangka Barat dari detikFinance. Klik tautan untuk membaca artikel lengkap pada portal sumber.",
-      "source": "detikFinance",
-      "sourceDomain": "finance.detik.com",
-      "sourceUrl": "https://finance.detik.com",
-      "articleUrl": "https://news.google.com/rss/articles/CBMimwFBVV95cUxNYzFsZXh6d05uWnVvcm5lejFpWXcwcU1md2FDaVJ4dmVaS0JhMktFWjlCMGtzRXNuc0ljYWtidUZRNEtySkViZ0RPRXh1MXdpT0xwZ1lmczhUeV9XR2lOR1RRMzBTOHNFRmROczQyTVoxSjlUbUNmbXhZYXZLYi1xd2pBOWJoRndYYUZwSFVnN2M4Z215UlFkQm5ZONIBoAFBVV95cUxQVVFwbWZlRWdXYnltR1VGT0pDYmtJaTR2YWtGZS1tZDVDc2N3ekFsOHk1b2dPQ1Z5b2dXbVNMQVVNLWtOOV9yM19hZGVfTkVFd1AxR21IT0dya1R3WDNzVWxzQ0VVaGEyRXU2SHZRaXlwRlBIa1JUY2VsOHRUeUFETkNySXlVSHA0M01QcUJiT1JRd0tmUHFpMmlXdURDTUg3?oc=5",
-      "publishedAt": "26 Nov 2026",
-      "publishedIso": "2026-11-26T14:22:15.000Z",
-      "category": "Pemerintahan",
-      "location": "Bangka Barat"
-    },
-    {
       "id": "news-UmVzbWkhIEV2YWx1",
       "title": "Resmi! Evaluasi Tapak Pembangkit Nuklir RI Disetujui di Bangka Barat",
       "summary": "Berita regional Bangka Barat dari CNBC Indonesia. Klik tautan untuk membaca artikel lengkap pada portal sumber.",
@@ -976,6 +1093,19 @@
       "articleUrl": "https://news.google.com/rss/articles/CBMixAFBVV95cUxPTlFRMTRPaVFCYU9NazlyR2dBSTF5akpTRmxpNF90bnhnQW5tSmN5eEdRLWw0ZzJJbE1sZzdRWXdMM1JMRGt6Zm1IUTVRQUhuYVlfUi1JdjFfcVZRNE9NeVAtWDZnVzNRZDBKV0E5ZG9MU1RSNW9jR3RHQXJ4RmZld1ZyTzVQQ3pZSUxMeWlrWlB4VFVUc2c1MUx6NHhsTkh2VktXZ1NXZlc5ZXZHNE5JdExWQUJ5QWJzeFNYT3h5a1NialZQ0gHKAUFVX3lxTE1pYm5jMDFraTY5QnBHYkhhWTBwY2NoNFdhc2xyNUpCSVB4d0VLNTdpOHRJa0lwbTBxZUZWczc0TVBqTmExWTFFVHRSUEhaYjFUazloZVpkLTMtNVlLUlpWWWE2SjY0Z3VwRFRjcFR5aU5iREhXYlNUWXNrTXhWbGN2RDJhdHAycWJDODFZNmhmZ2ZqdXZfcmhmOC1nVXl0dS1GX3ZJSDQwVTlhY2FvNFROdzhVVjIxeU5vclc1N0ZGZ2Zxam5zdTFsbkE?oc=5",
       "publishedAt": "26 Nov 2026",
       "publishedIso": "2026-11-26T08:25:03.000Z",
+      "category": "Pemerintahan",
+      "location": "Bangka Barat"
+    },
+    {
+      "id": "news-UGVtYmFuZ3VuYW4g",
+      "title": "Pembangunan PLTN 250 MW Bangka Barat Mulai Disiapkan",
+      "summary": "Berita regional Bangka Barat dari detikFinance. Klik tautan untuk membaca artikel lengkap pada portal sumber.",
+      "source": "detikFinance",
+      "sourceDomain": "finance.detik.com",
+      "sourceUrl": "https://finance.detik.com",
+      "articleUrl": "https://news.google.com/rss/articles/CBMimwFBVV95cUxNYzFsZXh6d05uWnVvcm5lejFpWXcwcU1md2FDaVJ4dmVaS0JhMktFWjlCMGtzRXNuc0ljYWtidUZRNEtySkViZ0RPRXh1MXdpT0xwZ1lmczhUeV9XR2lOR1RRMzBTOHNFRmROczQyTVoxSjlUbUNmbXhZYXZLYi1xd2pBOWJoRndYYUZwSFVnN2M4Z215UlFkQm5ZONIBoAFBVV95cUxQVVFwbWZlRWdXYnltR1VGT0pDYmtJaTR2YWtGZS1tZDVDc2N3ekFsOHk1b2dPQ1Z5b2dXbVNMQVVNLWtOOV9yM19hZGVfTkVFd1AxR21IT0dya1R3WDNzVWxzQ0VVaGEyRXU2SHZRaXlwRlBIa1JUY2VsOHRUeUFETkNySXlVSHA0M01QcUJiT1JRd0tmUHFpMmlXdURDTUg3?oc=5",
+      "publishedAt": "26 Nov 2026",
+      "publishedIso": "2026-11-26T08:00:00.000Z",
       "category": "Pemerintahan",
       "location": "Bangka Barat"
     },
@@ -1019,6 +1149,71 @@
       "location": "Bangka Barat"
     },
     {
+      "id": "news-UHJhcGVyYWRpbGFu",
+      "title": "Praperadilan Kasus Dugaan Asusila, Polres Bangka Barat Menang di PN Mentok",
+      "summary": "Berita regional Mentok dari Fakta Berita. Klik tautan untuk membaca artikel lengkap pada portal sumber.",
+      "source": "Fakta Berita",
+      "sourceDomain": "faktaberita.co.id",
+      "sourceUrl": "https://faktaberita.co.id",
+      "articleUrl": "https://news.google.com/rss/articles/CBMiogFBVV95cUxNTDNWUmFSZ2t1RFJqeTNxZHk2RXBoLU9kRGNpc2pSN3dyaW1kTUJTblZZdGRIZXpKaDlqMmRmcHJnMEdzcjlEdWVTcHl2M2l2V1g5VVZmdEFkd1BjR0JvOXhKTWdoWHctZzhEazFJNHY4V0NKN3VmNGpFUUZuYmMzYkRfZlE3QlBiZDFFZWZsUmdmdEJYSk1rMm00ejNlQ0p1VGc?oc=5",
+      "publishedAt": "24 Nov 2026",
+      "publishedIso": "2026-11-24T15:01:27.000Z",
+      "category": "Pemerintahan",
+      "location": "Mentok"
+    },
+    {
+      "id": "news-UG9sc2VrIEplYnVz",
+      "title": "Polsek Jebus Berhasil Tangkap 3 Terduga Pelaku Penganiayaan, 2 Orang Masih Diburu",
+      "summary": "Berita regional Jebus dari Tribratanews Polda Babel. Klik tautan untuk membaca artikel lengkap pada portal sumber.",
+      "source": "Tribratanews Polda Babel",
+      "sourceDomain": "tribratanews.babel.polri.go.id",
+      "sourceUrl": "https://tribratanews.babel.polri.go.id",
+      "articleUrl": "https://news.google.com/rss/articles/CBMiywFBVV95cUxQV3cwYUpsUi11RVoyYVRSMEhfWlcwUGVRTFc0V0x3cW1QcGNQaTl3Sy05bm9DZDZvb1YzTjdOWWE1QnN1cGNiV0pkWi1fTzJGb3F4SDRTZEt0bE1pdnpuR0ZUSk5JemN5LW92U21aVXVsb2V3RXVEM05IVVpMbjVfbThrc3VzNmRsS2Znb3ZKa3A5bmpqTXdRRGEzSjB6LVRudi1IdXNIdkRtSjlyNGJ2VnNhRWQ4MjZ4Zld0VlNnMkpyVnM0QTlzdTdQYw?oc=5",
+      "publishedAt": "24 Nov 2026",
+      "publishedIso": "2026-11-24T08:10:48.000Z",
+      "category": "Pemerintahan",
+      "location": "Jebus"
+    },
+    {
+      "id": "news-U2VyYW5nIDMgQW5h",
+      "title": "Serang 3 Anak Pakai Sajam di Jebus, Polsek Jebus Polres Bangka Barat Amankan 3 Pelaku dan Buru 2 Lainnya",
+      "summary": "Berita regional Jebus dari babelreview.co.id. Klik tautan untuk membaca artikel lengkap pada portal sumber.",
+      "source": "babelreview.co.id",
+      "sourceDomain": "babelreview.co.id",
+      "sourceUrl": "https://babelreview.co.id",
+      "articleUrl": "https://news.google.com/rss/articles/CBMiygFBVV95cUxObXdTa0dva1NEakxMM0pTQ1RTS0NhaERRZE5vbTl4RExkdjAySnJWRDNBaTVXbDRiT2tLUkNTeTZReTJSQm0takE0a2NpWkFNYnNYUlhMcHdzdGV3SEdKeVM4X0kyS3VfVDMwcnpYeUdJNm1aUjFZaV9HbUtIcnNxTHU4S3hiZnlzdW9xcE54VElfMWxhUXAtZVJtRVdua1VUQXEyNnNpTHhuM2hzUFFGQ2VfZFYwRk8xNHJTc0JaYXoyQndHcEJkV0pR?oc=5",
+      "publishedAt": "23 Nov 2026",
+      "publishedIso": "2026-11-22T20:58:55.000Z",
+      "category": "Pemerintahan",
+      "location": "Jebus"
+    },
+    {
+      "id": "news-TWFsYW0gTWluZ2d1",
+      "title": "Malam Minggu, Kapolres Bangka Barat Pimpin KRYD di Taman Iklim Mentok, Dekat dengan Masyarakat",
+      "summary": "Berita regional Mentok dari BabelReview. Klik tautan untuk membaca artikel lengkap pada portal sumber.",
+      "source": "BabelReview",
+      "sourceDomain": "babelreview.co.id",
+      "sourceUrl": "https://babelreview.co.id",
+      "articleUrl": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxOemwxMFJ2Y2pfdzBGakFEc3FGMktqZjVaeWRpaDlPT2hiZHhQUXdCSERaZWpkeGZlT285WjlCUDBWcHlHZF9tYXBMSW9MYWk5S2hDbUQyd1E3VmtBSnBkUFBpVHo3SU1BUTY4bHdtVTlVenNUV0ktck1rWWExT2lRT0ZraUwwOEpKazc0cHJkdUlqMlBzNHBXeE9qaWQ3VHZHYWJBYzdsTVg4OHB5Q1d0Sk1FMW5kMmZSNDlB?oc=5",
+      "publishedAt": "22 Nov 2026",
+      "publishedIso": "2026-11-22T08:00:00.000Z",
+      "category": "Pemerintahan",
+      "location": "Mentok"
+    },
+    {
+      "id": "news-U3Vrc2VzIEdlbGFy",
+      "title": "Sukses Gelar Pilkades di 43 TPS, Anggota DPRD Babel Leviyan Apresiasi Sinergi Warga dan Pemkab Bangka Barat",
+      "summary": "Berita regional Bangka Barat dari Fakta Berita. Klik tautan untuk membaca artikel lengkap pada portal sumber.",
+      "source": "Fakta Berita",
+      "sourceDomain": "faktaberita.co.id",
+      "sourceUrl": "https://faktaberita.co.id",
+      "articleUrl": "https://news.google.com/rss/articles/CBMizgFBVV95cUxNNlRmOVAySWNnTExRbUFsS0pZTEFuZmlGdFZBQnowLTl2bUFXb2F4SG1CODBsQTc0eUh1Smp4cmRrdGJZcjdpZ2ltRkVHcWtSc0RabjdYT2JDR0g2dGp5cGZJeXNBR1BTY0hzQWllcUY2NFpDYVBlZVJXQjU2SE91NnVtNXFvTWt6WjZ3Q0p0bzBkcFNuZGRIZC1DNDJaRlY3STNfay1nUXRTMFlaWlpQQmx5eTQwZnc0QWFWRFNVZXVWNUQxS0pXeW1uU04zdw?oc=5",
+      "publishedAt": "19 Nov 2026",
+      "publishedIso": "2026-11-19T08:00:00.000Z",
+      "category": "Pemerintahan",
+      "location": "Bangka Barat"
+    },
+    {
       "id": "news-UFQgVElNQUggKFBl",
       "title": "PT TIMAH (Persero) Tbk - Aktivitas Karyawan Tapping di Unit Metalurgi Mentok,Bangka Barat",
       "summary": "Berita regional Mentok dari Dunia Energi. Klik tautan untuk membaca artikel lengkap pada portal sumber.",
@@ -1043,19 +1238,6 @@
       "publishedIso": "2026-11-19T08:00:00.000Z",
       "category": "Pertambangan",
       "location": "Mentok"
-    },
-    {
-      "id": "news-U3Vrc2VzIEdlbGFy",
-      "title": "Sukses Gelar Pilkades di 43 TPS, Anggota DPRD Babel Leviyan Apresiasi Sinergi Warga dan Pemkab Bangka Barat",
-      "summary": "Berita regional Bangka Barat dari Fakta Berita. Klik tautan untuk membaca artikel lengkap pada portal sumber.",
-      "source": "Fakta Berita",
-      "sourceDomain": "faktaberita.co.id",
-      "sourceUrl": "https://faktaberita.co.id",
-      "articleUrl": "https://news.google.com/rss/articles/CBMizgFBVV95cUxNNlRmOVAySWNnTExRbUFsS0pZTEFuZmlGdFZBQnowLTl2bUFXb2F4SG1CODBsQTc0eUh1Smp4cmRrdGJZcjdpZ2ltRkVHcWtSc0RabjdYT2JDR0g2dGp5cGZJeXNBR1BTY0hzQWllcUY2NFpDYVBlZVJXQjU2SE91NnVtNXFvTWt6WjZ3Q0p0bzBkcFNuZGRIZC1DNDJaRlY3STNfay1nUXRTMFlaWlpQQmx5eTQwZnc0QWFWRFNVZXVWNUQxS0pXeW1uU04zdw?oc=5",
-      "publishedAt": "19 Nov 2026",
-      "publishedIso": "2026-11-19T08:00:00.000Z",
-      "category": "Pemerintahan",
-      "location": "Bangka Barat"
     },
     {
       "id": "news-QmFuZ2thIEJhcmF0",
@@ -1138,15 +1320,15 @@
     {
       "id": "news-S2VqYWtzYWFuIE5l",
       "title": "Kejaksaan Negeri Bangka Barat Resmikan Posko Perwakilan di Pelabuhan Tanjung Kalian dan Tanjung Ular",
-      "summary": "Berita regional Bangka Barat dari babelreview.co.id. Klik tautan untuk membaca artikel lengkap pada portal sumber.",
+      "summary": "Berita regional Mentok dari babelreview.co.id. Klik tautan untuk membaca artikel lengkap pada portal sumber.",
       "source": "babelreview.co.id",
       "sourceDomain": "babelreview.co.id",
       "sourceUrl": "https://babelreview.co.id",
       "articleUrl": "https://news.google.com/rss/articles/CBMixgFBVV95cUxOU1lhc0ptMy1FNWpydWt2UG8wU3FXRXpRa0ZiblVkU25Hd0psTDRmVHlYb1FPejkwRFIxRjIzd19iODAtMXdlRWZsUHJuNWFudUp0NEs2UmJSSlMxM1hwSUpETFFtVllBNlRscTFZU3B4N2JSRzR4SThhazc3ZEVyVUhaTTlvaDIxZG9aZ0w3eEdlY1hKc2I5ZC1URjdsb2VWU3c0VC1mdFhxSlRDTkoxN1pyVkVqVVhXVmUwWk5FZFFCNEFmenc?oc=5",
       "publishedAt": "16 Nov 2026",
       "publishedIso": "2026-11-16T15:02:50.000Z",
-      "category": "Perikanan",
-      "location": "Bangka Barat"
+      "category": "Pelabuhan",
+      "location": "Mentok"
     },
     {
       "id": "news-RGl0amVucGFzIGRh",
@@ -1159,6 +1341,19 @@
       "publishedAt": "16 Nov 2026",
       "publishedIso": "2026-11-16T12:45:00.000Z",
       "category": "Perikanan",
+      "location": "Mentok"
+    },
+    {
+      "id": "news-UG9scmVzIEJhbmdr",
+      "title": "Polres Bangka Barat Gelar Strong Point di SMPN 4 Mentok, Wakapolres Bersama PJU Turun Langsung",
+      "summary": "Berita regional Mentok dari babelreview.co.id. Klik tautan untuk membaca artikel lengkap pada portal sumber.",
+      "source": "babelreview.co.id",
+      "sourceDomain": "babelreview.co.id",
+      "sourceUrl": "https://babelreview.co.id",
+      "articleUrl": "https://news.google.com/rss/articles/CBMivAFBVV95cUxQbTZTclhrUGc2ajg2OVpER2VWUWZCLWp0aDJvT3Y2Y3BCeERTRk5OcnU0cHh0SG5YbEFHcWJsakUyTFRnSjBTUEhSUUk0MWs1RXJkRTQzZHlVdjlSYlQxSktyVEwwME1wNFBRSWlscmFNNkI3ampLdmNWVFp0VVYwbk1SRDVRYzdpLXhOZF9aYnU2RTdHVkMxaHRwLWZLU09TWEtVdnpBeHlNcGFFZktXWXJUMV94TkdyN3N6Sg?oc=5",
+      "publishedAt": "16 Nov 2026",
+      "publishedIso": "2026-11-16T08:00:00.000Z",
+      "category": "Pemerintahan",
       "location": "Mentok"
     },
     {
@@ -1175,6 +1370,19 @@
       "location": "Mentok"
     },
     {
+      "id": "news-UG9sc2VrIFRlbXBp",
+      "title": "Polsek Tempilang Polres Bangka Barat Ungkap Kasus Pencurian di PT THEP, Dua Pelaku Diamankan",
+      "summary": "Berita regional Tempilang dari BabelReview. Klik tautan untuk membaca artikel lengkap pada portal sumber.",
+      "source": "BabelReview",
+      "sourceDomain": "babelreview.co.id",
+      "sourceUrl": "https://babelreview.co.id",
+      "articleUrl": "https://news.google.com/rss/articles/CBMiugFBVV95cUxQQnFJcmxXQk40NUdCUUU2N3RSS243QnpEb3NFRy04c1ZKVng1Wmx3WGRqSjBJWWQtM21HeDBId1drbzJIVWc4Vi02Z3U3ZXVaMzM4ZV93S0ZmaGZXbXdFV25tQ2NMaHlpRzIxYjZFRHNpT3Z0bDVKZmhrcjExSDBVQTJoemdZNlFEUElTd2JkcGh4eTFkVDNCd2RiaTZKU2xwR1FDeXhtcWlyOXpsTVhaLUdHMXViUTlzRkE?oc=5",
+      "publishedAt": "13 Nov 2026",
+      "publishedIso": "2026-11-13T08:00:00.000Z",
+      "category": "Pemerintahan",
+      "location": "Tempilang"
+    },
+    {
       "id": "news-VEQgQ2Fib3IgU2Vw",
       "title": "TD Cabor Sepak Bola Porprov VII Tegaskan Dody Suganda adalah Wasit dari Bangka Barat",
       "summary": "Berita regional Bangka Barat dari Pemerintah Provinsi Kepulauan Bangka Belitung. Klik tautan untuk membaca artikel lengkap pada portal sumber.",
@@ -1186,6 +1394,19 @@
       "publishedIso": "2026-11-12T08:00:00.000Z",
       "category": "Pemerintahan",
       "location": "Bangka Barat"
+    },
+    {
+      "id": "news-U2lzd2EgU01QIFNh",
+      "title": "Siswa SMP Santa Maria Mentok, Celvin Eiffel, Raih Medali Perunggu Wushu di PORPROV VII Bangka Belitung",
+      "summary": "Berita regional Mentok dari YtkNews. Klik tautan untuk membaca artikel lengkap pada portal sumber.",
+      "source": "YtkNews",
+      "sourceDomain": "ytknews.id",
+      "sourceUrl": "https://ytknews.id",
+      "articleUrl": "https://news.google.com/rss/articles/CBMixgFBVV95cUxQYU9BVFlndnhuQWNDc1JwRnRKZG5WUUFLS0NJYTJXSURxNE1RWW03Mk1TWGRLVUFFOW9BbDJyMzdVWEhtNUF3eVNkMHZwVEtoenRsNDVLRzZlVkVvSldzUVVBQ3JMWGY4RlAwLS1LOXBwLXVveVV0YzhDQ3dadEdFOThEdWY4d2FUbThsVXRJTDNZMWVPMU9CZkV1MUgyQlhhd0dXNkxDRWRBQjc3dTZZMUNQeGtXNURtTkoyRDlNOGhjVllBeEE?oc=5",
+      "publishedAt": "12 Nov 2026",
+      "publishedIso": "2026-11-12T08:00:00.000Z",
+      "category": "Pemerintahan",
+      "location": "Mentok"
     },
     {
       "id": "news-S2Fwb2xyZXMgQmFu",
@@ -1266,6 +1487,19 @@
       "location": "Bangka Barat"
     },
     {
+      "id": "news-U2F0bGFudGFzIFBv",
+      "title": "Satlantas Polres Bangka Barat Sambangi SMK Muhammadiyah Mentok, Edukasi Pelajar Tertib Berlalu Lintas",
+      "summary": "Berita regional Mentok dari Tribratanews Polda Babel. Klik tautan untuk membaca artikel lengkap pada portal sumber.",
+      "source": "Tribratanews Polda Babel",
+      "sourceDomain": "tribratanews.babel.polri.go.id",
+      "sourceUrl": "https://tribratanews.babel.polri.go.id",
+      "articleUrl": "https://news.google.com/rss/articles/CBMi5gFBVV95cUxOUm1PNnJwYkxQb0dreGNUX0lUcVRRbTdLY1JNd2xkQ0poaDl5QjV4REd2cVpjZjBwYS1UZkpPQ1RCS3g1VUhKLWt6cVNMb3FtcXhsLVY0UC1SZHdHWnV3TDh4M2xVb2M0SWFyRUt0VXhRazlsclJLdldYT3ZqeWprSlpHTEY2WWR5MWF2U0tuWjd6anJsWFNHZnQ3VVVISWcyT0g1MDRuSEg3cUp3Q2ZKNHhsWmJIbmdyOFk2N2RDTV9VazBubjR6RENTYWJWakY4Um43dG16aUJJLWZSemlzOWliOElkQQ?oc=5",
+      "publishedAt": "3 Nov 2026",
+      "publishedIso": "2026-11-03T08:00:00.000Z",
+      "category": "Pemerintahan",
+      "location": "Mentok"
+    },
+    {
       "id": "news-SW5mbGFzaSBUYWh1",
       "title": "Inflasi Tahunan Kabupaten Bangka Barat September 2026 Mencapai 2,84%",
       "summary": "Berita regional Bangka Barat dari Databoks. Klik tautan untuk membaca artikel lengkap pada portal sumber.",
@@ -1277,6 +1511,19 @@
       "publishedIso": "2026-11-01T07:00:00.000Z",
       "category": "Perdagangan",
       "location": "Bangka Barat"
+    },
+    {
+      "id": "news-TWluZ2d1IEthc2lo",
+      "title": "Minggu Kasih Di Gereja GPIB, Kapolsek Tempilang Ajak Masyarakat Jaga Kamtibmas Hingga Cegah Narkoba",
+      "summary": "Berita regional Tempilang dari Tribratanews Polda Babel. Klik tautan untuk membaca artikel lengkap pada portal sumber.",
+      "source": "Tribratanews Polda Babel",
+      "sourceDomain": "tribratanews.babel.polri.go.id",
+      "sourceUrl": "https://tribratanews.babel.polri.go.id",
+      "articleUrl": "https://news.google.com/rss/articles/CBMi4wFBVV95cUxOOEdCaFBGMWVVZTRJTlVBbm5rLWE4Y2NrZ1gtMjBwYklPd2VSUlRoQklQNFgtZzR4UkhPYTZXNXZIS0VEckpHNEFJVEJyQy11Tmt1WVdpNlhvVzU5c0hiRlh1ZDlCbEFKdUVmei01cHpFeS1LcVZwWGw2V3BvbDlSQUthb3I3WmRkbWZ5ZnZCOHRPSUNqbGlSb3RZX3ZFRGVaUGpSdHF3enlFaHJCb3pfbkFOT0plcDNrLUhubmdsb0lvZW5PN0dIUUxNQ0hqSk5abUI5VlRjdGluVFprcEIteHVoQQ?oc=5",
+      "publishedAt": "1 Nov 2026",
+      "publishedIso": "2026-11-01T07:00:00.000Z",
+      "category": "Pemerintahan",
+      "location": "Tempilang"
     },
     {
       "id": "news-RHVrdW5nIEtlbWFu",
@@ -1354,6 +1601,19 @@
       "publishedAt": "27 Sep 2026",
       "publishedIso": "2026-09-27T07:00:00.000Z",
       "category": "Pertambangan",
+      "location": "Bangka Barat"
+    },
+    {
+      "id": "news-UGVsYXlhbmFuIFB1",
+      "title": "Pelayanan Publik di Kabupaten Bangka Barat Jadi Sasaran Ombudsman RI!! Masyarakat Diminta Sampaikan Pengalaman",
+      "summary": "Berita regional Bangka Barat dari Ombudsman Republik Indonesia. Klik tautan untuk membaca artikel lengkap pada portal sumber.",
+      "source": "Ombudsman Republik Indonesia",
+      "sourceDomain": "ombudsman.go.id",
+      "sourceUrl": "https://ombudsman.go.id",
+      "articleUrl": "https://news.google.com/rss/articles/CBMi8gFBVV95cUxOblgxcFdkcWYwWTdrMjFQUzY3XzhzTThzd2ZnelFCTnlRRkNlQzNmZ1hHM29FWDNWcnZTWUFtT2dNY1JBR29pOWM3b0Y0NG1laVF0bnQ1ZktuWnd4ZjdvZHlaN0RCSmpJNVgteXMxMnRnN2ZzanFfa01qMGJTNjhncGphVzh5c3JoOTN5UkJIbmh4cF9jcVM0T1VXQVBScXlHSkp1bXZKOG1VM3hiZkVtSWJnMlhISV9CTWpSa2FPVHU0R3VaNW1TS1ZWeEVJWXpTQlJLYlNMU3RzcW9FYjF0U0xsd2ZyLVNWME1zYVdyRnY3Zw?oc=5",
+      "publishedAt": "26 Sep 2026",
+      "publishedIso": "2026-09-26T07:00:00.000Z",
+      "category": "Pemerintahan",
       "location": "Bangka Barat"
     },
     {
@@ -1461,19 +1721,6 @@
       "location": "Tempilang"
     },
     {
-      "id": "news-SG9sZGluZyBVTUtN",
-      "title": "Holding UMKM Perkebunan Perkuat Rantai Nilai Lada Putih Muntok",
-      "summary": "Berita regional Mentok dari Kementerian UMKM. Klik tautan untuk membaca artikel lengkap pada portal sumber.",
-      "source": "Kementerian UMKM",
-      "sourceDomain": "umkm.go.id",
-      "sourceUrl": "https://umkm.go.id",
-      "articleUrl": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE9XUnQwUGZRWXpYdFAtUlpISGxTS0JVSUxtM2J4TnVmV1d4VFRpdmFXZkFSTHRoOTFFaTVzQk1LeTNFWWY5TVVPd3FydTlZTFhOdjlwb0hGMkJyR19U?oc=5",
-      "publishedAt": "14 Agu 2026",
-      "publishedIso": "2026-08-14T07:00:00.000Z",
-      "category": "Perkebunan",
-      "location": "Mentok"
-    },
-    {
       "id": "news-UmVzcG9uIENlcGF0",
       "title": "Respon Cepat Polres Bangka Barat Tangani Kecelakaan di Jalan Nasional Kelapa, Satu Korban Meninggal",
       "summary": "Berita regional Bangka Barat dari Tribratanews Polda Babel. Klik tautan untuk membaca artikel lengkap pada portal sumber.",
@@ -1485,6 +1732,19 @@
       "publishedIso": "2026-08-14T07:00:00.000Z",
       "category": "Pemerintahan",
       "location": "Bangka Barat"
+    },
+    {
+      "id": "news-SG9sZGluZyBVTUtN",
+      "title": "Holding UMKM Perkebunan Perkuat Rantai Nilai Lada Putih Muntok",
+      "summary": "Berita regional Mentok dari Kementerian UMKM. Klik tautan untuk membaca artikel lengkap pada portal sumber.",
+      "source": "Kementerian UMKM",
+      "sourceDomain": "umkm.go.id",
+      "sourceUrl": "https://umkm.go.id",
+      "articleUrl": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE9XUnQwUGZRWXpYdFAtUlpISGxTS0JVSUxtM2J4TnVmV1d4VFRpdmFXZkFSTHRoOTFFaTVzQk1LeTNFWWY5TVVPd3FydTlZTFhOdjlwb0hGMkJyR19U?oc=5",
+      "publishedAt": "14 Agu 2026",
+      "publishedIso": "2026-08-14T07:00:00.000Z",
+      "category": "Perkebunan",
+      "location": "Mentok"
     },
     {
       "id": "news-UGVta2FiIEJhbmdr",
@@ -1653,6 +1913,19 @@
       "publishedAt": "24 Jun 2026",
       "publishedIso": "2026-06-23T19:45:36.000Z",
       "category": "Pemerintahan",
+      "location": "Mentok"
+    },
+    {
+      "id": "news-R3JvdW5kYnJlYWtp",
+      "title": "Groundbreaking Dermaga II Tanjung Kalian, Gubernur Babel: Perkuat Konektivitas dan Dorong Pertumbuhan Ekonomi Daerah",
+      "summary": "Berita regional Mentok dari Pemerintah Provinsi Kepulauan Bangka Belitung. Klik tautan untuk membaca artikel lengkap pada portal sumber.",
+      "source": "Pemerintah Provinsi Kepulauan Bangka Belitung",
+      "sourceDomain": "babelprov.go.id",
+      "sourceUrl": "https://babelprov.go.id",
+      "articleUrl": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxPWkN1MzdnbGE2dUZCNmZ2cHZEX2dhQm03N1NRSENLb2lOaFZrbGRQUFVmRUJHVTBwT0xheWNGUnhNYl9CZmhlT2IwS1REMEg0TE5OVi1KTlhYTmVMQXAxSnI0dl9haGg1cmo0NmI3aHpBOWsyS2o3MHN4czdadWItTUl1ZTMwVGlBRWtqOWNaTWszRUFLQmdsMENhT2NOSkY0Ty1lOE1ZY1ZDc2lNMGE0c0RuWlhJUXd6cDF0RlhLejBrRnVaRDN1ci1hY1kza2Ra?oc=5",
+      "publishedAt": "22 Jun 2026",
+      "publishedIso": "2026-06-22T07:00:00.000Z",
+      "category": "Pelabuhan",
       "location": "Mentok"
     },
     {
@@ -1981,19 +2254,6 @@
       "location": "Bangka Barat"
     },
     {
-      "id": "news-UHJlc2lkZW4gSm9r",
-      "title": "Presiden Jokowi Bagikan Bansos di Pasar Muntok Bangka Barat",
-      "summary": "Berita regional Mentok dari Presiden RI. Klik tautan untuk membaca artikel lengkap pada portal sumber.",
-      "source": "Presiden RI",
-      "sourceDomain": "presidenri.go.id",
-      "sourceUrl": "https://presidenri.go.id",
-      "articleUrl": "https://news.google.com/rss/articles/CBMingFBVV95cUxOaXdhejlvazJoaThjRG9zeXpIb1g3a0dzOERiR1ZLZEtDbDVLNTJFQkRFUUsyb0tnVGtqTHB5UkxZZUsxLVZWdG5zZFpPU3I1VTlyX1Q5NDJmWUZ3YV9ZQnMxTWt1R0xCZk13dXBCZ2wyTGFJQmg5V1U0aEU0V0RfbjNob0JyU0RoZkQwZG1rTGp2UWtyakI1Z3BrYzA3QdIBogFBVV95cUxOOUlPXzVOZmdVUmowMThCNDQtc2VZSjJpWk1XZTI2TlFTU3lwaHNkNHdYUVhCQ09NYWV2ZkVxVFVIMVlfZV93eEZUUVlhYzZtbzJGa3RrcTRkaGtrM2NtZEZFeS1lcG1LNjBXU01FVzl3MXFtbk5wWkJnQVk4dVBibzFDOEhtZXNabG9sLTVBQ0RCT3FaSzN4SGVDaE9ZTWE0a2c?oc=5",
-      "publishedAt": "20 Okt 2022",
-      "publishedIso": "2022-10-20T07:00:00.000Z",
-      "category": "Perdagangan",
-      "location": "Mentok"
-    },
-    {
       "id": "news-TnlhcmlzIFJhbXB1",
       "title": "Nyaris Rampung, Pelabuhan Tanjung Ular Bakal Layani Pengiriman CPO dan Timah",
       "summary": "Berita regional Mentok dari Liputan6.com. Klik tautan untuk membaca artikel lengkap pada portal sumber.",
@@ -2004,6 +2264,19 @@
       "publishedAt": "20 Okt 2022",
       "publishedIso": "2022-10-20T07:00:00.000Z",
       "category": "Pertambangan",
+      "location": "Mentok"
+    },
+    {
+      "id": "news-UHJlc2lkZW4gSm9r",
+      "title": "Presiden Jokowi Bagikan Bansos di Pasar Muntok Bangka Barat",
+      "summary": "Berita regional Mentok dari Presiden RI. Klik tautan untuk membaca artikel lengkap pada portal sumber.",
+      "source": "Presiden RI",
+      "sourceDomain": "presidenri.go.id",
+      "sourceUrl": "https://presidenri.go.id",
+      "articleUrl": "https://news.google.com/rss/articles/CBMingFBVV95cUxOaXdhejlvazJoaThjRG9zeXpIb1g3a0dzOERiR1ZLZEtDbDVLNTJFQkRFUUsyb0tnVGtqTHB5UkxZZUsxLVZWdG5zZFpPU3I1VTlyX1Q5NDJmWUZ3YV9ZQnMxTWt1R0xCZk13dXBCZ2wyTGFJQmg5V1U0aEU0V0RfbjNob0JyU0RoZkQwZG1rTGp2UWtyakI1Z3BrYzA3QdIBogFBVV95cUxOOUlPXzVOZmdVUmowMThCNDQtc2VZSjJpWk1XZTI2TlFTU3lwaHNkNHdYUVhCQ09NYWV2ZkVxVFVIMVlfZV93eEZUUVlhYzZtbzJGa3RrcTRkaGtrM2NtZEZFeS1lcG1LNjBXU01FVzl3MXFtbk5wWkJnQVk4dVBibzFDOEhtZXNabG9sLTVBQ0RCT3FaSzN4SGVDaE9ZTWE0a2c?oc=5",
+      "publishedAt": "20 Okt 2022",
+      "publishedIso": "2022-10-20T07:00:00.000Z",
+      "category": "Perdagangan",
       "location": "Mentok"
     },
     {
@@ -2085,6 +2358,19 @@
       "location": "Jebus"
     },
     {
+      "id": "news-SXN0cmkgVGFrIFN1",
+      "title": "Istri Tak Sudi Rumah Jadi TPS, Pilkada Bangka Barat Digugat ke MK",
+      "summary": "Berita regional Bangka Barat dari Liputan6.com. Klik tautan untuk membaca artikel lengkap pada portal sumber.",
+      "source": "Liputan6.com",
+      "sourceDomain": "liputan6.com",
+      "sourceUrl": "https://www.liputan6.com",
+      "articleUrl": "https://news.google.com/rss/articles/CBMirgFBVV95cUxPQ1hOZTJqTm5TMTJIbGluOEpobXFQVENmdVRoR1dsY0xpS2F4eE51NWc1TEVGQ1lMRlhqVGNoZ1VXLWlrZE5yMDdRdTh6UzRVLVd6elNCVFNKWTR0UWxha0txemFsT1lYOVcxMFAyZ0dKTk1MMDFEZk0zZVd1Z2ZCSXI2YThnSVFWc080WWpVMk1XVTdIVlpBbG1Fd0JMMGU1bUtMbEI5UC1TVDlycEHSAaMBQVVfeXFMT0xCMUZ2ZUtFcHNtTGNwWXVheGdXcGEycjA3elk2N1hFY0NweGppTFBUVlFJOUUzUFZyX2ExUkpHVlBLT3djdzBlVnljT01iN2RDNEEtbnR4WndlWWhRemRRVFVmOHVPbWdtYVdOdTdncUUxdHVEN19jR1dWcWZwX2h0bXJRcmtpTGcycHdFdjAwSUhqdFU4UkN2MjZvNlJDc0Nvcw?oc=5",
+      "publishedAt": "1 Feb 2016",
+      "publishedIso": "2016-02-01T08:00:00.000Z",
+      "category": "Pemerintahan",
+      "location": "Bangka Barat"
+    },
+    {
       "id": "news-RGkgQmFuZ2thIEJh",
       "title": "Di Bangka Barat, Masjid Bersebelahan dengan Klenteng",
       "summary": "Berita regional Bangka Barat dari Liputan6.com. Klik tautan untuk membaca artikel lengkap pada portal sumber.",
@@ -2092,8 +2378,8 @@
       "sourceDomain": "liputan6.com",
       "sourceUrl": "https://www.liputan6.com",
       "articleUrl": "https://news.google.com/rss/articles/CBMimAFBVV95cUxQRmpuQXlPajcyc2d0N3FpMEE3VVAzOWJsWTJvNEJ3YUZHaFZ1VXhyZnBTZU9HNWY3cks1ak1oWnl1bUR4a0JvSmM2Vk83c2JJMUJiQ0xfTnZoUTl4OGw2VU9UQzB5N3ZLRE84VWVDakR3STdheWNXZHFzMHFXZHZKUW5OaW1ONFBQV2o4S19xb3g1UWlXcmdSQg?oc=5",
-      "publishedAt": "6 Apr 2018",
-      "publishedIso": "2018-04-06T16:59:06.000Z",
+      "publishedAt": "25 Des 2012",
+      "publishedIso": "2012-12-25T08:00:00.000Z",
       "category": "Pemerintahan",
       "location": "Bangka Barat"
     }
