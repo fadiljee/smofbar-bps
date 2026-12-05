@@ -18,6 +18,7 @@ import { Alert, AlertDescription } from '../../components/ui/alert';
 import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
+import { ConfirmDialog } from '../../components/ui/confirm-dialog';
 import { Input } from '../../components/ui/input';
 import { Label } from '../../components/ui/label';
 import { PaginationBar } from '../../components/ui/pagination';
@@ -100,9 +101,25 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
   }, [isSuperAdmin, isTeamLeader, isTeamAdmin]);
 
   const defaultTab: PanelTab = navItems[0]?.id ?? 'users';
-  const [activeTab, setActiveTab] = useState<PanelTab>(defaultTab);
+  const [activeTab, setActiveTab] = useState<PanelTab>(() => {
+    try {
+      const saved = localStorage.getItem('smofbar:admin_tab') as PanelTab | null;
+      if (saved && navItems.some((n) => n.id === saved)) return saved;
+    } catch {
+      // abaikan
+    }
+    return defaultTab;
+  });
   const [feedback, setFeedback] = useState<string | null>(null);
   const [actionErr, setActionErr] = useState<string | null>(null);
+  const [confirmState, setConfirmState] = useState<{
+    open: boolean;
+    title: string;
+    description: string;
+    confirmLabel: string;
+    loading?: boolean;
+    onConfirm: () => Promise<void>;
+  } | null>(null);
 
   // Pagination states per tab
   const [usersPage, setUsersPage] = useState(1);
@@ -229,6 +246,11 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
                   type="button"
                   onClick={() => {
                     setActiveTab(item.id);
+                    try {
+                      localStorage.setItem('smofbar:admin_tab', item.id);
+                    } catch {
+                      // abaikan
+                    }
                     setFeedback(null);
                     setActionErr(null);
                   }}
@@ -255,7 +277,22 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
             <ArrowLeft className="size-3.5" />
             <span>Kembali ke Home Page</span>
           </Button>
-          <Button variant="ghost" size="sm" onClick={logout} className="w-full justify-start text-red-600 hover:text-red-700 hover:bg-red-50">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() =>
+              setConfirmState({
+                open: true,
+                title: 'Keluar dari SMOFBAR?',
+                description: `Sesi aktif akun ${user?.name || 'Anda'} akan diakhiri.`,
+                confirmLabel: 'Ya, Keluar',
+                onConfirm: async () => {
+                  await logout();
+                },
+              })
+            }
+            className="w-full justify-start text-red-600 hover:text-red-700 hover:bg-red-50"
+          >
             <LogOut className="size-3.5" />
             <span>Keluar</span>
           </Button>
@@ -368,15 +405,28 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
                                 <Button
                                   size="sm"
                                   variant={u.is_active ? 'destructive' : 'default'}
-                                  onClick={() =>
-                                    runAction(async () => {
-                                      await api(
-                                        `/api/admin/users/${u.id}/${u.is_active ? 'deactivate' : 'activate'}`,
-                                        { method: 'POST' }
-                                      );
-                                      usersRes.refetch();
-                                    }, `Akun berhasil ${u.is_active ? 'dinonaktifkan' : 'diaktifkan'}.`)
-                                  }
+                                  onClick={() => {
+                                    const runToggle = async () => {
+                                      await runAction(async () => {
+                                        await api(
+                                          `/api/admin/users/${u.id}/${u.is_active ? 'deactivate' : 'activate'}`,
+                                          { method: 'POST' }
+                                        );
+                                        usersRes.refetch();
+                                      }, `Akun berhasil ${u.is_active ? 'dinonaktifkan' : 'diaktifkan'}.`);
+                                    };
+                                    if (u.is_active) {
+                                      setConfirmState({
+                                        open: true,
+                                        title: 'Nonaktifkan Akun Pegawai?',
+                                        description: `Akun ${u.employee?.name || u.email} akan dinonaktifkan dan semua sesi aktifnya dicabut.`,
+                                        confirmLabel: 'Ya, Nonaktifkan',
+                                        onConfirm: runToggle,
+                                      });
+                                    } else {
+                                      void runToggle();
+                                    }
+                                  }}
                                 >
                                   {u.is_active ? 'Nonaktifkan' : 'Aktifkan'}
                                 </Button>
@@ -645,10 +695,18 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
                               variant="ghost"
                               aria-label={`Hapus ${item.title}`}
                               onClick={() =>
-                                runAction(async () => {
-                                  await api(`/api/links/${item.id}`, { method: 'DELETE' });
-                                  linksRes.refetch();
-                                }, 'Tautan dihapus.')
+                                setConfirmState({
+                                  open: true,
+                                  title: 'Hapus Tautan Tim?',
+                                  description: `Tautan "${item.title}" akan dihapus permanen dari halaman tim Anda.`,
+                                  confirmLabel: 'Ya, Hapus',
+                                  onConfirm: async () => {
+                                    await runAction(async () => {
+                                      await api(`/api/links/${item.id}`, { method: 'DELETE' });
+                                      linksRes.refetch();
+                                    }, 'Tautan dihapus.');
+                                  },
+                                })
                               }
                             >
                               <Trash2 className="size-4 text-red-600" />
@@ -691,11 +749,20 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
                           <Button
                             size="icon"
                             variant="ghost"
+                            aria-label={`Hapus berita ${n.title}`}
                             onClick={() =>
-                              runAction(async () => {
-                                await api(`/api/news/${n.id}`, { method: 'DELETE' });
-                                newsRes.refetch();
-                              }, 'Berita dihapus.')
+                              setConfirmState({
+                                open: true,
+                                title: 'Hapus Berita Nerwilis?',
+                                description: `Berita "${n.title}" akan dihapus permanen dari database.`,
+                                confirmLabel: 'Ya, Hapus',
+                                onConfirm: async () => {
+                                  await runAction(async () => {
+                                    await api(`/api/news/${n.id}`, { method: 'DELETE' });
+                                    newsRes.refetch();
+                                  }, 'Berita dihapus.');
+                                },
+                              })
                             }
                           >
                             <Trash2 className="size-4 text-red-600" />
@@ -747,6 +814,24 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
           )}
         </main>
       </div>
+
+      <ConfirmDialog
+        open={Boolean(confirmState?.open)}
+        title={confirmState?.title ?? ''}
+        description={confirmState?.description ?? ''}
+        confirmLabel={confirmState?.confirmLabel ?? 'Ya, Lanjutkan'}
+        loading={Boolean(confirmState?.loading)}
+        onCancel={() => setConfirmState(null)}
+        onConfirm={async () => {
+          if (!confirmState) return;
+          setConfirmState((prev) => (prev ? { ...prev, loading: true } : null));
+          try {
+            await confirmState.onConfirm();
+          } finally {
+            setConfirmState(null);
+          }
+        }}
+      />
     </div>
   );
 }

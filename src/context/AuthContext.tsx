@@ -4,6 +4,33 @@ import { AuthTeam, AuthUser } from '../types/api';
 
 export type AuthStatus = 'loading' | 'unauthenticated' | 'password_required' | 'authenticated';
 
+const USER_CACHE_KEY = 'smofbar:user_cache';
+const PAGE_CACHE_KEY = 'smofbar:current_page';
+const ADMIN_TAB_KEY = 'smofbar:admin_tab';
+
+function readCachedUser(): AuthUser | null {
+  try {
+    const raw = localStorage.getItem(USER_CACHE_KEY);
+    return raw ? (JSON.parse(raw) as AuthUser) : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeCachedUser(user: AuthUser | null): void {
+  try {
+    if (user) {
+      localStorage.setItem(USER_CACHE_KEY, JSON.stringify(user));
+    } else {
+      localStorage.removeItem(USER_CACHE_KEY);
+      localStorage.removeItem(PAGE_CACHE_KEY);
+      localStorage.removeItem(ADMIN_TAB_KEY);
+    }
+  } catch {
+    // abaikan jika storage tidak tersedia
+  }
+}
+
 interface AuthContextValue {
   status: AuthStatus;
   user: AuthUser | null;
@@ -24,16 +51,21 @@ interface AuthContextValue {
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [status, setStatus] = useState<AuthStatus>('loading');
-  const [user, setUser] = useState<AuthUser | null>(null);
+  const cached = useMemo(() => readCachedUser(), []);
+  const [status, setStatus] = useState<AuthStatus>(() =>
+    cached ? (cached.must_change_password ? 'password_required' : 'authenticated') : 'loading'
+  );
+  const [user, setUser] = useState<AuthUser | null>(cached);
 
   const refreshMe = useCallback(async () => {
     try {
       const res = await api<{ data: AuthUser }>('/api/me');
       setUser(res.data);
+      writeCachedUser(res.data);
       setStatus(res.data.must_change_password ? 'password_required' : 'authenticated');
     } catch {
       setUser(null);
+      writeCachedUser(null);
       setStatus('unauthenticated');
     }
   }, []);
@@ -45,6 +77,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const onUnauth = () => {
       setUser(null);
+      writeCachedUser(null);
       setStatus('unauthenticated');
     };
     const onPwdReq = () => {
@@ -65,6 +98,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       body: JSON.stringify({ login: loginId, password }),
     });
     setUser(res.data);
+    writeCachedUser(res.data);
     setStatus(res.data.must_change_password ? 'password_required' : 'authenticated');
     return res.data;
   }, []);
@@ -75,6 +109,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     } finally {
       resetCsrfState();
       setUser(null);
+      writeCachedUser(null);
       setStatus('unauthenticated');
     }
   }, []);
