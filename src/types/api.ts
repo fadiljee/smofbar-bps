@@ -225,14 +225,25 @@ export interface ApiEvaluationPeriod {
 
 export interface ApiAdminUser {
   id: number;
+  name?: string | null;
+  nip?: string | null;
+  position?: string | null;
+  status?: 'pns' | 'pppk' | 'ppnpn' | 'tenaga_ahli';
   email: string | null;
   is_super_admin: boolean;
   is_active: boolean;
   must_change_password: boolean;
-  locked_until: string | null;
-  last_login_at: string | null;
+  locked_until?: string | null;
+  last_login_at?: string | null;
   employee?: { id: number; nip: string; name: string; position: string | null; status: string };
-  teams?: Array<{ id: number; code: string; name: string; pivot?: { role: string; is_primary: boolean } }>;
+  teams?: Array<{
+    id: number;
+    code: string;
+    name: string;
+    role?: 'admin' | 'member';
+    is_primary?: boolean;
+    pivot?: { role: string; is_primary: boolean };
+  }>;
 }
 
 export interface ApiImportBatch {
