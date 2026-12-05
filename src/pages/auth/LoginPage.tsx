@@ -1,20 +1,16 @@
 import React, { useState } from 'react';
-import { ArrowRight, Lock, LogIn, ShieldCheck, User } from 'lucide-react';
+import { Lock, LogIn, User } from 'lucide-react';
 import { BpsLogoBadge } from '../../components/common/VisualAssets';
 import { Alert, AlertDescription } from '../../components/ui/alert';
 import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '../../components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
 import { Input } from '../../components/ui/input';
 import { Label } from '../../components/ui/label';
 import { useAuth } from '../../context/AuthContext';
 import { extractErrorMessage } from '../../lib/api';
 
-interface LoginPageProps {
-  onSwitchToDashboardLogin?: () => void;
-}
-
-export function LoginPage({ onSwitchToDashboardLogin }: LoginPageProps) {
+export function LoginPage() {
   const { login } = useAuth();
   const [loginId, setLoginId] = useState('');
   const [password, setPassword] = useState('');
@@ -40,13 +36,13 @@ export function LoginPage({ onSwitchToDashboardLogin }: LoginPageProps) {
         <CardHeader className="space-y-3">
           <div className="flex items-center justify-between gap-2">
             <BpsLogoBadge className="h-[36px] w-[72px] shrink-0" />
-            <Badge variant="secondary">Portal User Umum</Badge>
+            <Badge variant="secondary">BPS Bangka Barat (1903)</Badge>
           </div>
           <div className="space-y-1">
-            <CardTitle className="text-xl font-bold">Masuk Home Page SMOFBAR</CardTitle>
+            <CardTitle className="text-xl font-bold">Masuk SMOFBAR</CardTitle>
             <CardDescription>
-              Login akun pegawai (Anggota Tim) menggunakan NIP atau email dinas BPS Kab. Bangka
-              Barat.
+              Login menggunakan NIP atau email dinas BPS. Hak akses (Anggota Tim, Ketua Tim, atau
+              Admin Super) otomatis menyesuaikan akun Anda.
             </CardDescription>
           </div>
         </CardHeader>
@@ -101,26 +97,10 @@ export function LoginPage({ onSwitchToDashboardLogin }: LoginPageProps) {
 
             <Button type="submit" disabled={submitting} className="w-full bg-[#0c343d] hover:bg-[#134f5c]">
               <LogIn aria-hidden="true" className="size-4" />
-              <span>{submitting ? 'Memverifikasi...' : 'Masuk ke Home Page'}</span>
+              <span>{submitting ? 'Memverifikasi...' : 'Masuk'}</span>
             </Button>
           </form>
         </CardContent>
-
-        {onSwitchToDashboardLogin && (
-          <CardFooter className="flex flex-col gap-2 border-t border-slate-100 pt-4">
-            <Button
-              variant="outline"
-              onClick={onSwitchToDashboardLogin}
-              className="w-full justify-between"
-            >
-              <span className="flex items-center gap-2">
-                <ShieldCheck aria-hidden="true" className="size-4 text-slate-700" />
-                <span>Login Dashboard Panel (Ketua Tim / Admin Super)</span>
-              </span>
-              <ArrowRight aria-hidden="true" className="size-4" />
-            </Button>
-          </CardFooter>
-        )}
       </Card>
     </div>
   );

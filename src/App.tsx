@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { RefreshCw } from 'lucide-react';
 import {
   MobileMenuPopover,
@@ -10,11 +10,10 @@ import { PortalProvider } from './context/PortalContext';
 import { usePortalNavigation } from './hooks';
 import { PAGE_REGISTRY } from './pages';
 import { ChangePasswordPage } from './pages/auth/ChangePasswordPage';
-import { DashboardLoginPage } from './pages/auth/DashboardLoginPage';
 import { LoginPage } from './pages/auth/LoginPage';
-import { PageId, PageNavigationProps } from './types';
+import { PageNavigationProps } from './types';
 
-function AuthenticatedPortal({ initialPage = '01' }: { initialPage?: PageId }) {
+function AuthenticatedPortal() {
   const { user } = useAuth();
   const {
     currentPage,
@@ -28,16 +27,10 @@ function AuthenticatedPortal({ initialPage = '01' }: { initialPage?: PageId }) {
     closeSearch,
     openMobileMenu,
     closeMobileMenu,
-  } = usePortalNavigation(initialPage);
+  } = usePortalNavigation('01');
 
-  if (currentPage === 'dashboard-login' || (currentPage === 'admin' && !user?.can_access_admin)) {
-    return (
-      <DashboardLoginPage
-        onSuccess={() => handleNavigate('admin')}
-        onBack={() => handleNavigate('01')}
-      />
-    );
-  }
+  const effectivePage =
+    currentPage === 'admin' && !user?.can_access_admin ? '01' : currentPage;
 
   const navigationProps: PageNavigationProps = {
     isMoreOpen,
@@ -47,7 +40,7 @@ function AuthenticatedPortal({ initialPage = '01' }: { initialPage?: PageId }) {
     onOpenMobileMenu: openMobileMenu,
   };
 
-  const ActivePage = PAGE_REGISTRY[currentPage] ?? PAGE_REGISTRY['01'];
+  const ActivePage = PAGE_REGISTRY[effectivePage] ?? PAGE_REGISTRY['01'];
 
   return (
     <PortalProvider enabled>
@@ -55,7 +48,7 @@ function AuthenticatedPortal({ initialPage = '01' }: { initialPage?: PageId }) {
 
       <MoreMenuOverlay
         isOpen={isMoreOpen}
-        currentPage={currentPage}
+        currentPage={effectivePage}
         onClose={closeMore}
         onNavigate={handleNavigate}
       />
@@ -68,7 +61,7 @@ function AuthenticatedPortal({ initialPage = '01' }: { initialPage?: PageId }) {
 
       <MobileMenuPopover
         isOpen={isMobileMenuOpen}
-        currentPage={currentPage}
+        currentPage={effectivePage}
         onClose={closeMobileMenu}
         onNavigate={handleNavigate}
       />
@@ -78,8 +71,6 @@ function AuthenticatedPortal({ initialPage = '01' }: { initialPage?: PageId }) {
 
 function AuthGate() {
   const { status } = useAuth();
-  const [loginMode, setLoginMode] = useState<'portal' | 'dashboard'>('portal');
-  const [postLoginPage, setPostLoginPage] = useState<PageId>('01');
 
   if (status === 'loading') {
     return (
@@ -91,30 +82,14 @@ function AuthGate() {
   }
 
   if (status === 'unauthenticated') {
-    if (loginMode === 'dashboard') {
-      return (
-        <DashboardLoginPage
-          onSuccess={() => setPostLoginPage('admin')}
-          onBack={() => setLoginMode('portal')}
-        />
-      );
-    }
-
-    return (
-      <LoginPage
-        onSwitchToDashboardLogin={() => {
-          setPostLoginPage('admin');
-          setLoginMode('dashboard');
-        }}
-      />
-    );
+    return <LoginPage />;
   }
 
   if (status === 'password_required') {
     return <ChangePasswordPage />;
   }
 
-  return <AuthenticatedPortal initialPage={postLoginPage} />;
+  return <AuthenticatedPortal />;
 }
 
 export function App() {
