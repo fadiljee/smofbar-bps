@@ -2,17 +2,18 @@ import React, { useMemo, useState } from 'react';
 import {
   Activity,
   ArrowLeft,
+  BookOpen,
   Download,
+  Factory,
   KeyRound,
-  Link2,
+  LayoutGrid,
+  Layers,
   LogOut,
   Newspaper,
-  Plus,
   Shield,
-  Trash2,
+  ShieldCheck,
   Upload,
   Users,
-  Layers,
 } from 'lucide-react';
 import { Alert, AlertDescription } from '../../components/ui/alert';
 import { Badge } from '../../components/ui/badge';
@@ -20,7 +21,6 @@ import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
 import { ConfirmDialog } from '../../components/ui/confirm-dialog';
 import { Input } from '../../components/ui/input';
-import { Label } from '../../components/ui/label';
 import { PaginationBar } from '../../components/ui/pagination';
 import {
   Table,
@@ -38,78 +38,94 @@ import {
   ApiAdminTeam,
   ApiAdminUser,
   ApiImportBatch,
-  ApiLink,
-  ApiNewsItem,
-  ApiPartner,
   PageNavigationProps,
   PaginatedResponse,
 } from '../../types';
-
-type PanelTab =
-  | 'users'
-  | 'imports'
-  | 'teams'
-  | 'logs'
-  | 'links'
-  | 'news'
-  | 'partners';
+import { TeamCardsCrudPanel } from './TeamCardsCrudPanel';
+import {
+  NerwilisNewsCrudCard,
+  PartnersCrudCard,
+  ProductionSurveysCrudCard,
+  SektoralCrudCard,
+  ZiEvidencesCrudCard,
+} from './TeamSpecialModulesPanel';
 
 export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
-  const { user, isSuperAdmin, isTeamLeader, adminTeams, isTeamAdmin, logout } = useAuth();
+  const { user, isSuperAdmin, adminTeams, isTeamAdmin, logout } = useAuth();
 
   const navItems = useMemo(() => {
-    const items: { id: PanelTab; label: string; group: 'super' | 'team'; icon: React.ReactNode }[] =
-      [];
+    const items: { id: string; label: string; icon: React.ReactNode }[] = [];
 
     // Admin Super: HANYA kelola data user tiap tim, impor CSV, tim, dan log aktivitas
     if (isSuperAdmin) {
       items.push(
-        { id: 'users', label: 'Pengguna & Peran Tim', group: 'super', icon: <Users className="size-4" /> },
-        { id: 'imports', label: 'Impor CSV Pegawai', group: 'super', icon: <Upload className="size-4" /> },
-        { id: 'teams', label: 'Tim Kerja', group: 'super', icon: <Layers className="size-4" /> },
-        { id: 'logs', label: 'Log Aktivitas', group: 'super', icon: <Activity className="size-4" /> }
+        { id: 'users', label: 'Pengguna & Peran Tim', icon: <Users className="size-4" /> },
+        { id: 'imports', label: 'Impor CSV Pegawai', icon: <Upload className="size-4" /> },
+        { id: 'teams', label: 'Tim Kerja', icon: <Layers className="size-4" /> },
+        { id: 'logs', label: 'Log Aktivitas', icon: <Activity className="size-4" /> }
       );
     }
 
-    // Ketua Tim: HANYA kelola konten milik timnya sendiri
-    if (isTeamLeader) {
-      items.push({
-        id: 'links',
-        label: 'Tautan Tim',
-        group: 'team',
-        icon: <Link2 className="size-4" />,
-      });
-      if (isTeamAdmin('nerwilis')) {
+    // Ketua Tim: CRUD per Card sesuai halaman tim yang dipimpin
+    for (const team of adminTeams) {
+      if (team.code !== 'produksi') {
         items.push({
-          id: 'news',
+          id: `team:${team.code}`,
+          label: `Card ${team.name}`,
+          icon: <LayoutGrid className="size-4" />,
+        });
+      }
+      if (team.code === 'nerwilis') {
+        items.push({
+          id: 'mod:news',
           label: 'Berita Nerwilis',
-          group: 'team',
           icon: <Newspaper className="size-4" />,
         });
       }
-      if (isTeamAdmin('lapangan')) {
+      if (team.code === 'pss') {
         items.push({
-          id: 'partners',
+          id: 'mod:sektoral',
+          label: 'Agenda & Modul PSS',
+          icon: <BookOpen className="size-4" />,
+        });
+      }
+      if (team.code === 'rb') {
+        items.push({
+          id: 'mod:zi',
+          label: 'Bukti Dukung ZI',
+          icon: <ShieldCheck className="size-4" />,
+        });
+      }
+      if (team.code === 'produksi') {
+        items.push({
+          id: 'mod:produksi',
+          label: 'Pilar & Survei Produksi',
+          icon: <Factory className="size-4" />,
+        });
+      }
+      if (team.code === 'lapangan') {
+        items.push({
+          id: 'mod:partners',
           label: 'Mitra Lapangan',
-          group: 'team',
           icon: <Users className="size-4" />,
         });
       }
     }
 
     return items;
-  }, [isSuperAdmin, isTeamLeader, isTeamAdmin]);
+  }, [isSuperAdmin, adminTeams]);
 
-  const defaultTab: PanelTab = navItems[0]?.id ?? 'users';
-  const [activeTab, setActiveTab] = useState<PanelTab>(() => {
+  const defaultTab = navItems[0]?.id ?? 'users';
+  const [activeTab, setActiveTab] = useState<string>(() => {
     try {
-      const saved = localStorage.getItem('smofbar:admin_tab') as PanelTab | null;
+      const saved = localStorage.getItem('smofbar:admin_tab');
       if (saved && navItems.some((n) => n.id === saved)) return saved;
     } catch {
       // abaikan
     }
     return defaultTab;
   });
+
   const [feedback, setFeedback] = useState<string | null>(null);
   const [actionErr, setActionErr] = useState<string | null>(null);
   const [confirmState, setConfirmState] = useState<{
@@ -121,19 +137,10 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
     onConfirm: () => Promise<void>;
   } | null>(null);
 
-  // Pagination states per tab
+  // Pagination states (Super Admin)
   const [usersPage, setUsersPage] = useState(1);
   const [importsPage, setImportsPage] = useState(1);
   const [logsPage, setLogsPage] = useState(1);
-  const [linksPage, setLinksPage] = useState(1);
-  const [newsPage, setNewsPage] = useState(1);
-  const [partnersPage, setPartnersPage] = useState(1);
-
-  // Forms
-  const [linkTeamId, setLinkTeamId] = useState<string>('');
-  const [linkSection, setLinkSection] = useState('');
-  const [linkTitle, setLinkTitle] = useState('');
-  const [linkUrl, setLinkUrl] = useState('');
   const [csvFile, setCsvFile] = useState<File | null>(null);
 
   // Super Admin Queries
@@ -149,21 +156,6 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
   const logsRes = useApiQuery<PaginatedResponse<ApiActivityLog>>(
     isSuperAdmin && activeTab === 'logs'
       ? `/api/admin/activity-logs?per_page=15&page=${logsPage}`
-      : null
-  );
-
-  // Ketua Tim Queries
-  const linksRes = useApiQuery<PaginatedResponse<ApiLink>>(
-    isTeamLeader && activeTab === 'links' ? `/api/links?page=${linksPage}` : null
-  );
-  const newsRes = useApiQuery<PaginatedResponse<ApiNewsItem>>(
-    isTeamAdmin('nerwilis') && activeTab === 'news'
-      ? `/api/news?per_page=10&page=${newsPage}`
-      : null
-  );
-  const partnersRes = useApiQuery<PaginatedResponse<ApiPartner>>(
-    isTeamAdmin('lapangan') && activeTab === 'partners'
-      ? `/api/partners?per_page=15&page=${partnersPage}`
       : null
   );
 
@@ -184,28 +176,13 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
     }
   };
 
-  const handleCreateLink = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const chosenTeamId = Number(linkTeamId || adminTeams[0]?.id || 0);
-    if (!chosenTeamId) {
-      setActionErr('Pilih tim terlebih dahulu.');
-      return;
-    }
-    await runAction(async () => {
-      await api('/api/links', {
-        method: 'POST',
-        body: JSON.stringify({
-          team_id: chosenTeamId,
-          section: linkSection.trim(),
-          title: linkTitle.trim(),
-          url: linkUrl.trim(),
-          is_active: true,
-        }),
-      });
-      setLinkTitle('');
-      setLinkUrl('');
-      linksRes.refetch();
-    }, 'Tautan tim berhasil ditambahkan.');
+  const requestConfirm = (opts: {
+    title: string;
+    description: string;
+    confirmLabel: string;
+    onConfirm: () => Promise<void>;
+  }) => {
+    setConfirmState({ open: true, ...opts });
   };
 
   const handleUploadCsv = async (e: React.FormEvent) => {
@@ -220,10 +197,14 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
     }, 'CSV berhasil diunggah & dipratinjau.');
   };
 
+  const activeTeamForCards = activeTab.startsWith('team:')
+    ? adminTeams.find((t) => t.code === activeTab.slice(5))
+    : undefined;
+
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col lg:flex-row text-slate-950">
       {/* Sidebar shadcn/ui */}
-      <aside className="w-full lg:w-[260px] bg-white border-b lg:border-b-0 lg:border-r border-slate-200 flex flex-col justify-between shrink-0">
+      <aside className="w-full lg:w-[270px] bg-white border-b lg:border-b-0 lg:border-r border-slate-200 flex flex-col justify-between shrink-0">
         <div className="p-5 space-y-6">
           <div className="flex items-center gap-2.5">
             <div className="size-9 rounded-lg bg-slate-900 text-amber-400 flex items-center justify-center shrink-0">
@@ -254,14 +235,14 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
                     setFeedback(null);
                     setActionErr(null);
                   }}
-                  className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-md text-sm font-medium transition-colors ${
+                  className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-md text-sm font-medium transition-colors text-left ${
                     active
                       ? 'bg-slate-900 text-white'
                       : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
                   }`}
                 >
                   {item.icon}
-                  <span>{item.label}</span>
+                  <span className="truncate">{item.label}</span>
                 </button>
               );
             })}
@@ -273,7 +254,12 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
             <p className="text-xs font-semibold text-slate-900 truncate">{user?.name}</p>
             <p className="text-[11px] font-mono text-slate-500 truncate">{user?.nip}</p>
           </div>
-          <Button variant="outline" size="sm" onClick={() => onNavigate('01')} className="w-full justify-start">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => onNavigate('01')}
+            className="w-full justify-start"
+          >
             <ArrowLeft className="size-3.5" />
             <span>Kembali ke Home Page</span>
           </Button>
@@ -281,8 +267,7 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
             variant="ghost"
             size="sm"
             onClick={() =>
-              setConfirmState({
-                open: true,
+              requestConfirm({
                 title: 'Keluar dari SMOFBAR?',
                 description: `Sesi aktif akun ${user?.name || 'Anda'} akan diakhiri.`,
                 confirmLabel: 'Ya, Keluar',
@@ -302,8 +287,8 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
       {/* Main Content */}
       <div className="flex-1 min-w-0 flex flex-col">
         <header className="h-14 bg-white border-b border-slate-200 px-6 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-2">
-            <h1 className="text-base font-semibold text-slate-900">
+          <div className="flex items-center gap-2 min-w-0">
+            <h1 className="text-base font-semibold text-slate-900 truncate">
               {navItems.find((n) => n.id === activeTab)?.label || 'Dashboard Panel'}
             </h1>
             {isSuperAdmin && <Badge>Admin Super</Badge>}
@@ -413,8 +398,7 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
                                       }, `Akun berhasil ${u.is_active ? 'dinonaktifkan' : 'diaktifkan'}.`);
                                     };
                                     if (u.is_active) {
-                                      setConfirmState({
-                                        open: true,
+                                      requestConfirm({
                                         title: 'Nonaktifkan Akun Pegawai?',
                                         description: `Akun ${u.employee?.name || u.email} akan dinonaktifkan dan semua sesi aktifnya dicabut.`,
                                         confirmLabel: 'Ya, Nonaktifkan',
@@ -562,7 +546,9 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
             <Card>
               <CardHeader>
                 <CardTitle>Log Aktivitas Sistem</CardTitle>
-                <CardDescription>Audit seluruh aktivitas login, perubahan data, dan administrasi.</CardDescription>
+                <CardDescription>
+                  Audit seluruh aktivitas login, perubahan data, dan administrasi.
+                </CardDescription>
               </CardHeader>
               <CardContent>
                 <Table>
@@ -597,217 +583,91 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
             </Card>
           )}
 
-          {/* KETUA TIM: KELOLA TAUTAN TIM */}
-          {isTeamLeader && activeTab === 'links' && (
-            <div className="space-y-4">
-              <Card>
-                <CardHeader>
-                  <CardTitle>Tambah Tautan Tim</CardTitle>
-                  <CardDescription>
-                    Tautan yang ditambahkan otomatis tampil pada halaman tim kerja Anda.
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <form onSubmit={handleCreateLink} className="grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
-                    {adminTeams.length > 1 && (
-                      <div className="space-y-1.5">
-                        <Label htmlFor="link-team">Tim</Label>
-                        <select
-                          id="link-team"
-                          value={linkTeamId}
-                          onChange={(e) => setLinkTeamId(e.target.value)}
-                          className="flex h-10 w-full rounded-md border border-slate-200 bg-white px-3 text-sm"
-                        >
-                          {adminTeams.map((t) => (
-                            <option key={t.code} value={t.id ?? ''}>
-                              {t.name}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                    )}
-                    <div className="space-y-1.5">
-                      <Label htmlFor="link-sec">Section</Label>
-                      <Input
-                        id="link-sec"
-                        required
-                        value={linkSection}
-                        onChange={(e) => setLinkSection(e.target.value)}
-                        placeholder="persuratan / operasional"
-                      />
-                    </div>
-                    <div className="space-y-1.5">
-                      <Label htmlFor="link-title">Judul Tautan</Label>
-                      <Input
-                        id="link-title"
-                        required
-                        value={linkTitle}
-                        onChange={(e) => setLinkTitle(e.target.value)}
-                        placeholder="Nama tombol"
-                      />
-                    </div>
-                    <div className="space-y-1.5">
-                      <Label htmlFor="link-url">URL</Label>
-                      <Input
-                        id="link-url"
-                        required
-                        value={linkUrl}
-                        onChange={(e) => setLinkUrl(e.target.value)}
-                        placeholder="https://..."
-                      />
-                    </div>
-                    <Button type="submit">
-                      <Plus className="size-4" />
-                      <span>Tambah Tautan</span>
-                    </Button>
-                  </form>
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardHeader>
-                  <CardTitle>Daftar Tautan Tim Anda</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>Section</TableHead>
-                        <TableHead>Judul</TableHead>
-                        <TableHead>URL</TableHead>
-                        <TableHead className="text-right">Aksi</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {(linksRes.data?.data ?? []).map((item) => (
-                        <TableRow key={item.id}>
-                          <TableCell className="font-mono text-xs">{item.section}</TableCell>
-                          <TableCell className="font-medium">{item.title}</TableCell>
-                          <TableCell className="font-mono text-xs max-w-[260px] truncate">
-                            {item.url}
-                          </TableCell>
-                          <TableCell className="text-right">
-                            <Button
-                              size="icon"
-                              variant="ghost"
-                              aria-label={`Hapus ${item.title}`}
-                              onClick={() =>
-                                setConfirmState({
-                                  open: true,
-                                  title: 'Hapus Tautan Tim?',
-                                  description: `Tautan "${item.title}" akan dihapus permanen dari halaman tim Anda.`,
-                                  confirmLabel: 'Ya, Hapus',
-                                  onConfirm: async () => {
-                                    await runAction(async () => {
-                                      await api(`/api/links/${item.id}`, { method: 'DELETE' });
-                                      linksRes.refetch();
-                                    }, 'Tautan dihapus.');
-                                  },
-                                })
-                              }
-                            >
-                              <Trash2 className="size-4 text-red-600" />
-                            </Button>
-                          </TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                  <PaginationBar
-                    {...getPageMeta(linksRes.data, linksPage)}
-                    onPageChange={setLinksPage}
-                  />
-                </CardContent>
-              </Card>
-            </div>
+          {/* KETUA TIM: CRUD PER CARD HALAMAN TIM */}
+          {activeTeamForCards && (
+            <TeamCardsCrudPanel
+              team={activeTeamForCards}
+              onNotify={(msg) => {
+                setActionErr(null);
+                setFeedback(msg);
+              }}
+              onError={(msg) => {
+                setFeedback(null);
+                setActionErr(msg);
+              }}
+              onRequestConfirm={requestConfirm}
+            />
           )}
 
-          {/* KETUA TIM NERWILIS: BERITA */}
-          {isTeamAdmin('nerwilis') && activeTab === 'news' && (
-            <Card>
-              <CardHeader>
-                <CardTitle>Berita Nerwilis ({newsRes.data?.data.length ?? 0})</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Judul</TableHead>
-                      <TableHead>Sumber</TableHead>
-                      <TableHead className="text-right">Aksi</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {(newsRes.data?.data ?? []).map((n) => (
-                      <TableRow key={n.id}>
-                        <TableCell className="font-medium max-w-md truncate">{n.title}</TableCell>
-                        <TableCell className="text-xs text-slate-600">{n.source}</TableCell>
-                        <TableCell className="text-right">
-                          <Button
-                            size="icon"
-                            variant="ghost"
-                            aria-label={`Hapus berita ${n.title}`}
-                            onClick={() =>
-                              setConfirmState({
-                                open: true,
-                                title: 'Hapus Berita Nerwilis?',
-                                description: `Berita "${n.title}" akan dihapus permanen dari database.`,
-                                confirmLabel: 'Ya, Hapus',
-                                onConfirm: async () => {
-                                  await runAction(async () => {
-                                    await api(`/api/news/${n.id}`, { method: 'DELETE' });
-                                    newsRes.refetch();
-                                  }, 'Berita dihapus.');
-                                },
-                              })
-                            }
-                          >
-                            <Trash2 className="size-4 text-red-600" />
-                          </Button>
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-                <PaginationBar
-                  {...getPageMeta(newsRes.data, newsPage)}
-                  onPageChange={setNewsPage}
-                />
-              </CardContent>
-            </Card>
+          {/* KETUA TIM: MODUL KHUSUS */}
+          {isTeamAdmin('nerwilis') && activeTab === 'mod:news' && (
+            <NerwilisNewsCrudCard
+              onNotify={(msg) => {
+                setActionErr(null);
+                setFeedback(msg);
+              }}
+              onError={(msg) => {
+                setFeedback(null);
+                setActionErr(msg);
+              }}
+              onRequestConfirm={requestConfirm}
+            />
           )}
 
-          {/* KETUA TIM LAPANGAN: MITRA */}
-          {isTeamAdmin('lapangan') && activeTab === 'partners' && (
-            <Card>
-              <CardHeader>
-                <CardTitle>Mitra Lapangan ({partnersRes.data?.data.length ?? 0})</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>SOBAT ID</TableHead>
-                      <TableHead>Nama</TableHead>
-                      <TableHead>Kecamatan</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {(partnersRes.data?.data ?? []).map((p) => (
-                      <TableRow key={p.id}>
-                        <TableCell className="font-mono text-xs">{p.sobat_id}</TableCell>
-                        <TableCell className="font-medium">{p.name}</TableCell>
-                        <TableCell>{p.district || '-'}</TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-                <PaginationBar
-                  {...getPageMeta(partnersRes.data, partnersPage)}
-                  onPageChange={setPartnersPage}
-                />
-              </CardContent>
-            </Card>
+          {isTeamAdmin('pss') && activeTab === 'mod:sektoral' && (
+            <SektoralCrudCard
+              onNotify={(msg) => {
+                setActionErr(null);
+                setFeedback(msg);
+              }}
+              onError={(msg) => {
+                setFeedback(null);
+                setActionErr(msg);
+              }}
+              onRequestConfirm={requestConfirm}
+            />
+          )}
+
+          {isTeamAdmin('rb') && activeTab === 'mod:zi' && (
+            <ZiEvidencesCrudCard
+              onNotify={(msg) => {
+                setActionErr(null);
+                setFeedback(msg);
+              }}
+              onError={(msg) => {
+                setFeedback(null);
+                setActionErr(msg);
+              }}
+              onRequestConfirm={requestConfirm}
+            />
+          )}
+
+          {isTeamAdmin('produksi') && activeTab === 'mod:produksi' && (
+            <ProductionSurveysCrudCard
+              onNotify={(msg) => {
+                setActionErr(null);
+                setFeedback(msg);
+              }}
+              onError={(msg) => {
+                setFeedback(null);
+                setActionErr(msg);
+              }}
+              onRequestConfirm={requestConfirm}
+            />
+          )}
+
+          {isTeamAdmin('lapangan') && activeTab === 'mod:partners' && (
+            <PartnersCrudCard
+              onNotify={(msg) => {
+                setActionErr(null);
+                setFeedback(msg);
+              }}
+              onError={(msg) => {
+                setFeedback(null);
+                setActionErr(msg);
+              }}
+              onRequestConfirm={requestConfirm}
+            />
           )}
         </main>
       </div>
