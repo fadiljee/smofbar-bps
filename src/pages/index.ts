@@ -1,5 +1,6 @@
 import React from 'react';
 import { PageId, PageNavigationProps } from '../types';
+import { AdminDashboardPage } from './admin/AdminDashboardPage';
 import { BerandaPage } from './home/BerandaPage';
 import { DataDeletionPage } from './legal/DataDeletionPage';
 import { PrivacyPolicyPage } from './legal/PrivacyPolicyPage';
@@ -35,6 +36,7 @@ export const PAGE_REGISTRY: Record<PageId, React.ComponentType<PageNavigationPro
   '11': ReformasiBirokrasiPage,
   '12': TimHumasPage,
   '13': AnalisisEvaluasiPage,
+  admin: AdminDashboardPage,
   M1: MobileBerandaPage,
   M2: MobileSubbagianUmumPage,
   privacy: PrivacyPolicyPage,

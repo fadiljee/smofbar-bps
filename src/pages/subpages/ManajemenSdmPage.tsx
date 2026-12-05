@@ -1,238 +1,256 @@
-import React from 'react';
-import { ArrowRight } from 'lucide-react';
-import { SubpageLayout } from '../../components';
-import { PageNavigationProps } from '../../types';
+import React, { useState } from 'react';
+import { Search } from 'lucide-react';
+import { ApiErrorCard, ApiLinkButton, ApiLoadingCard, SubpageLayout } from '../../components';
+import { useAuth } from '../../context/AuthContext';
+import { useApiQuery } from '../../hooks';
+import {
+  ApiAward,
+  ApiDisciplineRecord,
+  ApiEmployee,
+  ApiPageDetail,
+  ApiPpnpnEvaluation,
+  PageNavigationProps,
+  PaginatedResponse,
+} from '../../types';
+
+const SECTION_LABELS: Record<string, { kicker: string; title: string }> = {
+  akses_cepat: {
+    kicker: 'AKSES CEPAT / DATABASE & EVALUASI PPNPN',
+    title: 'Database Pegawai, Database Mitra & Evaluasi PPNPN',
+  },
+  tenaga_ahli_daya: {
+    kicker: 'TENAGA AHLI DAYA / OUTSOURCING & KINERJA',
+    title: 'Manajemen Tenaga Ahli Daya',
+  },
+  monitoring: {
+    kicker: 'PANEL MONITORING EMBED',
+    title: 'Struktur Tim, Monitoring Administrasi & Disiplin KJK',
+  },
+  pegawai_teladan: {
+    kicker: 'APRESIASI KINERJA & PENILAIAN TRIWULANAN',
+    title: 'Pegawai Teladan Triwulanan',
+  },
+};
 
 export function ManajemenSdmPage(props: PageNavigationProps) {
+  const { isTeamAdmin } = useAuth();
+  const canManageSdm = isTeamAdmin('sdm');
+  const [empQuery, setEmpQuery] = useState('');
+
+  const pageRes = useApiQuery<ApiPageDetail>('/api/pages/manajemen-sdm');
+  const employeesRes = useApiQuery<PaginatedResponse<ApiEmployee>>(
+    `/api/employees?per_page=100${empQuery.trim() ? `&q=${encodeURIComponent(empQuery.trim())}` : ''}`
+  );
+  const awardsRes = useApiQuery<{ data: ApiAward[] }>('/api/hr/awards');
+  const disciplineRes = useApiQuery<{ data: ApiDisciplineRecord[] }>(
+    canManageSdm ? '/api/hr/discipline' : null
+  );
+  const ppnpnRes = useApiQuery<{ data: ApiPpnpnEvaluation[] }>(
+    canManageSdm ? '/api/hr/ppnpn' : null
+  );
+
+  const linksBySection = pageRes.data?.links ?? {};
+  const employees = employeesRes.data?.data ?? [];
+  const awards = awardsRes.data?.data ?? [];
+
   return (
     <SubpageLayout
       pageId="03"
-      badgeText="BERANDA / MANAJEMEN SDM  |  LAYANAN SDM, MONITORING & DATABASE"
-      title="Manajemen SDM"
-      subtitle="Struktur Tim Kerja 2025, Monitoring Administrasi SDM, Disiplin Pegawai [KJK], Pegawai Teladan Triwulanan, Database Pegawai, Database Mitra, dan Form Evaluasi PPNPN."
+      badgeText="BERANDA / MANAJEMEN SDM  |  DATA LANGSUNG DARI REST API"
+      title={pageRes.data?.page.title || 'Manajemen SDM'}
+      subtitle={
+        pageRes.data?.page.subtitle ||
+        'Monitoring SDM, KJK, Pegawai Teladan, Tenaga Ahli Daya, Evaluasi PPNPN & Direktori Pegawai.'
+      }
       {...props}
     >
-      {/* 2-Col Akses Cepat & Manajemen Tenaga Ahli Daya */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-[20px] w-full">
-        {/* Layanan & Direktori SDM */}
-        <div className="bg-[#fbfcfc] border border-[#d6e0de] rounded-[14px] w-full p-[25px] flex flex-col gap-[14px]">
-          <p className="font-fira font-bold text-[#1a454f] text-[11px]">
-            AKSES CEPAT  /  DATABASE &amp; EVALUASI PPNPN
-          </p>
-          <h2 className="font-jakarta font-bold text-[#1e2f34] text-[20px]">
-            Database Pegawai, Database Mitra &amp; Evaluasi PPNPN
-          </h2>
-          <div className="flex flex-wrap gap-[10px] items-start w-full">
-            <a
-              href="#panel-database-pegawai"
-              className="bg-[#1a454f] hover:bg-[#235c69] rounded-[8px] px-[16px] py-[10px] min-h-[44px] inline-flex items-center font-jakarta font-semibold text-[13px] text-white transition-colors"
-            >
-              Database Pegawai
-            </a>
-            <button
-              type="button"
-              onClick={() => props.onNavigate('09')}
-              className="bg-[#1a454f] hover:bg-[#235c69] rounded-[8px] px-[16px] py-[10px] min-h-[44px] font-jakarta font-semibold text-[13px] text-white cursor-pointer transition-colors"
-            >
-              Database Mitra
-            </button>
-            <button
-              type="button"
-              className="bg-[#1a454f] hover:bg-[#235c69] rounded-[8px] px-[16px] py-[10px] min-h-[44px] font-jakarta font-semibold text-[13px] text-white cursor-pointer transition-colors"
-            >
-              Form Evaluasi PPNPN
-            </button>
-          </div>
-        </div>
+      {pageRes.loading && <ApiLoadingCard label="Memuat layanan Manajemen SDM..." />}
+      {pageRes.error && <ApiErrorCard message={pageRes.error} onRetry={pageRes.refetch} />}
 
-        {/* Card / Manajemen Tenaga Ahli Daya */}
-        <div className="bg-[#fbfcfc] border border-[#d6e0de] rounded-[14px] w-full p-[25px] flex flex-col gap-[14px]">
-          <p className="font-fira font-bold text-[#1a454f] text-[11px]">
-            TENAGA AHLI DAYA  /  OUTSOURCING &amp; KINERJA
-          </p>
-          <h2 className="font-jakarta font-bold text-[#1e2f34] text-[20px]">
-            Manajemen Tenaga Ahli Daya
-          </h2>
-          <div className="flex flex-wrap gap-[10px] items-start w-full">
-            {[
-              'DB Tenaga Ahli Daya',
-              'Laporan Harian Ahli Daya',
-              'Evaluasi Kinerja Ahli Daya',
-              'Dokumen Perjanjian Kinerja',
-            ].map((item) => (
-              <button
-                key={item}
-                type="button"
-                className="bg-[#1a454f] hover:bg-[#235c69] rounded-[8px] px-[16px] py-[10px] min-h-[44px] font-jakarta font-semibold text-[13px] text-white cursor-pointer transition-colors"
+      {!pageRes.loading && !pageRes.error && (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-[20px] w-full">
+          {Object.entries(linksBySection).map(([sectionKey, items]) => {
+            const meta = SECTION_LABELS[sectionKey] ?? {
+              kicker: sectionKey.replace(/_/g, ' ').toUpperCase(),
+              title: sectionKey.replace(/_/g, ' '),
+            };
+            return (
+              <div
+                key={sectionKey}
+                className="bg-white border border-[#d6e0de] rounded-[14px] p-[25px] flex flex-col gap-[14px]"
               >
-                {item}
-              </button>
+                <p className="font-fira font-bold text-[#134f5c] text-[11px]">{meta.kicker}</p>
+                <h2 className="font-jakarta font-bold text-[#0e1d21] text-[20px]">{meta.title}</h2>
+                <div className="flex flex-wrap gap-[10px]">
+                  {items.map((link) => (
+                    <ApiLinkButton key={link.id} link={link} />
+                  ))}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Pegawai Teladan dari API */}
+      <div className="bg-white border border-[#d6e0de] rounded-[14px] p-[25px] flex flex-col gap-[14px]">
+        <p className="font-fira font-bold text-[#134f5c] text-[11px]">
+          PEGAWAI TELADAN TRIWULANAN ({awards.length} CATATAN)
+        </p>
+        {awardsRes.loading ? (
+          <ApiLoadingCard label="Memuat daftar pegawai teladan..." />
+        ) : awards.length === 0 ? (
+          <p className="font-jakarta text-[13px] text-[#546a70]">
+            Belum ada data pegawai teladan tercatat di database.
+          </p>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            {awards.map((award) => (
+              <div
+                key={award.id}
+                className="bg-[#f7f9f8] border border-[#d6e0de] rounded-[10px] p-4 flex flex-col gap-1"
+              >
+                <span className="font-fira text-[10.5px] font-bold text-[#134f5c]">
+                  TA {award.year} • TRIWULAN {award.quarter}
+                  {award.rank ? ` • PERINGKAT #${award.rank}` : ''}
+                </span>
+                <p className="font-jakarta font-bold text-[14px] text-[#0e1d21]">
+                  {award.employee?.name || `Pegawai #${award.employee_id}`}
+                </p>
+                {award.score !== null && (
+                  <p className="font-fira text-[12px] text-[#3d5258]">Skor: {award.score}</p>
+                )}
+              </div>
             ))}
           </div>
-        </div>
+        )}
       </div>
 
-      {/* Panel 01 / Section Sage: Struktur Tim Kerja Tahun 2025 */}
-      <div
-        className="bg-[#e6efe8] border border-[#c8d9cd] rounded-[14px] w-full px-[29px] py-[25px] flex flex-col gap-[14px]"
-        data-node-id="1:523"
-      >
-        <p className="font-fira font-bold text-[#1a454f] text-[11px]">
-          PANEL 01  /  SECTION SAGE (EMBED GOOGLE SHEETS)
-        </p>
-        <h2 className="font-jakarta font-bold text-[#1e2f34] text-[22px]">
-          STRUKTUR TIM KERJA TAHUN 2025
-        </h2>
-        <a
-          href="https://docs.google.com/spreadsheets/d/1anoM3zQ1JOQMz-zfN9XDYqt7SjqlK-Zfo6oreMeI4rU/htmlembed?gid=0"
-          target="_blank"
-          rel="noreferrer"
-          className="bg-[#fbfcfc] hover:border-[#1a454f] border border-[#c8d9cd] min-h-[190px] rounded-[10px] w-full px-[23px] py-[19px] flex flex-col gap-[10px] justify-between transition-colors"
-        >
-          <p className="font-fira font-bold text-[#1a454f] text-[11px]">
-            GOOGLE SHEETS LIVE EMBED  |  gid=0
-          </p>
-          <div className="font-jakarta text-[#465c62] text-[13px] space-y-1">
-            <p>Daftar Penugasan Ketua &amp; Anggota Tim Kerja Tahun Anggaran 2025:</p>
-            <p className="font-semibold text-[#1e2f34]">
-              Subbagian Umum &nbsp;|&nbsp; Statistik Sosial &nbsp;|&nbsp; Statistik Produksi
-              &nbsp;|&nbsp; Statistik Distribusi &nbsp;|&nbsp; Nerwilis &nbsp;|&nbsp; PTI (IPDS)
-              &nbsp;|&nbsp; Manajemen SDM &amp; ZI
-            </p>
-          </div>
-          <p className="font-fira text-[#566c72] text-[10px]">
-            docs.google.com/spreadsheets/d/1anoM3zQ1JOQMz-zfN9XDYqt7SjqlK-Zfo6oreMeI4rU/htmlembed?gid=0
-          </p>
-        </a>
-      </div>
-
-      {/* 2-Col Monitoring Admin & Disiplin KJK */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-[20px] w-full" data-node-id="1:530">
-        {/* Panel 02 / Monitoring Administrasi SDM */}
-        <div className="bg-[#fbfcfc] border border-[#d6e0de] rounded-[14px] p-[25px] flex flex-col gap-[12px]">
-          <p className="font-fira font-bold text-[#1a454f] text-[11px]">
-            PANEL 02  /  GOOGLE SHEETS EMBED
-          </p>
-          <h3 className="font-jakarta font-bold text-[#1e2f34] text-[20px]">
-            MONITORING ADMINISTRASI SDM
-          </h3>
-          <a
-            href="https://docs.google.com/spreadsheets/d/1GdQIuznVJN1viOiMlyTSzJ3TXoqEqQdKKJT2__GlzxU/htmlembed"
-            target="_blank"
-            rel="noreferrer"
-            className="bg-[#f4f7f6] hover:bg-[#e5eeec] border border-[#d6e0de] min-h-[160px] rounded-[10px] w-full px-[19px] py-[17px] flex flex-col gap-[8px] justify-between transition-colors"
-          >
-            <p className="font-jakarta font-semibold text-[#1e2f34] text-[13px]">
-              Rekap Kelengkapan Berkas, Cuti, Kenaikan Pangkat &amp; Administrasi Kepegawaian
-            </p>
-            <p className="font-fira text-[#566c72] text-[10px] break-all">
-              docs.google.com/spreadsheets/d/1GdQIuznVJN1viOiMlyTSzJ3TXoqEqQdKKJT2__GlzxU/htmlembed
-            </p>
-          </a>
-        </div>
-
-        {/* Panel 03 / Disiplin Pegawai [KJK] */}
-        <div className="bg-[#fbfcfc] border border-[#d6e0de] rounded-[14px] p-[25px] flex flex-col gap-[12px]">
-          <p className="font-fira font-bold text-[#1a454f] text-[11px]">
-            PANEL 03  /  GOOGLE SHEETS EMBED
-          </p>
-          <h3 className="font-jakarta font-bold text-[#1e2f34] text-[20px]">
-            DISIPLIN PEGAWAI [ KJK ]
-          </h3>
-          <a
-            href="https://docs.google.com/spreadsheets/d/1ahspkaq376_5z50D4gxNqwzOT_MIGQAexYWZYnL0MBg/htmlembed"
-            target="_blank"
-            rel="noreferrer"
-            className="bg-[#f4f7f6] hover:bg-[#e5eeec] border border-[#d6e0de] min-h-[160px] rounded-[10px] w-full px-[19px] py-[17px] flex flex-col gap-[8px] justify-between transition-colors"
-          >
-            <p className="font-jakarta font-semibold text-[#1e2f34] text-[13px]">
-              Rekapitulasi Kekurangan Jam Kerja (KJK) &amp; Presensi Bulanan Organik BPS Bangka
-              Barat
-            </p>
-            <p className="font-fira text-[#566c72] text-[10px] break-all">
-              docs.google.com/spreadsheets/d/1ahspkaq376_5z50D4gxNqwzOT_MIGQAexYWZYnL0MBg/htmlembed
-            </p>
-          </a>
-        </div>
-      </div>
-
-      {/* Panel 04 / Pegawai Teladan Triwulanan */}
-      <div
-        className="bg-[#fbfcfc] border border-[#d6e0de] rounded-[14px] w-full px-[29px] py-[25px] flex flex-col gap-[16px]"
-        data-node-id="1:543"
-      >
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 w-full">
-          <div className="flex flex-col gap-[4px]">
-            <p className="font-fira font-bold text-[#1a454f] text-[11px]">
-              PANEL 04  /  APRESIASI KINERJA &amp; PENILAIAN TRIWULANAN
-            </p>
-            <h3 className="font-jakarta font-bold text-[#1e2f34] text-[22px]">
-              PEGAWAI TELADAN TRIWULANAN
-            </h3>
-          </div>
-          <div className="flex flex-wrap gap-[10px] items-start">
-            <a
-              href="https://docs.google.com/spreadsheets/d/1MCszK9z_u2BQHaU_DE_7-8PvnQUiKTtPiHZ1twceeKU/edit?usp=sharing"
-              target="_blank"
-              rel="noreferrer"
-              className="group bg-[#1a454f] hover:bg-[#235c69] rounded-[8px] px-[16px] py-[11px] min-h-[44px] font-jakarta font-bold text-[13px] text-white flex items-center gap-2 transition-colors"
-            >
-              <span>Input Penilaian Pegawai (Khusus Tim Penilai)</span>
-              <ArrowRight
-                aria-hidden="true"
-                className="size-3.5 text-[#e5c158] transition-transform duration-150 group-hover:translate-x-0.5"
-              />
-            </a>
-            <a
-              href="http://s.bps.go.id/penilaianpegawai_1903"
-              target="_blank"
-              rel="noreferrer"
-              className="group bg-[#f4f7f6] hover:bg-[#e5eeec] border border-[#1a454f] rounded-[8px] px-[17px] py-[11px] min-h-[44px] font-jakarta font-bold text-[#14363f] text-[13px] flex items-center gap-2 transition-colors"
-            >
-              <span>Link Dasboard Penilaian Pegawai Terbaik</span>
-              <ArrowRight
-                aria-hidden="true"
-                className="size-3.5 text-[#1a454f] transition-transform duration-150 group-hover:translate-x-0.5"
-              />
-            </a>
-          </div>
-        </div>
-
-        <div className="bg-[#f4f7f6] border border-[#d6e0de] min-h-[150px] rounded-[10px] w-full px-[23px] py-[19px] flex flex-col gap-[6px] items-center justify-center text-center">
-          <p className="font-jakarta font-bold text-[#1e2f34] text-[14px]">
-            Dashboard Interaktif Penilaian Pegawai Teladan Triwulanan (Custom Embed)
-          </p>
-          <p className="font-fira text-[#566c72] text-[11px]">
-            Menampilkan skor evaluasi tim penilai &amp; nominasi pegawai terbaik per triwulan.
-          </p>
-        </div>
-      </div>
-
-      {/* Panel 05 / Database Pegawai */}
+      {/* Direktori Pegawai dari API */}
       <div
         id="panel-database-pegawai"
-        className="bg-[#fbfcfc] border border-[#d6e0de] rounded-[14px] w-full px-[29px] py-[25px] flex flex-col gap-[12px]"
-        data-node-id="1:556"
+        className="bg-white border border-[#d6e0de] rounded-[14px] p-[25px] flex flex-col gap-[14px]"
       >
-        <p className="font-fira font-bold text-[#1a454f] text-[11px]">
-          PANEL 05  /  GOOGLE SHEETS EMBED
-        </p>
-        <h3 className="font-jakarta font-bold text-[#1e2f34] text-[20px]">DATABASE PEGAWAI</h3>
-        <a
-          href="https://docs.google.com/spreadsheets/d/1ZhZBNB4kKd0xv_wTXqXKJJnERzVnF1VlIcmq8YLcuEI/htmlembed"
-          target="_blank"
-          rel="noreferrer"
-          className="bg-[#f4f7f6] hover:bg-[#e5eeec] border border-[#d6e0de] min-h-[140px] rounded-[10px] w-full px-[21px] py-[17px] flex flex-col gap-[6px] justify-between transition-colors"
-        >
-          <p className="font-jakarta font-semibold text-[#1e2f34] text-[13px]">
-            Direktori Induk Pegawai Organik &amp; PPNPN BPS Kabupaten Bangka Barat (NIP, Jabatan,
-            Golongan, Pendidikan)
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <p className="font-fira font-bold text-[#134f5c] text-[11px]">
+              DIREKTORI PEGAWAI AKTIF ({employees.length})
+            </p>
+            <h3 className="font-jakarta font-bold text-[#0e1d21] text-[20px]">Database Pegawai</h3>
+          </div>
+          <div className="relative w-full sm:w-[280px]">
+            <Search
+              aria-hidden="true"
+              className="size-4 text-[#546a70] absolute left-3 top-1/2 -translate-y-1/2"
+            />
+            <input
+              type="text"
+              value={empQuery}
+              onChange={(e) => setEmpQuery(e.target.value)}
+              placeholder="Cari nama pegawai..."
+              className="w-full min-h-[42px] bg-[#f7f9f8] border border-[#d6e0de] rounded-[8px] pl-9 pr-3 text-[13px] font-jakarta text-[#0e1d21]"
+            />
+          </div>
+        </div>
+
+        {employeesRes.loading ? (
+          <ApiLoadingCard label="Memuat direktori pegawai..." />
+        ) : employees.length === 0 ? (
+          <p className="font-jakarta text-[13px] text-[#546a70]">
+            Belum ada data pegawai. Super Admin dapat mengimpor data pegawai melalui menu Admin (CSV).
           </p>
-          <p className="font-fira text-[#566c72] text-[10px] break-all">
-            docs.google.com/spreadsheets/d/1ZhZBNB4kKd0xv_wTXqXKJJnERzVnF1VlIcmq8YLcuEI/htmlembed
-          </p>
-        </a>
+        ) : (
+          <div className="overflow-x-auto border border-[#d6e0de] rounded-[10px]">
+            <table className="w-full text-left border-collapse text-[13px] font-jakarta">
+              <thead className="bg-[#eef3f1] text-[#0e1d21] font-bold text-[12px]">
+                <tr>
+                  <th className="px-4 py-3">Nama</th>
+                  <th className="px-4 py-3">Jabatan</th>
+                  <th className="px-4 py-3">Golongan</th>
+                  <th className="px-4 py-3">Status</th>
+                  {canManageSdm && <th className="px-4 py-3">NIP</th>}
+                  {canManageSdm && <th className="px-4 py-3">Email</th>}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#e2eae8]">
+                {employees.map((emp) => (
+                  <tr key={emp.id} className="hover:bg-[#f7f9f8]">
+                    <td className="px-4 py-2.5 font-semibold text-[#0e1d21]">{emp.name}</td>
+                    <td className="px-4 py-2.5 text-[#3d5258]">{emp.position || '-'}</td>
+                    <td className="px-4 py-2.5 font-fira text-[12px]">{emp.grade || '-'}</td>
+                    <td className="px-4 py-2.5 uppercase font-fira text-[11px] font-bold text-[#134f5c]">
+                      {emp.status}
+                    </td>
+                    {canManageSdm && (
+                      <td className="px-4 py-2.5 font-fira text-[12px]">{emp.nip || '-'}</td>
+                    )}
+                    {canManageSdm && (
+                      <td className="px-4 py-2.5 text-[12px]">{emp.email || '-'}</td>
+                    )}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
+
+      {/* Ringkasan KJK & Evaluasi PPNPN khusus Admin SDM / Super Admin */}
+      {canManageSdm && (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-[20px]">
+          <div className="bg-white border border-[#d6e0de] rounded-[14px] p-[25px] flex flex-col gap-3">
+            <p className="font-fira font-bold text-[#134f5c] text-[11px]">
+              KHUSUS ADMIN SDM / CATATAN DISIPLIN KJK ({disciplineRes.data?.data.length ?? 0})
+            </p>
+            {(disciplineRes.data?.data ?? []).length === 0 ? (
+              <p className="font-jakarta text-[13px] text-[#546a70]">Belum ada catatan KJK.</p>
+            ) : (
+              <div className="space-y-2">
+                {(disciplineRes.data?.data ?? []).slice(0, 8).map((rec) => (
+                  <div
+                    key={rec.id}
+                    className="bg-[#f7f9f8] border border-[#e2eae8] rounded-[8px] px-3.5 py-2.5 text-[12.5px]"
+                  >
+                    <p className="font-bold text-[#0e1d21]">
+                      {rec.employee?.name || `Pegawai #${rec.employee_id}`} — {rec.type} ({rec.minutes} mnt)
+                    </p>
+                    <p className="font-fira text-[11px] text-[#546a70]">
+                      Periode: {rec.period} {rec.notes ? `| ${rec.notes}` : ''}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="bg-white border border-[#d6e0de] rounded-[14px] p-[25px] flex flex-col gap-3">
+            <p className="font-fira font-bold text-[#134f5c] text-[11px]">
+              KHUSUS ADMIN SDM / EVALUASI PPNPN ({ppnpnRes.data?.data.length ?? 0})
+            </p>
+            {(ppnpnRes.data?.data ?? []).length === 0 ? (
+              <p className="font-jakarta text-[13px] text-[#546a70]">
+                Belum ada catatan evaluasi PPNPN.
+              </p>
+            ) : (
+              <div className="space-y-2">
+                {(ppnpnRes.data?.data ?? []).slice(0, 8).map((ev) => (
+                  <div
+                    key={ev.id}
+                    className="bg-[#f7f9f8] border border-[#e2eae8] rounded-[8px] px-3.5 py-2.5 text-[12.5px]"
+                  >
+                    <p className="font-bold text-[#0e1d21]">
+                      {ev.employee?.name || `Pegawai #${ev.employee_id}`} — TA {ev.year} Sem {ev.semester}
+                    </p>
+                    <p className="font-fira text-[11px] text-[#546a70]">
+                      Nilai Akhir: {ev.final_score ?? '-'} {ev.notes ? `| ${ev.notes}` : ''}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </SubpageLayout>
   );
 }

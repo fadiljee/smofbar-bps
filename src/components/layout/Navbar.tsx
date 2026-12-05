@@ -1,5 +1,6 @@
 import React from 'react';
-import { ChevronDown, Menu, Search } from 'lucide-react';
+import { ChevronDown, LogOut, Menu, Search, Shield } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
 import { MORE_PAGE_IDS, PAGES_META, PRIMARY_NAV_ITEMS } from '../../data/portalData';
 import { PageId } from '../../types';
 import { BpsLogoBadge } from '../common/VisualAssets';
@@ -21,6 +22,7 @@ export function Navbar({
   onOpenSearch,
   onOpenMobileMenu,
 }: NavbarProps) {
+  const { user, logout } = useAuth();
   const currentMeta = PAGES_META[currentPage];
   const isMorePage = MORE_PAGE_IDS.includes(currentPage);
 
@@ -129,6 +131,34 @@ export function Navbar({
               CTRL+K
             </span>
           </button>
+
+          {user?.can_access_admin && (
+            <button
+              type="button"
+              onClick={() => onNavigate('admin')}
+              className={`min-h-[38px] rounded-[8px] px-2.5 py-1.5 border font-jakarta text-[12px] font-bold flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors ${
+                currentPage === 'admin'
+                  ? 'bg-[#facc15] border-[#facc15] text-[#0c343d]'
+                  : 'bg-[#103e4a] hover:bg-[#134f5c] border-[#245866] text-[#facc15]'
+              }`}
+              title="Dashboard Admin SMOFBAR"
+            >
+              <Shield aria-hidden="true" className="size-3.5" />
+              <span className="hidden xl:inline">Admin</span>
+            </button>
+          )}
+
+          {user && (
+            <button
+              type="button"
+              onClick={logout}
+              title={`Keluar (${user.name})`}
+              aria-label="Keluar dari SMOFBAR"
+              className="bg-[#103e4a] hover:bg-red-900/70 border border-[#245866] min-h-[38px] rounded-[8px] px-2.5 py-1.5 text-[#e2eff2] hover:text-white flex items-center gap-1.5 text-[12px] font-jakarta font-semibold cursor-pointer transition-colors"
+            >
+              <LogOut aria-hidden="true" className="size-3.5" />
+            </button>
+          )}
 
           <button
             type="button"

@@ -1,488 +1,303 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   ArrowUpRight,
-  Calendar,
   ChevronLeft,
   ChevronRight,
-  ExternalLink,
-  Globe,
+  Clock,
   MapPin,
   Newspaper,
-  RefreshCw,
   Search,
+  X,
 } from 'lucide-react';
-import {
-  GOOGLE_NEWS_RSS_QUERY,
-  GOOGLE_NEWS_WEB_URL,
-  NERWILIS_NEWS_SOURCES,
-  NerwilisNewsItem,
-  NewsCategory,
-  VERIFIED_NERWILIS_NEWS,
-} from '../../data/nerwilisNewsData';
+import { useApiQuery } from '../../hooks';
+import { api } from '../../lib/api';
+import { ApiNewsItem, PaginatedResponse } from '../../types';
+import { ApiErrorCard, ApiLoadingCard } from '../common/ApiStateFeedback';
 
-const CATEGORY_OPTIONS: ('Semua' | NewsCategory)[] = [
-  'Semua',
-  'Perdagangan',
-  'Pertambangan',
-  'Perkebunan',
-  'Perikanan',
-  'Pelabuhan',
-  'Pemerintahan',
+const NEWS_CATEGORIES = [
+  { slug: '', label: 'Semua' },
+  { slug: 'ekonomi', label: 'Ekonomi' },
+  { slug: 'pertambangan', label: 'Pertambangan & Timah' },
+  { slug: 'pertanian', label: 'Pertanian & Perkebunan' },
+  { slug: 'perikanan', label: 'Perikanan' },
+  { slug: 'pemerintahan', label: 'Pemerintahan' },
+  { slug: 'lingkungan', label: 'Lingkungan' },
+  { slug: 'umum', label: 'Umum' },
 ];
 
-function inferCategory(title: string): NewsCategory {
-  const lower = title.toLowerCase();
-  if (/timah|tambang|smelter|mineral/.test(lower)) return 'Pertambangan';
-  if (/lada|sawit|kebun|tani|pertanian|pangan/.test(lower)) return 'Perkebunan';
-  if (/nelayan|ikan|laut|pesisir/.test(lower)) return 'Perikanan';
-  if (/pelabuhan|tanjungular|tanjungkalian|kapal|logistik/.test(lower)) return 'Pelabuhan';
-  if (/pasar|harga|inflasi|umkm|dagang|ekonomi/.test(lower)) return 'Perdagangan';
-  return 'Pemerintahan';
-}
+const PER_PAGE = 9;
 
-function inferLocation(title: string): string {
-  const lower = title.toLowerCase();
-  if (lower.includes('parittiga')) return 'Parittiga';
-  if (lower.includes('mentok') || lower.includes('muntok')) return 'Mentok';
-  if (lower.includes('jebus')) return 'Jebus';
-  if (lower.includes('kelapa')) return 'Kelapa';
-  if (lower.includes('tempilang')) return 'Tempilang';
-  if (lower.includes('simpang teritip')) return 'Simpang Teritip';
-  return 'Bangka Barat';
-}
-
-function formatRssDate(raw: string): string {
-  const parsed = new Date(raw);
-  if (Number.isNaN(parsed.getTime())) return raw || 'Terbaru';
-  return parsed.toLocaleDateString('id-ID', {
+function formatDateId(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  return new Intl.DateTimeFormat('id-ID', {
     day: 'numeric',
     month: 'short',
     year: 'numeric',
-  });
-}
-
-function parseGoogleNewsRss(xmlText: string): NerwilisNewsItem[] {
-  const doc = new DOMParser().parseFromString(xmlText, 'text/xml');
-  const nodes = Array.from(doc.querySelectorAll('item')).slice(0, 9);
-  const parsed: NerwilisNewsItem[] = [];
-
-  nodes.forEach((node, idx) => {
-    const rawTitle = node.querySelector('title')?.textContent?.trim() || '';
-    const link = node.querySelector('link')?.textContent?.trim() || '';
-    const pubDate = node.querySelector('pubDate')?.textContent?.trim() || '';
-    const sourceEl = node.querySelector('source');
-    const source = sourceEl?.textContent?.trim() || 'Google News';
-    const sourceUrl = sourceEl?.getAttribute('url')?.trim() || GOOGLE_NEWS_WEB_URL;
-
-    if (!rawTitle || !link) return;
-
-    const cleanTitle = rawTitle.replace(/\s+-\s+[^-]+$/, '').trim();
-    let sourceDomain = 'news.google.com';
-    try {
-      sourceDomain = new URL(sourceUrl).hostname.replace(/^www\./, '');
-    } catch {
-      sourceDomain = 'news.google.com';
-    }
-
-    parsed.push({
-      id: `rss-${idx}-${cleanTitle.slice(0, 16)}`,
-      title: cleanTitle,
-      summary: `Berita regional Bangka Barat dari ${source}. Klik tautan untuk membaca artikel lengkap pada portal sumber.`,
-      source,
-      sourceDomain,
-      sourceUrl,
-      articleUrl: link,
-      publishedAt: formatRssDate(pubDate),
-      category: inferCategory(cleanTitle),
-      location: inferLocation(cleanTitle),
-    });
-  });
-
-  return parsed;
-}
-
-const PAGE_SIZE = 9;
-
-function getPageNumbers(current: number, total: number): (number | 'ellipsis')[] {
-  if (total <= 7) {
-    return Array.from({ length: total }, (_, i) => i + 1);
-  }
-  const pages: (number | 'ellipsis')[] = [1];
-  const start = Math.max(2, current - 1);
-  const end = Math.min(total - 1, current + 1);
-
-  if (start > 2) pages.push('ellipsis');
-  for (let p = start; p <= end; p++) pages.push(p);
-  if (end < total - 1) pages.push('ellipsis');
-  pages.push(total);
-  return pages;
+  }).format(d);
 }
 
 export function HarianEkonomiNeracaSection() {
-  const [articles, setArticles] = useState<NerwilisNewsItem[]>(VERIFIED_NERWILIS_NEWS);
-  const [selectedCategory, setSelectedCategory] = useState<'Semua' | NewsCategory>('Semua');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [currentPage, setCurrentPage] = useState(1);
-  const [status, setStatus] = useState<'idle' | 'loading' | 'live' | 'fallback'>('idle');
-  const [statusNote, setStatusNote] = useState(
-    'Memuat berita ekonomi & regional Bangka Barat hasil sinkronisasi harian...'
-  );
+  const [category, setCategory] = useState('');
+  const [searchInput, setSearchInput] = useState('');
+  const [query, setQuery] = useState('');
+  const [page, setPage] = useState(1);
+  const [selectedNews, setSelectedNews] = useState<ApiNewsItem | null>(null);
 
-  useEffect(() => {
-    let active = true;
-    fetch('/data/nerwilis-news.json')
-      .then((res) => (res.ok ? res.json() : Promise.reject(new Error('not found'))))
-      .then((data: { updatedLabel?: string; items?: NerwilisNewsItem[] }) => {
-        if (!active || !Array.isArray(data.items) || data.items.length === 0) return;
-        setArticles(data.items);
-        setStatusNote(
-          `Menampilkan ${data.items.length} berita Bangka Barat (sinkronisasi cron harian: ${
-            data.updatedLabel || 'terbaru'
-          }).`
-        );
-      })
-      .catch(() => {
-        if (!active) return;
-        setStatusNote(
-          `Menampilkan ${VERIFIED_NERWILIS_NEWS.length} berita ekonomi & regional Bangka Barat terverifikasi.`
-        );
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
+  const apiPath = useMemo(() => {
+    const params = new URLSearchParams();
+    params.set('per_page', String(PER_PAGE));
+    params.set('page', String(page));
+    if (category) params.set('category', category);
+    if (query) params.set('q', query);
+    return `/api/news?${params.toString()}`;
+  }, [category, query, page]);
 
-  const handleRefreshRss = async () => {
-    setStatus('loading');
-    setStatusNote('Mengambil umpan Google News RSS Bangka Barat...');
+  const { data, loading, error, refetch } = useApiQuery<PaginatedResponse<ApiNewsItem>>(apiPath);
 
+  const items = data?.data ?? [];
+  const currentPage = data?.meta?.current_page ?? data?.current_page ?? page;
+  const lastPage = data?.meta?.last_page ?? data?.last_page ?? 1;
+  const total = data?.meta?.total ?? data?.total ?? items.length;
+
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setPage(1);
+    setQuery(searchInput.trim());
+  };
+
+  const handleOpenDetail = async (item: ApiNewsItem) => {
+    setSelectedNews(item);
     try {
-      const rssUrl = `/api/google-news-rss/search?q=${encodeURIComponent(
-        GOOGLE_NEWS_RSS_QUERY
-      )}&hl=id&gl=ID&ceid=ID:id`;
-      const response = await fetch(rssUrl);
-      if (!response.ok) {
-        throw new Error(`HTTP ${response.status}`);
-      }
-      const xmlText = await response.text();
-      const freshItems = parseGoogleNewsRss(xmlText);
-      if (freshItems.length === 0) {
-        throw new Error('RSS kosong');
-      }
-      setArticles(freshItems);
-      setStatus('live');
-      setStatusNote(`Berhasil memuat ${freshItems.length} berita terbaru dari Google News RSS.`);
+      const res = await api<{ data: ApiNewsItem }>(`/api/news/${item.id}`);
+      setSelectedNews(res.data);
     } catch {
-      setArticles(VERIFIED_NERWILIS_NEWS);
-      setStatus('fallback');
-      setStatusNote(
-        'Proxy RSS tidak aktif di mode statis; menampilkan arsip berita terverifikasi dengan tautan sumber asli.'
-      );
+      // tetap tampilkan data ringkas jika detail gagal
     }
   };
 
-  const filteredArticles = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    return articles.filter((item) => {
-      const matchCat = selectedCategory === 'Semua' || item.category === selectedCategory;
-      const matchQuery =
-        !q ||
-        item.title.toLowerCase().includes(q) ||
-        item.summary.toLowerCase().includes(q) ||
-        item.source.toLowerCase().includes(q) ||
-        item.location.toLowerCase().includes(q);
-      return matchCat && matchQuery;
-    });
-  }, [articles, selectedCategory, searchQuery]);
-
-  const totalPages = Math.max(1, Math.ceil(filteredArticles.length / PAGE_SIZE));
-
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [selectedCategory, searchQuery, articles]);
-
-  const safePage = Math.min(currentPage, totalPages);
-  const startIdx = (safePage - 1) * PAGE_SIZE;
-
-  const paginatedArticles = useMemo(
-    () => filteredArticles.slice(startIdx, startIdx + PAGE_SIZE),
-    [filteredArticles, startIdx]
-  );
-
-  const pageNumbers = useMemo(
-    () => getPageNumbers(safePage, totalPages),
-    [safePage, totalPages]
-  );
+  const pageNumbers = useMemo(() => {
+    const nums: number[] = [];
+    const start = Math.max(1, currentPage - 2);
+    const end = Math.min(lastPage, currentPage + 2);
+    for (let i = start; i <= end; i += 1) nums.push(i);
+    return nums;
+  }, [currentPage, lastPage]);
 
   return (
-    <section
-      className="bg-[#fbfcfc] border border-[#d2ddda] rounded-[14px] w-full p-[22px] sm:p-[26px] flex flex-col gap-[20px]"
-      aria-labelledby="harian-ekonomi-heading"
-    >
-      {/* Header */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[#e2eae8] pb-4">
+    <section className="bg-white border border-[#d6e0de] rounded-[14px] p-5 sm:p-[25px] flex flex-col gap-5 w-full">
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-[#e2eae8] pb-4">
         <div className="space-y-1">
-          <p className="font-fira font-bold text-[#235c69] text-[11px] flex items-center gap-1.5">
+          <p className="font-fira font-bold text-[#134f5c] text-[11px] flex items-center gap-1.5">
             <Newspaper aria-hidden="true" className="size-3.5" />
-            <span>NEWS UPDATE  /  &quot;HARIAN EKONOMI NERACA&quot;</span>
+            <span>BERITA DAERAH &amp; EKONOMI BANGKA BARAT ({total} ARTIKEL • REST API)</span>
           </p>
-          <h2
-            id="harian-ekonomi-heading"
-            className="font-display font-extrabold text-[#1e2f34] text-[22px] sm:text-[24px] leading-tight"
-          >
-            Kabar Ekonomi &amp; Fenomena PDRB Bangka Barat
+          <h2 className="font-jakarta font-extrabold text-[#0e1d21] text-[22px]">
+            Harian Ekonomi &amp; Monitoring Berita Nerwilis
           </h2>
-          <p className="font-jakarta text-[13px] text-[#465c62]">{statusNote}</p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={handleRefreshRss}
-            disabled={status === 'loading'}
-            className="bg-[#235c69] hover:bg-[#2b6d7c] disabled:opacity-60 text-[#f8faf9] min-h-[44px] sm:min-h-[40px] rounded-[8px] px-4 py-2 font-jakarta font-bold text-[12.5px] flex items-center gap-2 transition-colors"
-          >
-            <RefreshCw
+        <form onSubmit={handleSearchSubmit} className="flex items-center gap-2 w-full lg:w-auto">
+          <div className="relative flex-1 lg:w-[280px]">
+            <Search
               aria-hidden="true"
-              className={`size-3.5 text-[#e5c158] ${status === 'loading' ? 'animate-spin' : ''}`}
+              className="size-4 text-[#546a70] absolute left-3 top-1/2 -translate-y-1/2"
             />
-            <span>{status === 'loading' ? 'Memuat RSS...' : 'Segarkan Berita RSS'}</span>
-          </button>
-          <a
-            href={GOOGLE_NEWS_WEB_URL}
-            target="_blank"
-            rel="noreferrer"
-            className="bg-[#f4f7f6] hover:bg-[#eaf0ee] border border-[#c4d5d2] text-[#1e2f34] min-h-[44px] sm:min-h-[40px] rounded-[8px] px-3.5 py-2 font-jakarta font-semibold text-[12.5px] flex items-center gap-1.5 transition-colors"
-          >
-            <span>Google News</span>
-            <ArrowUpRight aria-hidden="true" className="size-3.5 text-[#235c69]" />
-          </a>
-        </div>
-      </div>
-
-      {/* Filter & Search Bar */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter kategori berita">
-          {CATEGORY_OPTIONS.map((cat) => {
-            const active = selectedCategory === cat;
-            return (
-              <button
-                type="button"
-                key={cat}
-                aria-pressed={active}
-                onClick={() => setSelectedCategory(cat)}
-                className={`${
-                  active
-                    ? 'bg-[#1a454f] text-[#e5c158] border-[#1a454f]'
-                    : 'bg-[#f4f7f6] hover:bg-[#eaf0ee] text-[#465c62] border-[#d2ddda]'
-                } border rounded-[8px] px-3 py-1.5 min-h-[38px] font-jakarta font-semibold text-[12px] transition-colors`}
-              >
-                {cat}
-              </button>
-            );
-          })}
-        </div>
-
-        <div className="relative w-full md:w-[260px] shrink-0">
-          <label htmlFor="nerwilis-news-search" className="visually-hidden">
-            Cari berita ekonomi Bangka Barat
-          </label>
-          <Search
-            aria-hidden="true"
-            className="size-3.5 text-[#566c72] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
-          />
-          <input
-            id="nerwilis-news-search"
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Cari topik, wilayah, sumber..."
-            className="w-full bg-[#f4f7f6] border border-[#d2ddda] focus:border-[#235c69] rounded-[8px] pl-8 pr-3 py-2 min-h-[40px] font-jakarta text-[12.5px] text-[#1e2f34] placeholder:text-[#566c72]"
-          />
-        </div>
-      </div>
-
-      {/* News Cards Grid / Empty State */}
-      {filteredArticles.length === 0 ? (
-        <div className="bg-[#f4f7f6] border border-[#d2ddda] rounded-[12px] p-8 text-center space-y-2">
-          <p className="font-jakarta font-bold text-[#1e2f34] text-[14px]">
-            Tidak ada berita yang cocok dengan filter saat ini.
-          </p>
-          <p className="font-jakarta text-[12.5px] text-[#566c72]">
-            Ubah kata kunci pencarian atau pilih kategori &quot;Semua&quot; untuk melihat seluruh
-            berita Bangka Barat.
-          </p>
-          <button
-            type="button"
-            onClick={() => {
-              setSelectedCategory('Semua');
-              setSearchQuery('');
-            }}
-            className="mt-2 bg-[#235c69] hover:bg-[#2b6d7c] text-[#f8faf9] rounded-[8px] px-4 py-2 font-jakarta font-semibold text-[12px]"
-          >
-            Reset Filter
-          </button>
-        </div>
-      ) : (
-        <div className="space-y-5">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-[16px]">
-            {paginatedArticles.map((item) => (
-            <article
-              key={item.id}
-              className="bg-[#f4f7f6] hover:bg-[#eef3f1] border border-[#d2ddda] hover:border-[#235c69] rounded-[12px] p-[18px] flex flex-col justify-between gap-4 transition-colors"
-            >
-              <div className="space-y-2.5">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="bg-[#1a454f] text-[#e5c158] font-fira font-bold text-[10px] px-2.5 py-0.5 rounded-[5px]">
-                    {item.category}
-                  </span>
-                  <span className="font-fira text-[10.5px] text-[#566c72] flex items-center gap-1">
-                    <Calendar aria-hidden="true" className="size-3 text-[#235c69]" />
-                    <span>{item.publishedAt}</span>
-                  </span>
-                </div>
-
-                <h3 className="font-jakarta font-bold text-[#1e2f34] text-[15px] leading-snug">
-                  <a
-                    href={item.articleUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="hover:text-[#235c69] underline-offset-2 hover:underline"
-                  >
-                    {item.title}
-                  </a>
-                </h3>
-
-                <p className="font-jakarta text-[12.5px] text-[#465c62] leading-relaxed">
-                  {item.summary}
-                </p>
-              </div>
-
-              {/* Source & Direct URL Row */}
-              <div className="border-t border-[#d2ddda] pt-3 flex flex-col gap-2">
-                <div className="flex items-center justify-between gap-2 text-[11px]">
-                  <span className="font-fira text-[#465c62] flex items-center gap-1 truncate">
-                    <MapPin aria-hidden="true" className="size-3 text-[#235c69] shrink-0" />
-                    <span className="truncate">{item.location}</span>
-                  </span>
-                  <a
-                    href={item.sourceUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="font-fira font-semibold text-[#235c69] hover:underline truncate"
-                    title={item.sourceUrl}
-                  >
-                    {item.sourceDomain}
-                  </a>
-                </div>
-
-                <a
-                  href={item.articleUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="group bg-[#fbfcfc] hover:bg-[#235c69] border border-[#c4d5d2] hover:border-[#235c69] rounded-[8px] px-3 py-2 min-h-[40px] flex items-center justify-between gap-2 text-[#1e2f34] hover:text-[#f8faf9] font-jakarta font-bold text-[12px] transition-colors"
-                >
-                  <span className="truncate">Sumber: {item.source}</span>
-                  <ExternalLink
-                    aria-hidden="true"
-                    className="size-3.5 text-[#235c69] group-hover:text-[#e5c158] shrink-0"
-                  />
-                </a>
-              </div>
-            </article>
-          ))}
+            <input
+              type="text"
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
+              placeholder="Cari judul berita Bangka Barat..."
+              className="w-full min-h-[42px] bg-[#f7f9f8] border border-[#d6e0de] rounded-[8px] pl-9 pr-3 text-[13px] font-jakarta text-[#0e1d21]"
+            />
           </div>
+          <button
+            type="submit"
+            className="bg-[#134f5c] hover:bg-[#0c343d] text-white min-h-[42px] px-4 rounded-[8px] font-jakarta font-bold text-[12.5px]"
+          >
+            Cari
+          </button>
+        </form>
+      </div>
 
-          {totalPages > 1 && (
-            <nav
-              aria-label="Navigasi halaman berita"
-              className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-[#e2eae8] pt-4"
+      {/* Filter Kategori */}
+      <div className="flex flex-wrap gap-2">
+        {NEWS_CATEGORIES.map((cat) => {
+          const active = category === cat.slug;
+          return (
+            <button
+              key={cat.slug || 'all'}
+              type="button"
+              onClick={() => {
+                setCategory(cat.slug);
+                setPage(1);
+              }}
+              className={`min-h-[36px] px-3 py-1.5 rounded-[8px] font-jakarta text-[12px] font-semibold transition-colors ${
+                active
+                  ? 'bg-[#0c343d] text-[#facc15]'
+                  : 'bg-[#eef3f1] hover:bg-[#dce6e3] text-[#0e1d21]'
+              }`}
             >
-              <p className="font-fira text-[11px] text-[#566c72]">
-                Menampilkan {startIdx + 1}–{Math.min(startIdx + PAGE_SIZE, filteredArticles.length)}{' '}
-                dari {filteredArticles.length} berita (Hal. {safePage}/{totalPages})
-              </p>
+              {cat.label}
+            </button>
+          );
+        })}
+      </div>
 
-              <div className="flex flex-wrap items-center justify-center gap-1.5">
-                <button
-                  type="button"
-                  disabled={safePage <= 1}
-                  onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                  aria-label="Halaman sebelumnya"
-                  className="bg-[#f4f7f6] hover:bg-[#eaf0ee] disabled:opacity-45 border border-[#d2ddda] text-[#1e2f34] min-h-[40px] min-w-[40px] px-2.5 rounded-[8px] flex items-center justify-center gap-1 font-jakarta font-semibold text-[12px] transition-colors"
-                >
-                  <ChevronLeft aria-hidden="true" className="size-4" />
-                  <span className="hidden sm:inline">Prev</span>
-                </button>
+      {loading && <ApiLoadingCard label="Memuat berita Bangka Barat dari API..." />}
+      {error && <ApiErrorCard message={error} onRetry={refetch} />}
 
-                {pageNumbers.map((entry, idx) =>
-                  entry === 'ellipsis' ? (
-                    <span
-                      key={`ellipsis-${idx}`}
-                      className="px-2 font-fira text-[12px] text-[#566c72]"
-                      aria-hidden="true"
-                    >
-                      ...
-                    </span>
-                  ) : (
-                    <button
-                      type="button"
-                      key={entry}
-                      aria-current={entry === safePage ? 'page' : undefined}
-                      onClick={() => setCurrentPage(entry)}
-                      className={`min-h-[40px] min-w-[40px] px-2.5 rounded-[8px] border font-fira font-bold text-[12px] transition-colors ${
-                        entry === safePage
-                          ? 'bg-[#1a454f] border-[#1a454f] text-[#e5c158]'
-                          : 'bg-[#f4f7f6] hover:bg-[#eaf0ee] border-[#d2ddda] text-[#1e2f34]'
-                      }`}
-                    >
-                      {entry}
-                    </button>
-                  )
-                )}
-
-                <button
-                  type="button"
-                  disabled={safePage >= totalPages}
-                  onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                  aria-label="Halaman berikutnya"
-                  className="bg-[#f4f7f6] hover:bg-[#eaf0ee] disabled:opacity-45 border border-[#d2ddda] text-[#1e2f34] min-h-[40px] min-w-[40px] px-2.5 rounded-[8px] flex items-center justify-center gap-1 font-jakarta font-semibold text-[12px] transition-colors"
-                >
-                  <span className="hidden sm:inline">Next</span>
-                  <ChevronRight aria-hidden="true" className="size-4" />
-                </button>
-              </div>
-            </nav>
-          )}
+      {!loading && !error && items.length === 0 && (
+        <div className="bg-[#f7f9f8] border border-[#e2eae8] rounded-[10px] p-8 text-center text-[#546a70] font-jakarta text-[13.5px]">
+          Tidak ada berita ditemukan untuk filter saat ini.
         </div>
       )}
 
-      {/* Verified Sources Strip */}
-      <div className="bg-[#e6efe8] border border-[#c5d7ca] rounded-[10px] p-4 flex flex-col gap-2.5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="font-fira font-bold text-[#1a454f] text-[10.5px] flex items-center gap-1.5">
-            <Globe aria-hidden="true" className="size-3.5" />
-            <span>SUMBER RUJUKAN BERITA TERVERIFIKASI (BANGKA BARAT &amp; BABEL)</span>
-          </p>
-          <span className="font-jakarta text-[11px] text-[#465c62]">
-            Kepatuhan hak cipta: hanya menampilkan judul, ringkasan singkat &amp; tautan sumber asli.
-          </span>
+      {!loading && !error && items.length > 0 && (
+        <>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {items.map((item) => (
+              <article
+                key={item.id}
+                className="bg-[#f7f9f8] border border-[#d6e0de] rounded-[12px] p-4 flex flex-col justify-between gap-3 hover:border-[#134f5c] transition-colors"
+              >
+                <div className="space-y-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[10.5px] font-fira">
+                    <span className="bg-[#e7f0e4] text-[#0c343d] font-bold px-2 py-0.5 rounded">
+                      {item.category?.name || 'Umum'}
+                    </span>
+                    <span className="text-[#546a70] flex items-center gap-1">
+                      <Clock aria-hidden="true" className="size-3" />
+                      {formatDateId(item.published_at)}
+                    </span>
+                  </div>
+                  <h3 className="font-jakarta font-bold text-[14.5px] text-[#0e1d21] leading-snug line-clamp-3">
+                    {item.title}
+                  </h3>
+                  <div className="flex items-center gap-2 text-[11.5px] text-[#546a70] font-jakarta">
+                    <span className="truncate font-semibold">{item.source}</span>
+                    {item.region && (
+                      <span className="flex items-center gap-0.5 shrink-0">
+                        <MapPin aria-hidden="true" className="size-3" />
+                        {item.region}
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#e2eae8]">
+                  <button
+                    type="button"
+                    onClick={() => handleOpenDetail(item)}
+                    className="font-jakarta font-bold text-[12px] text-[#134f5c] hover:underline"
+                  >
+                    Ringkasan
+                  </button>
+                  <a
+                    href={item.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 font-jakarta font-bold text-[12px] text-[#0c343d] hover:text-[#134f5c]"
+                  >
+                    <span>Baca Sumber</span>
+                    <ArrowUpRight aria-hidden="true" className="size-3.5" />
+                  </a>
+                </div>
+              </article>
+            ))}
+          </div>
+
+          {/* Pagination Bernomor */}
+          {lastPage > 1 && (
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#e2eae8]">
+              <p className="font-fira text-[11.5px] text-[#546a70]">
+                Halaman {currentPage} dari {lastPage} ({total} berita)
+              </p>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  disabled={currentPage <= 1}
+                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  className="min-h-[38px] px-3 rounded-[8px] border border-[#d6e0de] bg-white hover:bg-[#eef3f1] disabled:opacity-40 font-jakarta text-[12px] font-semibold flex items-center gap-1"
+                >
+                  <ChevronLeft aria-hidden="true" className="size-3.5" />
+                  <span>Sebelumnya</span>
+                </button>
+                {pageNumbers.map((num) => (
+                  <button
+                    key={num}
+                    type="button"
+                    onClick={() => setPage(num)}
+                    className={`min-h-[38px] min-w-[38px] rounded-[8px] font-fira text-[12px] font-bold ${
+                      num === currentPage
+                        ? 'bg-[#0c343d] text-[#facc15]'
+                        : 'bg-[#eef3f1] hover:bg-[#dce6e3] text-[#0e1d21]'
+                    }`}
+                  >
+                    {num}
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  disabled={currentPage >= lastPage}
+                  onClick={() => setPage((p) => Math.min(lastPage, p + 1))}
+                  className="min-h-[38px] px-3 rounded-[8px] border border-[#d6e0de] bg-white hover:bg-[#eef3f1] disabled:opacity-40 font-jakarta text-[12px] font-semibold flex items-center gap-1"
+                >
+                  <span>Berikutnya</span>
+                  <ChevronRight aria-hidden="true" className="size-3.5" />
+                </button>
+              </div>
+            </div>
+          )}
+        </>
+      )}
+
+      {/* Modal Detail Berita */}
+      {selectedNews && (
+        <div
+          className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4"
+          onClick={() => setSelectedNews(null)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            className="bg-white border border-[#d6e0de] rounded-[14px] max-w-[560px] w-full p-6 flex flex-col gap-4 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-3">
+              <span className="bg-[#e7f0e4] text-[#0c343d] font-fira font-bold text-[10.5px] px-2.5 py-1 rounded">
+                {selectedNews.category?.name || 'Umum'} • {formatDateId(selectedNews.published_at)}
+              </span>
+              <button
+                type="button"
+                onClick={() => setSelectedNews(null)}
+                aria-label="Tutup ringkasan berita"
+                className="p-1.5 rounded-[6px] hover:bg-[#eef3f1]"
+              >
+                <X aria-hidden="true" className="size-4" />
+              </button>
+            </div>
+            <h3 className="font-jakarta font-bold text-[18px] text-[#0e1d21]">
+              {selectedNews.title}
+            </h3>
+            <p className="font-jakarta text-[13.5px] text-[#3d5258] leading-relaxed">
+              {selectedNews.summary || 'Klik tautan sumber untuk membaca artikel lengkap.'}
+            </p>
+            <div className="flex items-center justify-between pt-2 border-t border-[#e2eae8]">
+              <span className="font-fira text-[11px] text-[#546a70]">{selectedNews.source}</span>
+              <a
+                href={selectedNews.url}
+                target="_blank"
+                rel="noreferrer"
+                className="bg-[#134f5c] hover:bg-[#0c343d] text-white px-4 py-2 rounded-[8px] font-jakarta font-bold text-[12.5px] inline-flex items-center gap-1.5"
+              >
+                <span>Buka Artikel Sumber</span>
+                <ArrowUpRight aria-hidden="true" className="size-3.5 text-[#facc15]" />
+              </a>
+            </div>
+          </div>
         </div>
-        <div className="flex flex-wrap gap-2">
-          {NERWILIS_NEWS_SOURCES.map((portal) => (
-            <a
-              key={portal.domain}
-              href={portal.href}
-              target="_blank"
-              rel="noreferrer"
-              className="bg-[#fbfcfc] hover:bg-[#1a454f] border border-[#c5d7ca] hover:border-[#1a454f] text-[#1e2f34] hover:text-[#f3f7f6] rounded-[7px] px-3 py-1.5 font-jakarta text-[11.5px] font-semibold flex items-center gap-1.5 transition-colors"
-            >
-              <span>{portal.name}</span>
-              <span className="font-fira text-[10px] opacity-75">({portal.domain})</span>
-            </a>
-          ))}
-        </div>
-      </div>
+      )}
     </section>
   );
 }
