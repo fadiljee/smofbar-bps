@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { RefreshCw } from 'lucide-react';
 import {
   MobileMenuPopover,
@@ -8,13 +8,23 @@ import {
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { PortalProvider } from './context/PortalContext';
 import { usePortalNavigation } from './hooks';
+import {
+  CHANGE_PASSWORD_PATH,
+  LOGIN_PATH,
+  normalizePathname,
+  pageIdToPath,
+  pathToPageId,
+  pushUrl,
+} from './lib/routes';
 import { PAGE_REGISTRY } from './pages';
 import { ChangePasswordPage } from './pages/auth/ChangePasswordPage';
 import { LoginPage } from './pages/auth/LoginPage';
 import { PageNavigationProps } from './types';
 
-function AuthenticatedPortal() {
+function AuthenticatedPortal({ intendedPath }: { intendedPath?: string | null }) {
   const { user } = useAuth();
+  const initialFromIntent =
+    intendedPath ? pathToPageId(intendedPath) ?? '01' : '01';
   const {
     currentPage,
     isMoreOpen,
@@ -27,10 +37,34 @@ function AuthenticatedPortal() {
     closeSearch,
     openMobileMenu,
     closeMobileMenu,
-  } = usePortalNavigation('01');
+  } = usePortalNavigation(initialFromIntent);
 
   const effectivePage =
     currentPage === 'admin' && !user?.can_access_admin ? '01' : currentPage;
+
+  const appliedIntentRef = useRef(false);
+
+  // Pastikan address bar selalu cocok dengan halaman aktif (termasuk setelah login)
+  useEffect(() => {
+    const currentPath = normalizePathname(window.location.pathname);
+    if (!appliedIntentRef.current) {
+      appliedIntentRef.current = true;
+      if (effectivePage === 'admin' && intendedPath?.startsWith('/dashboard')) {
+        pushUrl(intendedPath, true);
+        return;
+      }
+    }
+    if (effectivePage === 'admin') {
+      if (!currentPath.startsWith('/dashboard')) {
+        pushUrl('/dashboard', true);
+      }
+      return;
+    }
+    const expected = pageIdToPath(effectivePage);
+    if (currentPath !== expected) {
+      pushUrl(expected, true);
+    }
+  }, [effectivePage, intendedPath]);
 
   const navigationProps: PageNavigationProps = {
     isMoreOpen,
@@ -71,6 +105,27 @@ function AuthenticatedPortal() {
 
 function AuthGate() {
   const { status } = useAuth();
+  const intendedPathRef = useRef<string | null>(null);
+
+  // Simpan URL tujuan jika user membuka halaman tertentu saat belum login
+  if (
+    typeof window !== 'undefined' &&
+    intendedPathRef.current === null &&
+    status !== 'authenticated'
+  ) {
+    const initial = normalizePathname(window.location.pathname);
+    if (initial !== LOGIN_PATH && initial !== CHANGE_PASSWORD_PATH) {
+      intendedPathRef.current = initial;
+    }
+  }
+
+  useEffect(() => {
+    if (status === 'unauthenticated') {
+      pushUrl(LOGIN_PATH, true);
+    } else if (status === 'password_required') {
+      pushUrl(CHANGE_PASSWORD_PATH, true);
+    }
+  }, [status]);
 
   if (status === 'loading') {
     return (
@@ -89,7 +144,7 @@ function AuthGate() {
     return <ChangePasswordPage />;
   }
 
-  return <AuthenticatedPortal />;
+  return <AuthenticatedPortal intendedPath={intendedPathRef.current} />;
 }
 
 export function App() {
