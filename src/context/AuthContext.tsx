@@ -1,6 +1,6 @@
-import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { api, resetCsrfState } from '../lib/api';
-import { AuthUser } from '../types/api';
+import { AuthTeam, AuthUser } from '../types/api';
 
 export type AuthStatus = 'loading' | 'unauthenticated' | 'password_required' | 'authenticated';
 
@@ -8,10 +8,16 @@ interface AuthContextValue {
   status: AuthStatus;
   user: AuthUser | null;
   isSuperAdmin: boolean;
+  adminTeams: AuthTeam[];
+  isTeamLeader: boolean;
   isTeamAdmin: (teamCode: string) => boolean;
-  login: (loginId: string, password: string) => Promise<void>;
+  login: (loginId: string, password: string) => Promise<AuthUser>;
   logout: () => Promise<void>;
-  changePassword: (currentPassword: string, password: string, passwordConfirmation: string) => Promise<void>;
+  changePassword: (
+    currentPassword: string,
+    password: string,
+    passwordConfirmation: string
+  ) => Promise<void>;
   refreshMe: () => Promise<void>;
 }
 
@@ -53,13 +59,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
-  const login = useCallback(async (loginId: string, password: string) => {
+  const login = useCallback(async (loginId: string, password: string): Promise<AuthUser> => {
     const res = await api<{ data: AuthUser }>('/api/login', {
       method: 'POST',
       body: JSON.stringify({ login: loginId, password }),
     });
     setUser(res.data);
     setStatus(res.data.must_change_password ? 'password_required' : 'authenticated');
+    return res.data;
   }, []);
 
   const logout = useCallback(async () => {
@@ -89,13 +96,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const isSuperAdmin = Boolean(user?.is_super_admin);
 
-  const isTeamAdmin = useCallback(
-    (teamCode: string) => {
-      if (!user) return false;
-      if (user.is_super_admin) return true;
-      return user.teams.some((t) => t.code === teamCode && t.role === 'admin');
-    },
+  const adminTeams = useMemo(
+    () => (user?.teams ?? []).filter((t) => t.role === 'admin'),
     [user]
+  );
+
+  const isTeamLeader = adminTeams.length > 0;
+
+  // Pemisahan tegas 3 role: hanya Ketua Tim (role === 'admin') yang mengelola konten timnya
+  const isTeamAdmin = useCallback(
+    (teamCode: string) => adminTeams.some((t) => t.code === teamCode),
+    [adminTeams]
   );
 
   return (
@@ -104,6 +115,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         status,
         user,
         isSuperAdmin,
+        adminTeams,
+        isTeamLeader,
         isTeamAdmin,
         login,
         logout,

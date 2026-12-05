@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { RefreshCw } from 'lucide-react';
 import {
   MobileMenuPopover,
@@ -10,10 +10,12 @@ import { PortalProvider } from './context/PortalContext';
 import { usePortalNavigation } from './hooks';
 import { PAGE_REGISTRY } from './pages';
 import { ChangePasswordPage } from './pages/auth/ChangePasswordPage';
+import { DashboardLoginPage } from './pages/auth/DashboardLoginPage';
 import { LoginPage } from './pages/auth/LoginPage';
-import { PageNavigationProps } from './types';
+import { PageId, PageNavigationProps } from './types';
 
-function AuthenticatedPortal() {
+function AuthenticatedPortal({ initialPage = '01' }: { initialPage?: PageId }) {
+  const { user } = useAuth();
   const {
     currentPage,
     isMoreOpen,
@@ -26,7 +28,16 @@ function AuthenticatedPortal() {
     closeSearch,
     openMobileMenu,
     closeMobileMenu,
-  } = usePortalNavigation('01');
+  } = usePortalNavigation(initialPage);
+
+  if (currentPage === 'dashboard-login' || (currentPage === 'admin' && !user?.can_access_admin)) {
+    return (
+      <DashboardLoginPage
+        onSuccess={() => handleNavigate('admin')}
+        onBack={() => handleNavigate('01')}
+      />
+    );
+  }
 
   const navigationProps: PageNavigationProps = {
     isMoreOpen,
@@ -67,25 +78,43 @@ function AuthenticatedPortal() {
 
 function AuthGate() {
   const { status } = useAuth();
+  const [loginMode, setLoginMode] = useState<'portal' | 'dashboard'>('portal');
+  const [postLoginPage, setPostLoginPage] = useState<PageId>('01');
 
   if (status === 'loading') {
     return (
-      <div className="min-h-screen bg-[#0c343d] flex flex-col items-center justify-center gap-3 text-white">
-        <RefreshCw aria-hidden="true" className="size-6 animate-spin text-[#facc15]" />
-        <p className="font-jakarta text-[14px] text-[#c2d8dc]">Memeriksa sesi SMOFBAR...</p>
+      <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center gap-3 text-slate-700">
+        <RefreshCw aria-hidden="true" className="size-6 animate-spin text-slate-900" />
+        <p className="font-jakarta text-sm">Memeriksa sesi SMOFBAR...</p>
       </div>
     );
   }
 
   if (status === 'unauthenticated') {
-    return <LoginPage />;
+    if (loginMode === 'dashboard') {
+      return (
+        <DashboardLoginPage
+          onSuccess={() => setPostLoginPage('admin')}
+          onBack={() => setLoginMode('portal')}
+        />
+      );
+    }
+
+    return (
+      <LoginPage
+        onSwitchToDashboardLogin={() => {
+          setPostLoginPage('admin');
+          setLoginMode('dashboard');
+        }}
+      />
+    );
   }
 
   if (status === 'password_required') {
     return <ChangePasswordPage />;
   }
 
-  return <AuthenticatedPortal />;
+  return <AuthenticatedPortal initialPage={postLoginPage} />;
 }
 
 export function App() {

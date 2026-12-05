@@ -14,6 +14,7 @@ export type PageId =
   | '12'
   | '13'
   | 'admin'
+  | 'dashboard-login'
   | 'M1'
   | 'M2'
   | 'privacy'
