@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { ExternalLink, Pencil, Plus, Save, Trash2, X } from 'lucide-react';
+import { ExternalLink, FolderPlus, Pencil, Plus, Save, Trash2, X } from 'lucide-react';
 import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
@@ -40,6 +40,8 @@ export function TeamCardsCrudPanel({
   const linksRes = useApiQuery<PaginatedResponse<ApiLink>>(queryPath);
 
   const [addingSection, setAddingSection] = useState<string | null>(null);
+  const [addingNewCard, setAddingNewCard] = useState(false);
+  const [newCardName, setNewCardName] = useState('');
   const [editingId, setEditingId] = useState<number | null>(null);
 
   // Form state (reused for add/edit)
@@ -76,11 +78,56 @@ export function TeamCardsCrudPanel({
 
   const resetForm = () => {
     setAddingSection(null);
+    setAddingNewCard(false);
+    setNewCardName('');
     setEditingId(null);
     setTitle('');
     setUrl('');
     setDescription('');
     setBadge('');
+  };
+
+  const toSectionSlug = (label: string): string =>
+    label
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9]+/g, '_')
+      .replace(/^_+|_+$/g, '')
+      .slice(0, 60);
+
+  const handleCreateNewCard = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!team.id) {
+      onError('ID tim tidak ditemukan. Silakan refresh halaman.');
+      return;
+    }
+    const slug = toSectionSlug(newCardName);
+    if (!slug) {
+      onError('Nama card baru harus mengandung huruf atau angka.');
+      return;
+    }
+    setSaving(true);
+    try {
+      await api('/api/links', {
+        method: 'POST',
+        body: JSON.stringify({
+          team_id: team.id,
+          section: slug,
+          title: title.trim(),
+          url: url.trim(),
+          description: description.trim() || null,
+          badge: badge.trim() || null,
+          is_active: true,
+        }),
+      });
+      resetForm();
+      linksRes.refetch();
+      onNotify(`Card baru "${newCardName.trim()}" berhasil dibuat dan langsung tampil di halaman tim.`);
+    } catch (err) {
+      onError(extractErrorMessage(err, 'Gagal membuat card baru.'));
+    } finally {
+      setSaving(false);
+    }
   };
 
   const startAdd = (section: string) => {
@@ -169,6 +216,122 @@ export function TeamCardsCrudPanel({
 
   return (
     <div className="space-y-5">
+      {/* Toolbar Tambah Card Baru */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p className="text-sm font-semibold text-slate-900">
+            Kelola Card Halaman {teamConfig?.pageTitle || team.name}
+          </p>
+          <p className="text-xs text-slate-500">
+            {cardDefs.length} card aktif • Setiap perubahan langsung tampil di halaman tim.
+          </p>
+        </div>
+        <Button
+          variant={addingNewCard ? 'outline' : 'default'}
+          onClick={() => {
+            if (addingNewCard) {
+              resetForm();
+            } else {
+              resetForm();
+              setAddingNewCard(true);
+            }
+          }}
+        >
+          {addingNewCard ? (
+            <>
+              <X className="size-4" />
+              <span>Batal</span>
+            </>
+          ) : (
+            <>
+              <FolderPlus className="size-4" />
+              <span>Tambah Card Baru</span>
+            </>
+          )}
+        </Button>
+      </div>
+
+      {addingNewCard && (
+        <Card className="border-slate-900/20 bg-white shadow-sm">
+          <CardHeader>
+            <CardTitle className="text-base">Buat Card Baru di Halaman {team.name}</CardTitle>
+            <CardDescription>
+              Masukkan nama card baru beserta item pertamanya. Card akan otomatis muncul di halaman
+              tim kerja.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <form
+              onSubmit={handleCreateNewCard}
+              className="grid grid-cols-1 md:grid-cols-2 gap-3"
+            >
+              <div className="space-y-1 md:col-span-2">
+                <Label htmlFor="new-card-name">Nama Card Baru</Label>
+                <Input
+                  id="new-card-name"
+                  required
+                  value={newCardName}
+                  onChange={(e) => setNewCardName(e.target.value)}
+                  placeholder="Contoh: Materi Rapat 2026 / Panduan Operasional"
+                />
+                {newCardName.trim() && (
+                  <p className="text-[11px] font-mono text-slate-500">
+                    Kode section: {toSectionSlug(newCardName) || '-'}
+                  </p>
+                )}
+              </div>
+              <div className="space-y-1">
+                <Label htmlFor="new-card-item-title">Judul Item Pertama</Label>
+                <Input
+                  id="new-card-item-title"
+                  required
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  placeholder="Contoh: Notulensi Rapat Triwulan I"
+                />
+              </div>
+              <div className="space-y-1">
+                <Label htmlFor="new-card-item-url">URL Item Pertama</Label>
+                <Input
+                  id="new-card-item-url"
+                  required
+                  value={url}
+                  onChange={(e) => setUrl(e.target.value)}
+                  placeholder="https://..."
+                />
+              </div>
+              <div className="space-y-1">
+                <Label htmlFor="new-card-item-desc">Keterangan (Opsional)</Label>
+                <Input
+                  id="new-card-item-desc"
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  placeholder="Deskripsi singkat item"
+                />
+              </div>
+              <div className="space-y-1">
+                <Label htmlFor="new-card-item-badge">Badge (Opsional)</Label>
+                <Input
+                  id="new-card-item-badge"
+                  value={badge}
+                  onChange={(e) => setBadge(e.target.value)}
+                  placeholder="BARU / DRIVE / PDF"
+                />
+              </div>
+              <div className="md:col-span-2 flex justify-end gap-2 pt-1">
+                <Button variant="outline" size="sm" onClick={resetForm}>
+                  Batal
+                </Button>
+                <Button type="submit" size="sm" disabled={saving}>
+                  <Save className="size-3.5" />
+                  <span>{saving ? 'Membuat Card...' : 'Buat Card Baru'}</span>
+                </Button>
+              </div>
+            </form>
+          </CardContent>
+        </Card>
+      )}
+
       {cardDefs.map((card) => {
         const cardItems = grouped[card.section] ?? [];
         const isAddingHere = addingSection === card.section;
