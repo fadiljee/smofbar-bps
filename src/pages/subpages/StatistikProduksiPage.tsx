@@ -1,16 +1,20 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowUpRight, Search } from 'lucide-react';
-import { ApiErrorCard, ApiLoadingCard, SubpageLayout } from '../../components';
+import { ApiErrorCard, ApiLinkButton, ApiLoadingCard, SubpageLayout } from '../../components';
+import { formatSectionTitle } from '../../data/teamCards';
 import { useApiQuery } from '../../hooks';
-import { ApiProductionPillar, PageNavigationProps } from '../../types';
+import { ApiPageDetail, ApiProductionPillar, PageNavigationProps } from '../../types';
 
 export function StatistikProduksiPage(props: PageNavigationProps) {
+  const pageRes = useApiQuery<ApiPageDetail>('/api/pages/statistik-produksi');
   const { data, loading, error, refetch } = useApiQuery<{ data: ApiProductionPillar[] }>(
     '/api/production/pillars'
   );
   const [selectedPillarId, setSelectedPillarId] = useState<number | 'all'>('all');
   const [query, setQuery] = useState('');
 
+  const linksBySection = pageRes.data?.links ?? {};
+  const customSections = Object.entries(linksBySection).filter(([, items]) => items.length > 0);
   const pillars = data?.data ?? [];
   const totalSurveys = useMemo(
     () => pillars.reduce((sum, p) => sum + p.surveys.length, 0),
@@ -43,6 +47,32 @@ export function StatistikProduksiPage(props: PageNavigationProps) {
     >
       {loading && <ApiLoadingCard label="Memuat pilar & daftar survei Statistik Produksi..." />}
       {error && <ApiErrorCard message={error} onRetry={refetch} />}
+      {pageRes.error && <ApiErrorCard message={pageRes.error} onRetry={pageRes.refetch} />}
+
+      {!pageRes.loading && !pageRes.error && customSections.length > 0 && (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-[20px] w-full">
+          {customSections.map(([sectionKey, items]) => (
+            <div
+              key={sectionKey}
+              className={`bg-white border border-[#d6e0de] rounded-[14px] p-[25px] flex flex-col gap-[12px] ${
+                customSections.length === 1 ? 'lg:col-span-2' : ''
+              }`}
+            >
+              <p className="font-fira font-bold text-[#134f5c] text-[11px] uppercase">
+                {sectionKey.replace(/_/g, ' ')} ({items.length})
+              </p>
+              <h2 className="font-jakarta font-bold text-[#0e1d21] text-[20px]">
+                {formatSectionTitle(sectionKey)}
+              </h2>
+              <div className="flex flex-wrap gap-[10px]">
+                {items.map((link) => (
+                  <ApiLinkButton key={link.id} link={link} />
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
 
       {!loading && !error && (
         <>

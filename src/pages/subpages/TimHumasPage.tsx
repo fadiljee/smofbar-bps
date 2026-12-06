@@ -1,5 +1,6 @@
 import React from 'react';
 import { ApiErrorCard, ApiLinkButton, ApiLoadingCard, SubpageLayout } from '../../components';
+import { formatSectionTitle } from '../../data/teamCards';
 import { useApiQuery } from '../../hooks';
 import { ApiPageDetail, PageNavigationProps } from '../../types';
 
@@ -28,6 +29,9 @@ export function TimHumasPage(props: PageNavigationProps) {
               <p className="font-fira font-bold text-[#134f5c] text-[11px] uppercase">
                 {sectionKey.replace(/_/g, ' ')} ({items.length})
               </p>
+              <h2 className="font-jakarta font-bold text-[#0e1d21] text-[20px]">
+                {formatSectionTitle(sectionKey)}
+              </h2>
               <div className="flex flex-wrap gap-[10px]">
                 {items.map((link) => (
                   <ApiLinkButton key={link.id} link={link} />
