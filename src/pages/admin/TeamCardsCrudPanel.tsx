@@ -14,7 +14,7 @@ import {
   TableHeader,
   TableRow,
 } from '../../components/ui/table';
-import { TEAM_CARD_CONFIGS } from '../../data/teamCards';
+import { TEAM_CARD_CONFIGS, formatSectionTitle } from '../../data/teamCards';
 import { useApiQuery } from '../../hooks';
 import { api, extractErrorMessage } from '../../lib/api';
 import { ApiLink, AuthTeam, PaginatedResponse } from '../../types';
@@ -76,7 +76,7 @@ export function TeamCardsCrudPanel({
       .filter((sec) => !known.has(sec))
       .map((sec) => ({
         section: sec,
-        title: sec.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()),
+        title: formatSectionTitle(sec),
         description: 'Card kustom pada halaman tim.',
       }));
     const all = [...base, ...extras];

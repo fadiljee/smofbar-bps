@@ -1,5 +1,6 @@
 import React from 'react';
 import { ApiErrorCard, ApiLinkButton, ApiLoadingCard, SubpageLayout } from '../../components';
+import { formatSectionTitle } from '../../data/teamCards';
 import { useApiQuery } from '../../hooks';
 import { ApiPageDetail, PageNavigationProps } from '../../types';
 
@@ -72,7 +73,7 @@ export function SubbagianUmumPage(props: PageNavigationProps) {
           {sectionKeys.map((sectionKey) => {
             const meta = SECTION_META[sectionKey] ?? {
               kicker: sectionKey.replace(/_/g, ' ').toUpperCase(),
-              title: sectionKey.replace(/_/g, ' '),
+              title: formatSectionTitle(sectionKey),
             };
             const items = linksBySection[sectionKey] ?? [];
             const isFullWidth = sectionKey === 'persuratan' || sectionKey === 'anggaran_emonev';

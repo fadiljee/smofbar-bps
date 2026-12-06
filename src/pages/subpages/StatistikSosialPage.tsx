@@ -1,5 +1,6 @@
 import React from 'react';
 import { ApiErrorCard, ApiLinkButton, ApiLoadingCard, SubpageLayout } from '../../components';
+import { formatSectionTitle } from '../../data/teamCards';
 import { useApiQuery } from '../../hooks';
 import { ApiPageDetail, PageNavigationProps } from '../../types';
 
@@ -34,7 +35,7 @@ export function StatistikSosialPage(props: PageNavigationProps) {
         Object.entries(linksBySection).map(([sectionKey, items]) => {
           const meta = SOSIAL_SECTIONS[sectionKey] ?? {
             kicker: sectionKey.replace(/_/g, ' ').toUpperCase(),
-            title: sectionKey.replace(/_/g, ' '),
+            title: formatSectionTitle(sectionKey),
           };
           return (
             <div

@@ -4,6 +4,10 @@ export interface TeamCardDefinition {
   description: string;
 }
 
+export function formatSectionTitle(section: string): string {
+  return section.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+}
+
 export const TEAM_CARD_CONFIGS: Record<string, { pageTitle: string; cards: TeamCardDefinition[] }> = {
   umum: {
     pageTitle: 'Subbagian Umum',

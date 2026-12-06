@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Search } from 'lucide-react';
 import { ApiErrorCard, ApiLinkButton, ApiLoadingCard, SubpageLayout } from '../../components';
 import { useAuth } from '../../context/AuthContext';
+import { formatSectionTitle } from '../../data/teamCards';
 import { useApiQuery } from '../../hooks';
 import {
   ApiAward,
@@ -72,7 +73,7 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
           {Object.entries(linksBySection).map(([sectionKey, items]) => {
             const meta = SECTION_LABELS[sectionKey] ?? {
               kicker: sectionKey.replace(/_/g, ' ').toUpperCase(),
-              title: sectionKey.replace(/_/g, ' '),
+              title: formatSectionTitle(sectionKey),
             };
             return (
               <div
