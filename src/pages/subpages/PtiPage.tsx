@@ -1,5 +1,6 @@
 import React from 'react';
 import { ApiErrorCard, ApiLinkButton, ApiLoadingCard, SubpageLayout } from '../../components';
+import { formatSectionTitle } from '../../data/teamCards';
 import { useApiQuery } from '../../hooks';
 import { ApiPageDetail, PageNavigationProps } from '../../types';
 
@@ -33,7 +34,7 @@ export function PtiPage(props: PageNavigationProps) {
           {Object.entries(linksBySection).map(([sectionKey, items]) => {
             const meta = PTI_SECTION_META[sectionKey] ?? {
               kicker: sectionKey.replace(/_/g, ' ').toUpperCase(),
-              title: sectionKey.replace(/_/g, ' '),
+              title: formatSectionTitle(sectionKey),
             };
             return (
               <div

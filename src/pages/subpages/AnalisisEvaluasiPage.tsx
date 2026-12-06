@@ -1,9 +1,17 @@
 import React, { useState } from 'react';
 import { CheckCircle2, Send } from 'lucide-react';
-import { ApiErrorCard, ApiLoadingCard, SubpageLayout } from '../../components';
+import { ApiErrorCard, ApiLinkButton, ApiLoadingCard, SubpageLayout } from '../../components';
+import { formatSectionTitle } from '../../data/teamCards';
 import { useApiQuery } from '../../hooks';
 import { api, extractErrorMessage } from '../../lib/api';
-import { ApiEvaluationPeriod, PageNavigationProps } from '../../types';
+import { ApiEvaluationPeriod, ApiPageDetail, PageNavigationProps } from '../../types';
+
+const EVALUASI_SECTIONS: Record<string, { kicker: string; title: string }> = {
+  skd: {
+    kicker: 'SURVEI KEBUTUHAN DATA (SKD)',
+    title: 'Dashboard SKD',
+  },
+};
 
 const DIMENSIONS = [
   { key: 'access', label: 'Kemudahan Akses Portal' },
@@ -14,8 +22,11 @@ const DIMENSIONS = [
 ] as const;
 
 export function AnalisisEvaluasiPage(props: PageNavigationProps) {
+  const pageRes = useApiQuery<ApiPageDetail>('/api/pages/analisis-evaluasi');
   const periodsRes = useApiQuery<{ data: ApiEvaluationPeriod[] }>('/api/evaluations/periods');
   const periods = periodsRes.data?.data ?? [];
+  const linksBySection = pageRes.data?.links ?? {};
+  const linkSections = Object.entries(linksBySection).filter(([, items]) => items.length > 0);
 
   const [periodId, setPeriodId] = useState<number | ''>('');
   const [scores, setScores] = useState<Record<string, number>>({
@@ -64,10 +75,44 @@ export function AnalisisEvaluasiPage(props: PageNavigationProps) {
     <SubpageLayout
       pageId="13"
       badgeText="BERANDA / MORE / ANALISIS EVALUASI SMOFBAR  |  ANGKET 5 DIMENSI (REST API)"
-      title="Analisis Evaluasi SMOFBAR"
-      subtitle="Pengisian angket kepuasan 5 dimensi (Akses, Tampilan, Kemudahan, Editing, Fitur) langsung ke backend."
+      title={pageRes.data?.page.title || 'Analisis Evaluasi SMOFBAR'}
+      subtitle={
+        pageRes.data?.page.subtitle ||
+        'Pengisian angket kepuasan 5 dimensi (Akses, Tampilan, Kemudahan, Editing, Fitur) langsung ke backend.'
+      }
       {...props}
     >
+      {pageRes.error && <ApiErrorCard message={pageRes.error} onRetry={pageRes.refetch} />}
+
+      {!pageRes.loading && !pageRes.error && linkSections.length > 0 && (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-[20px] w-full">
+          {linkSections.map(([sectionKey, items]) => {
+            const meta = EVALUASI_SECTIONS[sectionKey] ?? {
+              kicker: sectionKey.replace(/_/g, ' ').toUpperCase(),
+              title: formatSectionTitle(sectionKey),
+            };
+            return (
+              <div
+                key={sectionKey}
+                className={`bg-white border border-[#d6e0de] rounded-[14px] p-[25px] flex flex-col gap-[14px] ${
+                  linkSections.length === 1 ? 'lg:col-span-2' : ''
+                }`}
+              >
+                <p className="font-fira font-bold text-[#134f5c] text-[11px] uppercase">
+                  {meta.kicker} ({items.length})
+                </p>
+                <h2 className="font-jakarta font-bold text-[#0e1d21] text-[20px]">{meta.title}</h2>
+                <div className="flex flex-wrap gap-[10px]">
+                  {items.map((link) => (
+                    <ApiLinkButton key={link.id} link={link} />
+                  ))}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
       {periodsRes.loading && <ApiLoadingCard label="Memuat periode evaluasi..." />}
       {periodsRes.error && <ApiErrorCard message={periodsRes.error} onRetry={periodsRes.refetch} />}
 
