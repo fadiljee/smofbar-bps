@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { ExternalLink, FolderPlus, Pencil, Plus, Save, Search, Trash2 } from 'lucide-react';
+import { Alert, AlertDescription } from '../../components/ui/alert';
 import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
@@ -43,7 +44,9 @@ export function TeamCardsCrudPanel({
   onError,
   onRequestConfirm,
 }: TeamCardsCrudPanelProps) {
-  const queryPath = team.id ? `/api/links?team_id=${team.id}` : '/api/links';
+  const queryPath = team.id
+    ? `/api/links?team_id=${team.id}&per_page=200`
+    : '/api/links?per_page=200';
   const linksRes = useApiQuery<PaginatedResponse<ApiLink>>(queryPath);
 
   const [search, setSearch] = useState('');
@@ -187,6 +190,19 @@ export function TeamCardsCrudPanel({
 
   if (linksRes.loading) {
     return <p className="text-sm text-slate-500">Memuat data card {team.name}...</p>;
+  }
+
+  if (linksRes.error) {
+    return (
+      <Alert variant="destructive">
+        <AlertDescription className="flex flex-wrap items-center justify-between gap-2">
+          <span>Gagal memuat data card {team.name}: {linksRes.error}</span>
+          <Button size="sm" variant="outline" onClick={linksRes.refetch}>
+            Coba Lagi
+          </Button>
+        </AlertDescription>
+      </Alert>
+    );
   }
 
   return (

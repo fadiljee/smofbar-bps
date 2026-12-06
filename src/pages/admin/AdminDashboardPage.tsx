@@ -703,6 +703,7 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
           {/* KETUA TIM: CRUD PER CARD HALAMAN TIM */}
           {activeTeamForCards && (
             <TeamCardsCrudPanel
+              key={activeTeamForCards.code}
               team={activeTeamForCards}
               onNotify={(msg) => {
                 setActionErr(null);

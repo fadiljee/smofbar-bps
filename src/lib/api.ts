@@ -45,6 +45,7 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
 
   const res = await fetch(`${API_BASE_URL}${path}`, {
     ...init,
+    cache: init.cache ?? 'no-store',
     credentials: 'include',
     headers,
   });
