@@ -104,20 +104,6 @@ export function MoreMenuOverlay({
             <ArrowRight className="size-3" aria-hidden="true" />
           </span>
         </button>
-
-        <button
-          type="button"
-          onClick={() => handleSelect('00')}
-          className="bg-white hover:bg-[#f6f5f2] border border-[#e4e3de] cursor-pointer rounded-[12px] w-full px-[13px] py-[9px] flex items-center justify-between text-left transition-colors"
-        >
-          <span className="font-jakarta font-medium text-[#5a5c55] text-[12px]">
-            Lihat Peta Situs &amp; Alur Presentasi
-          </span>
-          <span className="font-fira font-bold text-[#111210] text-[10px] flex items-center gap-1">
-            <span>00</span>
-            <ArrowRight className="size-3" aria-hidden="true" />
-          </span>
-        </button>
       </div>
     </div>
   );

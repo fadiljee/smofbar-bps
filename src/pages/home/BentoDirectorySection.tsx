@@ -106,19 +106,10 @@ export function BentoDirectorySection({ onNavigate }: BentoDirectorySectionProps
                 <h2 className="font-display font-medium text-[length:var(--fs-section)] text-[#111210] leading-[1.1]">
                   Direktori Fungsi &amp; Unit Kerja
                 </h2>
+                <p className="font-jakarta text-[14px] leading-[1.6] text-[#5a5c55] pt-1">
+                  Akses cepat subbagian umum, manajemen SDM, dan hasil evaluasi layanan SMOFBAR.
+                </p>
               </div>
-
-              <button
-                type="button"
-                onClick={() => onNavigate('00')}
-                className="group inline-flex items-center gap-2 font-jakarta font-medium text-[13.5px] text-[#111210] hover:text-[#5a5c55] min-h-[44px] self-start cursor-pointer transition-colors"
-              >
-                <span>Lihat seluruh peta situs</span>
-                <ArrowRight
-                  className="size-4 transition-transform duration-150 group-hover:translate-x-0.5"
-                  aria-hidden="true"
-                />
-              </button>
             </div>
 
             <div className="xl:col-span-9 grid grid-cols-1 md:grid-cols-3 gap-4">

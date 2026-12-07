@@ -147,13 +147,6 @@ export function SubpageLayout({
             </button>
             <button
               type="button"
-              onClick={() => onNavigate('00')}
-              className="bg-[#1c1d1a] hover:bg-[#282a25] border border-[#2f312c] rounded-full px-[14px] h-[40px] font-fira font-semibold text-[#c8f135] text-[11px] cursor-pointer whitespace-nowrap shrink-0 transition-colors"
-            >
-              Peta Situs (00)
-            </button>
-            <button
-              type="button"
               onClick={() => onNavigate(nextId)}
               className="group bg-[#c8f135] hover:bg-[#d4f755] rounded-full px-[16px] h-[40px] font-jakarta font-semibold text-[#111210] text-[12px] cursor-pointer flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
             >

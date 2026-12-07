@@ -86,22 +86,6 @@ export function MobileMenuPopover({
             </button>
           );
         })}
-
-        <div className="border-t border-[#efeee9] pt-2 mt-1 flex flex-col gap-1.5">
-          <button
-            type="button"
-            onClick={() => handleSelect('00')}
-            className="bg-[#c8f135] hover:bg-[#d4f755] rounded-[12px] min-h-[44px] px-3.5 py-2 flex items-center justify-between text-left cursor-pointer transition-colors"
-          >
-            <span className="font-jakarta font-semibold text-[12.5px] text-[#111210]">
-              Peta Situs &amp; Alur Presentasi
-            </span>
-            <span className="font-fira font-bold text-[10px] text-[#111210] flex items-center gap-1">
-              <span>00</span>
-              <ArrowRight className="size-3" aria-hidden="true" />
-            </span>
-          </button>
-        </div>
       </div>
     </div>
   );

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowRight, ArrowUp, ArrowUpRight, Layers, MapPin } from 'lucide-react';
+import { ArrowUp, ArrowUpRight, Layers, MapPin } from 'lucide-react';
 import { BpsLogoBadge, SocialIconBadge } from '../../components';
 import { PageId } from '../../types';
 
@@ -251,33 +251,6 @@ export function HomeFooterSection({ onNavigate }: HomeFooterSectionProps) {
                 <ArrowUp className="size-3.5" aria-hidden="true" />
               </span>
             </button>
-          </div>
-
-          {/* Presentation Stepper */}
-          <div
-            className="bg-[#181a17] border border-[#2a2c27] rounded-[18px] w-full px-4 py-3 flex flex-col sm:flex-row items-center justify-between gap-2.5"
-            data-node-id="1:210"
-          >
-            <p className="font-fira font-medium text-[#a8aaa2] text-[11.5px] tabular-nums">
-              ALUR PRESENTASI: 01 / 14 &nbsp;|&nbsp; BERANDA PORTAL SMOFBAR
-            </p>
-            <div className="flex flex-wrap gap-2 items-center">
-              <button
-                type="button"
-                onClick={() => onNavigate('00')}
-                className="bg-[#232520] hover:bg-[#2f312c] border border-[#353732] min-h-[42px] rounded-full px-4 py-2 font-jakarta font-medium text-[#e7e6e1] text-[12.5px] cursor-pointer transition-colors"
-              >
-                Peta Situs &amp; Alur (00)
-              </button>
-              <button
-                type="button"
-                onClick={() => onNavigate('02')}
-                className="group bg-[#c8f135] hover:bg-[#d4f755] min-h-[42px] rounded-full px-4 py-2 font-jakarta font-semibold text-[#111210] text-[12.5px] cursor-pointer flex items-center gap-1.5 transition-colors"
-              >
-                <span>Lanjut 02: Subbagian Umum</span>
-                <ArrowRight className="size-3.5" aria-hidden="true" />
-              </button>
-            </div>
           </div>
         </div>
       </div>
