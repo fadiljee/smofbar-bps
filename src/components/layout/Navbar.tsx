@@ -76,18 +76,12 @@ export function Navbar({
                 key={nav.id}
                 aria-current={active ? 'page' : undefined}
                 onClick={() => onNavigate(nav.id)}
-                className={`h-[38px] rounded-full px-3.5 2xl:px-4 font-jakarta text-[13px] whitespace-nowrap cursor-pointer transition-colors duration-150 flex items-center gap-1.5 ${
+                className={`h-[38px] rounded-full px-3.5 2xl:px-4 font-jakarta text-[13px] whitespace-nowrap cursor-pointer transition-colors duration-150 flex items-center ${
                   active
                     ? 'bg-[#111210] font-semibold text-white'
                     : 'bg-transparent hover:bg-[#efeee9] font-medium text-[#3d3f3a] hover:text-[#111210]'
                 }`}
               >
-                {active && (
-                  <span
-                    className="size-1.5 rounded-full bg-[#c8f135] shrink-0"
-                    aria-hidden="true"
-                  />
-                )}
                 <span>{nav.label}</span>
               </button>
             );
