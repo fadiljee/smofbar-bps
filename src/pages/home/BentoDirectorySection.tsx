@@ -183,7 +183,7 @@ export function BentoDirectorySection({ onNavigate }: BentoDirectorySectionProps
             <div className="lg:col-span-5 bg-[#c8f135] rounded-[26px] p-6 sm:p-7 flex flex-col gap-4 relative overflow-hidden">
               <div className="flex items-center justify-between gap-2">
                 <span className="font-fira font-bold text-[11px] text-[#111210] tracking-[0.06em]">
-                  04 — 08 • FUNGSI TEKNIS &amp; IPDS
+                  04 s.d. 08 • FUNGSI TEKNIS &amp; IPDS
                 </span>
                 <span className="bg-[#111210] text-white font-fira font-semibold text-[10.5px] px-2.5 py-1 rounded-full">
                   5 Tim
@@ -251,7 +251,7 @@ export function BentoDirectorySection({ onNavigate }: BentoDirectorySectionProps
                   key={tile.id}
                   type="button"
                   onClick={() => onNavigate(tile.id)}
-                  className="group bg-white hover:bg-[#efeee9] border border-[#e4e3de] rounded-full min-h-[64px] pl-3 pr-3 py-2 flex items-center justify-between gap-3 text-left cursor-pointer transition-colors"
+                  className="group bg-white hover:bg-[#efeee9] border border-[#e4e3de] rounded-[18px] min-h-[64px] pl-3.5 pr-3 py-2.5 flex items-center justify-between gap-3 text-left cursor-pointer transition-colors"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <span className="size-10 rounded-full bg-[#111210] group-hover:bg-[#c8f135] text-white group-hover:text-[#111210] font-fira font-bold text-[11.5px] flex items-center justify-center shrink-0 transition-colors">

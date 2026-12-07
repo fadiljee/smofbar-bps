@@ -78,7 +78,9 @@ function AuthenticatedPortal({ intendedPath }: { intendedPath?: string | null })
 
   return (
     <PortalProvider enabled>
-      <ActivePage {...navigationProps} />
+      <div key={effectivePage} className="page-enter w-full">
+        <ActivePage {...navigationProps} />
+      </div>
 
       <MoreMenuOverlay
         isOpen={isMoreOpen}
@@ -129,8 +131,8 @@ function AuthGate() {
 
   if (status === 'loading') {
     return (
-      <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center gap-3 text-slate-700">
-        <RefreshCw aria-hidden="true" className="size-6 animate-spin text-slate-900" />
+      <div className="min-h-screen bg-[#f6f5f2] flex flex-col items-center justify-center gap-3 text-[#5a5c55]">
+        <RefreshCw aria-hidden="true" className="size-6 animate-spin text-[#111210]" />
         <p className="font-jakarta text-sm">Memeriksa sesi SMOFBAR...</p>
       </div>
     );

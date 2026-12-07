@@ -43,12 +43,12 @@ export function usePortalNavigation(initialPage: PageId = '01') {
       closeAllOverlays();
 
       if (anchor) {
-        setTimeout(() => {
+        requestAnimationFrame(() => {
           const el = document.getElementById(anchor);
           if (el) el.scrollIntoView({ behavior: 'smooth' });
-        }, 80);
+        });
       } else {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
       }
     },
     [closeAllOverlays]

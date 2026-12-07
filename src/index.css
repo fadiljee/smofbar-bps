@@ -98,14 +98,29 @@
   font-family: var(--font-mono);
 }
 
-@keyframes scrollRevealUp {
+@keyframes pageEnter {
   0% {
     opacity: 0;
-    transform: translateY(20px) scale(0.99);
+    transform: translateY(8px);
   }
   100% {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translateY(0);
+  }
+}
+
+.page-enter {
+  animation: pageEnter 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes scrollRevealUp {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 
@@ -165,6 +180,7 @@
     scroll-behavior: auto;
   }
 
+  .page-enter,
   .animate-scroll-reveal,
   .stagger-card,
   .mega-item-animate,
