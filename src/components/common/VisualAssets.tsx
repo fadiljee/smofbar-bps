@@ -50,35 +50,35 @@ export function SocialIconBadge({ type }: { type: 'ig' | 'yt' | 'fb' }) {
 export function HeroVisualArtwork({ slide }: { slide: 1 | 2 }) {
   if (slide === 1) {
     return (
-      <div className="absolute inset-0 rounded-[12px] overflow-hidden bg-gradient-to-br from-[#071f26] via-[#0d3b46] to-[#134f5c]">
-        <svg viewBox="0 0 520 280" className="w-full h-full object-cover opacity-90">
+      <div className="absolute inset-0 rounded-[12px] overflow-hidden bg-gradient-to-br from-[#0f2a1d] via-[#1d3c2b] to-[#375534]">
+        <svg viewBox="0 0 520 280" className="w-full h-full object-cover opacity-95">
           <defs>
             <pattern id="heroGrid" width="26" height="26" patternUnits="userSpaceOnUse">
-              <path d="M 26 0 L 0 0 0 26" fill="none" stroke="#245866" strokeWidth="0.7" />
+              <path d="M 26 0 L 0 0 0 26" fill="none" stroke="#375534" strokeWidth="0.7" />
             </pattern>
           </defs>
           <rect width="520" height="280" fill="url(#heroGrid)" />
           {/* Architectural Civic Grid & Telemetry Graphic */}
-          <rect x="34" y="64" width="210" height="135" rx="10" fill="#092830" stroke="#2b6b79" strokeWidth="1.5" />
-          <rect x="48" y="80" width="90" height="10" rx="4" fill="#facc15" />
-          <rect x="48" y="98" width="160" height="7" rx="3.5" fill="#35798a" />
-          <rect x="48" y="114" width="135" height="7" rx="3.5" fill="#245866" />
+          <rect x="34" y="64" width="210" height="135" rx="10" fill="#0a1e14" stroke="#6b9071" strokeWidth="1.5" />
+          <rect x="48" y="80" width="90" height="10" rx="4" fill="#e3eed4" />
+          <rect x="48" y="98" width="160" height="7" rx="3.5" fill="#6b9071" />
+          <rect x="48" y="114" width="135" height="7" rx="3.5" fill="#375534" />
           {/* Bar chart inside card */}
-          <rect x="52" y="155" width="20" height="28" rx="3" fill="#38bdf8" />
-          <rect x="80" y="142" width="20" height="41" rx="3" fill="#4ade80" />
-          <rect x="108" y="132" width="20" height="51" rx="3" fill="#facc15" />
-          <rect x="136" y="148" width="20" height="35" rx="3" fill="#fb923c" />
-          <rect x="164" y="125" width="20" height="58" rx="3" fill="#4ade80" />
-          <rect x="192" y="118" width="20" height="65" rx="3" fill="#facc15" />
+          <rect x="52" y="155" width="20" height="28" rx="3" fill="#6b9071" />
+          <rect x="80" y="142" width="20" height="41" rx="3" fill="#aec3b0" />
+          <rect x="108" y="132" width="20" height="51" rx="3" fill="#e3eed4" />
+          <rect x="136" y="148" width="20" height="35" rx="3" fill="#6b9071" />
+          <rect x="164" y="125" width="20" height="58" rx="3" fill="#aec3b0" />
+          <rect x="192" y="118" width="20" height="65" rx="3" fill="#e3eed4" />
 
           {/* Right side Smart Office Hub Badge */}
-          <rect x="262" y="64" width="224" height="135" rx="10" fill="#0c343d" stroke="#35798a" strokeWidth="1.5" />
-          <circle cx="374" cy="112" r="28" fill="#134f5c" stroke="#facc15" strokeWidth="2" />
+          <rect x="262" y="64" width="224" height="135" rx="10" fill="#0f2a1d" stroke="#6b9071" strokeWidth="1.5" />
+          <circle cx="374" cy="112" r="28" fill="#1d3c2b" stroke="#aec3b0" strokeWidth="2" />
           <text
             x="374"
             y="116"
             textAnchor="middle"
-            fill="#facc15"
+            fill="#e3eed4"
             fontFamily="Fira Code, monospace"
             fontWeight="700"
             fontSize="12"
@@ -89,7 +89,7 @@ export function HeroVisualArtwork({ slide }: { slide: 1 | 2 }) {
             x="374"
             y="162"
             textAnchor="middle"
-            fill="#f8faf9"
+            fill="#e3eed4"
             fontFamily="Plus Jakarta Sans, sans-serif"
             fontWeight="800"
             fontSize="14"
@@ -100,11 +100,11 @@ export function HeroVisualArtwork({ slide }: { slide: 1 | 2 }) {
             x="374"
             y="180"
             textAnchor="middle"
-            fill="#9ec0c7"
+            fill="#aec3b0"
             fontFamily="Fira Code, monospace"
             fontSize="10"
           >
-            16 KANAL • 150+ LAYANAN
+            14 KANAL • 150+ LAYANAN
           </text>
         </svg>
       </div>
@@ -112,22 +112,22 @@ export function HeroVisualArtwork({ slide }: { slide: 1 | 2 }) {
   }
 
   return (
-    <div className="absolute inset-0 rounded-[12px] overflow-hidden bg-gradient-to-b from-[#0b2f38] via-[#134f5c] to-[#09252c]">
+    <div className="absolute inset-0 rounded-[12px] overflow-hidden bg-gradient-to-b from-[#0f2a1d] via-[#375534] to-[#0a1e14]">
       <svg viewBox="0 0 520 280" className="w-full h-full object-cover">
         {/* Stylized BPS Kabupaten Bangka Barat Office Building Illustration */}
-        <rect x="0" y="210" width="520" height="70" fill="#071e24" />
+        <rect x="0" y="210" width="520" height="70" fill="#0a1e14" />
         {/* Building Main Facade */}
-        <rect x="85" y="95" width="350" height="115" rx="4" fill="#e7f0e4" stroke="#0c343d" strokeWidth="2" />
+        <rect x="85" y="95" width="350" height="115" rx="4" fill="#e3eed4" stroke="#0f2a1d" strokeWidth="2" />
         {/* Roof / Civic Pediment */}
-        <polygon points="70,95 260,48 450,95" fill="#134f5c" stroke="#facc15" strokeWidth="2" />
+        <polygon points="70,95 260,48 450,95" fill="#375534" stroke="#aec3b0" strokeWidth="2" />
         {/* Center Entrance Portico */}
-        <rect x="200" y="82" width="120" height="128" fill="#0c343d" />
-        <rect x="212" y="92" width="96" height="18" rx="3" fill="#134f5c" />
+        <rect x="200" y="82" width="120" height="128" fill="#0f2a1d" />
+        <rect x="212" y="92" width="96" height="18" rx="3" fill="#375534" />
         <text
           x="260"
           y="104"
           textAnchor="middle"
-          fill="#facc15"
+          fill="#e3eed4"
           fontFamily="Plus Jakarta Sans, sans-serif"
           fontWeight="800"
           fontSize="8.5"
@@ -135,18 +135,18 @@ export function HeroVisualArtwork({ slide }: { slide: 1 | 2 }) {
           BPS KAB. BANGKA BARAT
         </text>
         {/* Windows Left */}
-        <rect x="105" y="114" width="34" height="28" rx="2" fill="#134f5c" />
-        <rect x="148" y="114" width="34" height="28" rx="2" fill="#134f5c" />
-        <rect x="105" y="154" width="34" height="28" rx="2" fill="#134f5c" />
-        <rect x="148" y="154" width="34" height="28" rx="2" fill="#134f5c" />
+        <rect x="105" y="114" width="34" height="28" rx="2" fill="#375534" />
+        <rect x="148" y="114" width="34" height="28" rx="2" fill="#375534" />
+        <rect x="105" y="154" width="34" height="28" rx="2" fill="#375534" />
+        <rect x="148" y="154" width="34" height="28" rx="2" fill="#375534" />
         {/* Windows Right */}
-        <rect x="338" y="114" width="34" height="28" rx="2" fill="#134f5c" />
-        <rect x="381" y="114" width="34" height="28" rx="2" fill="#134f5c" />
-        <rect x="338" y="154" width="34" height="28" rx="2" fill="#134f5c" />
-        <rect x="381" y="154" width="34" height="28" rx="2" fill="#134f5c" />
+        <rect x="338" y="114" width="34" height="28" rx="2" fill="#375534" />
+        <rect x="381" y="114" width="34" height="28" rx="2" fill="#375534" />
+        <rect x="338" y="154" width="34" height="28" rx="2" fill="#375534" />
+        <rect x="381" y="154" width="34" height="28" rx="2" fill="#375534" />
         {/* Glass Doors */}
-        <rect x="234" y="152" width="24" height="58" fill="#245866" />
-        <rect x="262" y="152" width="24" height="58" fill="#245866" />
+        <rect x="234" y="152" width="24" height="58" fill="#6b9071" />
+        <rect x="262" y="152" width="24" height="58" fill="#6b9071" />
       </svg>
     </div>
   );
@@ -155,35 +155,35 @@ export function HeroVisualArtwork({ slide }: { slide: 1 | 2 }) {
 export function MatrixCardArtwork({ variant }: { variant: 1 | 2 | 3 | 4 }) {
   if (variant === 1) {
     return (
-      <div className="w-full h-full bg-[#0c343d] rounded-[12px] p-5 flex flex-col justify-between overflow-hidden relative">
+      <div className="w-full h-full bg-[#0f2a1d] rounded-[12px] p-5 flex flex-col justify-between overflow-hidden relative">
         <div className="flex items-center justify-between">
-          <span className="font-fira text-[10px] font-bold text-[#facc15] bg-[#134f5c] px-2.5 py-1 rounded">
+          <span className="font-fira text-[10px] font-bold text-[#e3eed4] bg-[#375534] px-2.5 py-1 rounded">
             GOOGLE SHEETS • MATRIKS INDUK 2024
           </span>
-          <span className="font-fira text-[10px] text-[#c2d8dc]">12 BULAN • 6 FUNGSI</span>
+          <span className="font-fira text-[10px] text-[#aec3b0]">12 BULAN • 6 FUNGSI</span>
         </div>
         {/* Spreadsheet Grid Mockup */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-1.5 my-2">
           {['UMUM', 'SOSIAL', 'PRODUKSI', 'DISTRIBUSI', 'NERWILIS', 'PTI / IPDS'].map((fn, idx) => (
-            <div key={fn} className="bg-[#103e4a] border border-[#245866] rounded p-2">
-              <div className="font-fira text-[9px] font-bold text-[#facc15] mb-1.5">{fn}</div>
+            <div key={fn} className="bg-[#1d3c2b] border border-[#375534] rounded p-2">
+              <div className="font-fira text-[9px] font-bold text-[#e3eed4] mb-1.5">{fn}</div>
               <div className="space-y-1">
                 <div
-                  className="h-1.5 rounded bg-[#4ade80]"
+                  className="h-1.5 rounded bg-[#aec3b0]"
                   style={{ width: `${75 + ((idx * 7) % 25)}%` }}
                 />
                 <div
-                  className="h-1.5 rounded bg-[#38bdf8]"
+                  className="h-1.5 rounded bg-[#6b9071]"
                   style={{ width: `${60 + ((idx * 11) % 35)}%` }}
                 />
-                <div className="h-1.5 rounded bg-[#2b6b79] w-4/5" />
+                <div className="h-1.5 rounded bg-[#375534] w-4/5" />
               </div>
             </div>
           ))}
         </div>
-        <div className="flex items-center justify-between text-[11px] font-jakarta text-[#c2d8dc] border-t border-[#1e4e5a] pt-2">
+        <div className="flex items-center justify-between text-[11px] font-jakarta text-[#aec3b0] border-t border-[#1d3c2b] pt-2">
           <span>Jadwal Sensus, Survei, Pengolahan & Diseminasi</span>
-          <span className="font-fira text-[#4ade80] font-bold">● LIVE SYNC</span>
+          <span className="font-fira text-[#e3eed4] font-bold">● LIVE SYNC</span>
         </div>
       </div>
     );
@@ -191,57 +191,57 @@ export function MatrixCardArtwork({ variant }: { variant: 1 | 2 | 3 | 4 }) {
 
   if (variant === 2) {
     return (
-      <div className="w-full h-full bg-[#103e4a] rounded-[10px] p-3 flex flex-col justify-between">
-        <span className="font-fira text-[9px] font-bold text-[#facc15]">BEBAN KERJA</span>
-        <div className="space-y-1.5">
-          <div className="flex items-center justify-between text-[10px] text-white font-jakarta">
+      <div className="w-full h-full bg-[#1d3c2b] rounded-[10px] p-4 flex flex-col justify-between">
+        <span className="font-fira text-[9.5px] font-bold text-[#e3eed4]">BEBAN KERJA</span>
+        <div className="space-y-2">
+          <div className="flex items-center justify-between text-[10.5px] text-[#e3eed4] font-jakarta">
             <span>Organik</span>
-            <span className="font-fira text-[#4ade80]">100%</span>
+            <span className="font-fira text-[#aec3b0]">100%</span>
           </div>
-          <div className="w-full bg-[#092830] h-1.5 rounded-full overflow-hidden">
-            <div className="bg-[#4ade80] h-full w-4/5" />
+          <div className="w-full bg-[#0f2a1d] h-2 rounded-full overflow-hidden">
+            <div className="bg-[#aec3b0] h-full w-4/5" />
           </div>
-          <div className="flex items-center justify-between text-[10px] text-white font-jakarta">
+          <div className="flex items-center justify-between text-[10.5px] text-[#e3eed4] font-jakarta">
             <span>Mitra</span>
-            <span className="font-fira text-[#facc15]">KEPKA</span>
+            <span className="font-fira text-[#e3eed4]">KEPKA</span>
           </div>
-          <div className="w-full bg-[#092830] h-1.5 rounded-full overflow-hidden">
-            <div className="bg-[#facc15] h-full w-3/4" />
+          <div className="w-full bg-[#0f2a1d] h-2 rounded-full overflow-hidden">
+            <div className="bg-[#6b9071] h-full w-3/4" />
           </div>
         </div>
-        <span className="font-fira text-[8px] text-[#a8c5cb]">Alokasi & Honor</span>
+        <span className="font-fira text-[9px] text-[#aec3b0]">Alokasi &amp; Honor</span>
       </div>
     );
   }
 
   if (variant === 3) {
     return (
-      <div className="w-full h-full bg-[#0c343d] rounded-[10px] p-3 flex flex-col justify-between">
-        <span className="font-fira text-[9px] font-bold text-[#38bdf8]">ROADMAP TO-DO</span>
-        <div className="space-y-1 font-fira text-[9px] text-[#e2eff2]">
+      <div className="w-full h-full bg-[#0f2a1d] rounded-[10px] p-3 flex flex-col justify-between">
+        <span className="font-fira text-[9px] font-bold text-[#aec3b0]">ROADMAP TO-DO</span>
+        <div className="space-y-1 font-fira text-[9px] text-[#e3eed4]">
           <div className="flex items-center gap-1.5">
-            <span className="text-[#4ade80]">✓</span>
-            <span className="truncate">16 Kanal Aktif</span>
+            <span className="text-[#aec3b0]">✓</span>
+            <span className="truncate">14 Kanal Aktif</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="text-[#4ade80]">✓</span>
+            <span className="text-[#aec3b0]">✓</span>
             <span className="truncate">Indeks CTRL+K</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="text-[#facc15]">●</span>
+            <span className="text-[#6b9071]">●</span>
             <span className="truncate">Update Konten</span>
           </div>
         </div>
-        <span className="font-fira text-[8px] text-[#a8c5cb]">Backlog Fungsi</span>
+        <span className="font-fira text-[8px] text-[#aec3b0]">Backlog Fungsi</span>
       </div>
     );
   }
 
   return (
-    <div className="w-full h-full bg-[#0c343d] rounded-[10px] p-2.5 flex flex-col justify-between items-center text-center">
-      <span className="font-fira text-[8px] font-bold text-[#facc15]">5 DIMENSI</span>
-      <div className="font-jakarta font-extrabold text-[18px] text-white leading-none">4.85</div>
-      <span className="font-fira text-[8px] text-[#4ade80]">SKOR EVALUASI</span>
+    <div className="w-full h-full bg-[#0f2a1d] rounded-[10px] p-2.5 flex flex-col justify-between items-center text-center">
+      <span className="font-fira text-[8px] font-bold text-[#aec3b0]">5 DIMENSI</span>
+      <div className="font-jakarta font-extrabold text-[18px] text-[#e3eed4] leading-none">4.85</div>
+      <span className="font-fira text-[8px] text-[#aec3b0]">SKOR EVALUASI</span>
     </div>
   );
 }
@@ -453,52 +453,49 @@ export function PotretSlideVisual({ slideNumber }: { slideNumber: number }) {
   const item = POTRET_SLIDES.find((s) => s.slide === slideNumber) || POTRET_SLIDES[0];
 
   return (
-    <div className="w-full h-full bg-gradient-to-br from-[#0c343d] via-[#103e4a] to-[#09252c] rounded-[12px] p-4 sm:p-7 text-white flex flex-col justify-between gap-4 relative overflow-hidden">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#245866] pb-3">
-        <span className="font-fira text-[10px] sm:text-[11px] font-bold text-[#facc15] bg-[#092830] border border-[#2b6b79] px-3 py-1 rounded-full">
+    <div className="w-full h-full bg-gradient-to-br from-[#0f2a1d] via-[#1d3c2b] to-[#375534] rounded-[12px] p-4 sm:p-7 text-[#e3eed4] flex flex-col justify-between gap-4 relative overflow-hidden">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#375534] pb-3">
+        <span className="font-fira text-[10px] sm:text-[11px] font-bold text-[#0f2a1d] bg-[#aec3b0] px-3 py-1 rounded-full">
           {item.code}
         </span>
-        <span className="font-fira text-[10px] sm:text-[11px] text-[#c2d8dc]">
+        <span className="font-fira text-[10px] sm:text-[11px] text-[#aec3b0]">
           BPS KABUPATEN BANGKA BARAT
         </span>
       </div>
 
       <div className="my-auto py-1 sm:py-3 grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-6 items-center">
         <div className="md:col-span-7 space-y-2">
-          <h4 className="font-jakarta font-extrabold text-[18px] sm:text-[24px] leading-tight text-[#f8faf9]">
+          <h4 className="font-display font-semibold text-[18px] sm:text-[24px] leading-tight text-[#e3eed4]">
             {item.title}
           </h4>
-          <p className="font-jakarta text-[12px] sm:text-[13px] text-[#c2d8dc]">{item.subtitle}</p>
+          <p className="font-jakarta text-[12px] sm:text-[13px] text-[#aec3b0]">{item.subtitle}</p>
           <div className="pt-1.5 space-y-1.5">
             {item.highlights.map((hl) => (
               <div
                 key={hl}
-                className="flex items-start gap-2 text-[11.5px] sm:text-[12.5px] font-jakarta text-[#e2eff2]"
+                className="flex items-start gap-2 text-[11.5px] sm:text-[12.5px] font-jakarta text-[#e3eed4]/90"
               >
-                <span className="text-[#facc15] font-bold">▸</span>
+                <span className="text-[#aec3b0] font-bold">▸</span>
                 <span>{hl}</span>
               </div>
             ))}
           </div>
         </div>
 
-        <div className="md:col-span-5 bg-[#092830]/90 border border-[#2b6b79] rounded-[14px] p-4 sm:p-5 flex flex-col items-center justify-center text-center h-full">
-          <span className="font-fira text-[9.5px] sm:text-[10px] uppercase tracking-wider text-[#9ec0c7] mb-1">
+        <div className="md:col-span-5 bg-[#0a1e14]/90 border border-[#375534] rounded-[18px] p-4 sm:p-5 flex flex-col items-center justify-center text-center h-full">
+          <span className="font-fira text-[9.5px] sm:text-[10px] uppercase tracking-wider text-[#aec3b0] mb-1">
             SOROTAN INDIKATOR
           </span>
-          <div
-            className="font-jakarta font-extrabold text-[26px] sm:text-[34px] tracking-tight my-1"
-            style={{ color: item.accentColor }}
-          >
+          <div className="font-display font-semibold text-[26px] sm:text-[34px] tracking-tight my-1 text-[#e3eed4] tabular-nums">
             {item.metricValue}
           </div>
-          <p className="font-jakarta text-[11.5px] sm:text-[12px] text-[#c2d8dc] leading-snug">
+          <p className="font-jakarta text-[11.5px] sm:text-[12px] text-[#aec3b0] leading-snug">
             {item.metricLabel}
           </p>
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#245866] pt-2.5 text-[10px] sm:text-[11px] font-fira text-[#9ec0c7]">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#375534] pt-2.5 text-[10px] sm:text-[11px] font-fira text-[#aec3b0]">
         <span>Sumber: Publikasi Resmi BPS Kabupaten Bangka Barat</span>
         <span>SLIDE {String(item.slide).padStart(2, '0')} / 08</span>
       </div>

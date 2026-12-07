@@ -94,14 +94,14 @@ export function AnalisisEvaluasiPage(props: PageNavigationProps) {
             return (
               <div
                 key={sectionKey}
-                className={`bg-white border border-[#d6e0de] rounded-[14px] p-[25px] flex flex-col gap-[14px] ${
+                className={`bg-white border border-[#aec3b0] rounded-[14px] p-[25px] flex flex-col gap-[14px] ${
                   linkSections.length === 1 ? 'lg:col-span-2' : ''
                 }`}
               >
-                <p className="font-fira font-bold text-[#134f5c] text-[11px] uppercase">
+                <p className="font-fira font-bold text-[#375534] text-[11px] uppercase">
                   {meta.kicker} ({items.length})
                 </p>
-                <h2 className="font-jakarta font-bold text-[#0e1d21] text-[20px]">{meta.title}</h2>
+                <h2 className="font-jakarta font-bold text-[#0f2a1d] text-[20px]">{meta.title}</h2>
                 <div className="flex flex-wrap gap-[10px]">
                   {items.map((link) => (
                     <ApiLinkButton key={link.id} link={link} />
@@ -117,18 +117,18 @@ export function AnalisisEvaluasiPage(props: PageNavigationProps) {
       {periodsRes.error && <ApiErrorCard message={periodsRes.error} onRetry={periodsRes.refetch} />}
 
       {!periodsRes.loading && !periodsRes.error && (
-        <div className="bg-white border border-[#d6e0de] rounded-[14px] p-[25px] flex flex-col gap-5 max-w-3xl">
+        <div className="bg-white border border-[#aec3b0] rounded-[14px] p-[25px] flex flex-col gap-5 max-w-3xl">
           <div>
-            <p className="font-fira font-bold text-[#134f5c] text-[11px]">
+            <p className="font-fira font-bold text-[#375534] text-[11px]">
               FORMULIR ANGKET EVALUASI (1X PER PERIODE PER PEGAWAI)
             </p>
-            <h2 className="font-jakarta font-bold text-[#0e1d21] text-[20px] mt-1">
+            <h2 className="font-jakarta font-bold text-[#0f2a1d] text-[20px] mt-1">
               Kirim Penilaian Portal SMOFBAR
             </h2>
           </div>
 
           {submitMsg && (
-            <div className="bg-[#e7f0e4] border border-[#c5d9bf] text-[#0c343d] rounded-[10px] px-4 py-3 font-jakarta text-[13px] font-semibold flex items-center gap-2">
+            <div className="bg-[#e3eed4] border border-[#6b9071] text-[#0f2a1d] rounded-[10px] px-4 py-3 font-jakarta text-[13px] font-semibold flex items-center gap-2">
               <CheckCircle2 aria-hidden="true" className="size-4 shrink-0" />
               <span>{submitMsg}</span>
             </div>
@@ -137,20 +137,20 @@ export function AnalisisEvaluasiPage(props: PageNavigationProps) {
           {submitErr && <ApiErrorCard message={submitErr} />}
 
           {periods.length === 0 ? (
-            <p className="font-jakarta text-[13.5px] text-[#546a70]">
+            <p className="font-jakarta text-[13.5px] text-[#375534]">
               Belum ada periode evaluasi aktif.
             </p>
           ) : (
             <form onSubmit={handleSubmit} className="flex flex-col gap-4">
               <div className="flex flex-col gap-1.5">
-                <label htmlFor="eval-period" className="font-jakarta font-bold text-[12.5px] text-[#0e1d21]">
+                <label htmlFor="eval-period" className="font-jakarta font-bold text-[12.5px] text-[#0f2a1d]">
                   Periode Evaluasi
                 </label>
                 <select
                   id="eval-period"
                   value={effectivePeriodId}
                   onChange={(e) => setPeriodId(Number(e.target.value))}
-                  className="min-h-[44px] bg-[#f7f9f8] border border-[#d6e0de] rounded-[8px] px-3 font-jakarta text-[13px] text-[#0e1d21]"
+                  className="min-h-[44px] bg-[#f5f8f1] border border-[#aec3b0] rounded-[8px] px-3 font-jakarta text-[13px] text-[#0f2a1d]"
                 >
                   {periods.map((p) => (
                     <option key={p.id} value={p.id}>
@@ -164,9 +164,9 @@ export function AnalisisEvaluasiPage(props: PageNavigationProps) {
                 {DIMENSIONS.map((dim) => (
                   <div
                     key={dim.key}
-                    className="bg-[#f7f9f8] border border-[#e2eae8] rounded-[10px] p-3.5 flex flex-col gap-2"
+                    className="bg-[#f5f8f1] border border-[#aec3b0] rounded-[10px] p-3.5 flex flex-col gap-2"
                   >
-                    <span className="font-jakarta font-bold text-[12.5px] text-[#0e1d21]">
+                    <span className="font-jakarta font-bold text-[12.5px] text-[#0f2a1d]">
                       {dim.label}
                     </span>
                     <div className="flex gap-1.5">
@@ -177,8 +177,8 @@ export function AnalisisEvaluasiPage(props: PageNavigationProps) {
                           onClick={() => setScores((prev) => ({ ...prev, [dim.key]: val }))}
                           className={`min-h-[36px] flex-1 rounded-[6px] font-fira font-bold text-[12px] ${
                             scores[dim.key] === val
-                              ? 'bg-[#0c343d] text-[#facc15]'
-                              : 'bg-white border border-[#d6e0de] text-[#0e1d21]'
+                              ? 'bg-[#0f2a1d] text-[#aec3b0]'
+                              : 'bg-white border border-[#aec3b0] text-[#0f2a1d]'
                           }`}
                         >
                           {val}
@@ -190,7 +190,7 @@ export function AnalisisEvaluasiPage(props: PageNavigationProps) {
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <label htmlFor="eval-comment" className="font-jakarta font-bold text-[12.5px] text-[#0e1d21]">
+                <label htmlFor="eval-comment" className="font-jakarta font-bold text-[12.5px] text-[#0f2a1d]">
                   Saran &amp; Masukan (Opsional)
                 </label>
                 <textarea
@@ -199,16 +199,16 @@ export function AnalisisEvaluasiPage(props: PageNavigationProps) {
                   value={comment}
                   onChange={(e) => setComment(e.target.value)}
                   placeholder="Tuliskan masukan pengembangan portal SMOFBAR..."
-                  className="bg-[#f7f9f8] border border-[#d6e0de] rounded-[8px] p-3 font-jakarta text-[13px] text-[#0e1d21]"
+                  className="bg-[#f5f8f1] border border-[#aec3b0] rounded-[8px] p-3 font-jakarta text-[13px] text-[#0f2a1d]"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={submitting}
-                className="self-start bg-[#134f5c] hover:bg-[#0c343d] disabled:opacity-60 text-white min-h-[44px] px-5 rounded-[8px] font-jakarta font-bold text-[13.5px] inline-flex items-center gap-2"
+                className="self-start bg-[#375534] hover:bg-[#0f2a1d] disabled:opacity-60 text-white min-h-[44px] px-5 rounded-[8px] font-jakarta font-bold text-[13.5px] inline-flex items-center gap-2"
               >
-                <Send aria-hidden="true" className="size-4 text-[#facc15]" />
+                <Send aria-hidden="true" className="size-4 text-[#aec3b0]" />
                 <span>{submitting ? 'Mengirim...' : 'Kirim Angket Evaluasi'}</span>
               </button>
             </form>

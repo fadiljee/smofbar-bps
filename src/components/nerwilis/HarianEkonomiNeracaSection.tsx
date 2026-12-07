@@ -85,14 +85,14 @@ export function HarianEkonomiNeracaSection() {
   }, [currentPage, lastPage]);
 
   return (
-    <section className="bg-white border border-[#d6e0de] rounded-[14px] p-5 sm:p-[25px] flex flex-col gap-5 w-full">
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-[#e2eae8] pb-4">
+    <section className="bg-white border border-[#aec3b0] rounded-[14px] p-5 sm:p-[25px] flex flex-col gap-5 w-full">
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-[#aec3b0] pb-4">
         <div className="space-y-1">
-          <p className="font-fira font-bold text-[#134f5c] text-[11px] flex items-center gap-1.5">
+          <p className="font-fira font-bold text-[#375534] text-[11px] flex items-center gap-1.5">
             <Newspaper aria-hidden="true" className="size-3.5" />
             <span>BERITA DAERAH &amp; EKONOMI BANGKA BARAT ({total} ARTIKEL • REST API)</span>
           </p>
-          <h2 className="font-jakarta font-extrabold text-[#0e1d21] text-[22px]">
+          <h2 className="font-jakarta font-extrabold text-[#0f2a1d] text-[22px]">
             Harian Ekonomi &amp; Monitoring Berita Nerwilis
           </h2>
         </div>
@@ -101,19 +101,19 @@ export function HarianEkonomiNeracaSection() {
           <div className="relative flex-1 lg:w-[280px]">
             <Search
               aria-hidden="true"
-              className="size-4 text-[#546a70] absolute left-3 top-1/2 -translate-y-1/2"
+              className="size-4 text-[#375534] absolute left-3 top-1/2 -translate-y-1/2"
             />
             <input
               type="text"
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
               placeholder="Cari judul berita Bangka Barat..."
-              className="w-full min-h-[42px] bg-[#f7f9f8] border border-[#d6e0de] rounded-[8px] pl-9 pr-3 text-[13px] font-jakarta text-[#0e1d21]"
+              className="w-full min-h-[42px] bg-[#f5f8f1] border border-[#aec3b0] rounded-[8px] pl-9 pr-3 text-[13px] font-jakarta text-[#0f2a1d]"
             />
           </div>
           <button
             type="submit"
-            className="bg-[#134f5c] hover:bg-[#0c343d] text-white min-h-[42px] px-4 rounded-[8px] font-jakarta font-bold text-[12.5px]"
+            className="bg-[#375534] hover:bg-[#0f2a1d] text-white min-h-[42px] px-4 rounded-[8px] font-jakarta font-bold text-[12.5px]"
           >
             Cari
           </button>
@@ -134,8 +134,8 @@ export function HarianEkonomiNeracaSection() {
               }}
               className={`min-h-[36px] px-3 py-1.5 rounded-[8px] font-jakarta text-[12px] font-semibold transition-colors ${
                 active
-                  ? 'bg-[#0c343d] text-[#facc15]'
-                  : 'bg-[#eef3f1] hover:bg-[#dce6e3] text-[#0e1d21]'
+                  ? 'bg-[#0f2a1d] text-[#e3eed4]'
+                  : 'bg-[#e3eed4] hover:bg-[#aec3b0] text-[#0f2a1d]'
               }`}
             >
               {cat.label}
@@ -148,7 +148,7 @@ export function HarianEkonomiNeracaSection() {
       {error && <ApiErrorCard message={error} onRetry={refetch} />}
 
       {!loading && !error && items.length === 0 && (
-        <div className="bg-[#f7f9f8] border border-[#e2eae8] rounded-[10px] p-8 text-center text-[#546a70] font-jakarta text-[13.5px]">
+        <div className="bg-[#f5f8f1] border border-[#aec3b0] rounded-[10px] p-8 text-center text-[#375534] font-jakarta text-[13.5px]">
           Tidak ada berita ditemukan untuk filter saat ini.
         </div>
       )}
@@ -159,22 +159,22 @@ export function HarianEkonomiNeracaSection() {
             {items.map((item) => (
               <article
                 key={item.id}
-                className="bg-[#f7f9f8] border border-[#d6e0de] rounded-[12px] p-4 flex flex-col justify-between gap-3 hover:border-[#134f5c] transition-colors"
+                className="bg-[#f5f8f1] border border-[#aec3b0] rounded-[12px] p-4 flex flex-col justify-between gap-3 hover:border-[#375534] transition-colors"
               >
                 <div className="space-y-2">
                   <div className="flex flex-wrap items-center justify-between gap-2 text-[10.5px] font-fira">
-                    <span className="bg-[#e7f0e4] text-[#0c343d] font-bold px-2 py-0.5 rounded">
+                    <span className="bg-[#e3eed4] text-[#0f2a1d] font-bold px-2 py-0.5 rounded">
                       {item.category?.name || 'Umum'}
                     </span>
-                    <span className="text-[#546a70] flex items-center gap-1">
+                    <span className="text-[#375534] flex items-center gap-1">
                       <Clock aria-hidden="true" className="size-3" />
                       {formatDateId(item.published_at)}
                     </span>
                   </div>
-                  <h3 className="font-jakarta font-bold text-[14.5px] text-[#0e1d21] leading-snug line-clamp-3">
+                  <h3 className="font-jakarta font-bold text-[14.5px] text-[#0f2a1d] leading-snug line-clamp-3">
                     {item.title}
                   </h3>
-                  <div className="flex items-center gap-2 text-[11.5px] text-[#546a70] font-jakarta">
+                  <div className="flex items-center gap-2 text-[11.5px] text-[#375534] font-jakarta">
                     <span className="truncate font-semibold">{item.source}</span>
                     {item.region && (
                       <span className="flex items-center gap-0.5 shrink-0">
@@ -185,11 +185,11 @@ export function HarianEkonomiNeracaSection() {
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#e2eae8]">
+                <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#aec3b0]">
                   <button
                     type="button"
                     onClick={() => handleOpenDetail(item)}
-                    className="font-jakarta font-bold text-[12px] text-[#134f5c] hover:underline"
+                    className="font-jakarta font-bold text-[12px] text-[#375534] hover:underline"
                   >
                     Ringkasan
                   </button>
@@ -197,7 +197,7 @@ export function HarianEkonomiNeracaSection() {
                     href={item.url}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1 font-jakarta font-bold text-[12px] text-[#0c343d] hover:text-[#134f5c]"
+                    className="inline-flex items-center gap-1 font-jakarta font-bold text-[12px] text-[#0f2a1d] hover:text-[#375534]"
                   >
                     <span>Baca Sumber</span>
                     <ArrowUpRight aria-hidden="true" className="size-3.5" />
@@ -209,8 +209,8 @@ export function HarianEkonomiNeracaSection() {
 
           {/* Pagination Bernomor */}
           {lastPage > 1 && (
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#e2eae8]">
-              <p className="font-fira text-[11.5px] text-[#546a70]">
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#aec3b0]">
+              <p className="font-fira text-[11.5px] text-[#375534]">
                 Halaman {currentPage} dari {lastPage} ({total} berita)
               </p>
               <div className="flex items-center gap-1.5">
@@ -218,7 +218,7 @@ export function HarianEkonomiNeracaSection() {
                   type="button"
                   disabled={currentPage <= 1}
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  className="min-h-[38px] px-3 rounded-[8px] border border-[#d6e0de] bg-white hover:bg-[#eef3f1] disabled:opacity-40 font-jakarta text-[12px] font-semibold flex items-center gap-1"
+                  className="min-h-[38px] px-3 rounded-[8px] border border-[#aec3b0] bg-white hover:bg-[#e3eed4] disabled:opacity-40 font-jakarta text-[12px] font-semibold flex items-center gap-1"
                 >
                   <ChevronLeft aria-hidden="true" className="size-3.5" />
                   <span>Sebelumnya</span>
@@ -230,8 +230,8 @@ export function HarianEkonomiNeracaSection() {
                     onClick={() => setPage(num)}
                     className={`min-h-[38px] min-w-[38px] rounded-[8px] font-fira text-[12px] font-bold ${
                       num === currentPage
-                        ? 'bg-[#0c343d] text-[#facc15]'
-                        : 'bg-[#eef3f1] hover:bg-[#dce6e3] text-[#0e1d21]'
+                        ? 'bg-[#0f2a1d] text-[#e3eed4]'
+                        : 'bg-[#e3eed4] hover:bg-[#aec3b0] text-[#0f2a1d]'
                     }`}
                   >
                     {num}
@@ -241,7 +241,7 @@ export function HarianEkonomiNeracaSection() {
                   type="button"
                   disabled={currentPage >= lastPage}
                   onClick={() => setPage((p) => Math.min(lastPage, p + 1))}
-                  className="min-h-[38px] px-3 rounded-[8px] border border-[#d6e0de] bg-white hover:bg-[#eef3f1] disabled:opacity-40 font-jakarta text-[12px] font-semibold flex items-center gap-1"
+                  className="min-h-[38px] px-3 rounded-[8px] border border-[#aec3b0] bg-white hover:bg-[#e3eed4] disabled:opacity-40 font-jakarta text-[12px] font-semibold flex items-center gap-1"
                 >
                   <span>Berikutnya</span>
                   <ChevronRight aria-hidden="true" className="size-3.5" />
@@ -261,38 +261,38 @@ export function HarianEkonomiNeracaSection() {
           <div
             role="dialog"
             aria-modal="true"
-            className="bg-white border border-[#d6e0de] rounded-[14px] max-w-[560px] w-full p-6 flex flex-col gap-4 shadow-2xl"
+            className="bg-white border border-[#aec3b0] rounded-[14px] max-w-[560px] w-full p-6 flex flex-col gap-4 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-3">
-              <span className="bg-[#e7f0e4] text-[#0c343d] font-fira font-bold text-[10.5px] px-2.5 py-1 rounded">
+              <span className="bg-[#e3eed4] text-[#0f2a1d] font-fira font-bold text-[10.5px] px-2.5 py-1 rounded">
                 {selectedNews.category?.name || 'Umum'} • {formatDateId(selectedNews.published_at)}
               </span>
               <button
                 type="button"
                 onClick={() => setSelectedNews(null)}
                 aria-label="Tutup ringkasan berita"
-                className="p-1.5 rounded-[6px] hover:bg-[#eef3f1]"
+                className="p-1.5 rounded-[6px] hover:bg-[#e3eed4]"
               >
                 <X aria-hidden="true" className="size-4" />
               </button>
             </div>
-            <h3 className="font-jakarta font-bold text-[18px] text-[#0e1d21]">
+            <h3 className="font-jakarta font-bold text-[18px] text-[#0f2a1d]">
               {selectedNews.title}
             </h3>
-            <p className="font-jakarta text-[13.5px] text-[#3d5258] leading-relaxed">
+            <p className="font-jakarta text-[13.5px] text-[#375534] leading-relaxed">
               {selectedNews.summary || 'Klik tautan sumber untuk membaca artikel lengkap.'}
             </p>
-            <div className="flex items-center justify-between pt-2 border-t border-[#e2eae8]">
-              <span className="font-fira text-[11px] text-[#546a70]">{selectedNews.source}</span>
+            <div className="flex items-center justify-between pt-2 border-t border-[#aec3b0]">
+              <span className="font-fira text-[11px] text-[#375534]">{selectedNews.source}</span>
               <a
                 href={selectedNews.url}
                 target="_blank"
                 rel="noreferrer"
-                className="bg-[#134f5c] hover:bg-[#0c343d] text-white px-4 py-2 rounded-[8px] font-jakarta font-bold text-[12.5px] inline-flex items-center gap-1.5"
+                className="bg-[#375534] hover:bg-[#0f2a1d] text-white px-4 py-2 rounded-[8px] font-jakarta font-bold text-[12.5px] inline-flex items-center gap-1.5"
               >
                 <span>Buka Artikel Sumber</span>
-                <ArrowUpRight aria-hidden="true" className="size-3.5 text-[#facc15]" />
+                <ArrowUpRight aria-hidden="true" className="size-3.5 text-[#e3eed4]" />
               </a>
             </div>
           </div>

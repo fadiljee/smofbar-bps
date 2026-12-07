@@ -63,7 +63,7 @@ export function SubbagianUmumPage(props: PageNavigationProps) {
       {error && <ApiErrorCard message={error} onRetry={refetch} />}
 
       {!loading && !error && sectionKeys.length === 0 && (
-        <div className="bg-white border border-[#d6e0de] rounded-[14px] p-6 text-[#546a70] font-jakarta text-[14px]">
+        <div className="bg-white border border-[#aec3b0] rounded-[14px] p-6 text-[#375534] font-jakarta text-[14px]">
           Belum ada tautan aktif untuk Subbagian Umum.
         </div>
       )}
@@ -83,16 +83,16 @@ export function SubbagianUmumPage(props: PageNavigationProps) {
                 key={sectionKey}
                 className={`${
                   sectionKey === 'apel'
-                    ? 'bg-[#e7f0e4] border-[#c5d9bf]'
-                    : 'bg-white border-[#d6e0de]'
+                    ? 'bg-[#e3eed4] border-[#6b9071]'
+                    : 'bg-white border-[#aec3b0]'
                 } ${isFullWidth ? 'lg:col-span-2' : ''} border rounded-[14px] p-[25px] flex flex-col gap-[14px]`}
               >
-                <p className="font-fira font-bold text-[#134f5c] text-[11px] uppercase">
+                <p className="font-fira font-bold text-[#375534] text-[11px] uppercase">
                   {meta.kicker} ({items.length})
                 </p>
-                <h2 className="font-jakarta font-bold text-[#0e1d21] text-[20px]">{meta.title}</h2>
+                <h2 className="font-jakarta font-bold text-[#0f2a1d] text-[20px]">{meta.title}</h2>
                 {meta.subtitle && (
-                  <p className="font-jakarta text-[#3d5258] text-[13px]">{meta.subtitle}</p>
+                  <p className="font-jakarta text-[#375534] text-[13px]">{meta.subtitle}</p>
                 )}
                 <div className="flex flex-wrap gap-[10px] items-start w-full">
                   {items.map((link) => (

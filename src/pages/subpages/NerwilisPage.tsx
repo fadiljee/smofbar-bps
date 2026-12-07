@@ -29,8 +29,8 @@ export function NerwilisPage(props: PageNavigationProps) {
       {error && <ApiErrorCard message={error} onRetry={refetch} />}
 
       {!loading && !error && kanalUtama.length > 0 && (
-        <div className="bg-[#e7f0e4] border border-[#c5d9bf] rounded-[14px] w-full p-[25px] flex flex-col gap-[14px]">
-          <p className="font-fira font-bold text-[#134f5c] text-[11px]">
+        <div className="bg-[#e3eed4] border border-[#6b9071] rounded-[14px] w-full p-[25px] flex flex-col gap-[14px]">
+          <p className="font-fira font-bold text-[#375534] text-[11px]">
             FUNGSI NERWILIS ({kanalUtama.length} KANAL UTAMA)
           </p>
           <div className="flex flex-wrap gap-[10px]">
@@ -42,8 +42,8 @@ export function NerwilisPage(props: PageNavigationProps) {
       )}
 
       {!loading && !error && operasional.length > 0 && (
-        <div className="bg-white border border-[#d6e0de] rounded-[14px] w-full p-[25px] flex flex-col gap-[14px]">
-          <p className="font-fira font-bold text-[#134f5c] text-[11px]">
+        <div className="bg-white border border-[#aec3b0] rounded-[14px] w-full p-[25px] flex flex-col gap-[14px]">
+          <p className="font-fira font-bold text-[#375534] text-[11px]">
             TAUTAN OPERASIONAL NERWILIS ({operasional.length} TAUTAN)
           </p>
           <div className="flex flex-wrap gap-[10px]">
@@ -59,14 +59,14 @@ export function NerwilisPage(props: PageNavigationProps) {
           {customSections.map(([sectionKey, items]) => (
             <div
               key={sectionKey}
-              className={`bg-white border border-[#d6e0de] rounded-[14px] p-[25px] flex flex-col gap-[14px] ${
+              className={`bg-white border border-[#aec3b0] rounded-[14px] p-[25px] flex flex-col gap-[14px] ${
                 customSections.length === 1 ? 'lg:col-span-2' : ''
               }`}
             >
-              <p className="font-fira font-bold text-[#134f5c] text-[11px] uppercase">
+              <p className="font-fira font-bold text-[#375534] text-[11px] uppercase">
                 {sectionKey.replace(/_/g, ' ')} ({items.length})
               </p>
-              <h2 className="font-jakarta font-bold text-[#0e1d21] text-[20px]">
+              <h2 className="font-jakarta font-bold text-[#0f2a1d] text-[20px]">
                 {formatSectionTitle(sectionKey)}
               </h2>
               <div className="flex flex-wrap gap-[10px]">

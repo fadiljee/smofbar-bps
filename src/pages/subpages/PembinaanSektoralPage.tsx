@@ -50,12 +50,12 @@ export function PembinaanSektoralPage(props: PageNavigationProps) {
           {Object.entries(linksBySection).map(([sectionKey, items]) => (
             <div
               key={sectionKey}
-              className="bg-white border border-[#d6e0de] rounded-[14px] p-[25px] flex flex-col gap-[12px]"
+              className="bg-white border border-[#aec3b0] rounded-[14px] p-[25px] flex flex-col gap-[12px]"
             >
-              <p className="font-fira font-bold text-[#134f5c] text-[11px] uppercase">
+              <p className="font-fira font-bold text-[#375534] text-[11px] uppercase">
                 {sectionKey.replace(/_/g, ' ')} ({items.length})
               </p>
-              <h2 className="font-jakarta font-bold text-[#0e1d21] text-[20px]">
+              <h2 className="font-jakarta font-bold text-[#0f2a1d] text-[20px]">
                 {formatSectionTitle(sectionKey)}
               </h2>
               <div className="flex flex-wrap gap-[10px]">
@@ -70,8 +70,8 @@ export function PembinaanSektoralPage(props: PageNavigationProps) {
 
       {/* Agenda Pembinaan dari /api/sektoral */}
       {agendas.length > 0 && (
-        <div className="bg-white border border-[#d6e0de] rounded-[14px] p-[25px] flex flex-col gap-4">
-          <p className="font-fira font-bold text-[#134f5c] text-[11px] flex items-center gap-1.5">
+        <div className="bg-white border border-[#aec3b0] rounded-[14px] p-[25px] flex flex-col gap-4">
+          <p className="font-fira font-bold text-[#375534] text-[11px] flex items-center gap-1.5">
             <Calendar aria-hidden="true" className="size-3.5" />
             <span>AGENDA PEMBINAAN STATISTIK SEKTORAL ({agendas.length} SERIES)</span>
           </p>
@@ -79,13 +79,13 @@ export function PembinaanSektoralPage(props: PageNavigationProps) {
             {agendas.map((agenda) => (
               <div
                 key={agenda.id}
-                className="bg-[#f7f9f8] border border-[#d6e0de] rounded-[12px] p-5 flex flex-col justify-between gap-3"
+                className="bg-[#f5f8f1] border border-[#aec3b0] rounded-[12px] p-5 flex flex-col justify-between gap-3"
               >
                 <div className="space-y-1">
-                  <span className="font-fira font-bold text-[10.5px] text-[#134f5c]">
+                  <span className="font-fira font-bold text-[10.5px] text-[#375534]">
                     TA {agenda.year} • SERIES {agenda.series} • {formatDate(agenda.scheduled_at)}
                   </span>
-                  <h3 className="font-jakarta font-bold text-[16px] text-[#0e1d21]">
+                  <h3 className="font-jakarta font-bold text-[16px] text-[#0f2a1d]">
                     {agenda.title}
                   </h3>
                 </div>
@@ -95,9 +95,9 @@ export function PembinaanSektoralPage(props: PageNavigationProps) {
                       href={agenda.zoom_url}
                       target="_blank"
                       rel="noreferrer"
-                      className="bg-[#134f5c] hover:bg-[#0c343d] text-white px-3.5 py-2 rounded-[8px] font-jakarta font-semibold text-[12px] inline-flex items-center gap-1.5"
+                      className="bg-[#375534] hover:bg-[#0f2a1d] text-white px-3.5 py-2 rounded-[8px] font-jakarta font-semibold text-[12px] inline-flex items-center gap-1.5"
                     >
-                      <Video aria-hidden="true" className="size-3.5 text-[#facc15]" />
+                      <Video aria-hidden="true" className="size-3.5 text-[#aec3b0]" />
                       <span>Link Zoom</span>
                     </a>
                   )}
@@ -106,7 +106,7 @@ export function PembinaanSektoralPage(props: PageNavigationProps) {
                       href={agenda.attendance_url}
                       target="_blank"
                       rel="noreferrer"
-                      className="bg-[#eef3f1] hover:bg-[#dce6e3] border border-[#d6e0de] text-[#0e1d21] px-3.5 py-2 rounded-[8px] font-jakarta font-semibold text-[12px] inline-flex items-center gap-1"
+                      className="bg-[#e3eed4] hover:bg-[#aec3b0] border border-[#aec3b0] text-[#0f2a1d] px-3.5 py-2 rounded-[8px] font-jakarta font-semibold text-[12px] inline-flex items-center gap-1"
                     >
                       <span>Daftar Hadir</span>
                       <ArrowUpRight aria-hidden="true" className="size-3.5" />
@@ -117,7 +117,7 @@ export function PembinaanSektoralPage(props: PageNavigationProps) {
                       href={agenda.certificate_url}
                       target="_blank"
                       rel="noreferrer"
-                      className="bg-[#e7f0e4] hover:bg-[#d6e7d1] border border-[#c5d9bf] text-[#0c343d] px-3.5 py-2 rounded-[8px] font-jakarta font-semibold text-[12px] inline-flex items-center gap-1"
+                      className="bg-[#e3eed4] hover:bg-[#aec3b0] border border-[#6b9071] text-[#0f2a1d] px-3.5 py-2 rounded-[8px] font-jakarta font-semibold text-[12px] inline-flex items-center gap-1"
                     >
                       <span>Sertifikat</span>
                       <ArrowUpRight aria-hidden="true" className="size-3.5" />
@@ -132,8 +132,8 @@ export function PembinaanSektoralPage(props: PageNavigationProps) {
 
       {/* 5 Modul PSS */}
       {modules.length > 0 && (
-        <div className="bg-[#e7f0e4] border border-[#c5d9bf] rounded-[14px] p-[25px] flex flex-col gap-4">
-          <p className="font-fira font-bold text-[#0c343d] text-[11px] flex items-center gap-1.5">
+        <div className="bg-[#e3eed4] border border-[#6b9071] rounded-[14px] p-[25px] flex flex-col gap-4">
+          <p className="font-fira font-bold text-[#0f2a1d] text-[11px] flex items-center gap-1.5">
             <BookOpen aria-hidden="true" className="size-3.5" />
             <span>MODUL PEMBINAAN STATISTIK SEKTORAL ({modules.length} MODUL)</span>
           </p>
@@ -144,15 +144,15 @@ export function PembinaanSektoralPage(props: PageNavigationProps) {
                 href={mod.url || '#'}
                 target={mod.url ? '_blank' : undefined}
                 rel={mod.url ? 'noreferrer' : undefined}
-                className="bg-white hover:border-[#134f5c] border border-[#c5d9bf] rounded-[10px] p-4 flex flex-col justify-between gap-2 transition-colors"
+                className="bg-white hover:border-[#375534] border border-[#6b9071] rounded-[10px] p-4 flex flex-col justify-between gap-2 transition-colors"
               >
                 <div>
-                  <p className="font-jakarta font-bold text-[14px] text-[#0e1d21]">{mod.title}</p>
+                  <p className="font-jakarta font-bold text-[14px] text-[#0f2a1d]">{mod.title}</p>
                   {mod.description && (
-                    <p className="font-jakarta text-[12px] text-[#3d5258] mt-1">{mod.description}</p>
+                    <p className="font-jakarta text-[12px] text-[#375534] mt-1">{mod.description}</p>
                   )}
                 </div>
-                <span className="font-fira font-bold text-[11px] text-[#134f5c] inline-flex items-center gap-1">
+                <span className="font-fira font-bold text-[11px] text-[#375534] inline-flex items-center gap-1">
                   <span>Buka Modul</span>
                   <ArrowUpRight aria-hidden="true" className="size-3" />
                 </span>
@@ -164,8 +164,8 @@ export function PembinaanSektoralPage(props: PageNavigationProps) {
 
       {/* Arsip Bimtek */}
       {archives.length > 0 && (
-        <div className="bg-white border border-[#d6e0de] rounded-[14px] p-[25px] flex flex-col gap-4">
-          <p className="font-fira font-bold text-[#134f5c] text-[11px]">
+        <div className="bg-white border border-[#aec3b0] rounded-[14px] p-[25px] flex flex-col gap-4">
+          <p className="font-fira font-bold text-[#375534] text-[11px]">
             ARSIP BIMTEK ({archives.length} KEGIATAN)
           </p>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -175,15 +175,15 @@ export function PembinaanSektoralPage(props: PageNavigationProps) {
                 href={item.url || '#'}
                 target={item.url ? '_blank' : undefined}
                 rel={item.url ? 'noreferrer' : undefined}
-                className="bg-[#f7f9f8] hover:border-[#134f5c] border border-[#d6e0de] rounded-[10px] p-4 flex flex-col justify-between gap-2 transition-colors"
+                className="bg-[#f5f8f1] hover:border-[#375534] border border-[#aec3b0] rounded-[10px] p-4 flex flex-col justify-between gap-2 transition-colors"
               >
                 <div className="space-y-1">
-                  <span className="font-fira text-[10.5px] font-bold text-[#134f5c]">
+                  <span className="font-fira text-[10.5px] font-bold text-[#375534]">
                     TA {item.year} • {formatDate(item.held_at)}
                   </span>
-                  <h3 className="font-jakarta font-bold text-[14px] text-[#0e1d21]">{item.title}</h3>
+                  <h3 className="font-jakarta font-bold text-[14px] text-[#0f2a1d]">{item.title}</h3>
                 </div>
-                <span className="font-jakarta font-bold text-[12px] text-[#134f5c] inline-flex items-center gap-1">
+                <span className="font-jakarta font-bold text-[12px] text-[#375534] inline-flex items-center gap-1">
                   <span>Buka Folder Arsip</span>
                   <ArrowUpRight aria-hidden="true" className="size-3.5" />
                 </span>
