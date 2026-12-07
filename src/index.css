@@ -3,12 +3,12 @@
 @theme {
   --font-sans: 'Geist', system-ui, -apple-system, sans-serif;
   --font-mono: 'Geist Mono', ui-monospace, monospace;
-  --color-pine: #0f2a1d;
-  --color-moss: #375534;
-  --color-sage: #6b9071;
-  --color-mist: #aec3b0;
-  --color-cream: #e3eed4;
-  --color-canvas: #f5f8f1;
+  --color-pine: #2f4550;
+  --color-moss: #4b6b75;
+  --color-sage: #7ba3a8;
+  --color-mist: #aecdcb;
+  --color-cream: #dceae2;
+  --color-canvas: #f5f6ef;
 }
 
 @layer base {
@@ -21,24 +21,24 @@
     --fs-section: clamp(1.7rem, 2.1vw + 0.85rem, 2.35rem);
     --fs-lead: clamp(0.95rem, 0.35vw + 0.85rem, 1.075rem);
 
-    --surface-page: #f5f8f1;
+    --surface-page: #f5f6ef;
     --surface-card: #ffffff;
-    --surface-sunken: #e3eed4;
-    --surface-sage: #aec3b0;
-    --surface-brand-deep: #0f2a1d;
-    --surface-brand-deeper: #0a1e14;
-    --surface-footer: #0f2a1d;
-    --action-primary: #375534;
-    --action-primary-hover: #6b9071;
-    --accent-lime: #aec3b0;
-    --accent-lime-hover: #6b9071;
-    --accent-gold: #aec3b0;
-    --accent-gold-hover: #e3eed4;
-    --text-primary: #0f2a1d;
-    --text-secondary: #375534;
-    --text-muted: #375534;
-    --border-subtle: #aec3b0;
-    --border-strong: #6b9071;
+    --surface-sunken: #dceae2;
+    --surface-sage: #aecdcb;
+    --surface-brand-deep: #2f4550;
+    --surface-brand-deeper: #23353e;
+    --surface-footer: #2f4550;
+    --action-primary: #4b6b75;
+    --action-primary-hover: #7ba3a8;
+    --accent-lime: #aecdcb;
+    --accent-lime-hover: #7ba3a8;
+    --accent-gold: #aecdcb;
+    --accent-gold-hover: #dceae2;
+    --text-primary: #2f4550;
+    --text-secondary: #4b6b75;
+    --text-muted: #4b6b75;
+    --border-subtle: #aecdcb;
+    --border-strong: #7ba3a8;
   }
 
   html {
