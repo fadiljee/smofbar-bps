@@ -73,7 +73,7 @@ export function AnalisisEvaluasiPage(props: PageNavigationProps) {
 
   return (
     <SubpageLayout
-      pageId="13"
+      pageId="14"
       badgeText="BERANDA / MORE / ANALISIS EVALUASI SMOFBAR  |  ANGKET 5 DIMENSI (REST API)"
       title={pageRes.data?.page.title || 'Analisis Evaluasi SMOFBAR'}
       subtitle={

@@ -65,7 +65,7 @@ const TEAM_CODE_TO_PAGE: Record<string, PageId> = {
   pss: '10',
   rb: '11',
   humas: '12',
-  evaluasi: '13',
+  evaluasi: '14',
 };
 
 function formatShortDate(date: Date): string {

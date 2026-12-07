@@ -9,6 +9,7 @@ import { MobileBerandaPage } from './preview/MobileBerandaPage';
 import { MobileSubbagianUmumPage } from './preview/MobileSubbagianUmumPage';
 import { PetaSitusPage } from './preview/PetaSitusPage';
 import { AnalisisEvaluasiPage } from './subpages/AnalisisEvaluasiPage';
+import { InovasiPage } from './subpages/InovasiPage';
 import { LapanganMitraPage } from './subpages/LapanganMitraPage';
 import { ManajemenSdmPage } from './subpages/ManajemenSdmPage';
 import { NerwilisPage } from './subpages/NerwilisPage';
@@ -35,7 +36,8 @@ export const PAGE_REGISTRY: Record<PageId, React.ComponentType<PageNavigationPro
   '10': PembinaanSektoralPage,
   '11': ReformasiBirokrasiPage,
   '12': TimHumasPage,
-  '13': AnalisisEvaluasiPage,
+  '13': InovasiPage,
+  '14': AnalisisEvaluasiPage,
   admin: AdminDashboardPage,
   M1: MobileBerandaPage,
   M2: MobileSubbagianUmumPage,

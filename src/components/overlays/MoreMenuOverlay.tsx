@@ -82,9 +82,9 @@ export function MoreMenuOverlay({
 
         {/* Evaluasi Highlight Item */}
         <button
-          onClick={() => handleSelect('13')}
+          onClick={() => handleSelect('14')}
           className={`${
-            currentPage === '13'
+            currentPage === '14'
               ? 'bg-[#195e6d] border-[#facc15]'
               : 'bg-[#134f5c] hover:bg-[#195e6d] border-[rgba(250,204,21,0.45)]'
           } border cursor-pointer rounded-[8px] w-full px-[13px] py-[10px] mt-0.5 flex items-center justify-between text-[#facc15] text-left transition-all duration-150 hover:translate-x-0.5`}
@@ -93,7 +93,7 @@ export function MoreMenuOverlay({
             Analisis Angket Evaluasi SMOFBAR
           </span>
           <span className="font-fira font-bold text-[10px] flex items-center gap-1">
-            <span>13</span>
+            <span>14</span>
             <ArrowRight className="size-3" />
           </span>
         </button>

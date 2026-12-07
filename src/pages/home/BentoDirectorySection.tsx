@@ -40,6 +40,12 @@ const GOVERNANCE_CHANNELS: { id: PageId; code: string; title: string; desc: stri
     title: 'Humas',
     desc: 'Portal kehumasan & kanal media sosial resmi.',
   },
+  {
+    id: '13',
+    code: '13 / INOVASI',
+    title: 'Inovasi',
+    desc: 'ISTIMEWA, All in 1 PST, SOPACAK, SIMORAT, SIMODDA & SIGAP-NR.',
+  },
 ];
 
 export function BentoDirectorySection({ onNavigate }: BentoDirectorySectionProps) {
@@ -60,7 +66,7 @@ export function BentoDirectorySection({ onNavigate }: BentoDirectorySectionProps
             {/* Section Header */}
             <div className="flex flex-col gap-[6px]">
               <p className="font-fira font-medium text-[11.5px] text-[#134f5c] tracking-[1px]">
-                NAVIGASI LANGSUNG / 12 KANAL SUBPAGE BPS BANGKA BARAT
+                NAVIGASI LANGSUNG / 13 KANAL SUBPAGE BPS BANGKA BARAT
               </p>
               <h2 className="font-jakarta font-extrabold text-[28px] sm:text-[34px] text-[#0e1d21] tracking-[-0.8px]">
                 Direktori Fungsi &amp; Unit Kerja Terpadu
@@ -129,13 +135,13 @@ export function BentoDirectorySection({ onNavigate }: BentoDirectorySectionProps
 
                 <button
                   type="button"
-                  onClick={() => onNavigate('13')}
+                  onClick={() => onNavigate('14')}
                   className="group p-[24px] flex flex-col items-start justify-between gap-4 text-left cursor-pointer hover:bg-[#f7f9f8] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#134f5c]"
                   data-node-id="1:71"
                 >
                   <div className="space-y-2">
                     <span className="font-fira font-bold text-[10.5px] text-[#134f5c]">
-                      13 / EVALUASI PORTAL
+                      14 / EVALUASI PORTAL
                     </span>
                     <h3 className="font-jakarta font-bold text-[19px] text-[#0e1d21]">
                       Analisis Evaluasi SMOFBAR
@@ -186,7 +192,7 @@ export function BentoDirectorySection({ onNavigate }: BentoDirectorySectionProps
 
             {/* Tier 3: Lintas Sektor & Tata Kelola (Unified Sage Strip) */}
             <div
-              className="bg-[#e7f0e4]/80 border border-[#c5d9bf] rounded-[14px] overflow-hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#c5d9bf]"
+              className="bg-[#e7f0e4]/80 border border-[#c5d9bf] rounded-[14px] overflow-hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-[#c5d9bf]"
               data-node-id="1:76"
             >
               {GOVERNANCE_CHANNELS.map((tile) => (

@@ -56,10 +56,10 @@ export function EvaluasiPengembanganSection({ onNavigate }: EvaluasiPengembangan
                 <div className="flex flex-wrap gap-[10px] items-center">
                   <button
                     type="button"
-                    onClick={() => onNavigate('13')}
+                    onClick={() => onNavigate('14')}
                     className="bg-white hover:bg-[#eef3f1] border border-[#8fa4a8] min-h-[44px] rounded-[8px] px-[18px] py-[10px] font-jakarta font-bold text-[13px] text-[#0e1d21] cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134f5c]"
                   >
-                    Lihat Analisis Evaluasi (13)
+                    Lihat Analisis Evaluasi (14)
                   </button>
                   <a
                     href="http://s.bps.go.id/evalsmofbar"
