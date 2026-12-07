@@ -13,7 +13,6 @@ const FEATURED_UNITS: {
   title: string;
   meta: string;
   desc: string;
-  surface: string;
 }[] = [
   {
     id: '02',
@@ -21,7 +20,6 @@ const FEATURED_UNITS: {
     title: 'Subbagian Umum',
     meta: 'Pusat Administrasi & Perbendaharaan',
     desc: 'SRIKANDI, SIMORAT, SK KPA, CKP, LDS, RPD, FRA, SAKTI, dan SPAN.',
-    surface: 'bg-[#111210] text-white',
   },
   {
     id: '03',
@@ -29,7 +27,6 @@ const FEATURED_UNITS: {
     title: 'Manajemen SDM',
     meta: 'Kepegawaian & Disiplin KJK',
     desc: 'Struktur Tim 2025, Disiplin KJK, Pegawai Teladan, dan Database SDM.',
-    surface: 'bg-white text-[#111210] border border-[#e4e3de]',
   },
   {
     id: '14',
@@ -37,7 +34,6 @@ const FEATURED_UNITS: {
     title: 'Analisis Evaluasi',
     meta: 'Angket 5 Dimensi Layanan',
     desc: 'Hasil angket kepuasan (Akses, Tampilan, Kemudahan, Editing, Fitur).',
-    surface: 'bg-[#efeee9] text-[#111210] border border-[#e4e3de]',
   },
 ];
 
@@ -113,58 +109,35 @@ export function BentoDirectorySection({ onNavigate }: BentoDirectorySectionProps
             </div>
 
             <div className="xl:col-span-9 grid grid-cols-1 md:grid-cols-3 gap-4">
-              {FEATURED_UNITS.map((unit) => {
-                const isDark = unit.id === '02';
-                return (
-                  <button
-                    key={unit.id}
-                    type="button"
-                    onClick={() => onNavigate(unit.id)}
-                    className={`group rounded-[22px] p-6 min-h-[248px] flex flex-col justify-between text-left cursor-pointer transition-transform duration-150 hover:-translate-y-0.5 ${unit.surface}`}
-                  >
-                    <div className="flex items-center justify-between w-full">
-                      <span
-                        className={`font-fira text-[11px] font-bold px-2.5 py-1 rounded-full ${
-                          isDark
-                            ? 'bg-[#c8f135] text-[#111210]'
-                            : 'bg-[#111210] text-white'
-                        }`}
-                      >
-                        {unit.code}
-                      </span>
-                      <span
-                        className={`size-9 rounded-full flex items-center justify-center transition-colors ${
-                          isDark
-                            ? 'bg-white text-[#111210] group-hover:bg-[#c8f135]'
-                            : 'bg-white border border-[#e4e3de] text-[#111210] group-hover:bg-[#111210] group-hover:text-white'
-                        }`}
-                      >
-                        <ArrowRight className="size-4" aria-hidden="true" />
-                      </span>
-                    </div>
+              {FEATURED_UNITS.map((unit) => (
+                <button
+                  key={unit.id}
+                  type="button"
+                  onClick={() => onNavigate(unit.id)}
+                  className="group rounded-[22px] p-6 min-h-[248px] flex flex-col justify-between text-left cursor-pointer bg-white text-[#111210] border border-[#e4e3de] hover:border-[#c9c7bf] transition-all duration-150 hover:-translate-y-0.5"
+                >
+                  <div className="flex items-center justify-between w-full">
+                    <span className="font-fira text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#111210] text-white">
+                      {unit.code}
+                    </span>
+                    <span className="size-9 rounded-full flex items-center justify-center bg-[#f6f5f2] border border-[#e4e3de] text-[#111210] group-hover:bg-[#111210] group-hover:border-[#111210] group-hover:text-[#c8f135] transition-colors">
+                      <ArrowRight className="size-4" aria-hidden="true" />
+                    </span>
+                  </div>
 
-                    <div className="space-y-2 pt-6">
-                      <p
-                        className={`font-jakarta text-[12px] font-medium ${
-                          isDark ? 'text-[#c8f135]' : 'text-[#5a5c55]'
-                        }`}
-                      >
-                        {unit.meta}
-                      </p>
-                      <h3 className="font-display font-semibold text-[22px] leading-snug">
-                        {unit.title}
-                      </h3>
-                      <p
-                        className={`font-jakarta text-[13.5px] leading-[1.55] ${
-                          isDark ? 'text-[#c9cac4]' : 'text-[#5a5c55]'
-                        }`}
-                      >
-                        {unit.desc}
-                      </p>
-                    </div>
-                  </button>
-                );
-              })}
+                  <div className="space-y-2 pt-6">
+                    <p className="font-jakarta text-[12px] font-medium text-[#5a5c55]">
+                      {unit.meta}
+                    </p>
+                    <h3 className="font-display font-semibold text-[22px] leading-snug text-[#111210]">
+                      {unit.title}
+                    </h3>
+                    <p className="font-jakarta text-[13.5px] leading-[1.55] text-[#5a5c55]">
+                      {unit.desc}
+                    </p>
+                  </div>
+                </button>
+              ))}
             </div>
           </div>
 
