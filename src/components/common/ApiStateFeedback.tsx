@@ -4,8 +4,8 @@ import { ApiLink } from '../../types/api';
 
 export function ApiLoadingCard({ label = 'Memuat data dari server...' }: { label?: string }) {
   return (
-    <div className="bg-white border border-[#cfe1b9] rounded-[20px] p-6 flex items-center gap-3 text-[#475239]">
-      <RefreshCw aria-hidden="true" className="size-4 animate-spin text-[#5a6743]" />
+    <div className="bg-white border border-[#aec3b0] rounded-[20px] p-6 flex items-center gap-3 text-[#375534]">
+      <RefreshCw aria-hidden="true" className="size-4 animate-spin text-[#0f2a1d]" />
       <span className="font-jakarta text-[13.5px] font-medium">{label}</span>
     </div>
   );
@@ -53,10 +53,10 @@ export function ApiLinkButton({
   const isExternal = /^https?:\/\//i.test(safeHref);
   const cls =
     variant === 'gold'
-      ? 'bg-[#cfe1b9] hover:bg-[#b6c99b] border border-[#98a77c] rounded-full px-[16px] py-[10px] min-h-[44px] inline-flex items-center gap-2 font-jakarta font-semibold text-[#1f2618] text-[12.5px] transition-colors'
+      ? 'bg-[#aec3b0] hover:bg-[#6b9071] border border-[#6b9071] rounded-full px-[16px] py-[10px] min-h-[44px] inline-flex items-center gap-2 font-jakarta font-semibold text-[#0f2a1d] hover:text-white text-[12.5px] transition-colors'
       : variant === 'sunken'
-      ? 'bg-[#e7f5dc] hover:bg-[#cfe1b9] border border-[#b6c99b] rounded-full px-[16px] py-[10px] min-h-[44px] inline-flex items-center gap-2 font-jakarta font-medium text-[#1f2618] text-[12.5px] transition-colors'
-      : 'bg-[#262e1e] hover:bg-[#5a6743] rounded-full px-[16px] py-[10px] min-h-[44px] inline-flex items-center gap-2 font-jakarta font-medium text-[#e7f5dc] text-[12.5px] transition-colors';
+      ? 'bg-[#e3eed4] hover:bg-[#aec3b0] border border-[#aec3b0] rounded-full px-[16px] py-[10px] min-h-[44px] inline-flex items-center gap-2 font-jakarta font-medium text-[#0f2a1d] text-[12.5px] transition-colors'
+      : 'bg-[#0f2a1d] hover:bg-[#375534] rounded-full px-[16px] py-[10px] min-h-[44px] inline-flex items-center gap-2 font-jakarta font-medium text-[#e3eed4] text-[12.5px] transition-colors';
 
   return (
     <a
