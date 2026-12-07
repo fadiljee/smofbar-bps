@@ -1,5 +1,9 @@
 import React from 'react';
-import { ArrowUp, ChevronLeft, ChevronRight } from 'lucide-react';
+import {
+  ArrowUpIcon as ArrowUp,
+  ChevronLeftIcon as ChevronLeft,
+  ChevronRightIcon as ChevronRight,
+} from '@heroicons/react/24/outline';
 import { ORDERED_PAGE_IDS, PAGES_META } from '../../data/portalData';
 import { PageId, PageNavigationProps } from '../../types';
 import { LazyRevealSection } from '../common/LazyRevealSection';

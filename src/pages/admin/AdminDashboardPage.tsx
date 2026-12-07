@@ -1,22 +1,22 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  Activity,
-  ArrowLeft,
-  BookOpen,
-  ChevronRight,
-  Download,
-  Factory,
-  LayoutDashboard,
-  LayoutGrid,
-  Layers,
-  LogOut,
-  Newspaper,
-  PanelLeft,
-  Shield,
-  ShieldCheck,
-  Upload,
-  Users,
-} from 'lucide-react';
+  ArrowDownTrayIcon as Download,
+  ArrowLeftIcon as ArrowLeft,
+  ArrowRightStartOnRectangleIcon as LogOut,
+  ArrowUpTrayIcon as Upload,
+  Bars3Icon as PanelLeft,
+  BookOpenIcon as BookOpen,
+  BuildingOffice2Icon as Factory,
+  ChartBarIcon as Activity,
+  ChevronRightIcon as ChevronRight,
+  HomeIcon as LayoutDashboard,
+  NewspaperIcon as Newspaper,
+  ShieldCheckIcon as ShieldCheck,
+  ShieldExclamationIcon as Shield,
+  Square3Stack3DIcon as Layers,
+  Squares2X2Icon as LayoutGrid,
+  UsersIcon as Users,
+} from '@heroicons/react/24/outline';
 import { Alert, AlertDescription } from '../../components/ui/alert';
 import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';

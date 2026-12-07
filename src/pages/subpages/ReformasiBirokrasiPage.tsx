@@ -1,5 +1,8 @@
 import React, { useState } from 'react';
-import { ArrowUpRight, ShieldCheck } from 'lucide-react';
+import {
+  ArrowUpRightIcon as ArrowUpRight,
+  ShieldCheckIcon as ShieldCheck,
+} from '@heroicons/react/24/outline';
 import { ApiErrorCard, ApiLinkButton, ApiLoadingCard, SubpageLayout } from '../../components';
 import { formatSectionTitle } from '../../data/teamCards';
 import { useApiQuery } from '../../hooks';

@@ -1,5 +1,10 @@
 import React from 'react';
-import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
+import {
+  ChevronLeftIcon as ChevronLeft,
+  ChevronRightIcon as ChevronRight,
+  PauseIcon as Pause,
+  PlayIcon as Play,
+} from '@heroicons/react/24/outline';
 import { LazyRevealSection, PotretSlideVisual } from '../../components';
 import { POTRET_SLIDES } from '../../data/portalData';
 import { useAutoSlide } from '../../hooks';

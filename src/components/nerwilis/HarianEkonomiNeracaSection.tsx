@@ -1,14 +1,14 @@
 import React, { useMemo, useState } from 'react';
 import {
-  ArrowUpRight,
-  ChevronLeft,
-  ChevronRight,
-  Clock,
-  MapPin,
-  Newspaper,
-  Search,
-  X,
-} from 'lucide-react';
+  ArrowUpRightIcon as ArrowUpRight,
+  ChevronLeftIcon as ChevronLeft,
+  ChevronRightIcon as ChevronRight,
+  ClockIcon as Clock,
+  MagnifyingGlassIcon as Search,
+  MapPinIcon as MapPin,
+  NewspaperIcon as Newspaper,
+  XMarkIcon as X,
+} from '@heroicons/react/24/outline';
 import { useApiQuery } from '../../hooks';
 import { api } from '../../lib/api';
 import { ApiNewsItem, PaginatedResponse } from '../../types';

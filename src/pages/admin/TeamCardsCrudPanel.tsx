@@ -1,5 +1,13 @@
 import React, { useMemo, useState } from 'react';
-import { ExternalLink, FolderPlus, Pencil, Plus, Save, Search, Trash2 } from 'lucide-react';
+import {
+  ArrowTopRightOnSquareIcon as ExternalLink,
+  CheckIcon as Save,
+  FolderPlusIcon as FolderPlus,
+  MagnifyingGlassIcon as Search,
+  PencilSquareIcon as Pencil,
+  PlusIcon as Plus,
+  TrashIcon as Trash2,
+} from '@heroicons/react/24/outline';
 import { Alert, AlertDescription } from '../../components/ui/alert';
 import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';

@@ -3,6 +3,12 @@
 @theme {
   --font-sans: 'Geist', system-ui, -apple-system, sans-serif;
   --font-mono: 'Geist Mono', ui-monospace, monospace;
+  --color-pine: #0f2a1d;
+  --color-moss: #375534;
+  --color-sage: #6b9071;
+  --color-mist: #aec3b0;
+  --color-cream: #e3eed4;
+  --color-canvas: #f5f8f1;
 }
 
 @layer base {

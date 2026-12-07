@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRightIcon as ArrowUpRight } from '@heroicons/react/24/outline';
 import { LazyRevealSection, MatrixCardArtwork } from '../../components';
 
 export function MatrixEvaluasiSection() {

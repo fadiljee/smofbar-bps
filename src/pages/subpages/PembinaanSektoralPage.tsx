@@ -1,5 +1,10 @@
 import React from 'react';
-import { ArrowUpRight, BookOpen, Calendar, Video } from 'lucide-react';
+import {
+  ArrowUpRightIcon as ArrowUpRight,
+  BookOpenIcon as BookOpen,
+  CalendarIcon as Calendar,
+  VideoCameraIcon as Video,
+} from '@heroicons/react/24/outline';
 import { ApiErrorCard, ApiLinkButton, ApiLoadingCard, SubpageLayout } from '../../components';
 import { formatSectionTitle } from '../../data/teamCards';
 import { useApiQuery } from '../../hooks';

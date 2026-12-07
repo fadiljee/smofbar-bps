@@ -1,5 +1,12 @@
 import React, { useState } from 'react';
-import { Copy, KeyRound, Pencil, Save, Search, UserPlus } from 'lucide-react';
+import {
+  CheckIcon as Save,
+  ClipboardDocumentIcon as Copy,
+  KeyIcon as KeyRound,
+  MagnifyingGlassIcon as Search,
+  PencilSquareIcon as Pencil,
+  UserPlusIcon as UserPlus,
+} from '@heroicons/react/24/outline';
 import { Alert, AlertDescription, AlertTitle } from '../../components/ui/alert';
 import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';

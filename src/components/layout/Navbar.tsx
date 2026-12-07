@@ -1,5 +1,11 @@
 import React, { useState } from 'react';
-import { ChevronDown, LogOut, Menu, Search, Shield } from 'lucide-react';
+import {
+  ArrowRightStartOnRectangleIcon as LogOut,
+  Bars3Icon as Menu,
+  ChevronDownIcon as ChevronDown,
+  MagnifyingGlassIcon as Search,
+  ShieldCheckIcon as Shield,
+} from '@heroicons/react/24/outline';
 import { useAuth } from '../../context/AuthContext';
 import { MORE_PAGE_IDS, PAGES_META, PRIMARY_NAV_ITEMS } from '../../data/portalData';
 import { PageId } from '../../types';

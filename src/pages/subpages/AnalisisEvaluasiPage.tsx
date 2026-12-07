@@ -1,5 +1,8 @@
 import React, { useState } from 'react';
-import { CheckCircle2, Send } from 'lucide-react';
+import {
+  CheckCircleIcon as CheckCircle2,
+  PaperAirplaneIcon as Send,
+} from '@heroicons/react/24/outline';
 import { ApiErrorCard, ApiLinkButton, ApiLoadingCard, SubpageLayout } from '../../components';
 import { formatSectionTitle } from '../../data/teamCards';
 import { useApiQuery } from '../../hooks';

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Search } from 'lucide-react';
+import { MagnifyingGlassIcon as Search } from '@heroicons/react/24/outline';
 import { ApiErrorCard, ApiLinkButton, ApiLoadingCard, SubpageLayout } from '../../components';
 import { useAuth } from '../../context/AuthContext';
 import { formatSectionTitle } from '../../data/teamCards';

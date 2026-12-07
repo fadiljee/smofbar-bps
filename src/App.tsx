@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { RefreshCw } from 'lucide-react';
+import { ArrowPathIcon as RefreshCw } from '@heroicons/react/24/outline';
 import {
   MobileMenuPopover,
   MoreMenuOverlay,

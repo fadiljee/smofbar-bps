@@ -1,5 +1,8 @@
 import React from 'react';
-import { ArrowRight, ArrowUpRight } from 'lucide-react';
+import {
+  ArrowRightIcon as ArrowRight,
+  ArrowUpRightIcon as ArrowUpRight,
+} from '@heroicons/react/24/outline';
 import { LazyRevealSection } from '../../components';
 import { PageId } from '../../types';
 

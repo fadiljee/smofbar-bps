@@ -1,5 +1,9 @@
 import React from 'react';
-import { AlertCircle, ArrowUpRight, RefreshCw } from 'lucide-react';
+import {
+  ArrowPathIcon as RefreshCw,
+  ArrowUpRightIcon as ArrowUpRight,
+  ExclamationCircleIcon as AlertCircle,
+} from '@heroicons/react/24/outline';
 import { ApiLink } from '../../types/api';
 
 export function ApiLoadingCard({ label = 'Memuat data dari server...' }: { label?: string }) {

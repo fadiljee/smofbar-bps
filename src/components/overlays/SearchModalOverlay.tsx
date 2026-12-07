@@ -1,5 +1,9 @@
 import React, { useRef, useState } from 'react';
-import { ArrowRight, Search, X } from 'lucide-react';
+import {
+  ArrowRightIcon as ArrowRight,
+  MagnifyingGlassIcon as Search,
+  XMarkIcon as X,
+} from '@heroicons/react/24/outline';
 import { SEARCH_ENTRIES_20 } from '../../data/portalData';
 import { useAnimatedOverlay } from '../../hooks';
 import { PageId, SearchEntryItem } from '../../types';

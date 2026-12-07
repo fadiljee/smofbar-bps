@@ -1,5 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { ImageIcon, X, ZoomIn } from 'lucide-react';
+import {
+  MagnifyingGlassPlusIcon as ZoomIn,
+  PhotoIcon as ImageIcon,
+  XMarkIcon as X,
+} from '@heroicons/react/24/outline';
 import { LazyRevealSection } from '../../components';
 
 const STRUKTUR_IMAGE_SRC = '/images/struktur-tim-kerja.png';

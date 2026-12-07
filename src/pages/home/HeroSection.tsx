@@ -1,5 +1,9 @@
 import React from 'react';
-import { ArrowRight, Pause, Play } from 'lucide-react';
+import {
+  ArrowRightIcon as ArrowRight,
+  PauseIcon as Pause,
+  PlayIcon as Play,
+} from '@heroicons/react/24/outline';
 import { HeroVisualArtwork } from '../../components';
 import { useAutoSlide } from '../../hooks';
 

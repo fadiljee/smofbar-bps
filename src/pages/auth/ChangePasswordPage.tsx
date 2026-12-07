@@ -1,5 +1,8 @@
 import React, { useState } from 'react';
-import { KeyRound, LogOut } from 'lucide-react';
+import {
+  ArrowRightStartOnRectangleIcon as LogOut,
+  KeyIcon as KeyRound,
+} from '@heroicons/react/24/outline';
 import { useAuth } from '../../context/AuthContext';
 import { extractErrorMessage } from '../../lib/api';
 

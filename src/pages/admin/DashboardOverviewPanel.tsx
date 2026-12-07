@@ -1,15 +1,15 @@
 import React, { useMemo, useState } from 'react';
 import {
-  Activity,
-  ArrowUpRight,
-  Layers,
-  LayoutGrid,
-  Search,
-  Shield,
-  ShieldCheck,
-  TrendingUp,
-  Users,
-} from 'lucide-react';
+  ArrowTrendingUpIcon as TrendingUp,
+  ArrowUpRightIcon as ArrowUpRight,
+  ChartBarIcon as Activity,
+  MagnifyingGlassIcon as Search,
+  ShieldCheckIcon as ShieldCheck,
+  ShieldExclamationIcon as Shield,
+  Square3Stack3DIcon as Layers,
+  Squares2X2Icon as LayoutGrid,
+  UsersIcon as Users,
+} from '@heroicons/react/24/outline';
 import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
 import {
