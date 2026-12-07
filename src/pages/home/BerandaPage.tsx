@@ -16,7 +16,7 @@ export function BerandaPage({ onNavigate }: PageNavigationProps) {
 
   return (
     <div
-      className="bg-[#f5f6ef] flex flex-col items-start relative w-full min-h-[calc(100vh-72px)] text-[#2f4550]"
+      className="bg-[#F6F3EE] flex flex-col items-start relative w-full min-h-[calc(100vh-68px)] text-[#141414]"
       data-node-id="1:2"
       data-name="01 / Beranda - SMOFBAR"
     >

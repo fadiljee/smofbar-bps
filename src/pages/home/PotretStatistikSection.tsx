@@ -6,6 +6,7 @@ import {
   PlayIcon as Play,
 } from '@heroicons/react/24/outline';
 import { LazyRevealSection, PotretSlideVisual } from '../../components';
+import { SectionHeading } from '../../components/ui/Eyebrow';
 import { POTRET_SLIDES } from '../../data/portalData';
 import { useAutoSlide } from '../../hooks';
 
@@ -28,69 +29,63 @@ export function PotretStatistikSection() {
   return (
     <LazyRevealSection
       id="section-potret"
-      className="bg-[#f5f6ef]"
+      className="bg-white border-t border-[#E4E1DA]"
       skeletonVariant="potret"
       skeletonHeight={600}
       loadDelayMs={320}
     >
       <section
-        className="bg-[#f5f6ef] relative shrink-0 w-full"
+        className="bg-white relative shrink-0 w-full"
         data-node-id="1:159"
         data-name="Section 05 / Potret Statistik Bangka Barat"
       >
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-[72px] py-[64px] sm:py-[80px] flex flex-col gap-8">
-          {/* Header Row */}
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24 flex flex-col gap-8">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <div className="space-y-2">
-              <p className="font-fira font-medium text-[11px] text-[#4b6b75] tracking-[0.08em]">
-                RINGKASAN INDIKATOR MAKRO DAERAH
-              </p>
-              <h2 className="font-display font-medium text-[length:var(--fs-section)] text-[#2f4550] leading-[1.1]">
-                Potret Statistik Bangka Barat
-              </h2>
-            </div>
-            <p className="font-jakarta text-[14px] text-[#4b6b75] max-w-md">
+            <SectionHeading
+              eyebrow="RINGKASAN INDIKATOR MAKRO DAERAH"
+              title="Potret Statistik Bangka Barat"
+            />
+            <p className="font-jakarta text-[14px] text-[#6A6A64] max-w-md leading-relaxed">
               Sorotan indikator strategis pembangunan manusia, demografi, kemiskinan, dan struktur
               lapangan usaha Kabupaten Bangka Barat.
             </p>
           </div>
 
-          {/* 4-Card Macro Gallery Row */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5">
             {MACRO_INDICATORS.map((item, idx) => (
               <div
                 key={item.label}
-                className={`rounded-[22px] p-5 flex flex-col justify-between gap-6 border ${
+                className={`rounded-[var(--radius-lg)] p-5 flex flex-col justify-between gap-6 border ${
                   idx === 0
-                    ? 'bg-[#2f4550] border-[#2f4550] text-[#dceae2]'
-                    : 'bg-white border-[#aecdcb] text-[#2f4550]'
+                    ? 'surface-dark bg-[#141414] border-[#141414] text-white'
+                    : 'bg-[#F6F3EE] border-[#E4E1DA] text-[#141414]'
                 }`}
               >
                 <div className="flex items-center justify-between">
                   <span
-                    className={`font-fira font-bold text-[10.5px] px-2.5 py-1 rounded-full ${
+                    className={`font-fira font-semibold text-[10.5px] px-2.5 py-1 rounded-[var(--radius-pill)] ${
                       idx === 0
-                        ? 'bg-[#aecdcb] text-[#2f4550]'
-                        : 'bg-[#dceae2] text-[#4b6b75]'
+                        ? 'bg-[#D4F53C] text-[#141414]'
+                        : 'bg-white border border-[#E4E1DA] text-[#141414]'
                     }`}
                   >
                     {item.code}
                   </span>
                   <span
                     className={`font-jakarta text-[11.5px] ${
-                      idx === 0 ? 'text-[#aecdcb]' : 'text-[#4b6b75]'
+                      idx === 0 ? 'text-[#B9B7B0]' : 'text-[#6A6A64]'
                     }`}
                   >
                     {item.note}
                   </span>
                 </div>
                 <div>
-                  <p className="font-display font-semibold text-[32px] leading-none tabular-nums">
+                  <p className="font-fira font-semibold text-[30px] leading-none tabular-nums">
                     {item.value}
                   </p>
                   <p
                     className={`font-jakarta text-[13px] mt-2 leading-snug ${
-                      idx === 0 ? 'text-[#aecdcb]' : 'text-[#4b6b75]'
+                      idx === 0 ? 'text-[#B9B7B0]' : 'text-[#6A6A64]'
                     }`}
                   >
                     {item.label}
@@ -100,28 +95,25 @@ export function PotretStatistikSection() {
             ))}
           </div>
 
-          {/* Carousel Showcase */}
           <div
-            className="bg-white border border-[#aecdcb] flex flex-col gap-4 items-start p-4 sm:p-5 rounded-[24px] w-full"
+            className="bg-[#F6F3EE] border border-[#E4E1DA] flex flex-col gap-4 items-start p-4 sm:p-5 rounded-[var(--radius-lg)] w-full"
             data-node-id="1:1775"
           >
             <div
-              className="border border-[#aecdcb] min-h-[340px] sm:h-[420px] relative rounded-[18px] shrink-0 w-full overflow-hidden"
+              className="border border-[#E4E1DA] min-h-[340px] sm:h-[420px] relative rounded-[var(--radius-md)] shrink-0 w-full overflow-hidden bg-white"
               data-node-id="1:1776"
             >
               <PotretSlideVisual slideNumber={potretSlide} />
             </div>
 
-            {/* Toolbar */}
             <div
               className="flex flex-wrap items-center justify-between gap-3 w-full"
               data-node-id="1:1777"
             >
-              <p className="font-fira font-semibold text-[#2f4550] text-[11px] tabular-nums">
+              <p className="font-fira font-semibold text-[#141414] text-[11px] tabular-nums">
                 {currentPotret.code}
               </p>
 
-              {/* Slide Dots 1..8 */}
               <div
                 className="flex flex-wrap gap-1.5 items-center"
                 data-node-id="1:1779"
@@ -140,8 +132,8 @@ export function PotretStatistikSection() {
                       onClick={() => setIndex(idx)}
                       className={`${
                         active
-                          ? 'bg-[#2f4550] text-[#dceae2] font-bold'
-                          : 'bg-[#dceae2] hover:bg-[#aecdcb] text-[#4b6b75] font-medium'
+                          ? 'bg-[#141414] text-white font-semibold'
+                          : 'bg-white hover:bg-[#EBFA9C] text-[#6A6A64] hover:text-[#141414] border border-[#E4E1DA] font-medium'
                       } cursor-pointer rounded-full min-h-[38px] min-w-[38px] px-2 flex items-center justify-center font-fira text-[11px] tabular-nums transition-colors`}
                     >
                       {slideItem.slide}
@@ -150,23 +142,22 @@ export function PotretStatistikSection() {
                 })}
               </div>
 
-              {/* Controls */}
               <div className="flex gap-2 items-center" data-node-id="1:1796">
                 <button
                   type="button"
                   onClick={prev}
                   aria-label="Slide Sebelumnya"
-                  className="bg-[#f5f6ef] hover:bg-[#dceae2] border border-[#aecdcb] cursor-pointer size-[42px] rounded-full flex items-center justify-center text-[#2f4550] transition-colors"
+                  className="bg-white hover:border-[#141414] border border-[#E4E1DA] cursor-pointer size-[42px] rounded-full flex items-center justify-center text-[#141414] transition-colors"
                 >
                   <ChevronLeft className="size-4" aria-hidden="true" />
                 </button>
                 <button
                   type="button"
                   onClick={next}
-                  className="group bg-[#2f4550] hover:bg-[#4b6b75] cursor-pointer min-h-[42px] rounded-full px-4 py-2 font-jakarta font-medium text-[#dceae2] text-[12.5px] flex items-center gap-1.5 transition-colors"
+                  className="group bg-[#141414] hover:bg-[#2B2B2B] cursor-pointer min-h-[42px] rounded-[var(--radius-pill)] px-4 py-2 font-jakarta font-medium text-white text-[12.5px] flex items-center gap-1.5 transition-colors"
                 >
                   <span>Berikutnya</span>
-                  <ChevronRight className="size-3.5 text-[#aecdcb]" aria-hidden="true" />
+                  <ChevronRight className="size-3.5 text-[#D4F53C]" aria-hidden="true" />
                 </button>
                 <button
                   type="button"
@@ -174,7 +165,7 @@ export function PotretStatistikSection() {
                   aria-label={
                     paused ? 'Putar rotasi otomatis potret' : 'Jeda rotasi otomatis potret'
                   }
-                  className="bg-white hover:bg-[#dceae2] border border-[#aecdcb] min-h-[42px] rounded-full px-3.5 py-2 font-fira font-semibold text-[#2f4550] text-[11px] cursor-pointer flex items-center gap-1.5 transition-colors"
+                  className="bg-white hover:border-[#141414] border border-[#E4E1DA] min-h-[42px] rounded-[var(--radius-pill)] px-3.5 py-2 font-fira font-semibold text-[#141414] text-[11px] cursor-pointer flex items-center gap-1.5 transition-colors"
                 >
                   {paused ? (
                     <>

@@ -1,10 +1,12 @@
 import React from 'react';
 import {
-  ArrowRightIcon as ArrowRight,
   PauseIcon as Pause,
   PlayIcon as Play,
 } from '@heroicons/react/24/outline';
 import { HeroVisualArtwork } from '../../components';
+import { ArrowButton } from '../../components/ui/ArrowButton';
+import { OrbitOrnament } from '../../components/ui/OrbitOrnament';
+import { StatChip } from '../../components/ui/StatChip';
 import { useAutoSlide } from '../../hooks';
 
 interface HeroSectionProps {
@@ -21,137 +23,123 @@ export function HeroSection({ onScrollToSection }: HeroSectionProps) {
 
   return (
     <section
-      className="bg-[#f5f6ef] relative shrink-0 w-full overflow-hidden border-b border-[#aecdcb]"
+      className="bg-[#F6F3EE] relative shrink-0 w-full overflow-hidden border-b border-[#E4E1DA]"
       data-node-id="1:28"
       data-name="Section 01 / Editorial Split Hero"
     >
-      {/* Forest-sage orbital arc behind hero right */}
-      <svg
+      <div
         aria-hidden="true"
-        viewBox="0 0 600 600"
-        className="pointer-events-none hidden lg:block absolute -top-24 right-8 w-[540px] h-[540px] text-[#aecdcb]"
-      >
-        <circle cx="300" cy="300" r="245" fill="none" stroke="currentColor" strokeWidth="1.2" />
-        <circle cx="340" cy="270" r="165" fill="#aecdcb" fillOpacity="0.72" />
-      </svg>
+        className="pointer-events-none hidden lg:block absolute top-8 right-[14%] size-[340px] rounded-full bg-[#D4F53C]"
+      />
+      <OrbitOrnament
+        animated
+        className="hidden lg:block absolute -top-12 right-[6%] w-[480px] h-[480px] text-[#141414]/20"
+      />
 
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-[72px] pt-[40px] sm:pt-[56px] pb-[52px] sm:pb-[68px] relative z-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-14 pb-16 sm:pb-20 relative z-10">
         <div
           className="grid grid-cols-1 xl:grid-cols-12 items-center gap-10 lg:gap-12 w-full"
           data-node-id="1:29"
         >
-          {/* Left Editorial Column (7 cols) */}
           <div className="xl:col-span-6 flex flex-col gap-6 items-start" data-node-id="1:30">
             <h1
-              className="font-display font-medium text-[length:var(--fs-hero)] leading-[1.04] text-[#2f4550] tracking-[-0.035em]"
+              className="font-display font-medium text-[#141414]"
+              style={{ fontSize: 'var(--fs-hero)', lineHeight: 0.98 }}
               data-node-id="1:34"
             >
-              Satu Kendali Kerja &amp; Data Statistik Bangka Barat.
+              Satu Portal.
+              <br />
+              Seluruh Kerja Statistik.
             </h1>
 
             <p
-              className="font-jakarta font-normal text-[16px] sm:text-[17px] leading-[1.6] text-[#4b6b75] max-w-[540px]"
+              className="font-jakarta font-normal text-[#6A6A64] leading-relaxed max-w-[520px]"
+              style={{ fontSize: 'var(--fs-lead)' }}
               data-node-id="1:35"
             >
-              Portal Smart Office BPS Kabupaten Bangka Barat (1903). Akses matriks kegiatan,
-              distribusi beban kerja, persuratan, struktur tim, hingga potret statistik daerah.
+              Pantau. Kolaborasi. Selesaikan. Portal Smart Office BPS Kabupaten Bangka Barat (1903)
+              untuk matriks kegiatan, beban kerja, persuratan, dan potret statistik daerah.
             </p>
 
-            {/* Pill CTA Row */}
             <div className="flex flex-wrap gap-3 items-center pt-1" data-node-id="1:36">
-              <button
-                type="button"
+              <ArrowButton
+                variant="solid"
                 onClick={() => onScrollToSection('section-matriks')}
-                className="group bg-[#2f4550] hover:bg-[#4b6b75] min-h-[48px] rounded-full pl-6 pr-2 py-2 font-jakarta font-medium text-[#dceae2] text-[14px] cursor-pointer inline-flex items-center gap-3.5 transition-colors"
                 data-node-id="1:37"
               >
-                <span>Buka Matriks Kegiatan</span>
-                <span className="size-8 rounded-full bg-[#aecdcb] text-[#2f4550] flex items-center justify-center transition-transform duration-150 group-hover:translate-x-0.5">
-                  <ArrowRight className="size-4" aria-hidden="true" />
-                </span>
-              </button>
+                Buka Matriks Kegiatan
+              </ArrowButton>
 
-              <button
-                type="button"
+              <ArrowButton
+                variant="outline"
                 onClick={() => onScrollToSection('section-struktur')}
-                className="bg-white hover:bg-[#dceae2] border border-[#aecdcb] min-h-[48px] rounded-full px-6 py-2.5 font-jakarta font-medium text-[#2f4550] text-[14px] cursor-pointer transition-colors"
                 data-node-id="1:39"
               >
                 Lihat Struktur Tim
-              </button>
+              </ArrowButton>
             </div>
 
-            {/* Clean Real Metrics Strip */}
             <div
-              className="border-t border-[#aecdcb] w-full flex flex-wrap gap-x-10 gap-y-4 items-center pt-6 mt-2"
+              className="border-t border-[#E4E1DA] w-full flex flex-wrap gap-x-10 gap-y-4 items-center pt-6 mt-2"
               data-node-id="1:41"
             >
               <div className="flex flex-col gap-0.5">
-                <span className="font-display font-semibold text-[#2f4550] text-[22px] tabular-nums">
+                <span className="font-fira font-semibold text-[#141414] text-[20px] tabular-nums">
                   14 Portal
                 </span>
-                <span className="font-jakarta text-[#4b6b75] text-[12.5px]">
+                <span className="font-jakarta text-[#6A6A64] text-[12.5px]">
                   Halaman &amp; Kanal Fungsi
                 </span>
               </div>
               <div className="flex flex-col gap-0.5">
-                <span className="font-display font-semibold text-[#2f4550] text-[22px] tabular-nums">
-                  6 Fungsi Utama
+                <span className="font-fira font-semibold text-[#141414] text-[20px] tabular-nums">
+                  6 Fungsi
                 </span>
-                <span className="font-jakarta text-[#4b6b75] text-[12.5px]">
+                <span className="font-jakarta text-[#6A6A64] text-[12.5px]">
                   Umum, Sosial, Prod, Dist, Nerwilis, PTI
                 </span>
               </div>
               <div className="flex flex-col gap-0.5">
-                <span className="font-display font-semibold text-[#2f4550] text-[22px] tabular-nums">
+                <span className="font-fira font-semibold text-[#141414] text-[20px] tabular-nums">
                   TA 2024/2025
                 </span>
-                <span className="font-jakarta text-[#4b6b75] text-[12.5px]">
+                <span className="font-jakarta text-[#6A6A64] text-[12.5px]">
                   Matriks, RPD &amp; FRA Aktif
                 </span>
               </div>
             </div>
           </div>
 
-          {/* Right Sculptural Visual Showcase (6 cols) */}
           <div className="xl:col-span-6 relative flex flex-col gap-3" data-node-id="1:1685">
-            {/* Floating info pill */}
-            <div className="hidden sm:flex items-center gap-3 bg-white/95 border border-[#aecdcb] shadow-[0_12px_32px_rgba(47,69,80,0.1)] rounded-full px-4 py-2 absolute -top-4 right-5 z-20">
-              <span className="size-8 rounded-full bg-[#aecdcb] text-[#2f4550] font-fira font-bold text-[11px] flex items-center justify-center shrink-0">
-                1903
-              </span>
-              <div className="leading-tight pr-1">
-                <p className="font-jakarta font-semibold text-[#2f4550] text-[13px] tabular-nums">
-                  14 Kanal Aktif
-                </p>
-                <p className="font-jakarta text-[#4b6b75] text-[11px]">
-                  BPS Kab. Bangka Barat
-                </p>
-              </div>
+            <div className="sm:absolute sm:-top-5 sm:right-5 z-20 self-start">
+              <StatChip
+                value="13 Unit"
+                label="unit kerja aktif"
+                badges={['02', '07', '14']}
+              />
             </div>
 
-            <div className="bg-white border border-[#aecdcb] rounded-[26px] p-3 shadow-[0_16px_44px_rgba(47,69,80,0.08)]">
+            <div className="bg-white border border-[#E4E1DA] rounded-[var(--radius-lg)] p-3 shadow-[0_1px_2px_rgb(0_0_0/0.04)]">
               <div
-                className="h-[270px] sm:h-[320px] relative rounded-[20px] w-full overflow-hidden border border-[#aecdcb]"
+                className="h-[270px] sm:h-[330px] relative rounded-[var(--radius-md)] w-full overflow-hidden border border-[#E4E1DA]"
                 data-node-id="1:1686"
               >
                 <HeroVisualArtwork slide={heroSlide} />
 
                 <div className="flex flex-col items-start justify-end p-3.5 relative size-full z-10">
-                  <div className="bg-[#2f4550]/90 border border-[#7ba3a8]/40 rounded-[14px] w-full px-4 py-3 flex items-center justify-between gap-2">
-                    <p className="font-jakarta font-medium text-[#dceae2] text-[13px]">
+                  <div className="bg-[#141414]/90 backdrop-blur-sm border border-white/10 rounded-[var(--radius-sm)] w-full px-4 py-3 flex items-center justify-between gap-2">
+                    <p className="font-jakarta font-medium text-white text-[13px]">
                       {heroSlide === 1
                         ? 'Smart Office of BPS Kabupaten Bangka Barat'
                         : 'Gedung Kantor BPS Kabupaten Bangka Barat (Mentok)'}
                     </p>
-                    <span className="font-fira font-bold text-[#aecdcb] text-[11px] tabular-nums shrink-0">
+                    <span className="font-fira font-semibold text-[#D4F53C] text-[11px] tabular-nums shrink-0">
                       0{heroSlide} / 02
                     </span>
                   </div>
                 </div>
               </div>
 
-              {/* Clean Switcher Bar */}
               <div
                 className="flex flex-wrap items-center justify-between gap-2 w-full pt-3"
                 data-node-id="1:1695"
@@ -168,9 +156,9 @@ export function HeroSection({ onScrollToSection }: HeroSectionProps) {
                     onClick={() => setHeroSlide(1)}
                     className={`${
                       heroSlide === 1
-                        ? 'bg-[#2f4550] text-[#dceae2] font-semibold'
-                        : 'bg-[#f5f6ef] hover:bg-[#dceae2] text-[#4b6b75] font-medium'
-                    } min-h-[44px] rounded-full px-4 py-2 font-jakarta text-[12.5px] cursor-pointer transition-colors`}
+                        ? 'bg-[#141414] text-white font-medium'
+                        : 'bg-[#F6F3EE] hover:bg-[#E4E1DA] text-[#6A6A64] hover:text-[#141414] font-medium'
+                    } min-h-[44px] rounded-[var(--radius-pill)] px-4 py-2 font-jakarta text-[12.5px] cursor-pointer transition-colors`}
                   >
                     01 Identitas SMOFBAR
                   </button>
@@ -181,9 +169,9 @@ export function HeroSection({ onScrollToSection }: HeroSectionProps) {
                     onClick={() => setHeroSlide(2)}
                     className={`${
                       heroSlide === 2
-                        ? 'bg-[#2f4550] text-[#dceae2] font-semibold'
-                        : 'bg-[#f5f6ef] hover:bg-[#dceae2] text-[#4b6b75] font-medium'
-                    } min-h-[44px] rounded-full px-4 py-2 font-jakarta text-[12.5px] cursor-pointer transition-colors`}
+                        ? 'bg-[#141414] text-white font-medium'
+                        : 'bg-[#F6F3EE] hover:bg-[#E4E1DA] text-[#6A6A64] hover:text-[#141414] font-medium'
+                    } min-h-[44px] rounded-[var(--radius-pill)] px-4 py-2 font-jakarta text-[12.5px] cursor-pointer transition-colors`}
                   >
                     02 Gedung Kantor BPS
                   </button>
@@ -195,7 +183,7 @@ export function HeroSection({ onScrollToSection }: HeroSectionProps) {
                   aria-label={
                     paused ? 'Lanjutkan rotasi otomatis sampul' : 'Jeda rotasi otomatis sampul'
                   }
-                  className="bg-[#f5f6ef] hover:bg-[#dceae2] border border-[#aecdcb] min-h-[44px] rounded-full px-4 py-2 cursor-pointer flex items-center gap-2 font-fira font-semibold text-[11px] text-[#2f4550] transition-colors"
+                  className="bg-[#F6F3EE] hover:bg-[#E4E1DA] border border-[#E4E1DA] min-h-[44px] rounded-[var(--radius-pill)] px-4 py-2 cursor-pointer flex items-center gap-2 font-fira font-semibold text-[11px] text-[#141414] transition-colors"
                 >
                   {paused ? (
                     <>

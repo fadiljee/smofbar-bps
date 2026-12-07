@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ArrowRightStartOnRectangleIcon as LogOut,
   Bars3Icon as Menu,
@@ -32,46 +32,54 @@ export function Navbar({
   const { user, logout } = useAuth();
   const [confirmLogoutOpen, setConfirmLogoutOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const currentMeta = PAGES_META[currentPage];
   const isMorePage = MORE_PAGE_IDS.includes(currentPage);
 
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
   return (
     <header
-      className="bg-[#f5f6ef]/95 backdrop-blur-sm border-b border-[#aecdcb] sticky top-0 z-40 w-full"
+      className={`bg-[#F6F3EE]/95 backdrop-blur-sm sticky top-0 z-40 w-full transition-colors duration-150 ${
+        scrolled ? 'border-b border-[#E4E1DA]' : 'border-b border-transparent'
+      }`}
       data-node-id="1:3"
       data-name="Navbar"
     >
       <a
         href="#main-content"
-        className="visually-hidden focus:fixed focus:top-3 focus:left-3 focus:z-50 bg-[#2f4550] text-[#dceae2] font-jakarta font-bold text-[13px] px-4 py-2.5 rounded-full shadow-md"
+        className="visually-hidden focus:fixed focus:top-3 focus:left-3 focus:z-50 bg-[#141414] text-white font-jakarta font-semibold text-[13px] px-4 py-2.5 rounded-full"
       >
         Lewati ke konten utama
       </a>
 
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 2xl:px-[72px] h-[72px] flex items-center justify-between gap-4">
-        {/* Brand Identity */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-[68px] flex items-center justify-between gap-4">
         <button
           type="button"
           onClick={() => onNavigate('01')}
           className="flex items-center gap-2.5 cursor-pointer text-left group shrink-0 min-h-[44px]"
           data-node-id="1:5"
         >
-          <BpsLogoBadge className="h-[38px] sm:h-[42px] w-auto shrink-0" />
-          <div className="bg-[#aecdcb] h-[22px] w-px hidden sm:block" aria-hidden="true" />
+          <BpsLogoBadge className="h-[36px] sm:h-[40px] w-auto shrink-0" />
+          <div className="bg-[#E4E1DA] h-[20px] w-px hidden sm:block" aria-hidden="true" />
           <div className="flex flex-col gap-[1px] items-start leading-tight">
-            <span className="font-jakarta font-bold text-[#2f4550] text-[14px] tracking-[-0.02em] whitespace-nowrap">
+            <span className="font-jakarta font-semibold text-[#141414] text-[14px] tracking-[-0.02em] whitespace-nowrap">
               SMOFBAR
             </span>
-            <span className="font-jakarta font-medium text-[#4b6b75] text-[10.5px] whitespace-nowrap hidden sm:inline">
+            <span className="font-jakarta font-normal text-[#6A6A64] text-[10.5px] whitespace-nowrap hidden sm:inline">
               BPS Kab. Bangka Barat
             </span>
           </div>
         </button>
 
-        {/* Desktop Nav Menu (Artify editorial clean links, active mulai xl 1280px+) */}
         <nav
           aria-label="Utama"
-          className="hidden xl:flex items-center justify-center gap-1 2xl:gap-1.5 min-w-0"
+          className="hidden xl:flex items-center justify-center gap-1 min-w-0"
           data-node-id="1:11"
         >
           {PRIMARY_NAV_ITEMS.map((nav) => {
@@ -82,10 +90,10 @@ export function Navbar({
                 key={nav.id}
                 aria-current={active ? 'page' : undefined}
                 onClick={() => onNavigate(nav.id)}
-                className={`h-[38px] rounded-full px-3.5 2xl:px-4 font-jakarta text-[13px] whitespace-nowrap cursor-pointer transition-colors duration-150 flex items-center ${
+                className={`h-[36px] rounded-[var(--radius-pill)] px-3.5 font-jakarta text-[13px] whitespace-nowrap cursor-pointer transition-colors duration-150 flex items-center ${
                   active
-                    ? 'bg-[#2f4550] font-semibold text-[#dceae2]'
-                    : 'bg-transparent hover:bg-[#dceae2] font-medium text-[#4b6b75] hover:text-[#2f4550]'
+                    ? 'bg-[#EBFA9C] font-semibold text-[#141414]'
+                    : 'bg-transparent hover:bg-white font-medium text-[#6A6A64] hover:text-[#141414]'
                 }`}
               >
                 <span>{nav.label}</span>
@@ -98,19 +106,19 @@ export function Navbar({
             onClick={onOpenMore}
             aria-expanded={isMoreOpen}
             title={isMorePage && currentMeta ? `Aktif: ${currentMeta.shortTitle}` : 'Menu Lainnya'}
-            className={`h-[38px] rounded-full px-3.5 2xl:px-4 border font-jakarta text-[13px] whitespace-nowrap cursor-pointer transition-colors duration-150 flex items-center gap-1.5 ${
+            className={`h-[36px] rounded-[var(--radius-pill)] px-3.5 border font-jakarta text-[13px] whitespace-nowrap cursor-pointer transition-colors duration-150 flex items-center gap-1.5 ${
               isMorePage || isMoreOpen
-                ? 'bg-[#2f4550] border-[#2f4550] text-[#dceae2] font-semibold'
-                : 'bg-white hover:bg-[#dceae2] border-[#aecdcb] text-[#2f4550] font-medium'
+                ? 'bg-[#141414] border-[#141414] text-white font-medium'
+                : 'bg-white hover:border-[#141414] border-[#E4E1DA] text-[#141414] font-medium'
             }`}
             data-node-id="1:22"
           >
             <span>Lainnya</span>
             <span
-              className={`font-fira text-[10px] font-bold px-1.5 py-0.5 rounded-full leading-none tabular-nums ${
+              className={`font-fira text-[10px] font-semibold px-1.5 py-0.5 rounded-full leading-none tabular-nums ${
                 isMorePage || isMoreOpen
-                  ? 'bg-[#aecdcb] text-[#2f4550]'
-                  : 'bg-[#dceae2] text-[#4b6b75]'
+                  ? 'bg-[#D4F53C] text-[#141414]'
+                  : 'bg-[#F6F3EE] text-[#6A6A64]'
               }`}
             >
               {MORE_PAGE_IDS.length}
@@ -118,39 +126,32 @@ export function Navbar({
             <ChevronDown
               aria-hidden="true"
               className={`size-3.5 transition-transform duration-200 ease-out ${
-                isMoreOpen ? 'rotate-180 text-[#aecdcb]' : 'rotate-0 opacity-75'
+                isMoreOpen ? 'rotate-180 text-[#D4F53C]' : 'rotate-0 opacity-75'
               }`}
             />
           </button>
         </nav>
 
-        {/* Actions: Circular Search, Obsidian Dashboard Pill, Logout & Mobile Menu */}
         <div className="flex items-center gap-2 shrink-0" data-node-id="1:24">
           <button
             type="button"
             onClick={onOpenSearch}
             aria-label="Cari di SMOFBAR (Ctrl+K)"
             title="Cari di SMOFBAR (Ctrl+K)"
-            className="bg-white hover:bg-[#dceae2] border border-[#aecdcb] hover:border-[#7ba3a8] cursor-pointer size-[40px] 2xl:w-auto 2xl:px-3.5 rounded-full flex items-center justify-center gap-2 transition-colors duration-150 whitespace-nowrap shrink-0"
+            className="bg-white hover:border-[#141414] border border-[#E4E1DA] cursor-pointer size-[40px] rounded-full flex items-center justify-center transition-colors duration-150 shrink-0"
             data-node-id="1:25"
           >
-            <Search aria-hidden="true" className="size-4 text-[#2f4550] shrink-0" />
-            <span className="hidden 2xl:inline font-jakarta font-medium text-[#4b6b75] text-[12.5px]">
-              Cari...
-            </span>
-            <span className="hidden 2xl:inline font-fira font-semibold text-[#2f4550] bg-[#dceae2] px-1.5 py-0.5 rounded-full text-[10px]">
-              ⌘K
-            </span>
+            <Search aria-hidden="true" className="size-4 text-[#141414] shrink-0" />
           </button>
 
           {user?.can_access_admin && (
             <button
               type="button"
               onClick={() => onNavigate('admin')}
-              className={`h-[40px] rounded-full px-4 border font-jakarta text-[12.5px] font-semibold flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors ${
+              className={`h-[40px] rounded-[var(--radius-pill)] px-4 font-jakarta text-[13px] font-medium flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors ${
                 currentPage === 'admin'
-                  ? 'bg-[#aecdcb] border-[#7ba3a8] text-[#2f4550]'
-                  : 'bg-[#2f4550] hover:bg-[#4b6b75] border-[#2f4550] text-[#dceae2]'
+                  ? 'bg-[#D4F53C] text-[#141414]'
+                  : 'bg-[#141414] hover:bg-[#2B2B2B] text-white'
               }`}
               title="Buka Dashboard Panel"
             >
@@ -165,7 +166,7 @@ export function Navbar({
               onClick={() => setConfirmLogoutOpen(true)}
               title={`Keluar (${user.name})`}
               aria-label="Keluar dari SMOFBAR"
-              className="bg-white hover:bg-red-50 border border-[#aecdcb] hover:border-red-300 size-[40px] rounded-full text-[#4b6b75] hover:text-red-700 flex items-center justify-center cursor-pointer transition-colors shrink-0"
+              className="bg-white hover:bg-red-50 border border-[#E4E1DA] hover:border-red-300 size-[40px] rounded-full text-[#6A6A64] hover:text-red-700 flex items-center justify-center cursor-pointer transition-colors shrink-0"
             >
               <LogOut aria-hidden="true" className="size-4" />
             </button>
@@ -174,7 +175,7 @@ export function Navbar({
           <button
             type="button"
             onClick={onOpenMobileMenu}
-            className="xl:hidden bg-[#2f4550] hover:bg-[#4b6b75] text-[#dceae2] font-jakarta font-semibold text-[12.5px] px-4 h-[40px] rounded-full cursor-pointer whitespace-nowrap flex items-center gap-1.5 transition-colors duration-150"
+            className="xl:hidden bg-[#141414] hover:bg-[#2B2B2B] text-white font-jakarta font-medium text-[12.5px] px-4 h-[40px] rounded-[var(--radius-pill)] cursor-pointer whitespace-nowrap flex items-center gap-1.5 transition-colors duration-150"
           >
             <Menu aria-hidden="true" className="size-4" />
             <span>Menu</span>

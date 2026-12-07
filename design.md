@@ -1,89 +1,75 @@
-# Design System SMOFBAR
+# Design System SMOFBAR: Editorial Ink & Lime
 
-Panduan sistem desain untuk portal **SMOFBAR (Smart Office of BPS Kabupaten Bangka Barat)**. Mengusung pendekatan editorial minimalis bernuansa **Nordic Slate-Teal**: tenang, kredibel untuk instansi statistik, dengan kontras tinggi dan hierarki tipografi yang tegas.
+Panduan sistem desain untuk portal **SMOFBAR (Smart Office of BPS Kabupaten Bangka Barat)**. Mengusung pendekatan editorial minimalis **Ink & Lime**: kanvas hangat, tipografi besar dan rapat, kartu membulat tegas, tombol pil Ink dengan lingkaran panah, serta aksen lime tunggal yang terkendali.
 
 ## 1. Palet Warna
 
-Seluruh antarmuka portal dibangun di atas 6 warna inti Nordic Slate-Teal ditambah 2 langkah gelap turunan untuk permukaan inset di dalam banner/footer gelap.
-
 | Peran | Token `@theme` | CSS Variable (`:root`) | Hex | Penggunaan Utama |
 | --- | --- | --- | --- | --- |
-| Deep Slate Charcoal | `--color-pine` | `--surface-brand-deep`, `--text-primary`, `--surface-footer` | `#2F4550` | Teks utama, tombol CTA primer, permukaan banner gelap, footer |
-| Muted Petrol Slate | `--color-moss` | `--action-primary`, `--text-secondary`, `--text-muted` | `#4B6B75` | Teks sekunder, label, hover CTA primer, aksen slate tegas |
-| Soft Seafoam Slate | `--color-sage` | `--action-primary-hover`, `--border-strong` | `#7BA3A8` | Border kuat, ikon aksen, highlight grafis |
-| Pale Glacier Mist | `--color-mist` | `--surface-sage`, `--border-subtle`, `--accent-lime` | `#AECDCB` | Border kartu halus, latar pill/badge pada permukaan gelap, aksen kartu |
-| Frost Mint Tint | `--color-cream` | `--surface-sunken`, `--accent-gold-hover` | `#DCEAE2` | Permukaan sunken lembut, teks terang di atas `#2F4550`, latar hover lembut |
-| Warm Alabaster Canvas | `--color-canvas` | `--surface-page` | `#F5F6EF` | Kanvas latar belakang seluruh halaman |
-| Pure White | - | `--surface-card` | `#FFFFFF` | Permukaan kartu utama, modal, dan input form |
-| Deeper Slate Inset | - | `--surface-brand-deeper` | `#23353E` | Kartu inset di dalam section/footer `#2F4550` |
-| Mid-Dark Slate Surface | - | - | `#39535E` | Border/hover permukaan gelap di dalam `#2F4550` |
+| Ink | `--color-ink` | `--text-primary`, `--surface-dark`, `--action-primary` | `#141414` | Teks utama, tombol CTA primer, banner gelap, footer |
+| Ink Soft | `--color-ink-soft` | `--surface-dark-inset` | `#232323` | Kartu inset di dalam permukaan gelap |
+| Graphite | `--color-graphite` | `--text-secondary`, `--text-muted` | `#6A6A64` | Teks sekunder, metadata, label, subjudul hero |
+| Canvas | `--color-canvas` | `--surface-page` | `#F6F3EE` | Kanvas latar belakang seluruh halaman |
+| Paper | `--color-paper` | `--surface-card` | `#FFFFFF` | Kartu utama, input, modal, chip |
+| Stone | `--color-stone` | `--border-subtle`, `--surface-sunken` | `#E4E1DA` | Border kartu halus, permukaan netral |
+| Stone Deep | `--color-stone-deep` | `--border-strong` | `#CFCBC2` | Border kuat, divider, outline tombol |
+| Lime | `--color-lime` | `--accent-lime` | `#D4F53C` | Aksen tunggal: lingkaran hero, blok fitur, kata kunci di latar gelap |
+| Lime Soft | `--color-lime-soft` | `--accent-lime-soft` | `#EBFA9C` | Latar badge aktif, hover lembut, kutipan budaya kerja |
+
+### Aturan Penggunaan Lime
+1. Lime sebagai teks hanya di atas Ink (`#141414`), tidak pernah di atas kanvas terang atau putih.
+2. Teks di atas blok lime selalu Ink (`#141414`).
+3. Maksimal satu fokus blok lime per layar agar tetap tenang dan kredibel.
 
 ### Verifikasi Kontras (WCAG AA)
 
-Seluruh pasangan teks dan latar utama telah terverifikasi lulus WCAG AA (rasio minimum 4.5:1 untuk teks normal):
-
 | Teks | Latar | Rasio Kontras | Status |
 | --- | --- | --- | --- |
-| `#2F4550` | `#FFFFFF` | 10.06:1 | PASS (AAA) |
-| `#2F4550` | `#F5F6EF` | 9.25:1 | PASS (AAA) |
-| `#2F4550` | `#DCEAE2` | 8.10:1 | PASS (AAA) |
-| `#2F4550` | `#AECDCB` | 5.94:1 | PASS (AA) |
-| `#4B6B75` | `#FFFFFF` | 5.74:1 | PASS (AA) |
-| `#4B6B75` | `#F5F6EF` | 5.28:1 | PASS (AA) |
-| `#4B6B75` | `#DCEAE2` | 4.62:1 | PASS (AA) |
-| `#FFFFFF` | `#2F4550` | 10.06:1 | PASS (AAA) |
-| `#F5F6EF` | `#2F4550` | 9.25:1 | PASS (AAA) |
-| `#DCEAE2` | `#2F4550` | 8.10:1 | PASS (AAA) |
-| `#AECDCB` | `#2F4550` | 5.94:1 | PASS (AA) |
-| `#FFFFFF` | `#4B6B75` | 5.74:1 | PASS (AA) |
+| `#141414` | `#FFFFFF` | 18.42:1 | PASS (AAA) |
+| `#141414` | `#F6F3EE` | 16.64:1 | PASS (AAA) |
+| `#141414` | `#EBFA9C` | 16.39:1 | PASS (AAA) |
+| `#141414` | `#D4F53C` | 14.85:1 | PASS (AAA) |
+| `#D4F53C` | `#141414` | 14.85:1 | PASS (AAA) |
+| `#FFFFFF` | `#141414` | 18.42:1 | PASS (AAA) |
+| `#FFFFFF` | `#232323` | 15.72:1 | PASS (AAA) |
+| `#B9B7B0` | `#141414` | 9.18:1 | PASS (AAA) |
+| `#B9B7B0` | `#232323` | 7.83:1 | PASS (AAA) |
+| `#6A6A64` | `#FFFFFF` | 5.44:1 | PASS (AA) |
+| `#6A6A64` | `#F6F3EE` | 4.92:1 | PASS (AA) |
 
 ## 2. Tipografi
 
-- **Sans-serif utama**: `Geist`, fallback `system-ui, -apple-system, sans-serif` (`--font-sans`, kelas `.font-jakarta` & `.font-display`).
-- **Monospace**: `Geist Mono`, fallback `ui-monospace, monospace` (`--font-mono`, kelas `.font-fira` untuk kode unit, badge angka, dan metadata teknis).
-
-### Skala Fluida (`src/index.css`)
+- **Sans-serif**: `Geist` (`--font-sans`, `.font-jakarta`, `.font-display`).
+- **Monospace**: `Geist Mono` (`--font-mono`, `.font-fira` untuk kode unit `02`-`14`, angka metrik, dan metadata).
 
 | Token | Nilai | Penggunaan |
 | --- | --- | --- |
-| `--fs-hero` | `clamp(2.35rem, 3.6vw + 1rem, 3.75rem)` | Judul utama Hero Beranda |
-| `--fs-subpage-hero` | `clamp(1.85rem, 2.4vw + 0.9rem, 2.65rem)` | Judul header setiap subhalaman unit kerja |
-| `--fs-section` | `clamp(1.7rem, 2.1vw + 0.85rem, 2.35rem)` | Judul section Beranda |
-| `--fs-lead` | `clamp(0.95rem, 0.35vw + 0.85rem, 1.075rem)` | Paragraf pembuka / deskripsi utama |
+| `--fs-hero` | `clamp(2.8rem, 5vw + 1rem, 5rem)` | Judul Hero Beranda |
+| `--fs-subpage-hero` | `clamp(2rem, 2.8vw + 0.9rem, 3rem)` | Judul header subhalaman |
+| `--fs-section` | `clamp(1.8rem, 2.4vw + 0.9rem, 2.6rem)` | Judul section |
+| `--fs-lead` | `clamp(1rem, 0.4vw + 0.9rem, 1.2rem)` | Subjudul / deskripsi utama |
+| `--fs-eyebrow` | `0.6875rem` (11px) | Label uppercase `.eyebrow` (`letter-spacing: 0.14em`) |
 
-- `.font-display` menerapkan `letter-spacing: -0.035em` agar tajuk besar terasa rapat dan modern.
-- Seleksi teks menggunakan `selection:bg-[#aecdcb] selection:text-[#2f4550]`.
+## 3. Bentuk, Radius & Spasi
 
-## 3. Tata Letak & Pola Halaman
+- `--radius-sm`: `12px`
+- `--radius-md`: `20px`
+- `--radius-lg`: `28px` (kartu utama)
+- `--radius-xl`: `36px` (blok fitur lime, banner gelap, kartu login)
+- `--radius-pill`: `999px` (tombol, chip, baris daftar `ListRowPill`)
+- Container utama: `max-w-7xl`, padding `px-4 sm:px-6 lg:px-8`, spasi vertikal seksi `py-16 md:py-24`.
 
-- **Container Utama**: Lebar maksimum `max-w-7xl` terpusat dengan padding horizontal responsif (`px-4 sm:px-6 lg:px-8`).
-- **Persistent Topbar (`Navbar.tsx`)**:
-  - Dipasang di level `AuthenticatedPortal` (`src/App.tsx`) agar tidak ikut berkedip atau ter-remount saat perpindahan halaman.
-  - Menampilkan logo resmi BPS transparan (`public/images/logo-bps.png`), navigasi utama tanpa indikator titik hover, tombol menu "Lainnya", tombol pencarian cepat (`SearchModalOverlay`), serta aksi akun/admin.
-- **Beranda (`BerandaPage.tsx`)**:
-  - Ritme bergantian antara kanvas terang `#F5F6EF`, kartu putih `#FFFFFF` ber-border `#AECDCB`, highlight `#DCEAE2`, dan penutup gelap `#2F4550` (`EvaluasiPengembanganSection` & `HomeFooterSection`).
-  - **Direktori Unit Inti (`BentoDirectorySection.tsx`)**: Seluruh kartu unit kerja menggunakan skema warna seragam agar tidak ada bias hierarki visual antar unit.
-- **Subhalaman Unit Kerja (`SubpageLayout.tsx`)**:
-  - Struktur konsisten: Breadcrumb & header unit -> konten utama / daftar tautan layanan -> navigasi cepat antar unit.
-- **Halaman Masuk (`LoginPage.tsx`)**:
-  - Kartu terpusat (`max-w-md`) dengan latar gradien halus bernuansa `#DCEAE2` -> `#F5F6EF`, ikon pintu masuk terpusat, input ber-ikon, toggle visibilitas sandi, dan tombol CTA `#2F4550`.
+## 4. Komponen Primitif (`src/components/ui/`)
 
-## 4. Sistem Ikon & Aset Visual
+- `ArrowButton`: CTA pil 48px dengan lingkaran panah 36px (`solid`, `light`, `outline`, `ghost-link`).
+- `CircleArrow`: Lingkaran panah 36px/40px untuk kartu dan baris daftar.
+- `ListRowPill`: Baris daftar pil 60px dengan ikon bulat kiri, judul, metadata, dan `CircleArrow`.
+- `StatChip`: Chip statistik melayang di hero dengan tumpukan badge bulat dan angka `Geist Mono`.
+- `Eyebrow` & `SectionHeading`: Pasangan label kecil uppercase dan tajuk section rata kiri.
+- `OrbitOrnament`: Garis orbit elips SVG tipis dengan bintang 4 titik (`aria-hidden="true"`).
 
-- **Ikon UI Portal**: Menggunakan `@heroicons/react/24/outline` secara konsisten di seluruh komponen milik sendiri (`Navbar`, `SubpageLayout`, `Beranda`, `Overlays`, `Auth`, dan 7 subhalaman job-desk).
-- **Ikon Media Sosial**: SVG monokrom bergaya Tailwind UI di `SocialIconBadge` (`src/components/common/VisualAssets.tsx`).
-- **Ilustrasi Editorial**: Komponen SVG tematik (`HeroVisualArtwork`, `MatrixCardArtwork`, `PotretSlideVisual`) yang terikat langsung dengan palet Nordic Slate-Teal.
-- **Logo Instansi**: Menggunakan file PNG transparan resmi `public/images/logo-bps.png`.
+## 5. Ikon, Animasi & Aksesibilitas
 
-## 5. Animasi & Aksesibilitas
-
-### Gerakan (`src/index.css`)
-- **Transisi Halaman (`.page-enter`)**: Pure opacity fade-in `0.18s ease-out` tanpa pergeseran `translateY` sehingga perpindahan halaman bersih dan tidak terasa kaku.
-- **Scroll Reveal & Stagger**: `.animate-scroll-reveal` (`0.5s cubic-bezier(0.22, 1, 0.36, 1)`) dan `.stagger-card` (`0.44s`).
-- **Overlay Menu**: `.mega-item-animate` (`0.36s`) dan `.mega-header-animate` (`0.3s`).
-- **Reduced Motion**: Blok `@media (prefers-reduced-motion: reduce)` menonaktifkan seluruh animasi dan smooth-scroll secara otomatis.
-
-### Interaksi & Aksesibilitas
-- **Focus Ring**: Semua elemen interaktif memakai `:focus-visible` dengan `outline: 2px solid var(--action-primary)` dan `outline-offset: 2px`.
-- **Cursor Semantik**: Elemen aktif (`a[href]`, `button:not(:disabled)`, `[role="button"]`, `[role="tab"]`) memakai `cursor: pointer`; elemen nonaktif (`:disabled`, `[aria-disabled="true"]`) memakai `cursor: not-allowed`.
-- **Screen Reader**: Utility `.visually-hidden` tersedia untuk label bantu aksesibilitas; ikon dekoratif diberi `aria-hidden="true"`.
+- **Ikon**: `@heroicons/react/24/outline` di seluruh antarmuka milik sendiri, SVG monokrom untuk ikon media sosial, dan logo resmi `public/images/logo-bps.png`.
+- **Animasi**: `.page-enter` pure-opacity `0.18s ease-out`, `.animate-orbit-slow` 60s, seluruhnya dinonaktifkan pada `@media (prefers-reduced-motion: reduce)`.
+- **Aksesibilitas**: `:focus-visible` outline 2px Ink di latar terang dan Lime di `.surface-dark`, seleksi teks `selection:bg-[#D4F53C] selection:text-[#141414]`, target sentuh minimum 44px.

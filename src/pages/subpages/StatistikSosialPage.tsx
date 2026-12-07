@@ -40,10 +40,10 @@ export function StatistikSosialPage(props: PageNavigationProps) {
           return (
             <div
               key={sectionKey}
-              className="bg-white border border-[#aecdcb] rounded-[14px] p-[25px] flex flex-col gap-[14px]"
+              className="bg-white border border-[#E4E1DA] rounded-[14px] p-[25px] flex flex-col gap-[14px]"
             >
-              <p className="font-fira font-bold text-[#4b6b75] text-[11px]">{meta.kicker}</p>
-              <h2 className="font-jakarta font-bold text-[#2f4550] text-[20px]">{meta.title}</h2>
+              <p className="font-fira font-bold text-[#6A6A64] text-[11px]">{meta.kicker}</p>
+              <h2 className="font-jakarta font-bold text-[#141414] text-[20px]">{meta.title}</h2>
               <div className="flex flex-wrap gap-[10px]">
                 {items.map((link) => (
                   <ApiLinkButton key={link.id} link={link} />

@@ -37,7 +37,7 @@ export function MobileMenuPopover({
         role="dialog"
         aria-modal="true"
         aria-label="Menu Navigasi SMOFBAR"
-        className={`bg-white border border-[#aecdcb] rounded-[20px] p-4 w-[330px] max-w-[calc(100vw-2rem)] max-h-[82vh] overflow-y-auto shadow-[0px_24px_56px_rgba(47,69,80,0.2)] flex flex-col gap-1.5 origin-top-right transition-all duration-200 ease-out ${
+        className={`bg-white border border-[#E4E1DA] rounded-[20px] p-4 w-[330px] max-w-[calc(100vw-2rem)] max-h-[82vh] overflow-y-auto shadow-[0px_24px_56px_rgba(20,20,20,0.2)] flex flex-col gap-1.5 origin-top-right transition-all duration-200 ease-out ${
           animateIn
             ? 'opacity-100 translate-y-0 scale-100'
             : 'opacity-0 -translate-y-2 scale-95 pointer-events-none'
@@ -46,17 +46,17 @@ export function MobileMenuPopover({
         data-name="Overlay / Mobile Menu Popover"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b border-[#dceae2] pb-2.5 mb-1">
-          <span className="font-fira font-semibold text-[10.5px] text-[#4b6b75]">
+        <div className="flex items-center justify-between border-b border-[#EBFA9C] pb-2.5 mb-1">
+          <span className="font-fira font-semibold text-[10.5px] text-[#6A6A64]">
             NAVIGASI SMOFBAR ({ORDERED_PAGE_IDS.length} KANAL)
           </span>
           <button
             type="button"
             onClick={onClose}
-            className="bg-[#2f4550] hover:bg-[#4b6b75] text-[#dceae2] font-fira font-semibold text-[10px] px-3 py-1.5 rounded-full cursor-pointer flex items-center gap-1 transition-colors"
+            className="bg-[#141414] hover:bg-[#6A6A64] text-[#EBFA9C] font-fira font-semibold text-[10px] px-3 py-1.5 rounded-full cursor-pointer flex items-center gap-1 transition-colors"
           >
             <span>TUTUP</span>
-            <X className="size-3 text-[#aecdcb]" aria-hidden="true" />
+            <X className="size-3 text-[#E4E1DA]" aria-hidden="true" />
           </button>
         </div>
 
@@ -70,14 +70,14 @@ export function MobileMenuPopover({
               onClick={() => handleSelect(id)}
               className={`${
                 active
-                  ? 'bg-[#2f4550] text-[#dceae2]'
-                  : 'bg-[#f5f6ef] hover:bg-[#dceae2] text-[#2f4550]'
+                  ? 'bg-[#141414] text-[#EBFA9C]'
+                  : 'bg-[#F6F3EE] hover:bg-[#EBFA9C] text-[#141414]'
               } group rounded-[12px] min-h-[44px] px-3.5 py-2 flex items-center justify-between text-left cursor-pointer transition-colors`}
             >
               <span className="font-jakarta font-medium text-[13px]">{meta.title}</span>
               <span
                 className={`font-fira text-[10px] flex items-center gap-1 ${
-                  active ? 'text-[#aecdcb]' : 'text-[#4b6b75] group-hover:text-[#2f4550]'
+                  active ? 'text-[#E4E1DA]' : 'text-[#6A6A64] group-hover:text-[#141414]'
                 }`}
               >
                 <span>{meta.code}</span>

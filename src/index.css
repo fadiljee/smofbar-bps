@@ -3,12 +3,23 @@
 @theme {
   --font-sans: 'Geist', system-ui, -apple-system, sans-serif;
   --font-mono: 'Geist Mono', ui-monospace, monospace;
-  --color-pine: #2f4550;
-  --color-moss: #4b6b75;
-  --color-sage: #7ba3a8;
-  --color-mist: #aecdcb;
-  --color-cream: #dceae2;
-  --color-canvas: #f5f6ef;
+
+  --color-ink: #141414;
+  --color-ink-soft: #232323;
+  --color-graphite: #6A6A64;
+  --color-canvas: #F6F3EE;
+  --color-paper: #FFFFFF;
+  --color-stone: #E4E1DA;
+  --color-stone-deep: #CFCBC2;
+  --color-lime: #D4F53C;
+  --color-lime-soft: #EBFA9C;
+
+  /* Transition aliases for legacy tokens */
+  --color-pine: #141414;
+  --color-moss: #6A6A64;
+  --color-sage: #CFCBC2;
+  --color-mist: #E4E1DA;
+  --color-cream: #EBFA9C;
 }
 
 @layer base {
@@ -16,29 +27,46 @@
     --font-sans: 'Geist', system-ui, -apple-system, sans-serif;
     --font-mono: 'Geist Mono', ui-monospace, monospace;
 
-    --fs-hero: clamp(2.35rem, 3.6vw + 1rem, 3.75rem);
-    --fs-subpage-hero: clamp(1.85rem, 2.4vw + 0.9rem, 2.65rem);
-    --fs-section: clamp(1.7rem, 2.1vw + 0.85rem, 2.35rem);
-    --fs-lead: clamp(0.95rem, 0.35vw + 0.85rem, 1.075rem);
+    --fs-hero: clamp(2.8rem, 5vw + 1rem, 5rem);
+    --fs-subpage-hero: clamp(2rem, 2.8vw + 0.9rem, 3rem);
+    --fs-section: clamp(1.8rem, 2.4vw + 0.9rem, 2.6rem);
+    --fs-lead: clamp(1rem, 0.4vw + 0.9rem, 1.2rem);
+    --fs-eyebrow: 0.6875rem;
 
-    --surface-page: #f5f6ef;
-    --surface-card: #ffffff;
-    --surface-sunken: #dceae2;
-    --surface-sage: #aecdcb;
-    --surface-brand-deep: #2f4550;
-    --surface-brand-deeper: #23353e;
-    --surface-footer: #2f4550;
-    --action-primary: #4b6b75;
-    --action-primary-hover: #7ba3a8;
-    --accent-lime: #aecdcb;
-    --accent-lime-hover: #7ba3a8;
-    --accent-gold: #aecdcb;
-    --accent-gold-hover: #dceae2;
-    --text-primary: #2f4550;
-    --text-secondary: #4b6b75;
-    --text-muted: #4b6b75;
-    --border-subtle: #aecdcb;
-    --border-strong: #7ba3a8;
+    --surface-page: #F6F3EE;
+    --surface-card: #FFFFFF;
+    --surface-sunken: #E4E1DA;
+    --surface-dark: #141414;
+    --surface-dark-inset: #232323;
+
+    --text-primary: #141414;
+    --text-secondary: #6A6A64;
+    --text-muted: #6A6A64;
+    --text-on-dark: #FFFFFF;
+    --text-on-dark-muted: #B9B7B0;
+
+    --border-subtle: #E4E1DA;
+    --border-strong: #CFCBC2;
+
+    --action-primary: #141414;
+    --action-primary-hover: #2B2B2B;
+    --accent-lime: #D4F53C;
+    --accent-lime-soft: #EBFA9C;
+
+    --radius-sm: 12px;
+    --radius-md: 20px;
+    --radius-lg: 28px;
+    --radius-xl: 36px;
+    --radius-pill: 999px;
+
+    /* Legacy surface aliases */
+    --surface-sage: #E4E1DA;
+    --surface-brand-deep: #141414;
+    --surface-brand-deeper: #232323;
+    --surface-footer: #141414;
+    --accent-lime-hover: #EBFA9C;
+    --accent-gold: #D4F53C;
+    --accent-gold-hover: #EBFA9C;
   }
 
   html {
@@ -74,8 +102,12 @@
   }
 
   :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
-    outline: 2px solid var(--action-primary);
-    outline-offset: 2px;
+    outline: 2px solid var(--text-primary);
+    outline-offset: 3px;
+  }
+
+  .surface-dark :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline-color: var(--accent-lime);
   }
 }
 
@@ -93,7 +125,8 @@
 
 .font-display {
   font-family: var(--font-sans);
-  letter-spacing: -0.035em;
+  letter-spacing: -0.04em;
+  line-height: 1.02;
 }
 
 .font-jakarta {
@@ -102,6 +135,14 @@
 
 .font-fira {
   font-family: var(--font-mono);
+}
+
+.eyebrow {
+  font-size: var(--fs-eyebrow);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  font-weight: 500;
 }
 
 @keyframes pageEnter {
@@ -137,6 +178,19 @@
     opacity: 1;
     transform: translateY(0);
   }
+}
+
+@keyframes orbitSpinSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-orbit-slow {
+  animation: orbitSpinSlow 60s linear infinite;
 }
 
 .animate-scroll-reveal {
@@ -188,7 +242,8 @@
   .animate-scroll-reveal,
   .stagger-card,
   .mega-item-animate,
-  .mega-header-animate {
+  .mega-header-animate,
+  .animate-orbit-slow {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;
