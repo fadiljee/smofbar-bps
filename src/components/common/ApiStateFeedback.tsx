@@ -4,8 +4,8 @@ import { ApiLink } from '../../types/api';
 
 export function ApiLoadingCard({ label = 'Memuat data dari server...' }: { label?: string }) {
   return (
-    <div className="bg-white border border-[#e4e3de] rounded-[20px] p-6 flex items-center gap-3 text-[#5a5c55]">
-      <RefreshCw aria-hidden="true" className="size-4 animate-spin text-[#111210]" />
+    <div className="bg-white border border-[#cfe1b9] rounded-[20px] p-6 flex items-center gap-3 text-[#475239]">
+      <RefreshCw aria-hidden="true" className="size-4 animate-spin text-[#5a6743]" />
       <span className="font-jakarta text-[13.5px] font-medium">{label}</span>
     </div>
   );
@@ -53,10 +53,10 @@ export function ApiLinkButton({
   const isExternal = /^https?:\/\//i.test(safeHref);
   const cls =
     variant === 'gold'
-      ? 'bg-[#c8f135] hover:bg-[#d4f755] border border-[#b7df24] rounded-full px-[16px] py-[10px] min-h-[44px] inline-flex items-center gap-2 font-jakarta font-semibold text-[#111210] text-[12.5px] transition-colors'
+      ? 'bg-[#cfe1b9] hover:bg-[#b6c99b] border border-[#98a77c] rounded-full px-[16px] py-[10px] min-h-[44px] inline-flex items-center gap-2 font-jakarta font-semibold text-[#1f2618] text-[12.5px] transition-colors'
       : variant === 'sunken'
-      ? 'bg-[#f6f5f2] hover:bg-[#efeee9] border border-[#e4e3de] rounded-full px-[16px] py-[10px] min-h-[44px] inline-flex items-center gap-2 font-jakarta font-medium text-[#111210] text-[12.5px] transition-colors'
-      : 'bg-[#111210] hover:bg-[#262823] rounded-full px-[16px] py-[10px] min-h-[44px] inline-flex items-center gap-2 font-jakarta font-medium text-white text-[12.5px] transition-colors';
+      ? 'bg-[#e7f5dc] hover:bg-[#cfe1b9] border border-[#b6c99b] rounded-full px-[16px] py-[10px] min-h-[44px] inline-flex items-center gap-2 font-jakarta font-medium text-[#1f2618] text-[12.5px] transition-colors'
+      : 'bg-[#262e1e] hover:bg-[#5a6743] rounded-full px-[16px] py-[10px] min-h-[44px] inline-flex items-center gap-2 font-jakarta font-medium text-[#e7f5dc] text-[12.5px] transition-colors';
 
   return (
     <a

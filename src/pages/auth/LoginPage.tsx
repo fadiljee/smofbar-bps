@@ -29,29 +29,29 @@ export function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#f6f5f2] relative overflow-hidden flex items-center justify-center p-4">
+    <div className="min-h-screen bg-[#f4f9ef] relative overflow-hidden flex items-center justify-center p-4">
       <svg
         aria-hidden="true"
         viewBox="0 0 500 500"
         className="pointer-events-none hidden sm:block absolute -top-24 -right-24 w-[420px] h-[420px]"
       >
-        <circle cx="250" cy="250" r="200" fill="none" stroke="#e4e3de" strokeWidth="1" />
-        <circle cx="290" cy="220" r="115" fill="#c8f135" fillOpacity="0.6" />
+        <circle cx="250" cy="250" r="200" fill="none" stroke="#cfe1b9" strokeWidth="1.2" />
+        <circle cx="290" cy="220" r="115" fill="#b6c99b" fillOpacity="0.45" />
       </svg>
 
-      <Card className="relative z-10 w-full max-w-[440px] bg-white border-[#e4e3de] rounded-[24px] shadow-[0_20px_50px_rgba(17,18,16,0.08)]">
+      <Card className="relative z-10 w-full max-w-[440px] bg-white border-[#cfe1b9] rounded-[24px] shadow-[0_20px_50px_rgba(38,46,30,0.08)]">
         <CardHeader className="space-y-4 pb-4">
           <div className="flex items-center justify-between gap-2">
             <BpsLogoBadge className="h-[44px] w-auto shrink-0" />
-            <span className="font-fira font-semibold text-[11px] bg-[#c8f135] text-[#111210] px-3 py-1 rounded-full">
+            <span className="font-fira font-semibold text-[11px] bg-[#cfe1b9] text-[#1f2618] px-3 py-1 rounded-full">
               BPS 1903
             </span>
           </div>
           <div className="space-y-1.5">
-            <CardTitle className="font-display text-[26px] font-medium text-[#111210] leading-tight">
+            <CardTitle className="font-display text-[26px] font-medium text-[#1f2618] leading-tight">
               Masuk SMOFBAR
             </CardTitle>
-            <CardDescription className="text-[#5a5c55] text-[13.5px] leading-relaxed">
+            <CardDescription className="text-[#475239] text-[13.5px] leading-relaxed">
               Login menggunakan NIP atau email dinas BPS. Hak akses (Anggota Tim, Ketua Tim, atau
               Admin Super) otomatis menyesuaikan akun Anda.
             </CardDescription>
@@ -67,13 +67,13 @@ export function LoginPage() {
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-1.5">
-              <Label htmlFor="portal-login-id" className="text-[#111210]">
+              <Label htmlFor="portal-login-id" className="text-[#1f2618]">
                 NIP atau Email Dinas
               </Label>
               <div className="relative">
                 <User
                   aria-hidden="true"
-                  className="size-4 text-[#5a5c55] absolute left-3.5 top-1/2 -translate-y-1/2"
+                  className="size-4 text-[#5a6743] absolute left-3.5 top-1/2 -translate-y-1/2"
                 />
                 <Input
                   id="portal-login-id"
@@ -83,19 +83,19 @@ export function LoginPage() {
                   value={loginId}
                   onChange={(e) => setLoginId(e.target.value)}
                   placeholder="199001012015011001 atau nama@bps.go.id"
-                  className="pl-10 min-h-[44px] rounded-[12px] border-[#e4e3de] bg-[#f6f5f2]"
+                  className="pl-10 min-h-[44px] rounded-[12px] border-[#cfe1b9] bg-[#f4f9ef]"
                 />
               </div>
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="portal-login-password" className="text-[#111210]">
+              <Label htmlFor="portal-login-password" className="text-[#1f2618]">
                 Kata Sandi
               </Label>
               <div className="relative">
                 <Lock
                   aria-hidden="true"
-                  className="size-4 text-[#5a5c55] absolute left-3.5 top-1/2 -translate-y-1/2"
+                  className="size-4 text-[#5a6743] absolute left-3.5 top-1/2 -translate-y-1/2"
                 />
                 <Input
                   id="portal-login-password"
@@ -105,7 +105,7 @@ export function LoginPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Masukkan kata sandi"
-                  className="pl-10 min-h-[44px] rounded-[12px] border-[#e4e3de] bg-[#f6f5f2]"
+                  className="pl-10 min-h-[44px] rounded-[12px] border-[#cfe1b9] bg-[#f4f9ef]"
                 />
               </div>
             </div>
@@ -113,10 +113,10 @@ export function LoginPage() {
             <button
               type="submit"
               disabled={submitting}
-              className="group w-full min-h-[48px] bg-[#111210] hover:bg-[#262823] disabled:opacity-60 text-white rounded-full pl-6 pr-2 py-2 font-jakarta font-medium text-[14px] flex items-center justify-between transition-colors cursor-pointer"
+              className="group w-full min-h-[48px] bg-[#262e1e] hover:bg-[#5a6743] disabled:opacity-60 text-[#e7f5dc] rounded-full pl-6 pr-2 py-2 font-jakarta font-medium text-[14px] flex items-center justify-between transition-colors cursor-pointer"
             >
               <span>{submitting ? 'Memverifikasi...' : 'Masuk ke Portal'}</span>
-              <span className="size-8 rounded-full bg-[#c8f135] text-[#111210] flex items-center justify-center transition-transform duration-150 group-hover:translate-x-0.5">
+              <span className="size-8 rounded-full bg-[#cfe1b9] text-[#1f2618] flex items-center justify-center transition-transform duration-150 group-hover:translate-x-0.5">
                 <ArrowRight className="size-4" aria-hidden="true" />
               </span>
             </button>

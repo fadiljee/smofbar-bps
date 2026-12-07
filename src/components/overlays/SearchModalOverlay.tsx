@@ -54,7 +54,7 @@ export function SearchModalOverlay({
         role="dialog"
         aria-modal="true"
         aria-label="Pencarian SMOFBAR"
-        className={`bg-white border border-[#e4e3de] flex flex-col gap-[12px] items-start overflow-clip px-[20px] py-[18px] relative rounded-[22px] shadow-[0px_24px_56px_rgba(17,18,16,0.22)] w-full max-w-[680px] origin-top transition-all duration-200 ease-out ${
+        className={`bg-white border border-[#cfe1b9] flex flex-col gap-[12px] items-start overflow-clip px-[20px] py-[18px] relative rounded-[22px] shadow-[0px_24px_56px_rgba(38,46,30,0.22)] w-full max-w-[680px] origin-top transition-all duration-200 ease-out ${
           animateIn
             ? 'opacity-100 translate-y-0 scale-100'
             : 'opacity-0 -translate-y-3 scale-95 pointer-events-none'
@@ -64,10 +64,10 @@ export function SearchModalOverlay({
         onClick={(e) => e.stopPropagation()}
       >
         <div
-          className="bg-[#111210] relative rounded-full shrink-0 w-full flex items-center justify-between pl-[16px] pr-[10px] py-[8px] gap-3"
+          className="bg-[#262e1e] relative rounded-full shrink-0 w-full flex items-center justify-between pl-[16px] pr-[10px] py-[8px] gap-3"
           data-node-id="1:259"
         >
-          <Search className="size-4 text-[#c8f135] shrink-0" aria-hidden="true" />
+          <Search className="size-4 text-[#cfe1b9] shrink-0" aria-hidden="true" />
           <input
             ref={inputRef}
             type="text"
@@ -75,30 +75,30 @@ export function SearchModalOverlay({
             onChange={(e) => setQuery(e.target.value)}
             aria-label="Kata kunci pencarian SMOFBAR"
             placeholder="Cari layanan, matriks, struktur, evaluasi, atau survei..."
-            className="bg-transparent font-jakarta text-white placeholder:text-[#a8aaa2] text-[14px] w-full focus:outline-none"
+            className="bg-transparent font-jakarta text-[#e7f5dc] placeholder:text-[#b6c99b] text-[14px] w-full focus:outline-none"
           />
           <button
             type="button"
             onClick={onClose}
-            className="bg-[#232521] hover:bg-[#31332d] cursor-pointer rounded-full px-[12px] py-[6px] shrink-0 flex items-center gap-1 transition-colors"
+            className="bg-[#333d28] hover:bg-[#475438] cursor-pointer rounded-full px-[12px] py-[6px] shrink-0 flex items-center gap-1 transition-colors"
           >
-            <span className="font-fira font-semibold text-[#c8f135] text-[10px] whitespace-nowrap">
+            <span className="font-fira font-semibold text-[#cfe1b9] text-[10px] whitespace-nowrap">
               ESC
             </span>
-            <X className="size-3 text-[#c8f135]" aria-hidden="true" />
+            <X className="size-3 text-[#cfe1b9]" aria-hidden="true" />
           </button>
         </div>
 
-        <p className="font-fira font-medium text-[#5a5c55] text-[10.5px]">
+        <p className="font-fira font-medium text-[#475239] text-[10.5px]">
           INDEKS PENCARIAN ({SEARCH_ENTRIES_20.length} ENTRI) • KLIK UNTUK NAVIGASI
         </p>
 
         {filtered.length === 0 ? (
-          <div className="w-full py-8 text-center bg-[#f6f5f2] border border-[#e4e3de] rounded-[14px]">
-            <p className="font-jakarta font-semibold text-[14px] text-[#111210]">
+          <div className="w-full py-8 text-center bg-[#f4f9ef] border border-[#cfe1b9] rounded-[14px]">
+            <p className="font-jakarta font-semibold text-[14px] text-[#1f2618]">
               Tidak ditemukan layanan dengan kata kunci &quot;{query}&quot;
             </p>
-            <p className="font-jakarta text-[12px] text-[#5a5c55] mt-1">
+            <p className="font-jakarta text-[12px] text-[#475239] mt-1">
               Coba kata kunci seperti SRIKANDI, SAKTI, Sakernas, Susenas, MITBAR, atau Evaluasi.
             </p>
           </div>
@@ -113,15 +113,15 @@ export function SearchModalOverlay({
                     onClick={() => handleSelect(item)}
                     className={`${
                       item.isHighlightSage
-                        ? 'bg-[#c8f135]/25 border-[#c8f135] text-[#111210] hover:bg-[#c8f135]/40'
-                        : 'bg-[#f6f5f2] border-[#e4e3de] text-[#111210] hover:bg-[#efeee9]'
+                        ? 'bg-[#cfe1b9]/55 border-[#98a77c] text-[#1f2618] hover:bg-[#cfe1b9]'
+                        : 'bg-[#f4f9ef] border-[#cfe1b9] text-[#1f2618] hover:bg-[#e7f5dc]'
                     } group border rounded-[10px] w-full px-[12px] py-[9px] flex items-center justify-between text-left cursor-pointer transition-colors`}
                   >
                     <span className="font-jakarta font-medium text-[12.5px] truncate">
                       {item.label}
                     </span>
                     <ArrowRight
-                      className="size-3.5 opacity-0 group-hover:opacity-100 text-[#111210] transition-opacity shrink-0"
+                      className="size-3.5 opacity-0 group-hover:opacity-100 text-[#5a6743] transition-opacity shrink-0"
                       aria-hidden="true"
                     />
                   </button>

@@ -144,8 +144,8 @@ function AuthGate() {
 
   if (status === 'loading') {
     return (
-      <div className="min-h-screen bg-[#f6f5f2] flex flex-col items-center justify-center gap-3 text-[#5a5c55]">
-        <RefreshCw aria-hidden="true" className="size-6 animate-spin text-[#111210]" />
+      <div className="min-h-screen bg-[#f4f9ef] flex flex-col items-center justify-center gap-3 text-[#475239]">
+        <RefreshCw aria-hidden="true" className="size-6 animate-spin text-[#5a6743]" />
         <p className="font-jakarta text-sm">Memeriksa sesi SMOFBAR...</p>
       </div>
     );

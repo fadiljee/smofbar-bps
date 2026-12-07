@@ -17,7 +17,7 @@ export function BpsLogoBadge({ className = 'h-[40px] w-auto' }: { className?: st
 
 export function SocialIconBadge({ type }: { type: 'ig' | 'yt' | 'fb' }) {
   return (
-    <span className="size-8 rounded-full bg-[#242622] border border-white/15 text-white flex items-center justify-center shrink-0">
+    <span className="size-8 rounded-full bg-[#333d28] border border-[#4f5d3e] text-[#e7f5dc] flex items-center justify-center shrink-0">
       {type === 'ig' ? (
         <svg viewBox="0 0 24 24" className="size-4 fill-current" aria-hidden="true">
           <path
