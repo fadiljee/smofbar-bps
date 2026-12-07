@@ -34,6 +34,14 @@ export function ApiErrorCard({ message, onRetry }: { message: string; onRetry?: 
   );
 }
 
+export function sanitizeHref(raw: string): string {
+  const trimmed = raw.trim();
+  if (/^https?:\/\//i.test(trimmed) || trimmed.startsWith('/') || trimmed.startsWith('#')) {
+    return trimmed;
+  }
+  return '#';
+}
+
 export function ApiLinkButton({
   link,
   variant = 'primary',
@@ -41,7 +49,8 @@ export function ApiLinkButton({
   link: ApiLink;
   variant?: 'primary' | 'sunken' | 'gold';
 }) {
-  const isExternal = /^https?:\/\//i.test(link.url);
+  const safeHref = sanitizeHref(link.url);
+  const isExternal = /^https?:\/\//i.test(safeHref);
   const cls =
     variant === 'gold'
       ? 'bg-[#0c343d] hover:bg-[#134f5c] border border-[rgba(250,204,21,0.55)] rounded-[8px] px-[15px] py-[10px] min-h-[44px] inline-flex items-center gap-2 font-jakarta font-bold text-[#facc15] text-[12.5px] transition-colors'
@@ -51,11 +60,11 @@ export function ApiLinkButton({
 
   return (
     <a
-      href={link.url}
+      href={safeHref}
       target={isExternal ? '_blank' : undefined}
-      rel={isExternal ? 'noreferrer' : undefined}
+      rel={isExternal ? 'noopener noreferrer' : undefined}
       title={link.description || link.title}
-      onClick={!isExternal && link.url.startsWith('#') ? (e) => e.preventDefault() : undefined}
+      onClick={!isExternal && safeHref.startsWith('#') ? (e) => e.preventDefault() : undefined}
       className={cls}
     >
       <span>{link.title}</span>

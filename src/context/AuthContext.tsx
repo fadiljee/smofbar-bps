@@ -10,7 +10,9 @@ const ADMIN_TAB_KEY = 'smofbar:admin_tab';
 
 function readCachedUser(): AuthUser | null {
   try {
-    const raw = localStorage.getItem(USER_CACHE_KEY);
+    // Hapus cache lama dari localStorage agar PII tidak tertinggal lintas sesi browser
+    localStorage.removeItem(USER_CACHE_KEY);
+    const raw = sessionStorage.getItem(USER_CACHE_KEY);
     return raw ? (JSON.parse(raw) as AuthUser) : null;
   } catch {
     return null;
@@ -19,10 +21,11 @@ function readCachedUser(): AuthUser | null {
 
 function writeCachedUser(user: AuthUser | null): void {
   try {
+    localStorage.removeItem(USER_CACHE_KEY);
     if (user) {
-      localStorage.setItem(USER_CACHE_KEY, JSON.stringify(user));
+      sessionStorage.setItem(USER_CACHE_KEY, JSON.stringify(user));
     } else {
-      localStorage.removeItem(USER_CACHE_KEY);
+      sessionStorage.removeItem(USER_CACHE_KEY);
       localStorage.removeItem(PAGE_CACHE_KEY);
       localStorage.removeItem(ADMIN_TAB_KEY);
     }
