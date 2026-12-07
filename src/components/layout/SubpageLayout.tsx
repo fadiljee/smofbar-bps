@@ -3,7 +3,6 @@ import { ArrowUp, ChevronLeft, ChevronRight } from 'lucide-react';
 import { ORDERED_PAGE_IDS, PAGES_META } from '../../data/portalData';
 import { PageId, PageNavigationProps } from '../../types';
 import { LazyRevealSection } from '../common/LazyRevealSection';
-import { Navbar } from './Navbar';
 
 interface SubpageLayoutProps extends PageNavigationProps {
   pageId: PageId;
@@ -20,11 +19,7 @@ export function SubpageLayout({
   title,
   subtitle,
   headerRight,
-  isMoreOpen = false,
   onNavigate,
-  onOpenMore,
-  onOpenSearch,
-  onOpenMobileMenu,
   children,
 }: SubpageLayoutProps) {
   const idx = ORDERED_PAGE_IDS.indexOf(pageId);
@@ -37,17 +32,8 @@ export function SubpageLayout({
   const nextMeta = PAGES_META[nextId];
 
   return (
-    <div className="bg-[#f6f5f2] min-h-screen flex flex-col justify-between w-full">
+    <div className="bg-[#f6f5f2] min-h-[calc(100vh-72px)] flex flex-col justify-between w-full">
       <div>
-        <Navbar
-          currentPage={pageId}
-          isMoreOpen={isMoreOpen}
-          onNavigate={onNavigate}
-          onOpenMore={onOpenMore}
-          onOpenSearch={onOpenSearch}
-          onOpenMobileMenu={onOpenMobileMenu}
-        />
-
         {/* Editorial Light Subpage Header (Artify aesthetic) */}
         <section className="bg-[#f6f5f2] border-b border-[#e4e3de] w-full">
           <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-[72px] py-[40px] sm:py-[48px] flex flex-col gap-[14px]">

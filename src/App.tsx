@@ -3,6 +3,7 @@ import { RefreshCw } from 'lucide-react';
 import {
   MobileMenuPopover,
   MoreMenuOverlay,
+  Navbar,
   SearchModalOverlay,
 } from './components';
 import { AuthProvider, useAuth } from './context/AuthContext';
@@ -75,9 +76,21 @@ function AuthenticatedPortal({ intendedPath }: { intendedPath?: string | null })
   };
 
   const ActivePage = PAGE_REGISTRY[effectivePage] ?? PAGE_REGISTRY['01'];
+  const showPortalNavbar = !['admin', '00', 'M1', 'M2'].includes(effectivePage);
 
   return (
     <PortalProvider enabled>
+      {showPortalNavbar && (
+        <Navbar
+          currentPage={effectivePage}
+          isMoreOpen={isMoreOpen}
+          onNavigate={handleNavigate}
+          onOpenMore={toggleMore}
+          onOpenSearch={openSearch}
+          onOpenMobileMenu={openMobileMenu}
+        />
+      )}
+
       <div key={effectivePage} className="page-enter w-full">
         <ActivePage {...navigationProps} />
       </div>
