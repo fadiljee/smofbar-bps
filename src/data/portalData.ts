@@ -16,18 +16,19 @@ export const MORE_MENU_ITEMS: NavItem[] = [
   { id: '10', label: 'Pembinaan Sektoral & EPSS', code: '10' },
   { id: '11', label: 'Reformasi Birokrasi (ZI)', code: '11' },
   { id: '12', label: 'Humas', code: '12' },
+  { id: '13', label: 'Inovasi', code: '13' },
 ];
 
-export const MORE_PAGE_IDS: PageId[] = ['06', '07', '08', '09', '10', '11', '12', '13'];
+export const MORE_PAGE_IDS: PageId[] = ['06', '07', '08', '09', '10', '11', '12', '13', '14'];
 
 export const PAGES_META: Record<string, PageMeta> = {
   '00': {
     id: '00',
     code: '00',
     fileName: 'peta-situs.html',
-    title: 'Panduan Alur Presentasi & Peta Situs (13 Halaman)',
+    title: 'Panduan Alur Presentasi & Peta Situs (14 Halaman)',
     shortTitle: 'Peta Situs (00)',
-    summary: 'Panduan alur presentasi interaktif 13 halaman HTML + 21 aset & pratinjau mobile 390px.',
+    summary: 'Panduan alur presentasi interaktif 14 halaman HTML + 21 aset & pratinjau mobile 390px.',
     flowGroup: '00',
   },
   '01': {
@@ -148,6 +149,16 @@ export const PAGES_META: Record<string, PageMeta> = {
   '13': {
     id: '13',
     code: '13',
+    fileName: 'inovasi.html',
+    title: 'Inovasi',
+    shortTitle: 'Inovasi',
+    summary: 'ISTIMEWA, All in 1 PST, SOPACAK, SMOFBAR, SIMORAT, VHTS, SHPB, SIMODDA & SIGAP-NR',
+    flowGroup: '04',
+    moreLabel: 'More: Inovasi',
+  },
+  '14': {
+    id: '14',
+    code: '14',
     fileName: 'analisis-evaluasi.html',
     title: 'Analisis Evaluasi SMOFBAR',
     shortTitle: 'Analisis Evaluasi',
@@ -171,6 +182,7 @@ export const ORDERED_PAGE_IDS: PageId[] = [
   '11',
   '12',
   '13',
+  '14',
 ];
 
 export const SEARCH_ENTRIES_20: SearchEntryItem[] = [
@@ -186,11 +198,12 @@ export const SEARCH_ENTRIES_20: SearchEntryItem[] = [
   { id: 10, label: '10. Pembinaan Sektoral & EPSS', pageId: '10', keywords: 'sektoral epss asistensi opd romantik satu data' },
   { id: 11, label: '11. Reformasi Birokrasi (ZI)', pageId: '11', keywords: 'rb reformasi birokrasi zi zona integritas wbk wbbm 6 pilar' },
   { id: 12, label: '12. Humas', pageId: '12', keywords: 'humas sipalink media sosial publikasi dokumentasi instagram youtube facebook' },
-  { id: 13, label: '13. Analisis Evaluasi SMOFBAR', pageId: '13', keywords: 'evaluasi angket kepuasan 5 dimensi akses tampilan kemudahan editing fitur' },
-  { id: 14, label: '14. # Struktur Tim Kerja Bangka Barat', pageId: '01', sectionAnchor: 'section-struktur', isHighlightSage: true, keywords: 'struktur tim kerja bagan organisasi ta 2024' },
-  { id: 15, label: '15. # Matriks Kegiatan, Beban Kerja & To Do', pageId: '01', sectionAnchor: 'section-matriks', isHighlightSage: true, keywords: 'matriks kegiatan beban kerja honor list to do spreadsheet' },
-  { id: 16, label: '16. # Potret Statistik Bangka Barat (8 Slide)', pageId: '01', sectionAnchor: 'section-potret', isHighlightSage: true, keywords: 'potret statistik bangka barat ipm penduduk kemiskinan pertanian st2023' },
-  { id: 17, label: '17. # Media Sosial (IG, YouTube, Facebook)', pageId: '01', sectionAnchor: 'section-footer', isHighlightSage: true, keywords: 'media sosial instagram youtube facebook skd' },
+  { id: 13, label: '13. Inovasi', pageId: '13', keywords: 'inovasi istimewa all in 1 pst sopacak smofbar simorat vhts early check shpb online mobile simodda sigap-nr' },
+  { id: 14, label: '14. Analisis Evaluasi SMOFBAR', pageId: '14', keywords: 'evaluasi angket kepuasan 5 dimensi akses tampilan kemudahan editing fitur' },
+  { id: 15, label: '15. # Struktur Tim Kerja Bangka Barat', pageId: '01', sectionAnchor: 'section-struktur', isHighlightSage: true, keywords: 'struktur tim kerja bagan organisasi ta 2024' },
+  { id: 16, label: '16. # Matriks Kegiatan, Beban Kerja & To Do', pageId: '01', sectionAnchor: 'section-matriks', isHighlightSage: true, keywords: 'matriks kegiatan beban kerja honor list to do spreadsheet' },
+  { id: 17, label: '17. # Potret Statistik Bangka Barat (8 Slide)', pageId: '01', sectionAnchor: 'section-potret', isHighlightSage: true, keywords: 'potret statistik bangka barat ipm penduduk kemiskinan pertanian st2023' },
+  { id: 18, label: '18. # Media Sosial (IG, YouTube, Facebook)', pageId: '01', sectionAnchor: 'section-footer', isHighlightSage: true, keywords: 'media sosial instagram youtube facebook skd' },
 ];
 
 export const POTRET_SLIDES: PotretSlideItem[] = [

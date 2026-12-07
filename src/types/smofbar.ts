@@ -13,6 +13,7 @@ export type PageId =
   | '11'
   | '12'
   | '13'
+  | '14'
   | 'M1'
   | 'M2'
   | 'privacy'
