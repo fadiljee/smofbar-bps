@@ -1,10 +1,7 @@
 import React, { useState } from 'react';
-import { ArrowRight, Lock, User } from 'lucide-react';
+import { Eye, EyeOff, Lock, LogIn, Mail } from 'lucide-react';
 import { BpsLogoBadge } from '../../components/common/VisualAssets';
 import { Alert, AlertDescription } from '../../components/ui/alert';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
-import { Input } from '../../components/ui/input';
-import { Label } from '../../components/ui/label';
 import { useAuth } from '../../context/AuthContext';
 import { extractErrorMessage } from '../../lib/api';
 
@@ -12,6 +9,7 @@ export function LoginPage() {
   const { login } = useAuth();
   const [loginId, setLoginId] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -29,100 +27,131 @@ export function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#f4f9ef] relative overflow-hidden flex items-center justify-center p-4">
+    <div className="min-h-screen relative overflow-hidden flex flex-col items-center justify-center p-4 sm:p-6 bg-gradient-to-b from-[#cfe1b9] via-[#e7f5dc] to-[#f7fbf3]">
+      {/* Top-left Brand Identity */}
+      <div className="absolute top-5 left-5 sm:top-7 sm:left-8 z-20 flex items-center gap-2.5">
+        <BpsLogoBadge className="h-[36px] w-auto shrink-0" />
+        <span className="font-display font-semibold text-[16px] text-[#1f2618] tracking-[-0.02em]">
+          SMOFBAR
+        </span>
+      </div>
+
+      {/* Concentric Soft Orbital Rings */}
       <svg
         aria-hidden="true"
-        viewBox="0 0 500 500"
-        className="pointer-events-none hidden sm:block absolute -top-24 -right-24 w-[420px] h-[420px]"
+        viewBox="0 0 900 900"
+        className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[780px] h-[780px] sm:w-[960px] sm:h-[960px] opacity-65"
       >
-        <circle cx="250" cy="250" r="200" fill="none" stroke="#cfe1b9" strokeWidth="1.2" />
-        <circle cx="290" cy="220" r="115" fill="#b6c99b" fillOpacity="0.45" />
+        <circle cx="450" cy="450" r="260" fill="none" stroke="#ffffff" strokeWidth="1.2" />
+        <circle cx="450" cy="450" r="355" fill="none" stroke="#ffffff" strokeWidth="1" strokeOpacity="0.7" />
+        <circle cx="450" cy="450" r="440" fill="none" stroke="#ffffff" strokeWidth="1" strokeOpacity="0.4" />
       </svg>
 
-      <Card className="relative z-10 w-full max-w-[440px] bg-white border-[#cfe1b9] rounded-[24px] shadow-[0_20px_50px_rgba(38,46,30,0.08)]">
-        <CardHeader className="space-y-4 pb-4">
-          <div className="flex items-center justify-between gap-2">
-            <BpsLogoBadge className="h-[44px] w-auto shrink-0" />
-            <span className="font-fira font-semibold text-[11px] bg-[#cfe1b9] text-[#1f2618] px-3 py-1 rounded-full">
-              BPS 1903
-            </span>
+      {/* Centered Elevated Login Card */}
+      <main className="relative z-10 w-full max-w-[408px] rounded-[28px] border border-white/90 bg-gradient-to-b from-[#e7f5dc]/95 via-white/98 to-white shadow-[0_24px_64px_rgba(38,46,30,0.12)] px-6 py-8 sm:px-8 sm:py-9">
+        {/* Top Floating Icon Tile */}
+        <div className="flex justify-center mb-5">
+          <div className="size-14 rounded-[16px] bg-white border border-[#e7f5dc] shadow-[0_8px_24px_rgba(38,46,30,0.08)] flex items-center justify-center text-[#1f2618]">
+            <LogIn className="size-6" aria-hidden="true" />
           </div>
-          <div className="space-y-1.5">
-            <CardTitle className="font-display text-[26px] font-medium text-[#1f2618] leading-tight">
-              Masuk SMOFBAR
-            </CardTitle>
-            <CardDescription className="text-[#475239] text-[13.5px] leading-relaxed">
-              Login menggunakan NIP atau email dinas BPS. Hak akses (Anggota Tim, Ketua Tim, atau
-              Admin Super) otomatis menyesuaikan akun Anda.
-            </CardDescription>
-          </div>
-        </CardHeader>
+        </div>
 
-        <CardContent className="space-y-4">
-          {error && (
+        {/* Centered Heading */}
+        <div className="text-center space-y-1.5 mb-6">
+          <h1 className="font-display font-semibold text-[22px] sm:text-[24px] text-[#1f2618] tracking-[-0.025em]">
+            Masuk dengan NIP / Email
+          </h1>
+          <p className="font-jakarta text-[13.5px] leading-relaxed text-[#475239] max-w-[300px] mx-auto">
+            Portal Smart Office BPS Kabupaten Bangka Barat (1903) untuk seluruh tim kerja.
+          </p>
+        </div>
+
+        {error && (
+          <div className="mb-4">
             <Alert variant="destructive">
               <AlertDescription>{error}</AlertDescription>
             </Alert>
-          )}
+          </div>
+        )}
 
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="space-y-1.5">
-              <Label htmlFor="portal-login-id" className="text-[#1f2618]">
-                NIP atau Email Dinas
-              </Label>
-              <div className="relative">
-                <User
-                  aria-hidden="true"
-                  className="size-4 text-[#5a6743] absolute left-3.5 top-1/2 -translate-y-1/2"
-                />
-                <Input
-                  id="portal-login-id"
-                  type="text"
-                  required
-                  autoComplete="username"
-                  value={loginId}
-                  onChange={(e) => setLoginId(e.target.value)}
-                  placeholder="199001012015011001 atau nama@bps.go.id"
-                  className="pl-10 min-h-[44px] rounded-[12px] border-[#cfe1b9] bg-[#f4f9ef]"
-                />
-              </div>
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="portal-login-password" className="text-[#1f2618]">
-                Kata Sandi
-              </Label>
-              <div className="relative">
-                <Lock
-                  aria-hidden="true"
-                  className="size-4 text-[#5a6743] absolute left-3.5 top-1/2 -translate-y-1/2"
-                />
-                <Input
-                  id="portal-login-password"
-                  type="password"
-                  required
-                  autoComplete="current-password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Masukkan kata sandi"
-                  className="pl-10 min-h-[44px] rounded-[12px] border-[#cfe1b9] bg-[#f4f9ef]"
-                />
-              </div>
-            </div>
-
-            <button
-              type="submit"
-              disabled={submitting}
-              className="group w-full min-h-[48px] bg-[#262e1e] hover:bg-[#5a6743] disabled:opacity-60 text-[#e7f5dc] rounded-full pl-6 pr-2 py-2 font-jakarta font-medium text-[14px] flex items-center justify-between transition-colors cursor-pointer"
+        <form onSubmit={handleSubmit} className="space-y-3.5">
+          <div className="space-y-1">
+            <label
+              htmlFor="portal-login-id"
+              className="block font-jakarta text-[12px] font-medium text-[#475239] pl-1"
             >
-              <span>{submitting ? 'Memverifikasi...' : 'Masuk ke Portal'}</span>
-              <span className="size-8 rounded-full bg-[#cfe1b9] text-[#1f2618] flex items-center justify-center transition-transform duration-150 group-hover:translate-x-0.5">
-                <ArrowRight className="size-4" aria-hidden="true" />
-              </span>
-            </button>
-          </form>
-        </CardContent>
-      </Card>
+              NIP atau Email Dinas
+            </label>
+            <div className="relative">
+              <Mail
+                aria-hidden="true"
+                className="size-4 text-[#728156] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+              />
+              <input
+                id="portal-login-id"
+                type="text"
+                required
+                autoComplete="username"
+                value={loginId}
+                onChange={(e) => setLoginId(e.target.value)}
+                placeholder="NIP atau nama@bps.go.id"
+                className="w-full h-[46px] rounded-[12px] bg-[#f1f6ec] border border-[#dce8cf] focus:border-[#728156] focus:bg-white pl-10 pr-3.5 font-jakarta text-[13.5px] text-[#1f2618] placeholder:text-[#728156] transition-colors focus:outline-none"
+              />
+            </div>
+          </div>
+
+          <div className="space-y-1">
+            <label
+              htmlFor="portal-login-password"
+              className="block font-jakarta text-[12px] font-medium text-[#475239] pl-1"
+            >
+              Kata Sandi
+            </label>
+            <div className="relative">
+              <Lock
+                aria-hidden="true"
+                className="size-4 text-[#728156] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+              />
+              <input
+                id="portal-login-password"
+                type={showPassword ? 'text' : 'password'}
+                required
+                autoComplete="current-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Masukkan kata sandi"
+                className="w-full h-[46px] rounded-[12px] bg-[#f1f6ec] border border-[#dce8cf] focus:border-[#728156] focus:bg-white pl-10 pr-11 font-jakarta text-[13.5px] text-[#1f2618] placeholder:text-[#728156] transition-colors focus:outline-none"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
+                className="absolute right-1.5 top-1/2 -translate-y-1/2 size-9 rounded-[9px] text-[#5a6743] hover:text-[#1f2618] hover:bg-[#e7f5dc] flex items-center justify-center cursor-pointer transition-colors"
+              >
+                {showPassword ? (
+                  <EyeOff className="size-4" aria-hidden="true" />
+                ) : (
+                  <Eye className="size-4" aria-hidden="true" />
+                )}
+              </button>
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            disabled={submitting}
+            className="w-full h-[46px] mt-2 rounded-[12px] bg-gradient-to-b from-[#333d28] to-[#1f2618] hover:from-[#475438] hover:to-[#262e1e] disabled:opacity-60 text-[#e7f5dc] font-jakarta font-medium text-[14px] shadow-[0_6px_16px_rgba(31,38,24,0.22)] transition-all cursor-pointer"
+          >
+            {submitting ? 'Memverifikasi...' : 'Masuk ke Portal'}
+          </button>
+        </form>
+
+        <div className="mt-6 pt-4 border-t border-[#e7f5dc] text-center">
+          <p className="font-jakarta text-[11.5px] text-[#5a6743] leading-relaxed">
+            Hak akses Anggota Tim, Ketua Tim, dan Admin Super otomatis menyesuaikan akun dinas Anda.
+          </p>
+        </div>
+      </main>
     </div>
   );
 }
