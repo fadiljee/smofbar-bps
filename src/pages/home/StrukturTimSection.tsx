@@ -22,75 +22,74 @@ export function StrukturTimSection() {
   return (
     <LazyRevealSection
       id="section-struktur"
-      className="bg-[#e7f0e4]"
+      className="bg-[#efeee9]"
       skeletonVariant="sage"
       skeletonHeight={540}
-      loadDelayMs={380}
+      loadDelayMs={320}
     >
       <section
-        className="bg-[#e7f0e4] relative shrink-0 w-full"
+        className="bg-[#efeee9] relative shrink-0 w-full"
         data-node-id="1:152"
-        data-name="Section 04 / Struktur Tim Kerja (Sage)"
+        data-name="Section 04 / Struktur Tim Kerja"
       >
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-[80px] py-[72px]">
-          <div className="max-w-[1280px] mx-auto flex flex-col gap-[24px]" data-node-id="1:153">
-            <div className="flex flex-col gap-[6px]">
-              <p className="font-fira font-medium text-[#0c343d] text-[11.5px] tracking-[1px]">
-                TATA KELOLA ORGANISASI / BERAKHLAK
-              </p>
-              <h2 className="font-jakarta font-extrabold text-[#0c343d] text-[28px] sm:text-[34px] tracking-[-0.8px]">
-                Struktur Tim Kerja BPS Kabupaten Bangka Barat
-              </h2>
-            </div>
-
-            {/* Read-Only Photo-Based Org Chart Frame */}
-            <div
-              className="bg-white border border-[#c4d5c0] rounded-[14px] overflow-hidden w-full"
-              data-node-id="1:1722"
-            >
-              <div className="border-b border-[#e2eae8] px-[18px] sm:px-[22px] py-[12px] flex flex-wrap items-center justify-between gap-3 bg-[#f7f9f8]">
-                <p className="font-fira font-bold text-[#0c343d] text-[11px] tracking-[0.6px]">
-                  BAGAN STRUKTUR TIM KERJA BPS KABUPATEN BANGKA BARAT
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-[72px] py-[64px] sm:py-[80px]">
+          <div className="flex flex-col gap-6" data-node-id="1:153">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+              <div className="space-y-2">
+                <p className="font-fira font-medium text-[#5a5c55] text-[11px] tracking-[0.08em]">
+                  TATA KELOLA ORGANISASI • BERAKHLAK
                 </p>
-
-                {!imageError && (
-                  <button
-                    type="button"
-                    onClick={() => setIsZoomOpen(true)}
-                    className="bg-[#0c343d] hover:bg-[#134f5c] min-h-[44px] rounded-[8px] px-[14px] py-[8px] font-jakarta font-bold text-[12.5px] text-[#f8faf9] inline-flex items-center gap-2 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#0c343d]"
-                  >
-                    <ZoomIn className="size-4 text-[#facc15]" aria-hidden="true" />
-                    <span>Perbesar</span>
-                  </button>
-                )}
+                <h2 className="font-display font-medium text-[#111210] text-[length:var(--fs-section)] leading-[1.1]">
+                  Struktur Tim Kerja BPS Kabupaten Bangka Barat
+                </h2>
               </div>
 
-              <div className="p-[16px] sm:p-[24px] flex items-center justify-center bg-white">
-                {!imageError ? (
+              {!imageError && (
+                <button
+                  type="button"
+                  onClick={() => setIsZoomOpen(true)}
+                  className="bg-[#111210] hover:bg-[#262823] min-h-[44px] rounded-full px-5 py-2 font-jakarta font-medium text-[13px] text-white inline-flex items-center gap-2 cursor-pointer transition-colors self-start sm:self-auto"
+                >
+                  <ZoomIn className="size-4 text-[#c8f135]" aria-hidden="true" />
+                  <span>Perbesar Bagan</span>
+                </button>
+              )}
+            </div>
+
+            <div
+              className="bg-white border border-[#e4e3de] rounded-[24px] overflow-hidden w-full p-4 sm:p-6"
+              data-node-id="1:1722"
+            >
+              {!imageError ? (
+                <button
+                  type="button"
+                  onClick={() => setIsZoomOpen(true)}
+                  aria-label="Perbesar Bagan Struktur Tim Kerja BPS Kabupaten Bangka Barat"
+                  className="w-full flex items-center justify-center cursor-zoom-in rounded-[16px] overflow-hidden"
+                >
                   <img
                     src={STRUKTUR_IMAGE_SRC}
                     alt="Bagan Struktur Tim Kerja BPS Kabupaten Bangka Barat"
                     onError={() => setImageError(true)}
-                    onClick={() => setIsZoomOpen(true)}
-                    className="w-full max-h-[680px] object-contain rounded-[8px] cursor-zoom-in"
+                    className="w-full max-h-[680px] object-contain"
                   />
-                ) : (
-                  <div className="w-full min-h-[300px] rounded-[10px] border border-dashed border-[#b6c9b2] bg-[#f7f9f8] p-6 sm:p-10 flex flex-col items-center justify-center text-center gap-3">
-                    <div className="size-12 rounded-[10px] bg-[#e7f0e4] border border-[#c4d5c0] flex items-center justify-center text-[#0c343d]">
-                      <ImageIcon className="size-6" aria-hidden="true" />
-                    </div>
-                    <div className="space-y-1 max-w-[460px]">
-                      <h3 className="font-jakarta font-bold text-[17px] text-[#0e1d21]">
-                        Bagan Struktur Tim Kerja Sedang Disiapkan
-                      </h3>
-                      <p className="font-jakarta text-[13.5px] text-[#3d5258] leading-relaxed">
-                        Bagan struktur tim kerja BPS Kabupaten Bangka Barat akan ditampilkan di
-                        area ini.
-                      </p>
-                    </div>
+                </button>
+              ) : (
+                <div className="w-full min-h-[280px] rounded-[16px] border border-dashed border-[#d8d6cf] bg-[#f6f5f2] p-6 sm:p-10 flex flex-col items-center justify-center text-center gap-3">
+                  <div className="size-12 rounded-full bg-[#c8f135] flex items-center justify-center text-[#111210]">
+                    <ImageIcon className="size-5" aria-hidden="true" />
                   </div>
-                )}
-              </div>
+                  <div className="space-y-1 max-w-[460px]">
+                    <h3 className="font-display font-semibold text-[18px] text-[#111210]">
+                      Bagan Struktur Tim Kerja Sedang Disiapkan
+                    </h3>
+                    <p className="font-jakarta text-[13.5px] text-[#5a5c55] leading-relaxed">
+                      Bagan struktur tim kerja BPS Kabupaten Bangka Barat akan ditampilkan di area
+                      ini.
+                    </p>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -103,21 +102,21 @@ export function StrukturTimSection() {
           aria-modal="true"
           aria-label="Pratinjau Penuh Struktur Tim Kerja"
           onClick={() => setIsZoomOpen(false)}
-          className="fixed inset-0 z-50 bg-[#0e1d21]/85 p-4 sm:p-8 flex items-center justify-center"
+          className="fixed inset-0 z-50 bg-[#111210]/85 p-4 sm:p-8 flex items-center justify-center"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="relative max-w-[1280px] w-full max-h-[90vh] bg-white border border-[#d6e0de] rounded-[14px] overflow-hidden flex flex-col"
+            className="relative max-w-[1280px] w-full max-h-[90vh] bg-white border border-[#e4e3de] rounded-[22px] overflow-hidden flex flex-col"
           >
-            <div className="px-4 py-3 border-b border-[#e2eae8] flex items-center justify-between bg-[#f7f9f8]">
-              <p className="font-fira font-bold text-[11.5px] text-[#0c343d]">
+            <div className="px-5 py-3.5 border-b border-[#e4e3de] flex items-center justify-between bg-[#f6f5f2]">
+              <p className="font-fira font-semibold text-[11.5px] text-[#111210]">
                 STRUKTUR TIM KERJA BPS KABUPATEN BANGKA BARAT
               </p>
               <button
                 type="button"
                 onClick={() => setIsZoomOpen(false)}
                 aria-label="Tutup pratinjau struktur"
-                className="bg-white hover:bg-[#eef3f1] border border-[#8fa4a8] min-h-[44px] min-w-[44px] rounded-[8px] flex items-center justify-center text-[#0e1d21] cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c343d]"
+                className="bg-white hover:bg-[#efeee9] border border-[#d8d6cf] size-[40px] rounded-full flex items-center justify-center text-[#111210] cursor-pointer transition-colors"
               >
                 <X className="size-4" aria-hidden="true" />
               </button>

@@ -31,38 +31,38 @@ export function Navbar({
 
   return (
     <header
-      className="bg-[#0c343d] border-b border-[#1b4d59] sticky top-0 z-40 w-full"
+      className="bg-[#f6f5f2]/95 backdrop-blur-sm border-b border-[#e4e3de] sticky top-0 z-40 w-full"
       data-node-id="1:3"
       data-name="Navbar"
     >
       <a
         href="#main-content"
-        className="visually-hidden focus:fixed focus:top-3 focus:left-3 focus:z-50 bg-[#facc15] text-[#0c343d] font-jakarta font-bold text-[13px] px-4 py-2.5 rounded-[8px] shadow-md"
+        className="visually-hidden focus:fixed focus:top-3 focus:left-3 focus:z-50 bg-[#111210] text-[#c8f135] font-jakarta font-bold text-[13px] px-4 py-2.5 rounded-full shadow-md"
       >
         Lewati ke konten utama
       </a>
 
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 2xl:px-[80px] h-[64px] flex items-center justify-between gap-3">
-        {/* Brand Identity (identik di semua halaman) */}
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 2xl:px-[72px] h-[72px] flex items-center justify-between gap-4">
+        {/* Brand Identity */}
         <button
           type="button"
           onClick={() => onNavigate('01')}
-          className="flex items-center gap-2.5 cursor-pointer text-left group shrink-0 min-h-[40px]"
+          className="flex items-center gap-2.5 cursor-pointer text-left group shrink-0 min-h-[44px]"
           data-node-id="1:5"
         >
-          <BpsLogoBadge className="h-[34px] w-[66px] sm:h-[36px] sm:w-[70px] group-hover:border-[#facc15] transition-colors shrink-0" />
-          <div className="bg-[#245866] h-[24px] w-px hidden sm:block" aria-hidden="true" />
+          <BpsLogoBadge className="h-[34px] w-[66px] sm:h-[36px] sm:w-[70px] border-[#d8d6cf] group-hover:border-[#111210] transition-colors shrink-0" />
+          <div className="bg-[#dfddd6] h-[22px] w-px hidden sm:block" aria-hidden="true" />
           <div className="flex flex-col gap-[1px] items-start leading-tight">
-            <span className="font-jakarta font-bold text-[#f8faf9] text-[13px] whitespace-nowrap">
+            <span className="font-jakarta font-bold text-[#111210] text-[14px] tracking-[-0.02em] whitespace-nowrap">
               SMOFBAR
             </span>
-            <span className="font-jakarta font-medium text-[#a8c5cb] text-[10px] whitespace-nowrap hidden sm:inline">
+            <span className="font-jakarta font-medium text-[#5a5c55] text-[10.5px] whitespace-nowrap hidden sm:inline">
               BPS Kab. Bangka Barat
             </span>
           </div>
         </button>
 
-        {/* Desktop Nav Menu (1 baris rapi tanpa overflow, aktif mulai xl 1280px+) */}
+        {/* Desktop Nav Menu (Artify editorial clean links, active mulai xl 1280px+) */}
         <nav
           aria-label="Utama"
           className="hidden xl:flex items-center justify-center gap-1 2xl:gap-1.5 min-w-0"
@@ -76,13 +76,19 @@ export function Navbar({
                 key={nav.id}
                 aria-current={active ? 'page' : undefined}
                 onClick={() => onNavigate(nav.id)}
-                className={`h-[36px] rounded-[8px] px-2.5 2xl:px-3.5 border font-jakarta text-[12.5px] 2xl:text-[13px] whitespace-nowrap cursor-pointer transition-colors duration-150 flex items-center ${
+                className={`h-[38px] rounded-full px-3.5 2xl:px-4 font-jakarta text-[13px] whitespace-nowrap cursor-pointer transition-colors duration-150 flex items-center gap-1.5 ${
                   active
-                    ? 'bg-[#134f5c] border-[#2b6b79] font-bold text-[#facc15]'
-                    : 'bg-transparent border-transparent hover:bg-[#103e4a] font-semibold text-[#e2eff2]'
+                    ? 'bg-[#111210] font-semibold text-white'
+                    : 'bg-transparent hover:bg-[#efeee9] font-medium text-[#3d3f3a] hover:text-[#111210]'
                 }`}
               >
-                {nav.label}
+                {active && (
+                  <span
+                    className="size-1.5 rounded-full bg-[#c8f135] shrink-0"
+                    aria-hidden="true"
+                  />
+                )}
+                <span>{nav.label}</span>
               </button>
             );
           })}
@@ -92,19 +98,19 @@ export function Navbar({
             onClick={onOpenMore}
             aria-expanded={isMoreOpen}
             title={isMorePage && currentMeta ? `Aktif: ${currentMeta.shortTitle}` : 'Menu Lainnya'}
-            className={`h-[36px] rounded-[8px] px-2.5 2xl:px-3.5 border font-jakarta text-[12.5px] 2xl:text-[13px] whitespace-nowrap cursor-pointer transition-colors duration-150 flex items-center gap-1.5 ${
+            className={`h-[38px] rounded-full px-3.5 2xl:px-4 border font-jakarta text-[13px] whitespace-nowrap cursor-pointer transition-colors duration-150 flex items-center gap-1.5 ${
               isMorePage || isMoreOpen
-                ? 'bg-[#134f5c] border-[rgba(250,204,21,0.5)] text-[#facc15] font-bold shadow-sm'
-                : 'bg-[#103e4a] hover:bg-[#134f5c] border-[#245866] text-[#f8faf9] font-semibold'
+                ? 'bg-[#111210] border-[#111210] text-white font-semibold'
+                : 'bg-white hover:bg-[#efeee9] border-[#e4e3de] text-[#111210] font-medium'
             }`}
             data-node-id="1:22"
           >
             <span>Lainnya</span>
             <span
-              className={`border font-fira text-[10px] font-bold px-1.5 py-0.5 rounded-[5px] leading-none ${
+              className={`font-fira text-[10px] font-bold px-1.5 py-0.5 rounded-full leading-none tabular-nums ${
                 isMorePage || isMoreOpen
-                  ? 'bg-[#0c343d] text-[#facc15] border-[#facc15]/40'
-                  : 'bg-[#092830] text-[#c2d8dc] border-[#245866]'
+                  ? 'bg-[#c8f135] text-[#111210]'
+                  : 'bg-[#efeee9] text-[#5a5c55]'
               }`}
             >
               {MORE_PAGE_IDS.length}
@@ -112,42 +118,39 @@ export function Navbar({
             <ChevronDown
               aria-hidden="true"
               className={`size-3.5 transition-transform duration-200 ease-out ${
-                isMoreOpen ? 'rotate-180 text-[#facc15]' : 'rotate-0 opacity-85'
+                isMoreOpen ? 'rotate-180 text-[#c8f135]' : 'rotate-0 opacity-75'
               }`}
             />
           </button>
         </nav>
 
-        {/* Actions: Search, Auth, & Mobile/Tablet Menu */}
+        {/* Actions: Circular Search, Obsidian Dashboard Pill, Logout & Mobile Menu */}
         <div className="flex items-center gap-2 shrink-0" data-node-id="1:24">
           <button
             type="button"
             onClick={onOpenSearch}
-            aria-label="Cari di SMOFBAR"
-            className="bg-[#09252c] hover:bg-[#0e353f] border border-[#2b6372] cursor-pointer h-[36px] rounded-[8px] px-2.5 sm:px-3 flex items-center gap-2 transition-colors duration-150 whitespace-nowrap"
+            aria-label="Cari di SMOFBAR (Ctrl+K)"
+            title="Cari di SMOFBAR (Ctrl+K)"
+            className="bg-white hover:bg-[#efeee9] border border-[#e4e3de] hover:border-[#c9c7bf] cursor-pointer size-[40px] 2xl:w-auto 2xl:px-3.5 rounded-full flex items-center justify-center gap-2 transition-colors duration-150 whitespace-nowrap shrink-0"
             data-node-id="1:25"
           >
-            <Search aria-hidden="true" className="size-3.5 text-[#c2d8dc] shrink-0" />
-            <span className="hidden sm:inline font-jakarta font-medium text-[#c2d8dc] text-[12px] 2xl:text-[13px]">
+            <Search aria-hidden="true" className="size-4 text-[#111210] shrink-0" />
+            <span className="hidden 2xl:inline font-jakarta font-medium text-[#5a5c55] text-[12.5px]">
               Cari...
             </span>
-            <span className="hidden 2xl:inline font-fira font-bold text-[#facc15] bg-[#103e4a] border border-[#245866] px-1.5 py-0.5 rounded text-[10px]">
-              CTRL+K
+            <span className="hidden 2xl:inline font-fira font-semibold text-[#111210] bg-[#efeee9] px-1.5 py-0.5 rounded-full text-[10px]">
+              ⌘K
             </span>
           </button>
-
-          {(user?.can_access_admin || user) && (
-            <div className="hidden sm:block bg-[#245866] h-[20px] w-px" aria-hidden="true" />
-          )}
 
           {user?.can_access_admin && (
             <button
               type="button"
               onClick={() => onNavigate('admin')}
-              className={`h-[36px] rounded-[8px] px-2.5 border font-jakarta text-[12px] font-bold flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors ${
+              className={`h-[40px] rounded-full px-4 border font-jakarta text-[12.5px] font-semibold flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors ${
                 currentPage === 'admin'
-                  ? 'bg-[#facc15] border-[#facc15] text-[#0c343d]'
-                  : 'bg-[#103e4a] hover:bg-[#134f5c] border-[#245866] text-[#facc15]'
+                  ? 'bg-[#c8f135] border-[#b7df24] text-[#111210]'
+                  : 'bg-[#111210] hover:bg-[#262823] border-[#111210] text-white'
               }`}
               title="Buka Dashboard Panel"
             >
@@ -162,16 +165,16 @@ export function Navbar({
               onClick={() => setConfirmLogoutOpen(true)}
               title={`Keluar (${user.name})`}
               aria-label="Keluar dari SMOFBAR"
-              className="bg-[#103e4a] hover:bg-red-900/70 border border-[#245866] size-[36px] rounded-[8px] text-[#e2eff2] hover:text-white flex items-center justify-center cursor-pointer transition-colors shrink-0"
+              className="bg-white hover:bg-red-50 border border-[#e4e3de] hover:border-red-300 size-[40px] rounded-full text-[#3d3f3a] hover:text-red-700 flex items-center justify-center cursor-pointer transition-colors shrink-0"
             >
-              <LogOut aria-hidden="true" className="size-3.5" />
+              <LogOut aria-hidden="true" className="size-4" />
             </button>
           )}
 
           <button
             type="button"
             onClick={onOpenMobileMenu}
-            className="xl:hidden bg-[#134f5c] hover:bg-[#195f6f] border border-[#2b6b79] text-[#facc15] font-jakarta font-bold text-[12px] px-3 h-[36px] rounded-[8px] cursor-pointer whitespace-nowrap flex items-center gap-1.5 transition-colors duration-150"
+            className="xl:hidden bg-[#111210] hover:bg-[#262823] text-white font-jakarta font-semibold text-[12.5px] px-4 h-[40px] rounded-full cursor-pointer whitespace-nowrap flex items-center gap-1.5 transition-colors duration-150"
           >
             <Menu aria-hidden="true" className="size-4" />
             <span>Menu</span>

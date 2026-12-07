@@ -6,49 +6,55 @@ export function MatrixEvaluasiSection() {
   return (
     <LazyRevealSection
       id="section-matriks"
-      className="bg-white border-y border-[#d6e0de]"
+      className="bg-white border-y border-[#e4e3de]"
       skeletonVariant="matrix"
       skeletonHeight={540}
-      loadDelayMs={380}
+      loadDelayMs={320}
     >
       <section
         className="bg-white relative shrink-0 w-full"
         data-node-id="1:108"
         data-name="Section 03 / Featured Matrix & Beban Kerja"
       >
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-[80px] pt-[72px] pb-[68px]">
-          <div className="max-w-[1280px] mx-auto flex flex-col gap-[24px]" data-node-id="1:109">
-            <div className="flex flex-col gap-[6px]">
-              <p className="font-fira font-medium text-[11.5px] text-[#134f5c] tracking-[1px]">
-                DOKUMEN KENDALI OPERASIONAL / SATU SUMBER KEBENARAN
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-[72px] py-[64px] sm:py-[80px]">
+          <div className="flex flex-col gap-8" data-node-id="1:109">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+              <div className="space-y-2">
+                <p className="font-fira font-medium text-[11px] text-[#5a5c55] tracking-[0.08em]">
+                  DOKUMEN KENDALI OPERASIONAL
+                </p>
+                <h2 className="font-display font-medium text-[length:var(--fs-section)] text-[#111210] leading-[1.1]">
+                  Matriks Kegiatan &amp; Beban Kerja
+                </h2>
+              </div>
+              <p className="font-jakarta text-[14px] text-[#5a5c55] max-w-md">
+                Satu sumber kebenaran jadwal induk kegiatan sensus, survei, dan alokasi beban kerja
+                pegawai maupun mitra.
               </p>
-              <h2 className="font-jakarta font-extrabold text-[28px] sm:text-[34px] text-[#0e1d21] tracking-[-0.8px]">
-                Matriks Kegiatan &amp; Beban Kerja
-              </h2>
             </div>
 
-            {/* 12-Column Grid: Lead Matrix (7 cols) + Beban Kerja (5 cols) */}
+            {/* Asymmetric 12-Col Grid */}
             <div
-              className="grid grid-cols-1 lg:grid-cols-12 gap-[24px] items-stretch w-full"
+              className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch w-full"
               data-node-id="1:113"
             >
-              {/* Lead Card / Matriks Kegiatan 2024 */}
+              {/* Lead Card (7 cols) */}
               <div
-                className="lg:col-span-7 bg-[#f7f9f8] border border-[#d6e0de] rounded-[14px] p-[24px] flex flex-col gap-[16px] items-start justify-between"
+                className="lg:col-span-7 bg-[#f6f5f2] border border-[#e4e3de] rounded-[24px] p-6 flex flex-col gap-5 items-start justify-between"
                 data-node-id="1:114"
               >
-                <div className="w-full flex flex-col gap-[16px]">
-                  <div className="border border-[#d6e0de] h-[210px] rounded-[10px] w-full overflow-hidden">
+                <div className="w-full flex flex-col gap-5">
+                  <div className="border border-[#e4e3de] h-[210px] rounded-[18px] w-full overflow-hidden">
                     <MatrixCardArtwork variant={1} />
                   </div>
                   <div className="space-y-2">
-                    <p className="font-fira font-medium text-[11px] text-[#134f5c]">
-                      SPREADSHEET UTAMA / SELURUH TIM KERJA BPS BANGKA BARAT
+                    <p className="font-fira font-medium text-[11px] text-[#5a5c55]">
+                      SPREADSHEET UTAMA • SELURUH TIM KERJA
                     </p>
-                    <h3 className="font-jakarta font-extrabold text-[22px] sm:text-[23px] text-[#0e1d21] tracking-[-0.4px]">
+                    <h3 className="font-display font-semibold text-[22px] sm:text-[24px] text-[#111210] leading-snug">
                       2024 - Matriks Seluruh Kegiatan BPS Kabupaten Bangka Barat
                     </h3>
-                    <p className="font-jakarta font-normal leading-[23px] text-[14.5px] text-[#3d5258]">
+                    <p className="font-jakarta text-[14.5px] leading-[1.6] text-[#5a5c55]">
                       Jadwal induk kegiatan sensus, survei, pengolahan, dan diseminasi lintas
                       fungsi sepanjang tahun anggaran berjalan.
                     </p>
@@ -57,35 +63,34 @@ export function MatrixEvaluasiSection() {
                 <a
                   href="https://docs.google.com/spreadsheets/d/10-wd-haQVD0eNC7fGLeZn9FlkASmUpQS/edit?usp=sharing"
                   target="_blank"
-                  rel="noreferrer"
-                  className="group bg-[#134f5c] hover:bg-[#0c343d] min-h-[46px] rounded-[8px] px-[20px] py-[12px] inline-flex items-center gap-2 font-jakarta font-bold text-[#f8faf9] text-[14px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#134f5c]"
+                  rel="noopener noreferrer"
+                  className="group bg-[#111210] hover:bg-[#262823] min-h-[46px] rounded-full pl-5 pr-2 py-2 inline-flex items-center gap-3 font-jakarta font-medium text-white text-[13.5px] transition-colors"
                   data-node-id="1:119"
                 >
                   <span>Buka Spreadsheet Matriks Kegiatan</span>
-                  <ArrowUpRight
-                    className="size-4 text-[#facc15] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                    aria-hidden="true"
-                  />
+                  <span className="size-8 rounded-full bg-[#c8f135] text-[#111210] flex items-center justify-center transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+                    <ArrowUpRight className="size-4" aria-hidden="true" />
+                  </span>
                 </a>
               </div>
 
-              {/* Secondary Card / Beban Kerja dan Honor */}
+              {/* Secondary Card (5 cols) */}
               <div
-                className="lg:col-span-5 bg-[#f7f9f8] border border-[#d6e0de] rounded-[14px] p-[24px] flex flex-col gap-[16px] items-start justify-between"
+                className="lg:col-span-5 bg-[#f6f5f2] border border-[#e4e3de] rounded-[24px] p-6 flex flex-col gap-5 items-start justify-between"
                 data-node-id="1:121"
               >
-                <div className="w-full flex flex-col gap-[16px]">
-                  <div className="border border-[#d6e0de] h-[210px] rounded-[10px] w-full overflow-hidden">
+                <div className="w-full flex flex-col gap-5">
+                  <div className="border border-[#e4e3de] h-[210px] rounded-[18px] w-full overflow-hidden">
                     <MatrixCardArtwork variant={2} />
                   </div>
                   <div className="space-y-2">
-                    <p className="font-fira font-medium text-[11px] text-[#134f5c]">
-                      DISTRIBUSI TUGAS / PEGAWAI &amp; MITRA
+                    <p className="font-fira font-medium text-[11px] text-[#5a5c55]">
+                      DISTRIBUSI TUGAS • PEGAWAI &amp; MITRA
                     </p>
-                    <h3 className="font-jakarta font-extrabold text-[22px] sm:text-[23px] text-[#0e1d21] tracking-[-0.4px]">
+                    <h3 className="font-display font-semibold text-[22px] sm:text-[24px] text-[#111210] leading-snug">
                       Matriks Beban Kerja dan Honor
                     </h3>
-                    <p className="font-jakarta font-normal leading-[23px] text-[14.5px] text-[#3d5258]">
+                    <p className="font-jakarta text-[14.5px] leading-[1.6] text-[#5a5c55]">
                       Alokasi pekerjaan dan honor seluruh pegawai organik maupun mitra non-organik.
                     </p>
                   </div>
@@ -93,28 +98,27 @@ export function MatrixEvaluasiSection() {
                 <a
                   href="https://docs.google.com/spreadsheets/d/1vGGNUW0auQOJxX_YzSFYIaGaZtG9VOC1/edit?usp=sharing"
                   target="_blank"
-                  rel="noreferrer"
-                  className="group bg-white hover:bg-[#eef3f1] border border-[#8fa4a8] min-h-[46px] rounded-[8px] w-full px-[18px] py-[12px] flex items-center justify-between font-jakarta font-bold text-[13.5px] text-[#134f5c] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134f5c]"
+                  rel="noopener noreferrer"
+                  className="group bg-white hover:bg-[#111210] border border-[#d8d6cf] hover:border-[#111210] min-h-[46px] rounded-full w-full pl-5 pr-2 py-2 flex items-center justify-between font-jakarta font-medium text-[13.5px] text-[#111210] hover:text-white transition-colors"
                 >
                   <span>Buka Matriks Beban Kerja &amp; Honor</span>
-                  <ArrowUpRight
-                    className="size-4 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                    aria-hidden="true"
-                  />
+                  <span className="size-8 rounded-full bg-[#f6f5f2] group-hover:bg-[#c8f135] text-[#111210] flex items-center justify-center transition-colors">
+                    <ArrowUpRight className="size-4" aria-hidden="true" />
+                  </span>
                 </a>
               </div>
             </div>
 
             {/* Editorial Quote Callout */}
             <blockquote
-              className="border-l-4 border-[#134f5c] bg-[#f7f9f8] rounded-r-[10px] w-full pl-[22px] pr-[24px] py-[18px] flex flex-col md:flex-row md:items-center justify-between gap-2"
+              className="bg-[#f6f5f2] border border-[#e4e3de] rounded-[20px] w-full px-6 py-5 flex flex-col md:flex-row md:items-center justify-between gap-3"
               data-node-id="1:149"
             >
-              <p className="font-jakarta font-semibold italic text-[17px] text-[#0c343d]">
+              <p className="font-display font-medium italic text-[17px] sm:text-[18px] text-[#111210]">
                 &quot;percuma absen tepat waktu, kalo di jam kerja kosong mulu&quot;
               </p>
-              <cite className="not-italic font-fira font-medium text-[11px] text-[#546a70] shrink-0">
-                PENGINGAT BUDAYA KERJA / BPS KABUPATEN BANGKA BARAT
+              <cite className="not-italic font-fira font-medium text-[11px] text-[#5a5c55] shrink-0">
+                PENGINGAT BUDAYA KERJA • BPS BANGKA BARAT
               </cite>
             </blockquote>
           </div>

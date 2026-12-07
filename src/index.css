@@ -10,27 +10,29 @@
     --font-sans: 'Geist', system-ui, -apple-system, sans-serif;
     --font-mono: 'Geist Mono', ui-monospace, monospace;
 
-    --fs-hero: clamp(2.15rem, 3.2vw + 1rem, 3.25rem);
-    --fs-subpage-hero: clamp(1.85rem, 2.4vw + 0.9rem, 2.5rem);
-    --fs-section: clamp(1.65rem, 2vw + 0.85rem, 2.25rem);
+    --fs-hero: clamp(2.35rem, 3.6vw + 1rem, 3.75rem);
+    --fs-subpage-hero: clamp(1.85rem, 2.4vw + 0.9rem, 2.65rem);
+    --fs-section: clamp(1.7rem, 2.1vw + 0.85rem, 2.35rem);
     --fs-lead: clamp(0.95rem, 0.35vw + 0.85rem, 1.075rem);
 
-    --surface-page: #f7f9f8;
+    --surface-page: #f6f5f2;
     --surface-card: #ffffff;
-    --surface-sunken: #eef3f1;
-    --surface-sage: #e7f0e4;
-    --surface-brand-deep: #0c343d;
-    --surface-brand-deeper: #092830;
-    --surface-footer: #141c1e;
-    --action-primary: #134f5c;
-    --action-primary-hover: #195f6f;
-    --accent-gold: #facc15;
-    --accent-gold-hover: #fde047;
-    --text-primary: #0e1d21;
-    --text-secondary: #3d5258;
-    --text-muted: #546a70;
-    --border-subtle: #d6e0de;
-    --border-strong: #8fa4a8;
+    --surface-sunken: #efeee9;
+    --surface-sage: #efeee9;
+    --surface-brand-deep: #111210;
+    --surface-brand-deeper: #0a0b09;
+    --surface-footer: #111210;
+    --action-primary: #111210;
+    --action-primary-hover: #262823;
+    --accent-lime: #c8f135;
+    --accent-lime-hover: #d4f755;
+    --accent-gold: #c8f135;
+    --accent-gold-hover: #d4f755;
+    --text-primary: #111210;
+    --text-secondary: #5a5c55;
+    --text-muted: #5a5c55;
+    --border-subtle: #e4e3de;
+    --border-strong: #c9c7bf;
   }
 
   html {

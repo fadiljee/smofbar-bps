@@ -28,31 +28,35 @@ export function MobileMenuPopover({
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex items-start justify-end p-4 pt-[68px] transition-all duration-200 ease-out ${
-        animateIn ? 'bg-black/45 backdrop-blur-[2px] opacity-100' : 'bg-black/0 backdrop-blur-none opacity-0'
+      className={`fixed inset-0 z-50 flex items-start justify-end p-4 pt-[78px] transition-all duration-200 ease-out ${
+        animateIn ? 'bg-black/40 opacity-100' : 'bg-black/0 opacity-0'
       }`}
       onClick={onClose}
     >
       <div
-        className={`bg-[#0c343d] border border-[#2b6b79] rounded-[14px] p-4 w-[320px] max-h-[85vh] overflow-y-auto shadow-2xl flex flex-col gap-1.5 origin-top-right transition-all duration-250 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+        role="dialog"
+        aria-modal="true"
+        aria-label="Menu Navigasi SMOFBAR"
+        className={`bg-white border border-[#e4e3de] rounded-[20px] p-4 w-[330px] max-w-[calc(100vw-2rem)] max-h-[82vh] overflow-y-auto shadow-[0px_24px_56px_rgba(17,18,16,0.2)] flex flex-col gap-1.5 origin-top-right transition-all duration-200 ease-out ${
           animateIn
             ? 'opacity-100 translate-y-0 scale-100'
-            : 'opacity-0 -translate-y-3 scale-95 pointer-events-none'
+            : 'opacity-0 -translate-y-2 scale-95 pointer-events-none'
         }`}
         data-node-id="1:307"
-        data-name="Overlay / Mobile Menu Popover (320px)"
+        data-name="Overlay / Mobile Menu Popover"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b border-[#245866] pb-2.5 mb-1">
-          <span className="font-fira font-bold text-[10.5px] text-[#facc15]">
-            MENU MOBILE SMOFBAR ({ORDERED_PAGE_IDS.length} KANAL)
+        <div className="flex items-center justify-between border-b border-[#efeee9] pb-2.5 mb-1">
+          <span className="font-fira font-semibold text-[10.5px] text-[#5a5c55]">
+            NAVIGASI SMOFBAR ({ORDERED_PAGE_IDS.length} KANAL)
           </span>
           <button
+            type="button"
             onClick={onClose}
-            className="bg-[#134f5c] hover:bg-[#195f6f] text-white font-fira font-bold text-[10px] px-2.5 py-1 rounded-[6px] cursor-pointer flex items-center gap-1 transition-colors"
+            className="bg-[#111210] hover:bg-[#262823] text-white font-fira font-semibold text-[10px] px-3 py-1.5 rounded-full cursor-pointer flex items-center gap-1 transition-colors"
           >
             <span>TUTUP</span>
-            <X className="size-3" />
+            <X className="size-3 text-[#c8f135]" aria-hidden="true" />
           </button>
         </div>
 
@@ -62,45 +66,39 @@ export function MobileMenuPopover({
           return (
             <button
               key={id}
+              type="button"
               onClick={() => handleSelect(id)}
               className={`${
                 active
-                  ? 'bg-[#134f5c] border border-[#facc15]/50 text-[#facc15]'
-                  : 'bg-[#103e4a] hover:bg-[#134f5c] text-[#f8faf9]'
-              } group rounded-[8px] px-3 py-2 flex items-center justify-between text-left cursor-pointer transition-all duration-150`}
+                  ? 'bg-[#111210] text-white'
+                  : 'bg-[#f6f5f2] hover:bg-[#efeee9] text-[#111210]'
+              } group rounded-[12px] min-h-[44px] px-3.5 py-2 flex items-center justify-between text-left cursor-pointer transition-colors`}
             >
-              <span className="font-jakarta font-semibold text-[12.5px]">{meta.title}</span>
-              <span className="font-fira text-[10px] text-[#9bb6bc] group-hover:text-[#facc15] flex items-center gap-1">
+              <span className="font-jakarta font-medium text-[13px]">{meta.title}</span>
+              <span
+                className={`font-fira text-[10px] flex items-center gap-1 ${
+                  active ? 'text-[#c8f135]' : 'text-[#5a5c55] group-hover:text-[#111210]'
+                }`}
+              >
                 <span>{meta.code}</span>
-                <ArrowRight className="size-3" />
+                <ArrowRight className="size-3" aria-hidden="true" />
               </span>
             </button>
           );
         })}
 
-        <div className="border-t border-[#245866] pt-2 mt-1 flex flex-col gap-1.5">
+        <div className="border-t border-[#efeee9] pt-2 mt-1 flex flex-col gap-1.5">
           <button
-            onClick={() => handleSelect('M1')}
-            className="bg-[#092830] hover:bg-[#103e4a] border border-[#245866] rounded-[8px] px-3 py-2 flex items-center justify-between text-left cursor-pointer transition-colors"
-          >
-            <span className="font-fira font-semibold text-[11px] text-[#c2d8dc]">
-              Simulasi Mobile 390px (M1 &amp; M2)
-            </span>
-            <span className="font-fira font-bold text-[10px] text-[#facc15] flex items-center gap-1">
-              <span>M1</span>
-              <ArrowRight className="size-3" />
-            </span>
-          </button>
-          <button
+            type="button"
             onClick={() => handleSelect('00')}
-            className="bg-[#09252c] hover:bg-[#103e4a] border border-[#245866] rounded-[8px] px-3 py-2 flex items-center justify-between text-left cursor-pointer transition-colors"
+            className="bg-[#c8f135] hover:bg-[#d4f755] rounded-[12px] min-h-[44px] px-3.5 py-2 flex items-center justify-between text-left cursor-pointer transition-colors"
           >
-            <span className="font-fira font-semibold text-[11px] text-[#c2d8dc]">
+            <span className="font-jakarta font-semibold text-[12.5px] text-[#111210]">
               Peta Situs &amp; Alur Presentasi
             </span>
-            <span className="font-fira font-bold text-[10px] text-[#facc15] flex items-center gap-1">
+            <span className="font-fira font-bold text-[10px] text-[#111210] flex items-center gap-1">
               <span>00</span>
-              <ArrowRight className="size-3" />
+              <ArrowRight className="size-3" aria-hidden="true" />
             </span>
           </button>
         </div>

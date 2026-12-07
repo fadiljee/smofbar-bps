@@ -4,8 +4,8 @@ import { ApiLink } from '../../types/api';
 
 export function ApiLoadingCard({ label = 'Memuat data dari server...' }: { label?: string }) {
   return (
-    <div className="bg-white border border-[#d6e0de] rounded-[14px] p-6 flex items-center gap-3 text-[#546a70]">
-      <RefreshCw aria-hidden="true" className="size-4 animate-spin text-[#134f5c]" />
+    <div className="bg-white border border-[#e4e3de] rounded-[20px] p-6 flex items-center gap-3 text-[#5a5c55]">
+      <RefreshCw aria-hidden="true" className="size-4 animate-spin text-[#111210]" />
       <span className="font-jakarta text-[13.5px] font-medium">{label}</span>
     </div>
   );
@@ -15,7 +15,7 @@ export function ApiErrorCard({ message, onRetry }: { message: string; onRetry?: 
   return (
     <div
       role="alert"
-      className="bg-red-50 border border-red-200 rounded-[14px] p-5 flex flex-wrap items-center justify-between gap-3"
+      className="bg-red-50 border border-red-200 rounded-[20px] p-5 flex flex-wrap items-center justify-between gap-3"
     >
       <div className="flex items-center gap-2.5 text-red-800">
         <AlertCircle aria-hidden="true" className="size-4 shrink-0" />
@@ -25,7 +25,7 @@ export function ApiErrorCard({ message, onRetry }: { message: string; onRetry?: 
         <button
           type="button"
           onClick={onRetry}
-          className="bg-white hover:bg-red-100 border border-red-300 text-red-900 rounded-[8px] px-3.5 py-1.5 font-jakarta font-bold text-[12px]"
+          className="bg-white hover:bg-red-100 border border-red-300 text-red-900 rounded-full px-4 py-1.5 font-jakarta font-semibold text-[12px]"
         >
           Coba Lagi
         </button>
@@ -53,10 +53,10 @@ export function ApiLinkButton({
   const isExternal = /^https?:\/\//i.test(safeHref);
   const cls =
     variant === 'gold'
-      ? 'bg-[#0c343d] hover:bg-[#134f5c] border border-[rgba(250,204,21,0.55)] rounded-[8px] px-[15px] py-[10px] min-h-[44px] inline-flex items-center gap-2 font-jakarta font-bold text-[#facc15] text-[12.5px] transition-colors'
+      ? 'bg-[#c8f135] hover:bg-[#d4f755] border border-[#b7df24] rounded-full px-[16px] py-[10px] min-h-[44px] inline-flex items-center gap-2 font-jakarta font-semibold text-[#111210] text-[12.5px] transition-colors'
       : variant === 'sunken'
-      ? 'bg-[#eef3f1] hover:bg-[#dce6e3] border border-[#d6e0de] rounded-[8px] px-[15px] py-[10px] min-h-[44px] inline-flex items-center gap-2 font-jakarta font-semibold text-[#0e1d21] text-[12.5px] transition-colors'
-      : 'bg-[#134f5c] hover:bg-[#0c343d] rounded-[8px] px-[15px] py-[10px] min-h-[44px] inline-flex items-center gap-2 font-jakarta font-semibold text-white text-[12.5px] transition-colors';
+      ? 'bg-[#f6f5f2] hover:bg-[#efeee9] border border-[#e4e3de] rounded-full px-[16px] py-[10px] min-h-[44px] inline-flex items-center gap-2 font-jakarta font-medium text-[#111210] text-[12.5px] transition-colors'
+      : 'bg-[#111210] hover:bg-[#262823] rounded-full px-[16px] py-[10px] min-h-[44px] inline-flex items-center gap-2 font-jakarta font-medium text-white text-[12.5px] transition-colors';
 
   return (
     <a

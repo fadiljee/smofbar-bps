@@ -23,7 +23,7 @@ export function BerandaPage({
 
   return (
     <div
-      className="bg-[#f7f9f8] flex flex-col items-start relative w-full min-h-screen"
+      className="bg-[#f6f5f2] flex flex-col items-start relative w-full min-h-screen text-[#111210]"
       data-node-id="1:2"
       data-name="01 / Beranda - SMOFBAR"
     >
@@ -36,12 +36,14 @@ export function BerandaPage({
         onOpenMobileMenu={onOpenMobileMenu}
       />
 
-      <HeroSection onScrollToSection={scrollToSection} />
-      <BentoDirectorySection onNavigate={onNavigate} />
-      <MatrixEvaluasiSection />
-      <StrukturTimSection />
-      <PotretStatistikSection />
-      <EvaluasiPengembanganSection onNavigate={onNavigate} />
+      <main id="main-content" className="w-full flex flex-col">
+        <HeroSection onScrollToSection={scrollToSection} />
+        <BentoDirectorySection onNavigate={onNavigate} />
+        <MatrixEvaluasiSection />
+        <StrukturTimSection />
+        <PotretStatistikSection />
+        <EvaluasiPengembanganSection onNavigate={onNavigate} />
+      </main>
       <HomeFooterSection onNavigate={onNavigate} />
     </div>
   );
