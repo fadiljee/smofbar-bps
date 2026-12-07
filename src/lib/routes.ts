@@ -57,6 +57,9 @@ export function pageIdToPath(page: PageId): string {
  * Konversi admin tab ID (mis. 'users', 'team:umum', 'mod:news') ke path URL /dashboard/...
  */
 export function adminTabToPath(tabId: string): string {
+  if (tabId === 'overview') {
+    return DASHBOARD_BASE_PATH;
+  }
   if (tabId.startsWith('team:')) {
     return `${DASHBOARD_BASE_PATH}/tim/${tabId.slice(5)}`;
   }
@@ -71,6 +74,7 @@ export function adminTabToPath(tabId: string): string {
  */
 export function pathToAdminTab(pathname: string): string | null {
   const normalized = normalizePathname(pathname);
+  if (normalized === DASHBOARD_BASE_PATH) return 'overview';
   if (!normalized.startsWith(`${DASHBOARD_BASE_PATH}/`)) return null;
   const sub = normalized.slice(DASHBOARD_BASE_PATH.length + 1);
   if (sub.startsWith('tim/')) {

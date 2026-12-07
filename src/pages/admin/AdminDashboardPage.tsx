@@ -6,6 +6,7 @@ import {
   ChevronRight,
   Download,
   Factory,
+  LayoutDashboard,
   LayoutGrid,
   Layers,
   LogOut,
@@ -45,6 +46,7 @@ import {
   PageNavigationProps,
   PaginatedResponse,
 } from '../../types';
+import { DashboardOverviewPanel } from './DashboardOverviewPanel';
 import { SuperAdminUsersPanel } from './SuperAdminUsersPanel';
 import { TeamCardsCrudPanel } from './TeamCardsCrudPanel';
 import {
@@ -62,7 +64,14 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   const navItems = useMemo(() => {
-    const items: { id: string; label: string; group: string; icon: React.ReactNode }[] = [];
+    const items: { id: string; label: string; group: string; icon: React.ReactNode }[] = [
+      {
+        id: 'overview',
+        label: 'Dashboard',
+        group: 'Utama',
+        icon: <LayoutDashboard className="size-4 shrink-0" />,
+      },
+    ];
 
     if (isSuperAdmin) {
       items.push(
@@ -127,7 +136,7 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
     return items;
   }, [isSuperAdmin, adminTeams]);
 
-  const defaultTab = navItems[0]?.id ?? 'users';
+  const defaultTab = navItems[0]?.id ?? 'overview';
   const [activeTab, setActiveTab] = useState<string>(() => {
     if (typeof window !== 'undefined') {
       const fromUrl = pathToAdminTab(window.location.pathname);
@@ -426,98 +435,6 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
         </header>
 
         <main className="p-4 sm:p-6 max-w-6xl w-full mx-auto space-y-6">
-          {/* KPI Summary Row (shadcn dashboard-01) */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {isSuperAdmin ? (
-              <>
-                <Card>
-                  <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
-                    <CardDescription className="text-xs font-medium">Total Pengguna</CardDescription>
-                    <Users className="size-4 text-slate-400" />
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-2xl font-bold tabular-nums">
-                      {getPageMeta(usersRes.data, 1).total}
-                    </p>
-                    <p className="text-xs text-slate-500 mt-1">Akun pegawai terdaftar</p>
-                  </CardContent>
-                </Card>
-                <Card>
-                  <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
-                    <CardDescription className="text-xs font-medium">Tim Kerja Aktif</CardDescription>
-                    <Layers className="size-4 text-slate-400" />
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-2xl font-bold tabular-nums">
-                      {teamsRes.data?.data.length ?? 0}
-                    </p>
-                    <p className="text-xs text-slate-500 mt-1">Unit fungsi BPS 1903</p>
-                  </CardContent>
-                </Card>
-                <Card>
-                  <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
-                    <CardDescription className="text-xs font-medium">Log Aktivitas</CardDescription>
-                    <Activity className="size-4 text-slate-400" />
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-2xl font-bold tabular-nums">
-                      {getPageMeta(logsRes.data, 1).total}
-                    </p>
-                    <p className="text-xs text-slate-500 mt-1">Tercatat pada audit trail</p>
-                  </CardContent>
-                </Card>
-                <Card>
-                  <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
-                    <CardDescription className="text-xs font-medium">Peran Sesi</CardDescription>
-                    <Shield className="size-4 text-slate-400" />
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-2xl font-bold">Admin Super</p>
-                    <p className="text-xs text-slate-500 mt-1">Kelola user &amp; log sistem</p>
-                  </CardContent>
-                </Card>
-              </>
-            ) : (
-              <>
-                <Card>
-                  <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
-                    <CardDescription className="text-xs font-medium">Tim Dipimpin</CardDescription>
-                    <Layers className="size-4 text-slate-400" />
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-2xl font-bold tabular-nums">{adminTeams.length}</p>
-                    <p className="text-xs text-slate-500 mt-1 truncate">
-                      {adminTeams.map((t) => t.name).join(', ')}
-                    </p>
-                  </CardContent>
-                </Card>
-                <Card>
-                  <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
-                    <CardDescription className="text-xs font-medium">Modul Aktif</CardDescription>
-                    <LayoutGrid className="size-4 text-slate-400" />
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-2xl font-bold tabular-nums">{navItems.length}</p>
-                    <p className="text-xs text-slate-500 mt-1">Panel CRUD siap kelola</p>
-                  </CardContent>
-                </Card>
-                <Card className="sm:col-span-2">
-                  <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
-                    <CardDescription className="text-xs font-medium">Akses Ketua Tim</CardDescription>
-                    <ShieldCheck className="size-4 text-slate-400" />
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-lg font-bold truncate">{user?.name}</p>
-                    <p className="text-xs text-slate-500 mt-1">
-                      Anda dapat menambah card baru, mengubah, dan menghapus data pada halaman tim
-                      kerja Anda.
-                    </p>
-                  </CardContent>
-                </Card>
-              </>
-            )}
-          </div>
-
           {feedback && (
             <Alert variant="success">
               <AlertDescription>{feedback}</AlertDescription>
@@ -527,6 +444,22 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
             <Alert variant="destructive">
               <AlertDescription>{actionErr}</AlertDescription>
             </Alert>
+          )}
+
+          {activeTab === 'overview' && (
+            <DashboardOverviewPanel
+              userName={user?.name || 'Pengguna'}
+              userNip={user?.nip}
+              isSuperAdmin={isSuperAdmin}
+              usersTotal={getPageMeta(usersRes.data, 1).total}
+              teams={teamsRes.data?.data ?? []}
+              adminTeams={adminTeams}
+              logs={logsRes.data?.data ?? []}
+              logsTotal={getPageMeta(logsRes.data, 1).total}
+              navItems={navItems}
+              onSelectTab={handleSelectTab}
+              onNavigate={onNavigate}
+            />
           )}
 
           {/* SUPER ADMIN: PENGGUNA & PERAN 12 TIM KERJA (FULL CRUD) */}
