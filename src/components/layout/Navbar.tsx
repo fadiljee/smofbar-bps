@@ -50,7 +50,7 @@ export function Navbar({
           className="flex items-center gap-2.5 cursor-pointer text-left group shrink-0 min-h-[44px]"
           data-node-id="1:5"
         >
-          <BpsLogoBadge className="h-[34px] w-[66px] sm:h-[36px] sm:w-[70px] border-[#d8d6cf] group-hover:border-[#111210] transition-colors shrink-0" />
+          <BpsLogoBadge className="h-[38px] sm:h-[42px] w-auto shrink-0" />
           <div className="bg-[#dfddd6] h-[22px] w-px hidden sm:block" aria-hidden="true" />
           <div className="flex flex-col gap-[1px] items-start leading-tight">
             <span className="font-jakarta font-bold text-[#111210] text-[14px] tracking-[-0.02em] whitespace-nowrap">

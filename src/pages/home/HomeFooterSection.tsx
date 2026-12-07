@@ -60,7 +60,7 @@ export function HomeFooterSection({ onNavigate }: HomeFooterSectionProps) {
             {/* Left (5 cols): Identity, Address, Minimap */}
             <div className="lg:col-span-5 flex flex-col gap-3 items-start">
               <div className="flex items-center gap-3">
-                <BpsLogoBadge className="h-[36px] w-[72px] shrink-0" />
+                <BpsLogoBadge className="h-[44px] w-auto bg-white rounded-[10px] px-2 py-1 shrink-0" />
                 <div className="flex flex-col min-w-0">
                   <p className="font-jakarta font-semibold text-white text-[15px] leading-snug">
                     Badan Pusat Statistik Kabupaten Bangka Barat

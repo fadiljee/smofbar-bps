@@ -42,7 +42,7 @@ export function LoginPage() {
       <Card className="relative z-10 w-full max-w-[440px] bg-white border-[#e4e3de] rounded-[24px] shadow-[0_20px_50px_rgba(17,18,16,0.08)]">
         <CardHeader className="space-y-4 pb-4">
           <div className="flex items-center justify-between gap-2">
-            <BpsLogoBadge className="h-[36px] w-[72px] shrink-0 border-[#e4e3de]" />
+            <BpsLogoBadge className="h-[44px] w-auto shrink-0" />
             <span className="font-fira font-semibold text-[11px] bg-[#c8f135] text-[#111210] px-3 py-1 rounded-full">
               BPS 1903
             </span>

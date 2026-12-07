@@ -1,56 +1,16 @@
 import React from 'react';
 import { POTRET_SLIDES } from '../../data/portalData';
 
-export function BpsLogoBadge({ className = 'h-[38px] w-[76px]' }: { className?: string }) {
+export function BpsLogoBadge({ className = 'h-[40px] w-auto' }: { className?: string }) {
   return (
-    <div
-      className={`bg-[#103e4a] border border-[#2b6b79] rounded-[10px] flex items-center justify-center px-2 py-1 select-none ${className}`}
-    >
-      <svg viewBox="0 0 120 56" className="w-full h-full">
-        {/* Stylized BPS 3-bar waves in Blue, Green, Orange */}
-        <path
-          d="M10 30 C16 14, 24 14, 28 28 C30 34, 34 34, 38 22"
-          fill="none"
-          stroke="#38bdf8"
-          strokeWidth="6.5"
-          strokeLinecap="round"
-        />
-        <path
-          d="M18 38 C24 22, 32 22, 36 36 C38 42, 42 42, 46 30"
-          fill="none"
-          stroke="#4ade80"
-          strokeWidth="6.5"
-          strokeLinecap="round"
-        />
-        <path
-          d="M26 44 C32 30, 40 30, 44 42 C46 47, 50 47, 54 36"
-          fill="none"
-          stroke="#fb923c"
-          strokeWidth="6.5"
-          strokeLinecap="round"
-        />
-        <text
-          x="63"
-          y="27"
-          fill="#f8faf9"
-          fontFamily="Plus Jakarta Sans, sans-serif"
-          fontWeight="800"
-          fontSize="16"
-          letterSpacing="0.5"
-        >
-          BPS
-        </text>
-        <text
-          x="63"
-          y="42"
-          fill="#facc15"
-          fontFamily="Fira Code, monospace"
-          fontWeight="700"
-          fontSize="10.5"
-        >
-          1903
-        </text>
-      </svg>
+    <div className={`inline-flex items-center justify-center select-none ${className}`}>
+      <img
+        src="/images/logo-bps.png"
+        alt="Logo Badan Pusat Statistik"
+        width={600}
+        height={530}
+        className="h-full w-auto object-contain block"
+      />
     </div>
   );
 }
