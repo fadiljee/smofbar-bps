@@ -133,8 +133,7 @@ export function LoginPage() {
       <main className="relative z-10 flex-1 flex items-center justify-center px-4 py-8 sm:py-12">
         <div className="w-full max-w-[440px] rounded-[32px] bg-white p-7 sm:p-9 shadow-[0_20px_50px_-12px_rgba(20,20,20,0.10),0_2px_8px_rgba(20,20,20,0.04)] ring-4 ring-white/80 border border-[#E6E6E6]/80">
           <div className="flex flex-col items-center gap-2.5 mb-5">
-            <BpsLogoBadge className="h-14 w-auto shrink-0" />
-            <span className="chip">Portal Internal 1903</span>
+            <BpsLogoBadge className="h-14 w-auto shrink-0" /> 
           </div>
 
           <div className="text-center space-y-1.5 mb-7">

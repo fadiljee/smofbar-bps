@@ -125,10 +125,7 @@ export function HeroSection({ onScrollToSection }: HeroSectionProps) {
             />
 
             <div className="relative z-10 p-5">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/95 backdrop-blur-md px-3 py-1 text-[11.5px] font-semibold text-[#1C1C1C] shadow-sm ring-1 ring-black/5">
-                <MapPinIcon aria-hidden="true" className="size-3.5 text-[#0F9D8A]" />
-                <span>Mentok · BPS 1903</span>
-              </span>
+              
             </div>
 
             <div className="relative z-10 px-6 pb-6 pt-8">
