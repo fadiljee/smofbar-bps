@@ -39,7 +39,7 @@ export function SubpageLayout({
     <div className="min-h-[calc(100vh-112px)] flex flex-col justify-between w-full">
       <div>
         <section className="border-b border-[#E6E6E6] w-full">
-          <div className="container-smofbar py-10 sm:py-14 flex flex-col gap-3.5">
+          <div className="container-smofbar py-8 sm:py-11 flex flex-col gap-3">
             <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-[13px] font-medium text-[#9B9B9B]">
               <button
                 type="button"
@@ -79,7 +79,7 @@ export function SubpageLayout({
 
         <main
           id="main-content"
-          className="container-smofbar pt-8 pb-16 flex flex-col gap-6"
+          className="container-smofbar min-h-[60vh] pt-8 pb-16 flex flex-col gap-6"
         >
           {React.Children.toArray(children).map((child, index) => (
             <LazyRevealSection

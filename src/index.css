@@ -187,7 +187,7 @@
 
 @keyframes pageEnter {
   0% {
-    opacity: 0;
+    opacity: 0.01;
   }
   100% {
     opacity: 1;
@@ -195,7 +195,7 @@
 }
 
 .page-enter {
-  animation: pageEnter 0.18s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation: pageEnter 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @keyframes heroTrioIn {

@@ -37,7 +37,7 @@ export function Navbar({
 
   return (
     <header
-      className="sticky top-4 sm:top-6 z-40 flex justify-center px-3 sm:px-6 pt-4 sm:pt-6 w-full"
+      className="sticky top-2 sm:top-3 z-40 flex justify-center px-3 sm:px-6 pt-2 sm:pt-3 w-full"
       data-node-id="1:3"
       data-name="Navbar"
     >
@@ -74,19 +74,13 @@ export function Navbar({
                 key={nav.id}
                 aria-current={active ? 'page' : undefined}
                 onClick={() => onNavigate(nav.id)}
-                className={`relative h-9 rounded-full px-3 text-[13px] whitespace-nowrap cursor-pointer transition-colors duration-150 flex items-center ${
+                className={`h-9 rounded-full px-3.5 text-[13px] whitespace-nowrap cursor-pointer transition-colors duration-150 flex items-center ${
                   active
-                    ? 'font-semibold text-[#1C1C1C]'
-                    : 'font-medium text-[#9B9B9B] hover:text-[#1C1C1C]'
+                    ? 'bg-[#DDF1EC] font-semibold text-[#0F9D8A]'
+                    : 'font-medium text-[#3D3D3D] hover:text-[#1C1C1C] hover:bg-[#F5F5F5]'
                 }`}
               >
                 <span>{nav.label}</span>
-                {active && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute bottom-0.5 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-[#1C1C1C]"
-                  />
-                )}
               </button>
             );
           })}
