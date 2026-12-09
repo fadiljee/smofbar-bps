@@ -1,15 +1,21 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   ArrowRightIcon,
   ChevronRightIcon,
   DocumentTextIcon,
+  MapPinIcon,
 } from '@heroicons/react/24/outline';
+import { HeroVisualArtwork } from '../../components';
 
 interface HeroSectionProps {
   onScrollToSection: (id: string) => void;
 }
 
+const KANTOR_IMAGE_SRC = '/images/kantor-bps.jpg';
+
 export function HeroSection({ onScrollToSection }: HeroSectionProps) {
+  const [photoError, setPhotoError] = useState(false);
+
   return (
     <section
       className="relative w-full py-12 sm:py-16 lg:py-20 border-b border-[#E6E6E6]"
@@ -26,7 +32,8 @@ export function HeroSection({ onScrollToSection }: HeroSectionProps) {
             Baru
           </span>
           <span>
-            Pantau kegiatan statistik lewat <u className="decoration-[#4DB6AC] underline-offset-2">Matriks Evaluasi</u>
+            Pantau kegiatan statistik lewat{' '}
+            <u className="decoration-[#4DB6AC] underline-offset-2">Matriks Evaluasi</u>
           </span>
           <ChevronRightIcon aria-hidden="true" className="size-3.5 text-[#9B9B9B]" />
         </button>
@@ -77,11 +84,11 @@ export function HeroSection({ onScrollToSection }: HeroSectionProps) {
           </button>
         </div>
 
-        {/* Signature Trio of Tilted Feature Cards (§6.5) */}
+        {/* Signature Trio of Tilted Feature Cards (§6.5) with BPS Office Centerpiece */}
         <div className="animate-hero-trio mt-14 sm:mt-16 grid w-full grid-cols-1 md:grid-cols-3 gap-6 text-left">
           {/* Card 1: Mini UI Panel + Mint Button */}
-          <article className="card-feature relative min-h-[268px] overflow-hidden flex flex-col justify-between md:-rotate-[4deg] md:translate-y-3">
-            <div className="h-[132px] flex items-center justify-center">
+          <article className="card-feature relative min-h-[280px] overflow-hidden flex flex-col justify-between md:-rotate-[4deg] md:translate-y-3">
+            <div className="h-[144px] flex items-center justify-center">
               <div className="w-full max-w-[230px] rounded-2xl bg-white p-4 shadow-sm ring-1 ring-black/5">
                 <div className="flex items-center justify-between text-[11px] font-semibold text-[#9B9B9B] mb-3">
                   <span>DOKUMEN AKTIF</span>
@@ -110,53 +117,36 @@ export function HeroSection({ onScrollToSection }: HeroSectionProps) {
             </div>
           </article>
 
-          {/* Card 2: Stacked Activity Bubbles (§6.9) */}
-          <article className="card-feature relative min-h-[268px] overflow-hidden flex flex-col justify-between">
-            <div className="h-[132px] flex flex-col justify-center gap-2 relative">
-              <div className="flex items-start gap-2.5 rounded-2xl bg-white p-3 shadow-sm ring-1 ring-black/5 relative z-10">
-                <span className="size-8 rounded-full bg-[#F2826B]/20 text-[#1C1C1C] text-[11px] font-bold flex items-center justify-center shrink-0">
-                  UM
-                </span>
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center justify-between gap-2">
-                    <p className="text-[11px] font-medium text-[#9B9B9B]">Subbagian Umum</p>
-                    <span className="rounded-full bg-[#D6F5DC] px-2 py-0.5 text-[10px] font-semibold text-[#2E9E4F]">
-                      Selesai
-                    </span>
-                  </div>
-                  <p className="text-[12.5px] font-medium leading-snug text-[#1C1C1C] mt-0.5">
-                    RPD &amp; FRA triwulan terbaru sudah diperbarui.
-                  </p>
-                </div>
-              </div>
-
-              <div
-                aria-hidden="true"
-                className="flex items-start gap-2.5 rounded-2xl bg-white p-2.5 shadow-xs ring-1 ring-black/5 -translate-x-2 -mt-1 opacity-60 blur-[1px]"
-              >
-                <span className="size-7 rounded-full bg-[#DDF1EC] text-[#0F9D8A] text-[10px] font-bold flex items-center justify-center shrink-0">
-                  NW
-                </span>
-                <div className="min-w-0">
-                  <p className="text-[10px] text-[#9B9B9B]">Tim Nerwilis</p>
-                  <p className="text-[12px] font-medium text-[#1C1C1C] truncate">
-                    Sinkronisasi berita ekonomi harian aktif.
-                  </p>
-                </div>
+          {/* Card 2 (Center Focal): Gedung Kantor BPS Kabupaten Bangka Barat */}
+          <article className="card-feature relative min-h-[280px] overflow-hidden flex flex-col justify-between">
+            <div className="relative h-[152px] w-full rounded-[22px] overflow-hidden bg-[#1C1C1C] ring-1 ring-black/10 shadow-sm">
+              {!photoError ? (
+                <img
+                  src={KANTOR_IMAGE_SRC}
+                  alt="Gedung Kantor BPS Kabupaten Bangka Barat di Mentok"
+                  onError={() => setPhotoError(true)}
+                  className="size-full object-cover"
+                />
+              ) : (
+                <HeroVisualArtwork slide={2} />
+              )}
+              <div className="pointer-events-none absolute top-2.5 left-2.5 inline-flex items-center gap-1.5 rounded-full bg-white/95 backdrop-blur-sm px-2.5 py-1 text-[11px] font-semibold text-[#1C1C1C] shadow-xs">
+                <MapPinIcon aria-hidden="true" className="size-3 text-[#0F9D8A]" />
+                <span>Mentok · 1903</span>
               </div>
             </div>
 
             <div className="pt-4">
-              <p className="label-kartu">Kolaborasi cepat</p>
+              <p className="label-kartu">Kantor BPS Bangka Barat</p>
               <p className="mt-1 text-[16px] font-medium leading-snug text-[#9B9B9B]">
-                Alur <strong className="font-semibold text-[#1C1C1C]">persuratan &amp; koordinasi</strong> rapi.
+                Pusat layanan <strong className="font-semibold text-[#1C1C1C]">statistik resmi</strong> daerah.
               </p>
             </div>
           </article>
 
           {/* Card 3: 4-Bar Progress Graphic with Teal Highlight */}
-          <article className="card-feature relative min-h-[268px] overflow-hidden flex flex-col justify-between md:rotate-[3deg] md:translate-y-3">
-            <div className="h-[132px] relative flex items-end justify-center gap-3 px-4 pt-6 pb-2">
+          <article className="card-feature relative min-h-[280px] overflow-hidden flex flex-col justify-between md:rotate-[3deg] md:translate-y-3">
+            <div className="h-[144px] relative flex items-end justify-center gap-3 px-4 pt-6 pb-2">
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-x-4 top-[42%] border-t-2 border-dashed border-[#7FD1C3]"
