@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import {
-  ArrowRightEndOnRectangleIcon as LogIn,
   ArrowRightIcon,
   EnvelopeIcon as Mail,
   EyeIcon as Eye,
@@ -41,29 +40,12 @@ export function LoginPage() {
         className="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 h-[420px] w-[720px] rounded-full bg-[#DDF1EC]/80 blur-3xl"
       />
 
-      {/* Clean non-overlapping top header */}
-      <header className="relative z-10 w-full max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-12 pt-5 sm:pt-7 flex items-center justify-between gap-4">
-        <div className="flex items-center gap-2.5">
-          <BpsLogoBadge className="h-8 sm:h-9 w-auto shrink-0" />
-          <div className="flex flex-col leading-tight">
-            <span className="font-display font-bold text-[15px] text-[#1C1C1C] tracking-[-0.02em]">
-              SMOFBAR
-            </span>
-            <span className="text-[11px] font-medium text-[#9B9B9B] hidden sm:inline">
-              BPS Kabupaten Bangka Barat
-            </span>
-          </div>
-        </div>
-        <span className="chip">Portal Internal 1903</span>
-      </header>
-
       {/* Centered Login Card */}
       <main className="relative z-10 flex-1 flex items-center justify-center px-4 py-8 sm:py-12">
         <div className="w-full max-w-[440px] rounded-[32px] bg-white p-7 sm:p-9 shadow-[0_20px_50px_-12px_rgba(20,20,20,0.10),0_2px_8px_rgba(20,20,20,0.04)] ring-4 ring-white/80 border border-[#E6E6E6]/80">
-          <div className="flex justify-center mb-5">
-            <div className="size-14 rounded-2xl bg-[#DDF1EC] flex items-center justify-center text-[#0F9D8A] shadow-xs">
-              <LogIn className="size-6 stroke-[1.75]" aria-hidden="true" />
-            </div>
+          <div className="flex flex-col items-center gap-2.5 mb-5">
+            <BpsLogoBadge className="h-14 w-auto shrink-0" />
+            <span className="chip">Portal Internal 1903</span>
           </div>
 
           <div className="text-center space-y-1.5 mb-7">
