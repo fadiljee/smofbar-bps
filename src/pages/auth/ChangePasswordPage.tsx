@@ -3,6 +3,7 @@ import {
   ArrowRightStartOnRectangleIcon as LogOut,
   KeyIcon as KeyRound,
 } from '@heroicons/react/24/outline';
+import { BpsLogoBadge } from '../../components/common/VisualAssets';
 import { useAuth } from '../../context/AuthContext';
 import { extractErrorMessage } from '../../lib/api';
 
@@ -28,97 +29,110 @@ export function ChangePasswordPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F5F5F5] flex items-center justify-center p-4">
-      <div className="w-full max-w-[460px] bg-white border border-[#E6E6E6] rounded-[24px] p-7 sm:p-8 shadow-[0_20px_50px_rgba(20,20,20,0.1)] flex flex-col gap-5">
-        <div className="flex items-start justify-between gap-3">
+    <div className="relative min-h-screen w-full bg-[#F5F5F5] flex flex-col justify-between overflow-hidden">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 h-[420px] w-[720px] rounded-full bg-[#DDF1EC]/80 blur-3xl"
+      />
+
+      <header className="relative z-10 w-full max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-12 pt-5 sm:pt-7 flex items-center justify-between gap-4">
+        <div className="flex items-center gap-2.5">
+          <BpsLogoBadge className="h-8 sm:h-9 w-auto shrink-0" />
+          <span className="font-display font-bold text-[15px] text-[#1C1C1C]">SMOFBAR</span>
+        </div>
+        <button
+          type="button"
+          onClick={logout}
+          className="btn-white rounded-full px-4 min-h-9 text-[12.5px]"
+        >
+          <LogOut aria-hidden="true" className="size-3.5" />
+          <span>Keluar</span>
+        </button>
+      </header>
+
+      <main className="relative z-10 flex-1 flex items-center justify-center px-4 py-8 sm:py-12">
+        <div className="w-full max-w-[460px] rounded-[32px] bg-white p-7 sm:p-9 shadow-[0_20px_50px_-12px_rgba(20,20,20,0.10),0_2px_8px_rgba(20,20,20,0.04)] ring-4 ring-white/80 border border-[#E6E6E6]/80 flex flex-col gap-5">
           <div>
-            <p className="font-fira font-semibold text-[10.5px] text-[#3D3D3D] uppercase">
-              KEAMANAN AKUN WAJIB
-            </p>
-            <h1 className="font-display font-medium text-[24px] text-[#1C1C1C] mt-1">
+            <span className="chip">Keamanan Akun Wajib</span>
+            <h1 className="font-display font-bold text-[25px] text-[#1C1C1C] mt-3 leading-tight">
               Ganti Kata Sandi Baru
             </h1>
+            <p className="text-[14px] text-[#3D3D3D] leading-relaxed mt-2">
+              Halo <span className="font-semibold text-[#1C1C1C]">{user?.name}</span>, demi keamanan
+              akun Anda wajib mengganti kata sandi sementara sebelum mengakses portal. Minimal 10
+              karakter kombinasi huruf dan angka.
+            </p>
           </div>
-          <button
-            type="button"
-            onClick={logout}
-            className="bg-[#F5F5F5] hover:bg-[#DDF1EC] border border-[#E6E6E6] text-[#1C1C1C] rounded-full px-3.5 py-2 text-[12px] font-jakarta font-medium flex items-center gap-1.5"
-          >
-            <LogOut aria-hidden="true" className="size-3.5" />
-            <span>Keluar</span>
-          </button>
+
+          {error && (
+            <div
+              role="alert"
+              className="bg-[#FDE8E8] ring-1 ring-[#E5484D]/20 text-[#E5484D] rounded-2xl px-4 py-3 text-[13px] font-medium"
+            >
+              {error}
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="cur-pwd" className="text-[13px] font-semibold text-[#1C1C1C]">
+                Kata Sandi Saat Ini
+              </label>
+              <input
+                id="cur-pwd"
+                type="password"
+                required
+                value={currentPassword}
+                onChange={(e) => setCurrentPassword(e.target.value)}
+                className="w-full h-12 rounded-2xl bg-[#F5F5F5] px-4 text-[14px] text-[#1C1C1C] border border-[#E6E6E6] focus:border-[#0F9D8A] focus:ring-4 focus:ring-[#DDF1EC] focus:bg-white focus:outline-none transition"
+              />
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="new-pwd" className="text-[13px] font-semibold text-[#1C1C1C]">
+                Kata Sandi Baru (min. 10 karakter, huruf &amp; angka)
+              </label>
+              <input
+                id="new-pwd"
+                type="password"
+                required
+                minLength={10}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="w-full h-12 rounded-2xl bg-[#F5F5F5] px-4 text-[14px] text-[#1C1C1C] border border-[#E6E6E6] focus:border-[#0F9D8A] focus:ring-4 focus:ring-[#DDF1EC] focus:bg-white focus:outline-none transition"
+              />
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="conf-pwd" className="text-[13px] font-semibold text-[#1C1C1C]">
+                Konfirmasi Kata Sandi Baru
+              </label>
+              <input
+                id="conf-pwd"
+                type="password"
+                required
+                minLength={10}
+                value={confirmation}
+                onChange={(e) => setConfirmation(e.target.value)}
+                className="w-full h-12 rounded-2xl bg-[#F5F5F5] px-4 text-[14px] text-[#1C1C1C] border border-[#E6E6E6] focus:border-[#0F9D8A] focus:ring-4 focus:ring-[#DDF1EC] focus:bg-white focus:outline-none transition"
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={submitting}
+              className="w-full h-12 mt-2 rounded-2xl bg-[#0F9D8A] hover:bg-[#0d8877] active:translate-y-px disabled:opacity-60 text-white font-semibold text-[14px] shadow-[0_8px_20px_-6px_rgba(15,157,138,0.5),inset_0_-2px_0_rgba(0,0,0,0.1)] inline-flex items-center justify-center gap-2 transition cursor-pointer"
+            >
+              <KeyRound aria-hidden="true" className="size-4" />
+              <span>{submitting ? 'Menyimpan...' : 'Simpan Kata Sandi Baru'}</span>
+            </button>
+          </form>
         </div>
+      </main>
 
-        <p className="font-jakarta text-[13.5px] text-[#3D3D3D]">
-          Halo <span className="font-bold text-[#1C1C1C]">{user?.name}</span>, demi keamanan akun
-          Anda wajib mengganti kata sandi sementara sebelum mengakses portal. Minimal 10 karakter
-          kombinasi huruf dan angka.
-        </p>
-
-        {error && (
-          <div
-            role="alert"
-            className="bg-red-50 border border-red-200 text-red-800 rounded-[10px] px-4 py-3 font-jakarta text-[13px]"
-          >
-            {error}
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="cur-pwd" className="font-jakarta font-bold text-[12.5px] text-[#1C1C1C]">
-              Kata Sandi Saat Ini
-            </label>
-            <input
-              id="cur-pwd"
-              type="password"
-              required
-              value={currentPassword}
-              onChange={(e) => setCurrentPassword(e.target.value)}
-              className="w-full min-h-[44px] bg-[#F5F5F5] border border-[#E6E6E6] rounded-[10px] px-3.5 py-2.5 font-jakarta text-[13.5px] text-[#1C1C1C]"
-            />
-          </div>
-
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="new-pwd" className="font-jakarta font-bold text-[12.5px] text-[#1C1C1C]">
-              Kata Sandi Baru (min. 10 karakter, huruf &amp; angka)
-            </label>
-            <input
-              id="new-pwd"
-              type="password"
-              required
-              minLength={10}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full min-h-[44px] bg-[#F5F5F5] border border-[#E6E6E6] rounded-[10px] px-3.5 py-2.5 font-jakarta text-[13.5px] text-[#1C1C1C]"
-            />
-          </div>
-
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="conf-pwd" className="font-jakarta font-bold text-[12.5px] text-[#1C1C1C]">
-              Konfirmasi Kata Sandi Baru
-            </label>
-            <input
-              id="conf-pwd"
-              type="password"
-              required
-              minLength={10}
-              value={confirmation}
-              onChange={(e) => setConfirmation(e.target.value)}
-              className="w-full min-h-[44px] bg-[#F5F5F5] border border-[#E6E6E6] rounded-[10px] px-3.5 py-2.5 font-jakarta text-[13.5px] text-[#1C1C1C]"
-            />
-          </div>
-
-          <button
-            type="submit"
-            disabled={submitting}
-            className="mt-1 bg-[#1C1C1C] hover:bg-[#3D3D3D] disabled:opacity-60 min-h-[48px] rounded-full px-5 py-2.5 font-jakarta font-medium text-[14px] text-[#DDF1EC] flex items-center justify-center gap-2 transition-colors"
-          >
-            <KeyRound aria-hidden="true" className="size-4 text-[#E6E6E6]" />
-            <span>{submitting ? 'Menyimpan...' : 'Simpan Kata Sandi Baru'}</span>
-          </button>
-        </form>
-      </div>
+      <footer className="relative z-10 py-5 text-center text-[12px] text-[#9B9B9B]">
+        BPS Kabupaten Bangka Barat · Smart Office (SMOFBAR)
+      </footer>
     </div>
   );
 }
