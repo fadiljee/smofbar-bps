@@ -3,6 +3,7 @@ import {
   ArrowRightIcon,
   ChevronRightIcon,
   DocumentTextIcon,
+  MapPinIcon,
 } from '@heroicons/react/24/outline';
 
 interface HeroSectionProps {
@@ -78,11 +79,11 @@ export function HeroSection({ onScrollToSection }: HeroSectionProps) {
           </button>
         </div>
 
-        {/* Signature Trio of Tilted Feature Cards (§6.5) */}
-        <div className="animate-hero-trio mt-12 sm:mt-14 grid w-full grid-cols-1 md:grid-cols-3 gap-6 text-left">
+        {/* Signature Trio of Tilted Feature Cards (Wider Full-Bleed Office Centerpiece) */}
+        <div className="animate-hero-trio mt-12 sm:mt-14 grid w-full grid-cols-1 md:grid-cols-[1fr_1.5fr_1fr] gap-6 text-left">
           {/* Card 1: Mini UI Panel + Mint Button */}
-          <article className="card-feature relative min-h-[268px] overflow-hidden flex flex-col justify-between md:-rotate-[4deg] md:translate-y-3">
-            <div className="h-[132px] flex items-center justify-center">
+          <article className="card-feature relative min-h-[280px] overflow-hidden flex flex-col justify-between md:-rotate-[4deg] md:translate-y-3">
+            <div className="h-[136px] flex items-center justify-center">
               <div className="w-full max-w-[230px] rounded-2xl bg-white p-4 shadow-sm ring-1 ring-black/5">
                 <div className="flex items-center justify-between text-[11px] font-semibold text-[#9B9B9B] mb-3">
                   <span>DOKUMEN AKTIF</span>
@@ -111,53 +112,38 @@ export function HeroSection({ onScrollToSection }: HeroSectionProps) {
             </div>
           </article>
 
-          {/* Card 2: Stacked Activity Bubbles (§6.9) */}
-          <article className="card-feature relative min-h-[268px] overflow-hidden flex flex-col justify-between">
-            <div className="h-[132px] flex flex-col justify-center gap-2 relative">
-              <div className="flex items-start gap-2.5 rounded-2xl bg-white p-3 shadow-sm ring-1 ring-black/5 relative z-10">
-                <span className="size-8 rounded-full bg-[#F2826B]/20 text-[#1C1C1C] text-[11px] font-bold flex items-center justify-center shrink-0">
-                  UM
-                </span>
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center justify-between gap-2">
-                    <p className="text-[11px] font-medium text-[#9B9B9B]">Subbagian Umum</p>
-                    <span className="rounded-full bg-[#D6F5DC] px-2 py-0.5 text-[10px] font-semibold text-[#2E9E4F]">
-                      Selesai
-                    </span>
-                  </div>
-                  <p className="text-[12.5px] font-medium leading-snug text-[#1C1C1C] mt-0.5">
-                    RPD &amp; FRA triwulan terbaru sudah diperbarui.
-                  </p>
-                </div>
-              </div>
+          {/* Card 2 (Center Focal): Full-Bleed Gedung Kantor BPS */}
+          <article className="relative min-h-[280px] sm:min-h-[300px] overflow-hidden rounded-[40px] bg-[#1C1C1C] shadow-[0_12px_32px_-8px_rgba(20,20,20,0.14),0_2px_6px_rgba(20,20,20,0.05)] ring-4 ring-white flex flex-col justify-between">
+            <img
+              src="/images/kantor-bps.jpg"
+              alt="Gedung Kantor Badan Pusat Statistik Kabupaten Bangka Barat di Mentok"
+              className="absolute inset-0 size-full object-cover object-center"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-[#1C1C1C]/85 via-[#1C1C1C]/35 to-transparent"
+            />
 
-              <div
-                aria-hidden="true"
-                className="flex items-start gap-2.5 rounded-2xl bg-white p-2.5 shadow-xs ring-1 ring-black/5 -translate-x-2 -mt-1 opacity-60 blur-[1px]"
-              >
-                <span className="size-7 rounded-full bg-[#DDF1EC] text-[#0F9D8A] text-[10px] font-bold flex items-center justify-center shrink-0">
-                  NW
-                </span>
-                <div className="min-w-0">
-                  <p className="text-[10px] text-[#9B9B9B]">Tim Nerwilis</p>
-                  <p className="text-[12px] font-medium text-[#1C1C1C] truncate">
-                    Sinkronisasi berita ekonomi harian aktif.
-                  </p>
-                </div>
-              </div>
+            <div className="relative z-10 p-5">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/95 backdrop-blur-md px-3 py-1 text-[11.5px] font-semibold text-[#1C1C1C] shadow-sm ring-1 ring-black/5">
+                <MapPinIcon aria-hidden="true" className="size-3.5 text-[#0F9D8A]" />
+                <span>Mentok · BPS 1903</span>
+              </span>
             </div>
 
-            <div className="pt-4">
-              <p className="label-kartu">Kolaborasi cepat</p>
-              <p className="mt-1 text-[16px] font-medium leading-snug text-[#9B9B9B]">
-                Alur <strong className="font-semibold text-[#1C1C1C]">persuratan &amp; koordinasi</strong> rapi.
+            <div className="relative z-10 px-6 pb-6 pt-8">
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-[#86CDB9]">
+                Kantor BPS Bangka Barat
+              </p>
+              <p className="mt-1 text-[17px] font-medium leading-snug text-white/90">
+                Pusat layanan <strong className="font-semibold text-white">statistik resmi</strong> daerah.
               </p>
             </div>
           </article>
 
           {/* Card 3: 4-Bar Progress Graphic with Teal Highlight */}
-          <article className="card-feature relative min-h-[268px] overflow-hidden flex flex-col justify-between md:rotate-[3deg] md:translate-y-3">
-            <div className="h-[132px] relative flex items-end justify-center gap-3 px-4 pt-6 pb-2">
+          <article className="card-feature relative min-h-[280px] overflow-hidden flex flex-col justify-between md:rotate-[3deg] md:translate-y-3">
+            <div className="h-[136px] relative flex items-end justify-center gap-3 px-4 pt-6 pb-2">
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-x-4 top-[42%] border-t-2 border-dashed border-[#7FD1C3]"
