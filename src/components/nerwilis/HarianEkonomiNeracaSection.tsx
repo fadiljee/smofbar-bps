@@ -85,7 +85,7 @@ export function HarianEkonomiNeracaSection() {
   }, [currentPage, lastPage]);
 
   return (
-    <section className="bg-white border border-[#E6E6E6] rounded-[14px] p-5 sm:p-[25px] flex flex-col gap-5 w-full">
+    <section className="card p-6 sm:p-7 flex flex-col gap-5 w-full">
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-[#E6E6E6] pb-4">
         <div className="space-y-1">
           <p className="font-fira font-bold text-[#3D3D3D] text-[11px] flex items-center gap-1.5">
@@ -108,12 +108,12 @@ export function HarianEkonomiNeracaSection() {
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
               placeholder="Cari judul berita Bangka Barat..."
-              className="w-full min-h-[42px] bg-[#F5F5F5] border border-[#E6E6E6] rounded-[8px] pl-9 pr-3 text-[13px] font-jakarta text-[#1C1C1C]"
+              className="w-full h-11 bg-[#F5F5F5] ring-1 ring-[#E6E6E6] focus:ring-2 focus:ring-[#0F9D8A] focus:bg-white focus:outline-none rounded-xl pl-9 pr-3 text-[13.5px] text-[#1C1C1C] transition"
             />
           </div>
           <button
             type="submit"
-            className="bg-[#3D3D3D] hover:bg-[#1C1C1C] text-white min-h-[42px] px-4 rounded-[8px] font-jakarta font-bold text-[12.5px]"
+            className="btn-brand h-11 px-5"
           >
             Cari
           </button>
@@ -148,7 +148,7 @@ export function HarianEkonomiNeracaSection() {
       {error && <ApiErrorCard message={error} onRetry={refetch} />}
 
       {!loading && !error && items.length === 0 && (
-        <div className="bg-[#F5F5F5] border border-[#E6E6E6] rounded-[10px] p-8 text-center text-[#3D3D3D] font-jakarta text-[13.5px]">
+        <div className="bg-[#F5F5F5] ring-1 ring-black/5 rounded-[20px] p-8 text-center text-[#3D3D3D] text-[14px]">
           Tidak ada berita ditemukan untuk filter saat ini.
         </div>
       )}
@@ -159,7 +159,7 @@ export function HarianEkonomiNeracaSection() {
             {items.map((item) => (
               <article
                 key={item.id}
-                className="bg-[#F5F5F5] border border-[#E6E6E6] rounded-[12px] p-4 flex flex-col justify-between gap-3 hover:border-[#3D3D3D] transition-colors"
+                className="rounded-[20px] bg-[#F5F5F5] hover:bg-white ring-1 ring-black/5 hover:shadow-sm p-5 flex flex-col justify-between gap-3 transition"
               >
                 <div className="space-y-2">
                   <div className="flex flex-wrap items-center justify-between gap-2 text-[10.5px] font-fira">
@@ -261,7 +261,7 @@ export function HarianEkonomiNeracaSection() {
           <div
             role="dialog"
             aria-modal="true"
-            className="bg-white border border-[#E6E6E6] rounded-[14px] max-w-[560px] w-full p-6 flex flex-col gap-4 shadow-2xl"
+            className="bg-white ring-1 ring-black/5 rounded-[28px] max-w-[560px] w-full p-6 flex flex-col gap-4 shadow-[0_24px_48px_-12px_rgba(20,20,20,0.16)]"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-3">
@@ -289,7 +289,7 @@ export function HarianEkonomiNeracaSection() {
                 href={selectedNews.url}
                 target="_blank"
                 rel="noreferrer"
-                className="bg-[#3D3D3D] hover:bg-[#1C1C1C] text-white px-4 py-2 rounded-[8px] font-jakarta font-bold text-[12.5px] inline-flex items-center gap-1.5"
+                className="btn-brand px-4 py-2 text-[13px]"
               >
                 <span>Buka Artikel Sumber</span>
                 <ArrowUpRight aria-hidden="true" className="size-3.5 text-[#DDF1EC]" />

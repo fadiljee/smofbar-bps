@@ -34,23 +34,22 @@ export function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#EBEBEB] p-3 sm:p-6 flex items-center justify-center">
-      <div className="relative w-full max-w-[1200px] min-h-[calc(100vh-48px)] rounded-[28px] sm:rounded-[40px] border-[4px] sm:border-[6px] border-white bg-[#F5F5F5] shadow-[0_12px_32px_-8px_rgba(20,20,20,0.10),0_2px_6px_rgba(20,20,20,0.04)] flex flex-col items-center justify-center p-5 sm:p-8 overflow-hidden">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 left-[14%] w-px bg-[#E6E6E6] hidden lg:block"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 right-[14%] w-px bg-[#E6E6E6] hidden lg:block"
-        />
+    <div className="relative min-h-screen w-full bg-[#F5F5F5] flex flex-col items-center justify-center p-5 sm:p-8 overflow-hidden">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-y-0 left-[6%] w-px bg-[#E6E6E6] hidden 2xl:block"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-y-0 right-[6%] w-px bg-[#E6E6E6] hidden 2xl:block"
+      />
 
-        <div className="absolute top-6 left-6 sm:top-8 sm:left-8 z-20 flex items-center gap-2.5">
-          <BpsLogoBadge className="h-8 w-auto shrink-0" />
-          <span className="font-display font-bold text-[16px] text-[#1C1C1C]">
-            SMOFBAR
-          </span>
-        </div>
+      <div className="absolute top-6 left-6 sm:top-8 sm:left-10 z-20 flex items-center gap-2.5">
+        <BpsLogoBadge className="h-8 w-auto shrink-0" />
+        <span className="font-display font-bold text-[16px] text-[#1C1C1C]">
+          SMOFBAR
+        </span>
+      </div>
 
         <main className="relative z-10 w-full max-w-[420px] rounded-[28px] bg-white p-7 sm:p-8 shadow-[0_12px_32px_-8px_rgba(20,20,20,0.10),0_2px_6px_rgba(20,20,20,0.04)] ring-1 ring-black/5">
           <div className="flex justify-center mb-5">
@@ -156,7 +155,6 @@ export function LoginPage() {
             </p>
           </div>
         </main>
-      </div>
     </div>
   );
 }

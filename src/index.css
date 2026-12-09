@@ -72,14 +72,14 @@
   html {
     scroll-behavior: smooth;
     font-family: var(--font-sans);
-    background-color: var(--color-page);
+    background-color: var(--color-canvas);
     color: var(--color-body);
     -webkit-font-smoothing: antialiased;
   }
 
   body {
     font-family: var(--font-sans);
-    background-color: var(--color-page);
+    background-color: var(--color-canvas);
     color: var(--color-body);
   }
 
@@ -116,7 +116,7 @@
 
 @layer components {
   .container-smofbar {
-    @apply mx-auto w-full max-w-[1040px] px-5 sm:px-8;
+    @apply mx-auto w-full max-w-[1360px] px-5 sm:px-8 lg:px-12;
   }
 
   .card {

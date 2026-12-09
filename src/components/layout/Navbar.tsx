@@ -48,7 +48,7 @@ export function Navbar({
         Lewati ke konten utama
       </a>
 
-      <div className="flex w-full max-w-[1040px] items-center justify-between gap-3 rounded-full bg-white/95 backdrop-blur-md px-3 py-2 shadow-[0_2px_8px_rgba(20,20,20,0.06)] ring-1 ring-black/5">
+      <div className="flex w-full max-w-[1360px] items-center justify-between gap-3 rounded-full bg-white/95 backdrop-blur-md px-3.5 py-2 shadow-[0_2px_8px_rgba(20,20,20,0.06)] ring-1 ring-black/5">
         <button
           type="button"
           onClick={() => onNavigate('01')}

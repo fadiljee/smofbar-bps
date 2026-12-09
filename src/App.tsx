@@ -81,29 +81,27 @@ function AuthenticatedPortal({ intendedPath }: { intendedPath?: string | null })
   return (
     <PortalProvider enabled>
       {showPortalNavbar ? (
-        <div className="min-h-screen bg-[#EBEBEB] p-2 sm:p-5">
-          <div className="relative mx-auto max-w-[1240px] min-h-[calc(100vh-40px)] overflow-x-clip rounded-[28px] sm:rounded-[40px] border-[4px] sm:border-[6px] border-white bg-[#F5F5F5] shadow-[0_12px_32px_-8px_rgba(20,20,20,0.10),0_2px_6px_rgba(20,20,20,0.04)] flex flex-col">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-y-0 left-[12%] w-px bg-[#E6E6E6] hidden lg:block"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-y-0 right-[12%] w-px bg-[#E6E6E6] hidden lg:block"
-            />
+        <div className="relative min-h-screen w-full bg-[#F5F5F5] flex flex-col overflow-x-clip">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none fixed inset-y-0 left-[6%] w-px bg-[#E6E6E6] hidden 2xl:block"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none fixed inset-y-0 right-[6%] w-px bg-[#E6E6E6] hidden 2xl:block"
+          />
 
-            <Navbar
-              currentPage={effectivePage}
-              isMoreOpen={isMoreOpen}
-              onNavigate={handleNavigate}
-              onOpenMore={toggleMore}
-              onOpenSearch={openSearch}
-              onOpenMobileMenu={openMobileMenu}
-            />
+          <Navbar
+            currentPage={effectivePage}
+            isMoreOpen={isMoreOpen}
+            onNavigate={handleNavigate}
+            onOpenMore={toggleMore}
+            onOpenSearch={openSearch}
+            onOpenMobileMenu={openMobileMenu}
+          />
 
-            <div key={effectivePage} className="page-enter relative z-10 w-full flex-1 flex flex-col">
-              <ActivePage {...navigationProps} />
-            </div>
+          <div key={effectivePage} className="page-enter relative z-10 w-full flex-1 flex flex-col">
+            <ActivePage {...navigationProps} />
           </div>
         </div>
       ) : (

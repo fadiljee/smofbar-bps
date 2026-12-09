@@ -17,7 +17,7 @@ export function NerwilisPage(props: PageNavigationProps) {
   return (
     <SubpageLayout
       pageId="07"
-      badgeText="BERANDA / MORE / NERWILIS  |  KANAL UTAMA, OPERASIONAL & BERITA API"
+      badgeText="Nerwilis · Kanal Utama, Operasional & Berita Ekonomi"
       title={data?.page.title || 'Nerwilis (Neraca Wilayah)'}
       subtitle={
         data?.page.subtitle ||
@@ -28,58 +28,70 @@ export function NerwilisPage(props: PageNavigationProps) {
       {loading && <ApiLoadingCard label="Memuat tautan Nerwilis..." />}
       {error && <ApiErrorCard message={error} onRetry={refetch} />}
 
-      {!loading && !error && kanalUtama.length > 0 && (
-        <div className="bg-[#DDF1EC] border border-[#4DB6AC] rounded-[14px] w-full p-[25px] flex flex-col gap-[14px]">
-          <p className="font-fira font-bold text-[#3D3D3D] text-[11px]">
-            FUNGSI NERWILIS ({kanalUtama.length} KANAL UTAMA)
-          </p>
-          <div className="flex flex-wrap gap-[10px]">
-            {kanalUtama.map((link) => (
-              <ApiLinkButton key={link.id} link={link} />
-            ))}
-          </div>
-        </div>
-      )}
+      {!loading && !error && (kanalUtama.length > 0 || operasional.length > 0) && (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 w-full">
+          {kanalUtama.length > 0 && (
+            <article className="rounded-[28px] bg-[#DDF1EC]/65 p-6 sm:p-7 shadow-sm ring-1 ring-[#4DB6AC]/30 hover:shadow-[0_12px_32px_-8px_rgba(20,20,20,0.10),0_2px_6px_rgba(20,20,20,0.04)] transition-shadow flex flex-col gap-4 h-full min-w-0">
+              <div className="flex items-center justify-between gap-3">
+                <p className="label-kartu">Fungsi Nerwilis</p>
+                <span className="chip tabular-nums">{kanalUtama.length} kanal utama</span>
+              </div>
+              <h2 className="text-[20px] font-semibold tracking-tight text-[#1C1C1C]">
+                Kanal Utama Neraca Wilayah
+              </h2>
+              <div className="mt-auto pt-2 flex flex-wrap gap-2.5">
+                {kanalUtama.map((link) => (
+                  <ApiLinkButton key={link.id} link={link} variant="primary" />
+                ))}
+              </div>
+            </article>
+          )}
 
-      {!loading && !error && operasional.length > 0 && (
-        <div className="bg-white border border-[#E6E6E6] rounded-[14px] w-full p-[25px] flex flex-col gap-[14px]">
-          <p className="font-fira font-bold text-[#3D3D3D] text-[11px]">
-            TAUTAN OPERASIONAL NERWILIS ({operasional.length} TAUTAN)
-          </p>
-          <div className="flex flex-wrap gap-[10px]">
-            {operasional.map((link) => (
-              <ApiLinkButton key={link.id} link={link} />
-            ))}
-          </div>
+          {operasional.length > 0 && (
+            <article className="card flex flex-col gap-4 h-full min-w-0 hover:shadow-[0_12px_32px_-8px_rgba(20,20,20,0.10),0_2px_6px_rgba(20,20,20,0.04)] transition-shadow">
+              <div className="flex items-center justify-between gap-3">
+                <p className="label-kartu">Operasional Nerwilis</p>
+                <span className="chip tabular-nums">{operasional.length} tautan</span>
+              </div>
+              <h2 className="text-[20px] font-semibold tracking-tight text-[#1C1C1C]">
+                Tautan Operasional Nerwilis
+              </h2>
+              <div className="mt-auto pt-2 flex flex-wrap gap-2.5">
+                {operasional.map((link) => (
+                  <ApiLinkButton key={link.id} link={link} variant="sunken" />
+                ))}
+              </div>
+            </article>
+          )}
         </div>
       )}
 
       {!loading && !error && customSections.length > 0 && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-[20px] w-full">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 w-full">
           {customSections.map(([sectionKey, items]) => (
-            <div
+            <article
               key={sectionKey}
-              className={`bg-white border border-[#E6E6E6] rounded-[14px] p-[25px] flex flex-col gap-[14px] ${
+              className={`card flex flex-col gap-4 h-full min-w-0 hover:shadow-[0_12px_32px_-8px_rgba(20,20,20,0.10),0_2px_6px_rgba(20,20,20,0.04)] transition-shadow ${
                 customSections.length === 1 ? 'lg:col-span-2' : ''
               }`}
             >
-              <p className="font-fira font-bold text-[#3D3D3D] text-[11px] uppercase">
-                {sectionKey.replace(/_/g, ' ')} ({items.length})
-              </p>
-              <h2 className="font-jakarta font-bold text-[#1C1C1C] text-[20px]">
+              <div className="flex items-center justify-between gap-3">
+                <p className="label-kartu">{sectionKey.replace(/_/g, ' ')}</p>
+                <span className="chip tabular-nums">{items.length} tautan</span>
+              </div>
+              <h2 className="text-[20px] font-semibold tracking-tight text-[#1C1C1C]">
                 {formatSectionTitle(sectionKey)}
               </h2>
-              <div className="flex flex-wrap gap-[10px]">
+              <div className="mt-auto pt-2 flex flex-wrap gap-2.5">
                 {items.map((link) => (
-                  <ApiLinkButton key={link.id} link={link} />
+                  <ApiLinkButton key={link.id} link={link} variant="sunken" />
                 ))}
               </div>
-            </div>
+            </article>
           ))}
         </div>
       )}
 
-      {/* Berita Bangka Barat langsung dari REST API /api/news */}
       <HarianEkonomiNeracaSection />
     </SubpageLayout>
   );

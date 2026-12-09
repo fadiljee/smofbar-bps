@@ -33,7 +33,7 @@ export function PembinaanSektoralPage(props: PageNavigationProps) {
   return (
     <SubpageLayout
       pageId="10"
-      badgeText={`BERANDA / MORE / PEMBINAAN SEKTORAL  |  ${agendas.length} AGENDA, ${modules.length} MODUL, ${archives.length} ARSIP`}
+      badgeText={`Pembinaan Sektoral · ${agendas.length} agenda, ${modules.length} modul, ${archives.length} arsip`}
       title={pageRes.data?.page.title || 'Pembinaan Statistik Sektoral'}
       subtitle={
         pageRes.data?.page.subtitle ||
@@ -49,48 +49,50 @@ export function PembinaanSektoralPage(props: PageNavigationProps) {
         <ApiErrorCard message={sektoralRes.error} onRetry={sektoralRes.refetch} />
       )}
 
-      {/* Tautan Berkas & Romantik dari /api/pages/pembinaan-sektoral */}
       {Object.keys(linksBySection).length > 0 && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-[20px]">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {Object.entries(linksBySection).map(([sectionKey, items]) => (
-            <div
+            <article
               key={sectionKey}
-              className="bg-white border border-[#E6E6E6] rounded-[14px] p-[25px] flex flex-col gap-[12px]"
+              className="card flex flex-col gap-4 h-full min-w-0 hover:shadow-[0_12px_32px_-8px_rgba(20,20,20,0.10),0_2px_6px_rgba(20,20,20,0.04)] transition-shadow"
             >
-              <p className="font-fira font-bold text-[#3D3D3D] text-[11px] uppercase">
-                {sectionKey.replace(/_/g, ' ')} ({items.length})
-              </p>
-              <h2 className="font-jakarta font-bold text-[#1C1C1C] text-[20px]">
+              <div className="flex items-center justify-between gap-3">
+                <p className="label-kartu">{sectionKey.replace(/_/g, ' ')}</p>
+                <span className="chip tabular-nums shrink-0">{items.length} tautan</span>
+              </div>
+              <h2 className="text-[20px] font-semibold tracking-tight text-[#1C1C1C]">
                 {formatSectionTitle(sectionKey)}
               </h2>
-              <div className="flex flex-wrap gap-[10px]">
+              <div className="mt-auto pt-2 flex flex-wrap gap-2.5">
                 {items.map((link) => (
-                  <ApiLinkButton key={link.id} link={link} />
+                  <ApiLinkButton key={link.id} link={link} variant="sunken" />
                 ))}
               </div>
-            </div>
+            </article>
           ))}
         </div>
       )}
 
-      {/* Agenda Pembinaan dari /api/sektoral */}
       {agendas.length > 0 && (
-        <div className="bg-white border border-[#E6E6E6] rounded-[14px] p-[25px] flex flex-col gap-4">
-          <p className="font-fira font-bold text-[#3D3D3D] text-[11px] flex items-center gap-1.5">
-            <Calendar aria-hidden="true" className="size-3.5" />
-            <span>AGENDA PEMBINAAN STATISTIK SEKTORAL ({agendas.length} SERIES)</span>
-          </p>
+        <article className="card flex flex-col gap-5">
+          <div className="flex items-center justify-between gap-3">
+            <p className="label-kartu flex items-center gap-1.5">
+              <Calendar aria-hidden="true" className="size-4 text-[#0F9D8A]" />
+              <span>Agenda Pembinaan Statistik Sektoral</span>
+            </p>
+            <span className="chip tabular-nums">{agendas.length} series</span>
+          </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {agendas.map((agenda) => (
               <div
                 key={agenda.id}
-                className="bg-[#F5F5F5] border border-[#E6E6E6] rounded-[12px] p-5 flex flex-col justify-between gap-3"
+                className="rounded-[20px] bg-[#F5F5F5] p-5 ring-1 ring-black/5 flex flex-col justify-between gap-4"
               >
-                <div className="space-y-1">
-                  <span className="font-fira font-bold text-[10.5px] text-[#3D3D3D]">
-                    TA {agenda.year} • SERIES {agenda.series} • {formatDate(agenda.scheduled_at)}
+                <div className="space-y-1.5">
+                  <span className="text-[12px] font-semibold text-[#0F9D8A] tabular-nums">
+                    TA {agenda.year} · Series {agenda.series} · {formatDate(agenda.scheduled_at)}
                   </span>
-                  <h3 className="font-jakarta font-bold text-[16px] text-[#1C1C1C]">
+                  <h3 className="text-[17px] font-semibold text-[#1C1C1C] leading-snug">
                     {agenda.title}
                   </h3>
                 </div>
@@ -100,9 +102,9 @@ export function PembinaanSektoralPage(props: PageNavigationProps) {
                       href={agenda.zoom_url}
                       target="_blank"
                       rel="noreferrer"
-                      className="bg-[#3D3D3D] hover:bg-[#1C1C1C] text-white px-3.5 py-2 rounded-[8px] font-jakarta font-semibold text-[12px] inline-flex items-center gap-1.5"
+                      className="btn-brand min-h-9 px-3.5 text-[12px]"
                     >
-                      <Video aria-hidden="true" className="size-3.5 text-[#E6E6E6]" />
+                      <Video aria-hidden="true" className="size-3.5" />
                       <span>Link Zoom</span>
                     </a>
                   )}
@@ -111,10 +113,10 @@ export function PembinaanSektoralPage(props: PageNavigationProps) {
                       href={agenda.attendance_url}
                       target="_blank"
                       rel="noreferrer"
-                      className="bg-[#DDF1EC] hover:bg-[#E6E6E6] border border-[#E6E6E6] text-[#1C1C1C] px-3.5 py-2 rounded-[8px] font-jakarta font-semibold text-[12px] inline-flex items-center gap-1"
+                      className="btn-white min-h-9 px-3.5 text-[12px]"
                     >
                       <span>Daftar Hadir</span>
-                      <ArrowUpRight aria-hidden="true" className="size-3.5" />
+                      <ArrowUpRight aria-hidden="true" className="size-3.5 text-[#0F9D8A]" />
                     </a>
                   )}
                   {agenda.certificate_url && (
@@ -122,57 +124,59 @@ export function PembinaanSektoralPage(props: PageNavigationProps) {
                       href={agenda.certificate_url}
                       target="_blank"
                       rel="noreferrer"
-                      className="bg-[#DDF1EC] hover:bg-[#E6E6E6] border border-[#4DB6AC] text-[#1C1C1C] px-3.5 py-2 rounded-[8px] font-jakarta font-semibold text-[12px] inline-flex items-center gap-1"
+                      className="btn-white min-h-9 px-3.5 text-[12px]"
                     >
                       <span>Sertifikat</span>
-                      <ArrowUpRight aria-hidden="true" className="size-3.5" />
+                      <ArrowUpRight aria-hidden="true" className="size-3.5 text-[#0F9D8A]" />
                     </a>
                   )}
                 </div>
               </div>
             ))}
           </div>
-        </div>
+        </article>
       )}
 
-      {/* 5 Modul PSS */}
       {modules.length > 0 && (
-        <div className="bg-[#DDF1EC] border border-[#4DB6AC] rounded-[14px] p-[25px] flex flex-col gap-4">
-          <p className="font-fira font-bold text-[#1C1C1C] text-[11px] flex items-center gap-1.5">
-            <BookOpen aria-hidden="true" className="size-3.5" />
-            <span>MODUL PEMBINAAN STATISTIK SEKTORAL ({modules.length} MODUL)</span>
-          </p>
-          <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-3">
+        <article className="rounded-[28px] bg-[#DDF1EC]/65 p-6 sm:p-7 shadow-sm ring-1 ring-[#4DB6AC]/30 flex flex-col gap-5">
+          <div className="flex items-center justify-between gap-3">
+            <p className="label-kartu text-[#1C1C1C] flex items-center gap-1.5">
+              <BookOpen aria-hidden="true" className="size-4 text-[#0F9D8A]" />
+              <span>Modul Pembinaan Statistik Sektoral</span>
+            </p>
+            <span className="chip bg-white tabular-nums">{modules.length} modul</span>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4">
             {modules.map((mod) => (
               <a
                 key={mod.id}
                 href={mod.url || '#'}
                 target={mod.url ? '_blank' : undefined}
                 rel={mod.url ? 'noreferrer' : undefined}
-                className="bg-white hover:border-[#3D3D3D] border border-[#4DB6AC] rounded-[10px] p-4 flex flex-col justify-between gap-2 transition-colors"
+                className="group rounded-[20px] bg-white p-5 shadow-sm ring-1 ring-black/5 hover:shadow-[0_12px_32px_-8px_rgba(20,20,20,0.10),0_2px_6px_rgba(20,20,20,0.04)] flex flex-col justify-between gap-3 transition-shadow h-full"
               >
                 <div>
-                  <p className="font-jakarta font-bold text-[14px] text-[#1C1C1C]">{mod.title}</p>
+                  <p className="font-semibold text-[15px] text-[#1C1C1C] leading-snug">{mod.title}</p>
                   {mod.description && (
-                    <p className="font-jakarta text-[12px] text-[#3D3D3D] mt-1">{mod.description}</p>
+                    <p className="text-[13px] text-[#3D3D3D] mt-1.5 leading-relaxed">{mod.description}</p>
                   )}
                 </div>
-                <span className="font-fira font-bold text-[11px] text-[#3D3D3D] inline-flex items-center gap-1">
+                <span className="text-[12.5px] font-semibold text-[#0F9D8A] inline-flex items-center gap-1 pt-2">
                   <span>Buka Modul</span>
-                  <ArrowUpRight aria-hidden="true" className="size-3" />
+                  <ArrowUpRight aria-hidden="true" className="size-3.5" />
                 </span>
               </a>
             ))}
           </div>
-        </div>
+        </article>
       )}
 
-      {/* Arsip Bimtek */}
       {archives.length > 0 && (
-        <div className="bg-white border border-[#E6E6E6] rounded-[14px] p-[25px] flex flex-col gap-4">
-          <p className="font-fira font-bold text-[#3D3D3D] text-[11px]">
-            ARSIP BIMTEK ({archives.length} KEGIATAN)
-          </p>
+        <article className="card flex flex-col gap-5">
+          <div className="flex items-center justify-between gap-3">
+            <p className="label-kartu">Arsip Bimtek</p>
+            <span className="chip tabular-nums">{archives.length} kegiatan</span>
+          </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {archives.map((item) => (
               <a
@@ -180,22 +184,22 @@ export function PembinaanSektoralPage(props: PageNavigationProps) {
                 href={item.url || '#'}
                 target={item.url ? '_blank' : undefined}
                 rel={item.url ? 'noreferrer' : undefined}
-                className="bg-[#F5F5F5] hover:border-[#3D3D3D] border border-[#E6E6E6] rounded-[10px] p-4 flex flex-col justify-between gap-2 transition-colors"
+                className="rounded-[20px] bg-[#F5F5F5] hover:bg-white p-5 ring-1 ring-black/5 hover:shadow-sm flex flex-col justify-between gap-3 transition"
               >
                 <div className="space-y-1">
-                  <span className="font-fira text-[10.5px] font-bold text-[#3D3D3D]">
-                    TA {item.year} • {formatDate(item.held_at)}
+                  <span className="text-[12px] font-semibold text-[#0F9D8A] tabular-nums">
+                    TA {item.year} · {formatDate(item.held_at)}
                   </span>
-                  <h3 className="font-jakarta font-bold text-[14px] text-[#1C1C1C]">{item.title}</h3>
+                  <h3 className="font-semibold text-[15px] text-[#1C1C1C] leading-snug">{item.title}</h3>
                 </div>
-                <span className="font-jakarta font-bold text-[12px] text-[#3D3D3D] inline-flex items-center gap-1">
+                <span className="text-[12.5px] font-semibold text-[#0F9D8A] inline-flex items-center gap-1">
                   <span>Buka Folder Arsip</span>
                   <ArrowUpRight aria-hidden="true" className="size-3.5" />
                 </span>
               </a>
             ))}
           </div>
-        </div>
+        </article>
       )}
     </SubpageLayout>
   );

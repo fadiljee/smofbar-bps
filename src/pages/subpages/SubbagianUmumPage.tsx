@@ -6,40 +6,40 @@ import { ApiPageDetail, PageNavigationProps } from '../../types';
 
 const SECTION_META: Record<string, { kicker: string; title: string; subtitle?: string }> = {
   persuratan: {
-    kicker: 'SEKSI 01-03 / PERSURATAN',
+    kicker: 'Seksi 01-03 · Persuratan',
     title: 'Tata Kelola Naskah Dinas (SRIKANDI, SIMORAT)',
   },
   sk_kpa: {
-    kicker: 'SURAT KEPUTUSAN KPA',
+    kicker: 'Surat Keputusan KPA',
     title: 'Administrasi SK KPA',
   },
   ckp: {
-    kicker: 'SEKSI 04 / CAPAIAN KINERJA PEGAWAI (CKP)',
+    kicker: 'Seksi 04 · Capaian Kinerja Pegawai',
     title: 'Capaian Kinerja Pegawai (CKP)',
   },
   materi_umum: {
-    kicker: 'MATERI UMUM / ADMINISTRASI & SPJ',
+    kicker: 'Materi Umum · Administrasi & SPJ',
     title: 'Materi Umum Administrasi',
     subtitle: 'Referensi pedoman administrasi, template kelengkapan SPJ, dan berkas pendukung umum.',
   },
   anggaran_emonev: {
-    kicker: 'SEKSI 05 / DIPA, POK, PERAWAS RPD & E-MONEV',
+    kicker: 'Seksi 05 · DIPA, POK, Perawas RPD & E-Monev',
     title: 'Anggaran, POK & E-Monev',
   },
   operasional: {
-    kicker: 'SEKSI 06-07 / ATK, ARSIP SEKAR, BOS, KIPAPP & DRIVE UMUM',
+    kicker: 'Seksi 06-07 · ATK, Arsip Sekar, BOS, KIPAPP & Drive Umum',
     title: 'Layanan Operasional & Drive Umum',
   },
   akuntansi: {
-    kicker: 'SEKSI 08 / AKUNTANSI & PERBENDAHARAAN',
+    kicker: 'Seksi 08 · Akuntansi & Perbendaharaan',
     title: 'Aplikasi Akuntansi & Perbendaharaan',
   },
   spj: {
-    kicker: 'SEKSI 09-10 / KELENGKAPAN SPJ',
+    kicker: 'Seksi 09-10 · Kelengkapan SPJ',
     title: 'Rekap Kelengkapan SPJ',
   },
   apel: {
-    kicker: 'SEKSI 11 / KELENGKAPAN APEL',
+    kicker: 'Seksi 11 · Kelengkapan Apel',
     title: 'Kelengkapan Pelaksanaan Apel BPS Kab. Bangka Barat',
   },
 };
@@ -54,7 +54,7 @@ export function SubbagianUmumPage(props: PageNavigationProps) {
   return (
     <SubpageLayout
       pageId="02"
-      badgeText={`BERANDA / SUBBAGIAN UMUM  |  ${totalLinks} TAUTAN AKTIF (REST API)`}
+      badgeText={`Subbagian Umum · ${totalLinks} tautan aktif`}
       title={data?.page.title || 'Subbagian Umum'}
       subtitle={data?.page.subtitle || 'Layanan administrasi, persuratan, CKP, anggaran, dan perbendaharaan.'}
       {...props}
@@ -63,47 +63,55 @@ export function SubbagianUmumPage(props: PageNavigationProps) {
       {error && <ApiErrorCard message={error} onRetry={refetch} />}
 
       {!loading && !error && sectionKeys.length === 0 && (
-        <div className="bg-white border border-[#E6E6E6] rounded-[14px] p-6 text-[#3D3D3D] font-jakarta text-[14px]">
+        <div className="card text-[#3D3D3D] text-[14px]">
           Belum ada tautan aktif untuk Subbagian Umum.
         </div>
       )}
 
       {!loading && !error && sectionKeys.length > 0 && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-[20px] w-full">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 w-full">
           {sectionKeys.map((sectionKey) => {
             const meta = SECTION_META[sectionKey] ?? {
-              kicker: sectionKey.replace(/_/g, ' ').toUpperCase(),
+              kicker: sectionKey.replace(/_/g, ' '),
               title: formatSectionTitle(sectionKey),
             };
             const items = linksBySection[sectionKey] ?? [];
             const isFullWidth = sectionKey === 'persuratan' || sectionKey === 'anggaran_emonev';
+            const isHighlighted = sectionKey === 'apel';
 
             return (
-              <div
+              <article
                 key={sectionKey}
-                className={`${
-                  sectionKey === 'apel'
-                    ? 'bg-[#DDF1EC] border-[#4DB6AC]'
-                    : 'bg-white border-[#E6E6E6]'
-                } ${isFullWidth ? 'lg:col-span-2' : ''} border rounded-[14px] p-[25px] flex flex-col gap-[14px]`}
+                className={`rounded-[28px] p-6 sm:p-7 flex flex-col gap-4 h-full min-w-0 transition-shadow duration-200 ${
+                  isHighlighted
+                    ? 'bg-[#DDF1EC]/65 shadow-sm ring-1 ring-[#4DB6AC]/30 hover:shadow-[0_12px_32px_-8px_rgba(20,20,20,0.10),0_2px_6px_rgba(20,20,20,0.04)]'
+                    : 'bg-white shadow-sm ring-1 ring-black/5 hover:shadow-[0_12px_32px_-8px_rgba(20,20,20,0.10),0_2px_6px_rgba(20,20,20,0.04)]'
+                } ${isFullWidth ? 'lg:col-span-2' : ''}`}
               >
-                <p className="font-fira font-bold text-[#3D3D3D] text-[11px] uppercase">
-                  {meta.kicker} ({items.length})
-                </p>
-                <h2 className="font-jakarta font-bold text-[#1C1C1C] text-[20px]">{meta.title}</h2>
-                {meta.subtitle && (
-                  <p className="font-jakarta text-[#3D3D3D] text-[13px]">{meta.subtitle}</p>
-                )}
-                <div className="flex flex-wrap gap-[10px] items-start w-full">
+                <div className="flex items-center justify-between gap-3">
+                  <p className="label-kartu">{meta.kicker}</p>
+                  <span className="chip tabular-nums shrink-0">{items.length} tautan</span>
+                </div>
+
+                <div className="space-y-1.5">
+                  <h2 className="text-[20px] font-semibold tracking-tight text-[#1C1C1C] leading-snug">
+                    {meta.title}
+                  </h2>
+                  {meta.subtitle && (
+                    <p className="text-[14px] text-[#3D3D3D] leading-relaxed">{meta.subtitle}</p>
+                  )}
+                </div>
+
+                <div className="mt-auto pt-2 flex flex-wrap gap-2.5 items-start w-full">
                   {items.map((link) => (
                     <ApiLinkButton
                       key={link.id}
                       link={link}
-                      variant={link.badge === 'AKTIF' ? 'gold' : 'primary'}
+                      variant={link.badge === 'AKTIF' ? 'gold' : 'sunken'}
                     />
                   ))}
                 </div>
-              </div>
+              </article>
             );
           })}
         </div>
