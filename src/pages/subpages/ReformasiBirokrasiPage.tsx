@@ -42,12 +42,12 @@ export function ReformasiBirokrasiPage(props: PageNavigationProps) {
           {Object.entries(linksBySection).map(([sectionKey, items]) => (
             <div
               key={sectionKey}
-              className="bg-white border border-[#E4E1DA] rounded-[14px] p-[25px] flex flex-col gap-[12px]"
+              className="bg-white border border-[#E6E6E6] rounded-[14px] p-[25px] flex flex-col gap-[12px]"
             >
-              <p className="font-fira font-bold text-[#6A6A64] text-[11px] uppercase">
+              <p className="font-fira font-bold text-[#3D3D3D] text-[11px] uppercase">
                 {sectionKey.replace(/_/g, ' ')} ({items.length})
               </p>
-              <h2 className="font-jakarta font-bold text-[#141414] text-[20px]">
+              <h2 className="font-jakarta font-bold text-[#1C1C1C] text-[20px]">
                 {formatSectionTitle(sectionKey)}
               </h2>
               <div className="flex flex-wrap gap-[10px]">
@@ -61,14 +61,14 @@ export function ReformasiBirokrasiPage(props: PageNavigationProps) {
       )}
 
       {/* 6 Pilar ZI (Pemenuhan & Reform) dari /api/zi/pillars */}
-      <div className="bg-white border border-[#E4E1DA] rounded-[14px] p-[25px] flex flex-col gap-5">
+      <div className="bg-white border border-[#E6E6E6] rounded-[14px] p-[25px] flex flex-col gap-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="font-fira font-bold text-[#6A6A64] text-[11px] flex items-center gap-1.5">
+            <p className="font-fira font-bold text-[#3D3D3D] text-[11px] flex items-center gap-1.5">
               <ShieldCheck aria-hidden="true" className="size-3.5" />
               <span>BUKTI DUKUNG 6 PILAR ZONA INTEGRITAS (TA {selectedYear})</span>
             </p>
-            <h2 className="font-jakarta font-bold text-[#141414] text-[20px] mt-1">
+            <h2 className="font-jakarta font-bold text-[#1C1C1C] text-[20px] mt-1">
               Komponen Pemenuhan &amp; Reform
             </h2>
           </div>
@@ -81,8 +81,8 @@ export function ReformasiBirokrasiPage(props: PageNavigationProps) {
                 onClick={() => setSelectedYear(yr)}
                 className={`min-h-[38px] px-4 rounded-[8px] font-fira text-[12px] font-bold ${
                   selectedYear === yr
-                    ? 'bg-[#141414] text-[#E4E1DA]'
-                    : 'bg-[#EBFA9C] hover:bg-[#E4E1DA] text-[#141414]'
+                    ? 'bg-[#1C1C1C] text-[#E6E6E6]'
+                    : 'bg-[#DDF1EC] hover:bg-[#E6E6E6] text-[#1C1C1C]'
                 }`}
               >
                 TA {yr}
@@ -93,23 +93,23 @@ export function ReformasiBirokrasiPage(props: PageNavigationProps) {
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
           {[
-            { label: 'PEMENUHAN', items: pemenuhan, bg: 'bg-[#F6F3EE]' },
-            { label: 'REFORM', items: reform, bg: 'bg-[#EBFA9C]/70' },
+            { label: 'PEMENUHAN', items: pemenuhan, bg: 'bg-[#F5F5F5]' },
+            { label: 'REFORM', items: reform, bg: 'bg-[#DDF1EC]/70' },
           ].map((group) => (
             <div key={group.label} className="flex flex-col gap-3">
-              <p className="font-fira font-bold text-[#141414] text-[11px]">
+              <p className="font-fira font-bold text-[#1C1C1C] text-[11px]">
                 KOMPONEN {group.label} ({group.items.length} PILAR)
               </p>
               {group.items.map((pilar) => (
                 <div
                   key={pilar.id}
-                  className={`${group.bg} border border-[#E4E1DA] rounded-[10px] p-4 flex flex-col gap-2`}
+                  className={`${group.bg} border border-[#E6E6E6] rounded-[10px] p-4 flex flex-col gap-2`}
                 >
-                  <h3 className="font-jakarta font-bold text-[14.5px] text-[#141414]">
+                  <h3 className="font-jakarta font-bold text-[14.5px] text-[#1C1C1C]">
                     {pilar.name}
                   </h3>
                   {pilar.evidences.length === 0 ? (
-                    <p className="font-jakarta text-[12px] text-[#6A6A64]">
+                    <p className="font-jakarta text-[12px] text-[#3D3D3D]">
                       Belum ada bukti dukung TA {selectedYear}.
                     </p>
                   ) : (
@@ -120,14 +120,14 @@ export function ReformasiBirokrasiPage(props: PageNavigationProps) {
                           href={ev.url || '#'}
                           target={ev.url ? '_blank' : undefined}
                           rel={ev.url ? 'noreferrer' : undefined}
-                          className="bg-white hover:border-[#6A6A64] border border-[#E4E1DA] rounded-[8px] px-3 py-2 flex items-center justify-between gap-2 text-[12.5px] font-jakarta font-semibold text-[#141414]"
+                          className="bg-white hover:border-[#3D3D3D] border border-[#E6E6E6] rounded-[8px] px-3 py-2 flex items-center justify-between gap-2 text-[12.5px] font-jakarta font-semibold text-[#1C1C1C]"
                         >
                           <span className="truncate">{ev.title}</span>
                           <span className="flex items-center gap-1.5 shrink-0">
-                            <span className="font-fira text-[10px] uppercase px-1.5 py-0.5 rounded bg-[#EBFA9C] text-[#6A6A64]">
+                            <span className="font-fira text-[10px] uppercase px-1.5 py-0.5 rounded bg-[#DDF1EC] text-[#3D3D3D]">
                               {ev.status}
                             </span>
-                            <ArrowUpRight aria-hidden="true" className="size-3.5 text-[#6A6A64]" />
+                            <ArrowUpRight aria-hidden="true" className="size-3.5 text-[#3D3D3D]" />
                           </span>
                         </a>
                       ))}

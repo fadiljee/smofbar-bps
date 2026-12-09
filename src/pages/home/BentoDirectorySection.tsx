@@ -1,213 +1,193 @@
 import React from 'react';
-import { LazyRevealSection } from '../../components';
-import { ArrowButton } from '../../components/ui/ArrowButton';
-import { CircleArrow } from '../../components/ui/CircleArrow';
-import { Eyebrow, SectionHeading } from '../../components/ui/Eyebrow';
-import { ListRowPill } from '../../components/ui/ListRowPill';
-import { OrbitOrnament } from '../../components/ui/OrbitOrnament';
+import {
+  AcademicCapIcon,
+  ArrowRightIcon,
+  BuildingOffice2Icon,
+  ChartBarIcon,
+  ChartPieIcon,
+  ClipboardDocumentCheckIcon,
+  CpuChipIcon,
+  CubeIcon,
+  LightBulbIcon,
+  MegaphoneIcon,
+  ShieldCheckIcon,
+  TruckIcon,
+  UserGroupIcon,
+  UsersIcon,
+} from '@heroicons/react/24/outline';
 import { PageId } from '../../types';
 
 interface BentoDirectorySectionProps {
   onNavigate: (page: PageId) => void;
 }
 
-const FEATURED_UNITS: {
+interface UnitCardItem {
   id: PageId;
   code: string;
   title: string;
-  meta: string;
   desc: string;
-}[] = [
+  icon: React.ComponentType<React.SVGProps<SVGSVGElement>>;
+}
+
+const ALL_UNITS: UnitCardItem[] = [
   {
     id: '02',
     code: '02',
     title: 'Subbagian Umum',
-    meta: 'Administrasi & Perbendaharaan',
-    desc: 'SRIKANDI, SIMORAT, SK KPA, CKP, LDS, RPD, FRA, SAKTI, dan SPAN.',
+    desc: 'Pusat administrasi, SRIKANDI, SIMORAT, SK KPA, CKP, LDS, RPD, FRA, SAKTI, dan SPAN.',
+    icon: BuildingOffice2Icon,
   },
   {
     id: '03',
     code: '03',
     title: 'Manajemen SDM',
-    meta: 'Kepegawaian & Disiplin KJK',
-    desc: 'Struktur Tim 2025, Disiplin KJK, Pegawai Teladan, dan Database SDM.',
+    desc: 'Struktur Tim 2025, Disiplin KJK, Pegawai Teladan, dan pengelolaan database kepegawaian.',
+    icon: UsersIcon,
   },
   {
-    id: '14',
-    code: '14',
-    title: 'Analisis Evaluasi',
-    meta: 'Angket 5 Dimensi Layanan',
-    desc: 'Hasil angket kepuasan (Akses, Tampilan, Kemudahan, Editing, Fitur).',
+    id: '04',
+    code: '04',
+    title: 'Statistik Sosial',
+    desc: 'Survei kependudukan, Sakernas, Susenas, Podes, dan indikator kesejahteraan sosial.',
+    icon: UserGroupIcon,
   },
-];
-
-const STAT_FUNCTIONS: { id: PageId; code: string; label: string; sub: string }[] = [
-  { id: '04', code: '04', label: 'Statistik Sosial', sub: 'Sakernas, Susenas, Podes' },
-  { id: '05', code: '05', label: 'Statistik Produksi', sub: 'Hayati, Mineral, Industri' },
-  { id: '06', code: '06', label: 'Statistik Distribusi', sub: 'Harga, Inflasi, Pariwisata' },
-  { id: '07', code: '07', label: 'Nerwilis', sub: 'PDRB, Target Realisasi & Berita' },
-  { id: '08', code: '08', label: 'PTI (Pengolahan & TI)', sub: 'IPDS, FASIH, PST & Peta' },
-];
-
-const GOVERNANCE_CHANNELS: { id: PageId; code: string; title: string; desc: string }[] = [
+  {
+    id: '05',
+    code: '05',
+    title: 'Statistik Produksi',
+    desc: 'Kegiatan statistik pertanian, hayati, mineral, industri, dan konstruksi wilayah.',
+    icon: CubeIcon,
+  },
+  {
+    id: '06',
+    code: '06',
+    title: 'Statistik Distribusi',
+    desc: 'Pemantauan harga konsumen, inflasi, perdagangan, transportasi, dan pariwisata.',
+    icon: TruckIcon,
+  },
+  {
+    id: '07',
+    code: '07',
+    title: 'Nerwilis',
+    desc: 'Neraca wilayah, PDRB, target realisasi, analisis statistik, serta berita ekonomi harian.',
+    icon: ChartPieIcon,
+  },
+  {
+    id: '08',
+    code: '08',
+    title: 'PTI (Pengolahan & TI)',
+    desc: 'Integrasi pengolahan dan diseminasi statistik, IPDS, FASIH, PST, dan peta digital.',
+    icon: CpuChipIcon,
+  },
   {
     id: '09',
     code: '09',
     title: 'Lapangan & Mitra',
-    desc: 'Database Mitra KEPKA & penilaian kinerja lapangan',
+    desc: 'Database Mitra KEPKA, rekrutmen, jadwal lapangan, dan penilaian kinerja mitra.',
+    icon: ClipboardDocumentCheckIcon,
   },
   {
     id: '10',
     code: '10',
     title: 'Pembinaan Sektoral',
-    desc: 'EPSS, modul PSS, agenda & asistensi OPD daerah',
+    desc: 'EPSS, modul pembinaan statistik sektoral, agenda pembinaan, dan asistensi OPD.',
+    icon: AcademicCapIcon,
   },
   {
     id: '11',
     code: '11',
     title: 'Reformasi Birokrasi & ZI',
-    desc: '6 Pilar Pembangunan Zona Integritas & LKE',
+    desc: 'Enam pilar pembangunan Zona Integritas, lembar kerja evaluasi, dan tata kelola.',
+    icon: ShieldCheckIcon,
   },
   {
     id: '12',
     code: '12',
-    title: 'Humas',
-    desc: 'Portal kehumasan & kanal media sosial resmi',
+    title: 'Tim Humas',
+    desc: 'Portal kehumasan, dokumentasi publikasi, dan pengelolaan kanal media sosial resmi.',
+    icon: MegaphoneIcon,
   },
   {
     id: '13',
     code: '13',
     title: 'Inovasi',
-    desc: 'ISTIMEWA, All in 1 PST, SOPACAK, SIMORAT & SIGAP-NR',
+    desc: 'Katalog inovasi daerah: ISTIMEWA, All in 1 PST, SOPACAK, SIMORAT, dan SIGAP-NR.',
+    icon: LightBulbIcon,
+  },
+  {
+    id: '14',
+    code: '14',
+    title: 'Analisis Evaluasi',
+    desc: 'Hasil angket kepuasan 5 dimensi layanan SMOFBAR: akses, tampilan, kemudahan, dan fitur.',
+    icon: ChartBarIcon,
   },
 ];
 
 export function BentoDirectorySection({ onNavigate }: BentoDirectorySectionProps) {
   return (
-    <LazyRevealSection
-      className="bg-[#F6F3EE]"
-      skeletonVariant="bento"
-      skeletonHeight={540}
-      loadDelayMs={300}
+    <section
+      id="section-direktori"
+      className="py-16 sm:py-24 border-b border-[#E6E6E6] w-full"
+      data-node-id="1:52"
+      data-name="Section 02 / Direktori Unit Kerja"
     >
-      <section
-        className="bg-[#F6F3EE] relative shrink-0 w-full"
-        data-node-id="1:52"
-        data-name="Section 02 / Editorial Unit Directory"
-      >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24 flex flex-col gap-16">
-          <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-stretch" data-node-id="1:59">
-            <div className="xl:col-span-3 flex flex-col justify-between gap-6 py-1">
-              <SectionHeading
-                eyebrow="DIREKTORI UNIT"
-                title="Unit Inti Portal"
-                description="Akses cepat subbagian umum, manajemen SDM, dan hasil evaluasi layanan SMOFBAR."
-              />
-              <ArrowButton
-                variant="ghost-link"
-                onClick={() => onNavigate('02')}
-                className="self-start"
-              >
-                Buka Subbagian Umum
-              </ArrowButton>
-            </div>
-
-            <div className="xl:col-span-9 flex xl:grid xl:grid-cols-3 gap-4 md:gap-5 overflow-x-auto pb-2 xl:pb-0 snap-x snap-mandatory">
-              {FEATURED_UNITS.map((unit) => (
-                <button
-                  key={unit.id}
-                  type="button"
-                  onClick={() => onNavigate(unit.id)}
-                  className="group min-w-[270px] sm:min-w-[290px] xl:min-w-0 snap-start rounded-[var(--radius-lg)] p-6 min-h-[252px] flex flex-col justify-between text-left cursor-pointer bg-white text-[#141414] border border-[#E4E1DA] hover:border-[#141414] transition-all duration-200 hover:-translate-y-0.5"
-                >
-                  <div className="flex items-center justify-between w-full">
-                    <span className="font-fira text-[11px] font-semibold px-3 py-1 rounded-[var(--radius-pill)] bg-[#141414] text-white">
-                      UNIT {unit.code}
-                    </span>
-                    <CircleArrow variant="outline" size="sm" />
-                  </div>
-
-                  <div className="space-y-2 pt-8">
-                    <p className="font-jakarta text-[12px] font-medium text-[#6A6A64]">
-                      {unit.meta}
-                    </p>
-                    <h3 className="font-display font-medium text-[22px] leading-snug text-[#141414]">
-                      {unit.title}
-                    </h3>
-                    <p className="font-jakarta text-[13.5px] leading-[1.55] text-[#6A6A64]">
-                      {unit.desc}
-                    </p>
-                  </div>
-                </button>
-              ))}
-            </div>
+      <div className="container-smofbar flex flex-col gap-10">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div className="space-y-2">
+            <p className="label-kartu">Direktori unit kerja</p>
+            <h2
+              className="font-display font-bold text-[#1C1C1C] leading-[1.15]"
+              style={{ fontSize: 'var(--fs-section)' }}
+            >
+              Seluruh 13 Fungsi &amp; Tim Kerja
+            </h2>
           </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center" data-node-id="1:89">
-            <div className="lg:col-span-5 bg-[#D4F53C] rounded-[var(--radius-xl)] p-6 sm:p-7 flex flex-col gap-4 relative overflow-hidden">
-              <OrbitOrnament className="absolute -right-24 -top-24 w-[280px] h-[280px] text-[#141414]/15" />
-
-              <div className="relative z-10 flex items-center justify-between gap-2">
-                <span className="font-fira font-semibold text-[11px] text-[#141414] tracking-[0.08em] uppercase">
-                  04 s.d. 08 · Fungsi Teknis
-                </span>
-                <span className="bg-[#141414] text-white font-fira font-semibold text-[10.5px] px-2.5 py-1 rounded-[var(--radius-pill)]">
-                  5 Tim
-                </span>
-              </div>
-
-              <div className="relative z-10 flex flex-col gap-2">
-                {STAT_FUNCTIONS.map((item) => (
-                  <ListRowPill
-                    key={item.id}
-                    title={item.label}
-                    subtitle={item.sub}
-                    leading={
-                      <span className="font-fira font-semibold text-[11px] text-[#141414]">
-                        {item.code}
-                      </span>
-                    }
-                    onClick={() => onNavigate(item.id)}
-                  />
-                ))}
-              </div>
-            </div>
-
-            <div className="lg:col-span-3 flex flex-col gap-4 items-start px-1">
-              <Eyebrow>TATA KELOLA &amp; INOVASI</Eyebrow>
-              <h3
-                className="font-display font-medium text-[#141414]"
-                style={{ fontSize: 'var(--fs-section)' }}
-              >
-                Lintas Sektor &amp; Kanal Layanan
-              </h3>
-              <p className="font-jakarta text-[14px] leading-[1.6] text-[#6A6A64]">
-                Pengelolaan mitra lapangan, pembinaan statistik sektoral, pembangunan zona
-                integritas, kehumasan, dan inovasi daerah.
-              </p>
-              <ArrowButton variant="outline" onClick={() => onNavigate('13')}>
-                Buka Kanal Inovasi
-              </ArrowButton>
-            </div>
-
-            <div className="lg:col-span-4 flex flex-col gap-2.5" data-node-id="1:76">
-              {GOVERNANCE_CHANNELS.map((tile) => (
-                <ListRowPill
-                  key={tile.id}
-                  title={tile.title}
-                  subtitle={tile.desc}
-                  leading={
-                    <span className="font-fira font-semibold text-[11px] text-[#141414]">
-                      {tile.code}
-                    </span>
-                  }
-                  onClick={() => onNavigate(tile.id)}
-                />
-              ))}
-            </div>
-          </div>
+          <p className="text-[14px] sm:text-[15px] text-[#3D3D3D] max-w-md leading-relaxed">
+            Pilih unit kerja untuk membuka dokumen operasional, tautan aplikasi, dan pemantauan kegiatan.
+          </p>
         </div>
-      </section>
-    </LazyRevealSection>
+
+        <div
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
+          data-node-id="1:59"
+        >
+          {ALL_UNITS.map((unit) => {
+            const Icon = unit.icon;
+            return (
+              <button
+                key={unit.id}
+                type="button"
+                onClick={() => onNavigate(unit.id)}
+                className="card group flex h-full min-w-0 flex-col text-left transition-shadow duration-200 hover:shadow-[0_12px_32px_-8px_rgba(20,20,20,0.10),0_2px_6px_rgba(20,20,20,0.04)]"
+              >
+                <div className="flex items-center justify-between w-full">
+                  <span className="grid size-11 place-items-center rounded-2xl bg-[#DDF1EC] text-[#0F9D8A]">
+                    <Icon aria-hidden="true" className="size-5 stroke-[1.75]" />
+                  </span>
+                  <span className="rounded-full bg-[#F0F0F0] px-2.5 py-1 text-[12px] font-medium text-[#3D3D3D] tabular-nums">
+                    Tim {unit.code}
+                  </span>
+                </div>
+
+                <h3 className="mt-5 text-[20px] font-semibold tracking-tight text-[#1C1C1C] leading-[1.3]">
+                  {unit.title}
+                </h3>
+                <p className="mt-2 line-clamp-3 text-[14px] leading-relaxed text-[#3D3D3D] break-words">
+                  {unit.desc}
+                </p>
+
+                <div className="mt-auto pt-6 flex items-center gap-1.5 text-[13px] font-semibold text-[#0F9D8A]">
+                  <span>Buka halaman</span>
+                  <ArrowRightIcon
+                    aria-hidden="true"
+                    className="size-4 transition-transform duration-150 group-hover:translate-x-0.5"
+                  />
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </section>
   );
 }

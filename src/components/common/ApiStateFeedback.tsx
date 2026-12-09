@@ -8,9 +8,9 @@ import { ApiLink } from '../../types/api';
 
 export function ApiLoadingCard({ label = 'Memuat data dari server...' }: { label?: string }) {
   return (
-    <div className="bg-white border border-[#E4E1DA] rounded-[20px] p-6 flex items-center gap-3 text-[#6A6A64]">
-      <RefreshCw aria-hidden="true" className="size-4 animate-spin text-[#141414]" />
-      <span className="font-jakarta text-[13.5px] font-medium">{label}</span>
+    <div className="card flex items-center gap-3 text-[#3D3D3D]">
+      <RefreshCw aria-hidden="true" className="size-4 animate-spin text-[#0F9D8A]" />
+      <span className="text-[14px] font-medium">{label}</span>
     </div>
   );
 }
@@ -19,17 +19,17 @@ export function ApiErrorCard({ message, onRetry }: { message: string; onRetry?: 
   return (
     <div
       role="alert"
-      className="bg-red-50 border border-red-200 rounded-[20px] p-5 flex flex-wrap items-center justify-between gap-3"
+      className="bg-[#FDE8E8] rounded-[28px] p-5 ring-1 ring-[#E5484D]/20 flex flex-wrap items-center justify-between gap-3"
     >
-      <div className="flex items-center gap-2.5 text-red-800">
+      <div className="flex items-center gap-2.5 text-[#E5484D]">
         <AlertCircle aria-hidden="true" className="size-4 shrink-0" />
-        <span className="font-jakarta text-[13.5px] font-medium">{message}</span>
+        <span className="text-[14px] font-medium">{message}</span>
       </div>
       {onRetry && (
         <button
           type="button"
           onClick={onRetry}
-          className="bg-white hover:bg-red-100 border border-red-300 text-red-900 rounded-full px-4 py-1.5 font-jakarta font-semibold text-[12px]"
+          className="btn-white text-[#1C1C1C] px-4 py-1.5 text-[12px]"
         >
           Coba Lagi
         </button>
@@ -57,10 +57,10 @@ export function ApiLinkButton({
   const isExternal = /^https?:\/\//i.test(safeHref);
   const cls =
     variant === 'gold'
-      ? 'bg-[#E4E1DA] hover:bg-[#CFCBC2] border border-[#CFCBC2] rounded-full px-[16px] py-[10px] min-h-[44px] inline-flex items-center gap-2 font-jakarta font-semibold text-[#141414] hover:text-white text-[12.5px] transition-colors'
+      ? 'inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[#DDF1EC] hover:bg-[#4DB6AC] px-4 py-2 text-[13px] font-semibold text-[#0F9D8A] hover:text-white transition-colors'
       : variant === 'sunken'
-      ? 'bg-[#F6F3EE] hover:bg-[#E4E1DA] border border-[#E4E1DA] rounded-full px-[16px] py-[10px] min-h-[44px] inline-flex items-center gap-2 font-jakarta font-medium text-[#141414] text-[12.5px] transition-colors'
-      : 'bg-[#141414] hover:bg-[#6A6A64] rounded-full px-[16px] py-[10px] min-h-[44px] inline-flex items-center gap-2 font-jakarta font-medium text-[#F6F3EE] text-[12.5px] transition-colors';
+      ? 'btn-white min-h-[42px] px-4 py-2 text-[13px] font-medium'
+      : 'btn-brand min-h-[42px] px-4 py-2 text-[13px]';
 
   return (
     <a
@@ -73,7 +73,7 @@ export function ApiLinkButton({
     >
       <span>{link.title}</span>
       {link.badge && (
-        <span className="font-fira text-[9.5px] font-bold px-1.5 py-0.5 rounded bg-black/15 uppercase">
+        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-black/10 uppercase tabular-nums">
           {link.badge}
         </span>
       )}

@@ -80,20 +80,37 @@ function AuthenticatedPortal({ intendedPath }: { intendedPath?: string | null })
 
   return (
     <PortalProvider enabled>
-      {showPortalNavbar && (
-        <Navbar
-          currentPage={effectivePage}
-          isMoreOpen={isMoreOpen}
-          onNavigate={handleNavigate}
-          onOpenMore={toggleMore}
-          onOpenSearch={openSearch}
-          onOpenMobileMenu={openMobileMenu}
-        />
-      )}
+      {showPortalNavbar ? (
+        <div className="min-h-screen bg-[#EBEBEB] p-2 sm:p-5">
+          <div className="relative mx-auto max-w-[1240px] min-h-[calc(100vh-40px)] overflow-x-clip rounded-[28px] sm:rounded-[40px] border-[4px] sm:border-[6px] border-white bg-[#F5F5F5] shadow-[0_12px_32px_-8px_rgba(20,20,20,0.10),0_2px_6px_rgba(20,20,20,0.04)] flex flex-col">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-0 left-[12%] w-px bg-[#E6E6E6] hidden lg:block"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-0 right-[12%] w-px bg-[#E6E6E6] hidden lg:block"
+            />
 
-      <div key={effectivePage} className="page-enter w-full">
-        <ActivePage {...navigationProps} />
-      </div>
+            <Navbar
+              currentPage={effectivePage}
+              isMoreOpen={isMoreOpen}
+              onNavigate={handleNavigate}
+              onOpenMore={toggleMore}
+              onOpenSearch={openSearch}
+              onOpenMobileMenu={openMobileMenu}
+            />
+
+            <div key={effectivePage} className="page-enter relative z-10 w-full flex-1 flex flex-col">
+              <ActivePage {...navigationProps} />
+            </div>
+          </div>
+        </div>
+      ) : (
+        <div key={effectivePage} className="page-enter w-full">
+          <ActivePage {...navigationProps} />
+        </div>
+      )}
 
       <MoreMenuOverlay
         isOpen={isMoreOpen}
@@ -144,8 +161,8 @@ function AuthGate() {
 
   if (status === 'loading') {
     return (
-      <div className="min-h-screen bg-[#F6F3EE] flex flex-col items-center justify-center gap-3 text-[#6A6A64]">
-        <RefreshCw aria-hidden="true" className="size-6 animate-spin text-[#141414]" />
+      <div className="min-h-screen bg-[#EBEBEB] flex flex-col items-center justify-center gap-3 text-[#3D3D3D]">
+        <RefreshCw aria-hidden="true" className="size-6 animate-spin text-[#0F9D8A]" />
         <p className="font-jakarta text-sm">Memeriksa sesi SMOFBAR...</p>
       </div>
     );

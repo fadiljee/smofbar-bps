@@ -1,205 +1,179 @@
 import React from 'react';
 import {
-  PauseIcon as Pause,
-  PlayIcon as Play,
+  ArrowRightIcon,
+  ChevronRightIcon,
+  DocumentTextIcon,
 } from '@heroicons/react/24/outline';
-import { HeroVisualArtwork } from '../../components';
-import { ArrowButton } from '../../components/ui/ArrowButton';
-import { OrbitOrnament } from '../../components/ui/OrbitOrnament';
-import { StatChip } from '../../components/ui/StatChip';
-import { useAutoSlide } from '../../hooks';
 
 interface HeroSectionProps {
   onScrollToSection: (id: string) => void;
 }
 
 export function HeroSection({ onScrollToSection }: HeroSectionProps) {
-  const { index, setIndex, paused, togglePause } = useAutoSlide({
-    total: 2,
-    intervalMs: 6000,
-  });
-  const heroSlide: 1 | 2 = index === 0 ? 1 : 2;
-  const setHeroSlide = (slide: 1 | 2) => setIndex(slide - 1);
-
   return (
     <section
-      className="bg-[#F6F3EE] relative shrink-0 w-full overflow-hidden border-b border-[#E4E1DA]"
+      className="relative w-full py-12 sm:py-16 lg:py-20 border-b border-[#E6E6E6]"
       data-node-id="1:28"
-      data-name="Section 01 / Editorial Split Hero"
+      data-name="Section 01 / Soft-Minimal SaaS Hero"
     >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none hidden lg:block absolute top-8 right-[14%] size-[340px] rounded-full bg-[#D4F53C]"
-      />
-      <OrbitOrnament
-        animated
-        className="hidden lg:block absolute -top-12 right-[6%] w-[480px] h-[480px] text-[#141414]/20"
-      />
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-14 pb-16 sm:pb-20 relative z-10">
-        <div
-          className="grid grid-cols-1 xl:grid-cols-12 items-center gap-10 lg:gap-12 w-full"
-          data-node-id="1:29"
+      <div className="container-smofbar flex flex-col items-center text-center">
+        <button
+          type="button"
+          onClick={() => onScrollToSection('section-matriks')}
+          className="inline-flex items-center gap-2 rounded-full bg-white/80 py-1 pl-1 pr-3 text-[13px] text-[#3D3D3D] ring-1 ring-black/5 shadow-xs backdrop-blur hover:bg-white transition-colors"
         >
-          <div className="xl:col-span-6 flex flex-col gap-6 items-start" data-node-id="1:30">
-            <h1
-              className="font-display font-medium text-[#141414]"
-              style={{ fontSize: 'var(--fs-hero)', lineHeight: 0.98 }}
-              data-node-id="1:34"
-            >
-              Satu Portal.
-              <br />
-              Seluruh Kerja Statistik.
-            </h1>
+          <span className="rounded-full bg-[#1C1C1C] px-2.5 py-0.5 text-[12px] font-semibold text-white">
+            Baru
+          </span>
+          <span>
+            Pantau kegiatan statistik lewat <u className="decoration-[#4DB6AC] underline-offset-2">Matriks Evaluasi</u>
+          </span>
+          <ChevronRightIcon aria-hidden="true" className="size-3.5 text-[#9B9B9B]" />
+        </button>
 
-            <p
-              className="font-jakarta font-normal text-[#6A6A64] leading-relaxed max-w-[520px]"
-              style={{ fontSize: 'var(--fs-lead)' }}
-              data-node-id="1:35"
-            >
-              Pantau. Kolaborasi. Selesaikan. Portal Smart Office BPS Kabupaten Bangka Barat (1903)
-              untuk matriks kegiatan, beban kerja, persuratan, dan potret statistik daerah.
-            </p>
+        <h1
+          className="font-display font-bold text-[#1C1C1C] mt-7 max-w-4xl leading-[1.04] tracking-[-0.04em]"
+          style={{ fontSize: 'var(--fs-hero)' }}
+          data-node-id="1:34"
+        >
+          Satu kendali kerja
+          <span className="mx-2 inline-block rounded-[22px] bg-[#DDF1EC] px-4 sm:px-5 py-0.5 text-[#0F9D8A] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.85),0_8px_24px_-8px_rgba(77,182,172,0.35)]">
+            Terpadu
+          </span>
+          <br />
+          <span className="text-fade">untuk statistik Bangka Barat.</span>
+        </h1>
 
-            <div className="flex flex-wrap gap-3 items-center pt-1" data-node-id="1:36">
-              <ArrowButton
-                variant="solid"
-                onClick={() => onScrollToSection('section-matriks')}
-                data-node-id="1:37"
-              >
-                Buka Matriks Kegiatan
-              </ArrowButton>
+        <p
+          className="mt-6 max-w-xl text-[#3D3D3D] leading-[1.55]"
+          style={{ fontSize: 'var(--fs-lead)' }}
+          data-node-id="1:35"
+        >
+          Portal Smart Office BPS Kabupaten Bangka Barat (1903). Akses matriks kegiatan,
+          distribusi beban kerja, persuratan, struktur tim, dan potret statistik daerah dalam satu ruang kerja.
+        </p>
 
-              <ArrowButton
-                variant="outline"
-                onClick={() => onScrollToSection('section-struktur')}
-                data-node-id="1:39"
-              >
-                Lihat Struktur Tim
-              </ArrowButton>
-            </div>
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-3" data-node-id="1:36">
+          <button
+            type="button"
+            onClick={() => onScrollToSection('section-matriks')}
+            className="btn-brand h-11 px-6"
+            data-node-id="1:37"
+          >
+            <span>Buka Matriks Kegiatan</span>
+            <ArrowRightIcon aria-hidden="true" className="size-4" />
+          </button>
 
-            <div
-              className="border-t border-[#E4E1DA] w-full flex flex-wrap gap-x-10 gap-y-4 items-center pt-6 mt-2"
-              data-node-id="1:41"
-            >
-              <div className="flex flex-col gap-0.5">
-                <span className="font-fira font-semibold text-[#141414] text-[20px] tabular-nums">
-                  14 Portal
-                </span>
-                <span className="font-jakarta text-[#6A6A64] text-[12.5px]">
-                  Halaman &amp; Kanal Fungsi
-                </span>
-              </div>
-              <div className="flex flex-col gap-0.5">
-                <span className="font-fira font-semibold text-[#141414] text-[20px] tabular-nums">
-                  6 Fungsi
-                </span>
-                <span className="font-jakarta text-[#6A6A64] text-[12.5px]">
-                  Umum, Sosial, Prod, Dist, Nerwilis, PTI
-                </span>
-              </div>
-              <div className="flex flex-col gap-0.5">
-                <span className="font-fira font-semibold text-[#141414] text-[20px] tabular-nums">
-                  TA 2024/2025
-                </span>
-                <span className="font-jakarta text-[#6A6A64] text-[12.5px]">
-                  Matriks, RPD &amp; FRA Aktif
-                </span>
-              </div>
-            </div>
-          </div>
+          <button
+            type="button"
+            onClick={() => onScrollToSection('section-direktori')}
+            className="btn-white h-11 px-5"
+            data-node-id="1:39"
+          >
+            <span className="size-6 rounded-full bg-[#DDF1EC] text-[#0F9D8A] text-[11px] font-bold inline-flex items-center justify-center tabular-nums">
+              13
+            </span>
+            <span>Jelajahi Unit Kerja</span>
+          </button>
+        </div>
 
-          <div className="xl:col-span-6 relative flex flex-col gap-3" data-node-id="1:1685">
-            <div className="sm:absolute sm:-top-5 sm:right-5 z-20 self-start">
-              <StatChip
-                value="13 Unit"
-                label="unit kerja aktif"
-                badges={['02', '07', '14']}
-              />
-            </div>
-
-            <div className="bg-white border border-[#E4E1DA] rounded-[var(--radius-lg)] p-3 shadow-[0_1px_2px_rgb(0_0_0/0.04)]">
-              <div
-                className="h-[270px] sm:h-[330px] relative rounded-[var(--radius-md)] w-full overflow-hidden border border-[#E4E1DA]"
-                data-node-id="1:1686"
-              >
-                <HeroVisualArtwork slide={heroSlide} />
-
-                <div className="flex flex-col items-start justify-end p-3.5 relative size-full z-10">
-                  <div className="bg-[#141414]/90 backdrop-blur-sm border border-white/10 rounded-[var(--radius-sm)] w-full px-4 py-3 flex items-center justify-between gap-2">
-                    <p className="font-jakarta font-medium text-white text-[13px]">
-                      {heroSlide === 1
-                        ? 'Smart Office of BPS Kabupaten Bangka Barat'
-                        : 'Gedung Kantor BPS Kabupaten Bangka Barat (Mentok)'}
-                    </p>
-                    <span className="font-fira font-semibold text-[#D4F53C] text-[11px] tabular-nums shrink-0">
-                      0{heroSlide} / 02
-                    </span>
+        {/* Signature Trio of Tilted Feature Cards (§6.5) */}
+        <div className="animate-hero-trio mt-14 sm:mt-16 grid w-full grid-cols-1 md:grid-cols-3 gap-6 text-left">
+          {/* Card 1: Mini UI Panel + Mint Button */}
+          <article className="card-feature relative min-h-[268px] overflow-hidden flex flex-col justify-between md:-rotate-[4deg] md:translate-y-3">
+            <div className="h-[132px] flex items-center justify-center">
+              <div className="w-full max-w-[230px] rounded-2xl bg-white p-4 shadow-sm ring-1 ring-black/5">
+                <div className="flex items-center justify-between text-[11px] font-semibold text-[#9B9B9B] mb-3">
+                  <span>DOKUMEN AKTIF</span>
+                  <span className="tabular-nums text-[#0F9D8A]">TA 2025</span>
+                </div>
+                <div className="flex items-center gap-2.5 mb-3">
+                  <span className="size-8 rounded-xl bg-[#DDF1EC] text-[#0F9D8A] flex items-center justify-center shrink-0">
+                    <DocumentTextIcon aria-hidden="true" className="size-4" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-[12px] font-semibold text-[#1C1C1C] truncate">Matriks &amp; RPD</p>
+                    <p className="text-[11px] text-[#9B9B9B] truncate">13 Unit Kerja</p>
                   </div>
                 </div>
+                <span className="btn-mint w-full min-h-8 py-1.5 text-[12px] pointer-events-none">
+                  Buka Dokumen
+                </span>
+              </div>
+            </div>
+
+            <div className="pt-4">
+              <p className="label-kartu">Kami permudah</p>
+              <p className="mt-1 text-[16px] font-medium leading-snug text-[#9B9B9B]">
+                Satu portal, <strong className="font-semibold text-[#1C1C1C]">semua tim kerja</strong> terhubung.
+              </p>
+            </div>
+          </article>
+
+          {/* Card 2: Stacked Activity Bubbles (§6.9) */}
+          <article className="card-feature relative min-h-[268px] overflow-hidden flex flex-col justify-between">
+            <div className="h-[132px] flex flex-col justify-center gap-2 relative">
+              <div className="flex items-start gap-2.5 rounded-2xl bg-white p-3 shadow-sm ring-1 ring-black/5 relative z-10">
+                <span className="size-8 rounded-full bg-[#F2826B]/20 text-[#1C1C1C] text-[11px] font-bold flex items-center justify-center shrink-0">
+                  UM
+                </span>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-[11px] font-medium text-[#9B9B9B]">Subbagian Umum</p>
+                    <span className="rounded-full bg-[#D6F5DC] px-2 py-0.5 text-[10px] font-semibold text-[#2E9E4F]">
+                      Selesai
+                    </span>
+                  </div>
+                  <p className="text-[12.5px] font-medium leading-snug text-[#1C1C1C] mt-0.5">
+                    RPD &amp; FRA triwulan terbaru sudah diperbarui.
+                  </p>
+                </div>
               </div>
 
               <div
-                className="flex flex-wrap items-center justify-between gap-2 w-full pt-3"
-                data-node-id="1:1695"
+                aria-hidden="true"
+                className="flex items-start gap-2.5 rounded-2xl bg-white p-2.5 shadow-xs ring-1 ring-black/5 -translate-x-2 -mt-1 opacity-60 blur-[1px]"
               >
-                <div
-                  className="flex flex-wrap gap-2 items-center"
-                  role="tablist"
-                  aria-label="Tampilan sampul beranda"
-                >
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={heroSlide === 1}
-                    onClick={() => setHeroSlide(1)}
-                    className={`${
-                      heroSlide === 1
-                        ? 'bg-[#141414] text-white font-medium'
-                        : 'bg-[#F6F3EE] hover:bg-[#E4E1DA] text-[#6A6A64] hover:text-[#141414] font-medium'
-                    } min-h-[44px] rounded-[var(--radius-pill)] px-4 py-2 font-jakarta text-[12.5px] cursor-pointer transition-colors`}
-                  >
-                    01 Identitas SMOFBAR
-                  </button>
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={heroSlide === 2}
-                    onClick={() => setHeroSlide(2)}
-                    className={`${
-                      heroSlide === 2
-                        ? 'bg-[#141414] text-white font-medium'
-                        : 'bg-[#F6F3EE] hover:bg-[#E4E1DA] text-[#6A6A64] hover:text-[#141414] font-medium'
-                    } min-h-[44px] rounded-[var(--radius-pill)] px-4 py-2 font-jakarta text-[12.5px] cursor-pointer transition-colors`}
-                  >
-                    02 Gedung Kantor BPS
-                  </button>
+                <span className="size-7 rounded-full bg-[#DDF1EC] text-[#0F9D8A] text-[10px] font-bold flex items-center justify-center shrink-0">
+                  NW
+                </span>
+                <div className="min-w-0">
+                  <p className="text-[10px] text-[#9B9B9B]">Tim Nerwilis</p>
+                  <p className="text-[12px] font-medium text-[#1C1C1C] truncate">
+                    Sinkronisasi berita ekonomi harian aktif.
+                  </p>
                 </div>
-
-                <button
-                  type="button"
-                  onClick={togglePause}
-                  aria-label={
-                    paused ? 'Lanjutkan rotasi otomatis sampul' : 'Jeda rotasi otomatis sampul'
-                  }
-                  className="bg-[#F6F3EE] hover:bg-[#E4E1DA] border border-[#E4E1DA] min-h-[44px] rounded-[var(--radius-pill)] px-4 py-2 cursor-pointer flex items-center gap-2 font-fira font-semibold text-[11px] text-[#141414] transition-colors"
-                >
-                  {paused ? (
-                    <>
-                      <Play className="size-3 fill-current" aria-hidden="true" />
-                      <span>Putar</span>
-                    </>
-                  ) : (
-                    <>
-                      <Pause className="size-3 fill-current" aria-hidden="true" />
-                      <span>Jeda</span>
-                    </>
-                  )}
-                </button>
               </div>
             </div>
-          </div>
+
+            <div className="pt-4">
+              <p className="label-kartu">Kolaborasi cepat</p>
+              <p className="mt-1 text-[16px] font-medium leading-snug text-[#9B9B9B]">
+                Alur <strong className="font-semibold text-[#1C1C1C]">persuratan &amp; koordinasi</strong> rapi.
+              </p>
+            </div>
+          </article>
+
+          {/* Card 3: 4-Bar Progress Graphic with Teal Highlight */}
+          <article className="card-feature relative min-h-[268px] overflow-hidden flex flex-col justify-between md:rotate-[3deg] md:translate-y-3">
+            <div className="h-[132px] relative flex items-end justify-center gap-3 px-4 pt-6 pb-2">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-4 top-[42%] border-t-2 border-dashed border-[#7FD1C3]"
+              />
+              <div className="w-10 h-14 rounded-t-xl bg-[#E3E3E3]" />
+              <div className="w-10 h-20 rounded-t-xl bg-[#E3E3E3]" />
+              <div className="w-10 h-24 rounded-t-xl bg-gradient-to-b from-[#86CDB9] to-[#BFE6DB] shadow-xs relative z-10" />
+              <div className="w-10 h-16 rounded-t-xl bg-[#E3E3E3]" />
+            </div>
+
+            <div className="pt-4">
+              <p className="label-kartu">Kendali kinerja</p>
+              <p className="mt-1 text-[16px] font-medium leading-snug text-[#9B9B9B]">
+                Pantau <strong className="font-semibold text-[#1C1C1C]">progres &amp; beban kerja</strong> jelas.
+              </p>
+            </div>
+          </article>
         </div>
       </div>
     </section>

@@ -78,10 +78,10 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
             return (
               <div
                 key={sectionKey}
-                className="bg-white border border-[#E4E1DA] rounded-[14px] p-[25px] flex flex-col gap-[14px]"
+                className="bg-white border border-[#E6E6E6] rounded-[14px] p-[25px] flex flex-col gap-[14px]"
               >
-                <p className="font-fira font-bold text-[#6A6A64] text-[11px]">{meta.kicker}</p>
-                <h2 className="font-jakarta font-bold text-[#141414] text-[20px]">{meta.title}</h2>
+                <p className="font-fira font-bold text-[#3D3D3D] text-[11px]">{meta.kicker}</p>
+                <h2 className="font-jakarta font-bold text-[#1C1C1C] text-[20px]">{meta.title}</h2>
                 <div className="flex flex-wrap gap-[10px]">
                   {items.map((link) => (
                     <ApiLinkButton key={link.id} link={link} />
@@ -94,14 +94,14 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
       )}
 
       {/* Pegawai Teladan dari API */}
-      <div className="bg-white border border-[#E4E1DA] rounded-[14px] p-[25px] flex flex-col gap-[14px]">
-        <p className="font-fira font-bold text-[#6A6A64] text-[11px]">
+      <div className="bg-white border border-[#E6E6E6] rounded-[14px] p-[25px] flex flex-col gap-[14px]">
+        <p className="font-fira font-bold text-[#3D3D3D] text-[11px]">
           PEGAWAI TELADAN TRIWULANAN ({awards.length} CATATAN)
         </p>
         {awardsRes.loading ? (
           <ApiLoadingCard label="Memuat daftar pegawai teladan..." />
         ) : awards.length === 0 ? (
-          <p className="font-jakarta text-[13px] text-[#6A6A64]">
+          <p className="font-jakarta text-[13px] text-[#3D3D3D]">
             Belum ada data pegawai teladan tercatat di database.
           </p>
         ) : (
@@ -109,17 +109,17 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
             {awards.map((award) => (
               <div
                 key={award.id}
-                className="bg-[#F6F3EE] border border-[#E4E1DA] rounded-[10px] p-4 flex flex-col gap-1"
+                className="bg-[#F5F5F5] border border-[#E6E6E6] rounded-[10px] p-4 flex flex-col gap-1"
               >
-                <span className="font-fira text-[10.5px] font-bold text-[#6A6A64]">
+                <span className="font-fira text-[10.5px] font-bold text-[#3D3D3D]">
                   TA {award.year} • TRIWULAN {award.quarter}
                   {award.rank ? ` • PERINGKAT #${award.rank}` : ''}
                 </span>
-                <p className="font-jakarta font-bold text-[14px] text-[#141414]">
+                <p className="font-jakarta font-bold text-[14px] text-[#1C1C1C]">
                   {award.employee?.name || `Pegawai #${award.employee_id}`}
                 </p>
                 {award.score !== null && (
-                  <p className="font-fira text-[12px] text-[#6A6A64]">Skor: {award.score}</p>
+                  <p className="font-fira text-[12px] text-[#3D3D3D]">Skor: {award.score}</p>
                 )}
               </div>
             ))}
@@ -130,26 +130,26 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
       {/* Direktori Pegawai dari API */}
       <div
         id="panel-database-pegawai"
-        className="bg-white border border-[#E4E1DA] rounded-[14px] p-[25px] flex flex-col gap-[14px]"
+        className="bg-white border border-[#E6E6E6] rounded-[14px] p-[25px] flex flex-col gap-[14px]"
       >
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <p className="font-fira font-bold text-[#6A6A64] text-[11px]">
+            <p className="font-fira font-bold text-[#3D3D3D] text-[11px]">
               DIREKTORI PEGAWAI AKTIF ({employees.length})
             </p>
-            <h3 className="font-jakarta font-bold text-[#141414] text-[20px]">Database Pegawai</h3>
+            <h3 className="font-jakarta font-bold text-[#1C1C1C] text-[20px]">Database Pegawai</h3>
           </div>
           <div className="relative w-full sm:w-[280px]">
             <Search
               aria-hidden="true"
-              className="size-4 text-[#6A6A64] absolute left-3 top-1/2 -translate-y-1/2"
+              className="size-4 text-[#3D3D3D] absolute left-3 top-1/2 -translate-y-1/2"
             />
             <input
               type="text"
               value={empQuery}
               onChange={(e) => setEmpQuery(e.target.value)}
               placeholder="Cari nama pegawai..."
-              className="w-full min-h-[42px] bg-[#F6F3EE] border border-[#E4E1DA] rounded-[8px] pl-9 pr-3 text-[13px] font-jakarta text-[#141414]"
+              className="w-full min-h-[42px] bg-[#F5F5F5] border border-[#E6E6E6] rounded-[8px] pl-9 pr-3 text-[13px] font-jakarta text-[#1C1C1C]"
             />
           </div>
         </div>
@@ -157,13 +157,13 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
         {employeesRes.loading ? (
           <ApiLoadingCard label="Memuat direktori pegawai..." />
         ) : employees.length === 0 ? (
-          <p className="font-jakarta text-[13px] text-[#6A6A64]">
+          <p className="font-jakarta text-[13px] text-[#3D3D3D]">
             Belum ada data pegawai. Super Admin dapat mengimpor data pegawai melalui menu Admin (CSV).
           </p>
         ) : (
-          <div className="overflow-x-auto border border-[#E4E1DA] rounded-[10px]">
+          <div className="overflow-x-auto border border-[#E6E6E6] rounded-[10px]">
             <table className="w-full text-left border-collapse text-[13px] font-jakarta">
-              <thead className="bg-[#EBFA9C] text-[#141414] font-bold text-[12px]">
+              <thead className="bg-[#DDF1EC] text-[#1C1C1C] font-bold text-[12px]">
                 <tr>
                   <th className="px-4 py-3">Nama</th>
                   <th className="px-4 py-3">Jabatan</th>
@@ -173,13 +173,13 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
                   {canManageSdm && <th className="px-4 py-3">Email</th>}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E4E1DA]">
+              <tbody className="divide-y divide-[#E6E6E6]">
                 {employees.map((emp) => (
-                  <tr key={emp.id} className="hover:bg-[#F6F3EE]">
-                    <td className="px-4 py-2.5 font-semibold text-[#141414]">{emp.name}</td>
-                    <td className="px-4 py-2.5 text-[#6A6A64]">{emp.position || '-'}</td>
+                  <tr key={emp.id} className="hover:bg-[#F5F5F5]">
+                    <td className="px-4 py-2.5 font-semibold text-[#1C1C1C]">{emp.name}</td>
+                    <td className="px-4 py-2.5 text-[#3D3D3D]">{emp.position || '-'}</td>
                     <td className="px-4 py-2.5 font-fira text-[12px]">{emp.grade || '-'}</td>
-                    <td className="px-4 py-2.5 uppercase font-fira text-[11px] font-bold text-[#6A6A64]">
+                    <td className="px-4 py-2.5 uppercase font-fira text-[11px] font-bold text-[#3D3D3D]">
                       {emp.status}
                     </td>
                     {canManageSdm && (
@@ -199,23 +199,23 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
       {/* Ringkasan KJK & Evaluasi PPNPN khusus Admin SDM / Super Admin */}
       {canManageSdm && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-[20px]">
-          <div className="bg-white border border-[#E4E1DA] rounded-[14px] p-[25px] flex flex-col gap-3">
-            <p className="font-fira font-bold text-[#6A6A64] text-[11px]">
+          <div className="bg-white border border-[#E6E6E6] rounded-[14px] p-[25px] flex flex-col gap-3">
+            <p className="font-fira font-bold text-[#3D3D3D] text-[11px]">
               KHUSUS ADMIN SDM / CATATAN DISIPLIN KJK ({disciplineRes.data?.data.length ?? 0})
             </p>
             {(disciplineRes.data?.data ?? []).length === 0 ? (
-              <p className="font-jakarta text-[13px] text-[#6A6A64]">Belum ada catatan KJK.</p>
+              <p className="font-jakarta text-[13px] text-[#3D3D3D]">Belum ada catatan KJK.</p>
             ) : (
               <div className="space-y-2">
                 {(disciplineRes.data?.data ?? []).slice(0, 8).map((rec) => (
                   <div
                     key={rec.id}
-                    className="bg-[#F6F3EE] border border-[#E4E1DA] rounded-[8px] px-3.5 py-2.5 text-[12.5px]"
+                    className="bg-[#F5F5F5] border border-[#E6E6E6] rounded-[8px] px-3.5 py-2.5 text-[12.5px]"
                   >
-                    <p className="font-bold text-[#141414]">
+                    <p className="font-bold text-[#1C1C1C]">
                       {rec.employee?.name || `Pegawai #${rec.employee_id}`} — {rec.type} ({rec.minutes} mnt)
                     </p>
-                    <p className="font-fira text-[11px] text-[#6A6A64]">
+                    <p className="font-fira text-[11px] text-[#3D3D3D]">
                       Periode: {rec.period} {rec.notes ? `| ${rec.notes}` : ''}
                     </p>
                   </div>
@@ -224,12 +224,12 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
             )}
           </div>
 
-          <div className="bg-white border border-[#E4E1DA] rounded-[14px] p-[25px] flex flex-col gap-3">
-            <p className="font-fira font-bold text-[#6A6A64] text-[11px]">
+          <div className="bg-white border border-[#E6E6E6] rounded-[14px] p-[25px] flex flex-col gap-3">
+            <p className="font-fira font-bold text-[#3D3D3D] text-[11px]">
               KHUSUS ADMIN SDM / EVALUASI PPNPN ({ppnpnRes.data?.data.length ?? 0})
             </p>
             {(ppnpnRes.data?.data ?? []).length === 0 ? (
-              <p className="font-jakarta text-[13px] text-[#6A6A64]">
+              <p className="font-jakarta text-[13px] text-[#3D3D3D]">
                 Belum ada catatan evaluasi PPNPN.
               </p>
             ) : (
@@ -237,12 +237,12 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
                 {(ppnpnRes.data?.data ?? []).slice(0, 8).map((ev) => (
                   <div
                     key={ev.id}
-                    className="bg-[#F6F3EE] border border-[#E4E1DA] rounded-[8px] px-3.5 py-2.5 text-[12.5px]"
+                    className="bg-[#F5F5F5] border border-[#E6E6E6] rounded-[8px] px-3.5 py-2.5 text-[12.5px]"
                   >
-                    <p className="font-bold text-[#141414]">
+                    <p className="font-bold text-[#1C1C1C]">
                       {ev.employee?.name || `Pegawai #${ev.employee_id}`} — TA {ev.year} Sem {ev.semester}
                     </p>
-                    <p className="font-fira text-[11px] text-[#6A6A64]">
+                    <p className="font-fira text-[11px] text-[#3D3D3D]">
                       Nilai Akhir: {ev.final_score ?? '-'} {ev.notes ? `| ${ev.notes}` : ''}
                     </p>
                   </div>
