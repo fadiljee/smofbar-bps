@@ -2,6 +2,7 @@ import React from 'react';
 import {
   ChevronLeftIcon as ChevronLeft,
   ChevronRightIcon as ChevronRight,
+  MapPinIcon,
   PauseIcon as Pause,
   PlayIcon as Play,
 } from '@heroicons/react/24/outline';
@@ -47,6 +48,37 @@ export function PotretStatistikSection() {
             Sorotan indikator strategis pembangunan manusia, demografi, kemiskinan, dan struktur
             lapangan usaha Kabupaten Bangka Barat.
           </p>
+        </div>
+
+        {/* Full-Width BPS Office Photo Banner */}
+        <div className="relative w-full h-[240px] sm:h-[340px] lg:h-[420px] rounded-[28px] sm:rounded-[36px] overflow-hidden bg-[#1C1C1C] ring-4 ring-white shadow-[0_12px_32px_-8px_rgba(20,20,20,0.10),0_2px_6px_rgba(20,20,20,0.04)]">
+          <img
+            src="/images/kantor-bps.jpg"
+            alt="Gedung Kantor Badan Pusat Statistik Kabupaten Bangka Barat di Mentok"
+            loading="lazy"
+            className="size-full object-cover object-center"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#1C1C1C]/75 via-[#1C1C1C]/20 to-transparent"
+          />
+          <div className="pointer-events-none absolute top-4 left-4 inline-flex items-center gap-1.5 rounded-full bg-white/95 backdrop-blur-md px-3.5 py-1.5 text-[12px] font-semibold text-[#1C1C1C] shadow-sm ring-1 ring-black/5">
+            <MapPinIcon aria-hidden="true" className="size-3.5 text-[#0F9D8A]" />
+            <span>Mentok · BPS 1903</span>
+          </div>
+          <div className="absolute inset-x-5 sm:inset-x-7 bottom-4 sm:bottom-5 flex flex-col sm:flex-row sm:items-end justify-between gap-2 text-left">
+            <div>
+              <p className="font-display font-bold text-white text-[18px] sm:text-[22px] leading-snug">
+                Gedung Kantor BPS Kabupaten Bangka Barat
+              </p>
+              <p className="text-[12.5px] sm:text-[13px] text-white/85">
+                Kompleks Perkantoran Pemerintah Kabupaten Bangka Barat, Belo Laut, Mentok
+              </p>
+            </div>
+            <span className="self-start sm:self-auto rounded-full bg-white/90 backdrop-blur-md px-3 py-1 text-[11.5px] font-semibold text-[#0F9D8A] tabular-nums shrink-0">
+              TA 2024/2025
+            </span>
+          </div>
         </div>
 
         {/* 4 Metric Cards (§6.7) */}
