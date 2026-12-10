@@ -81,10 +81,11 @@ export function ChangePasswordPage() {
               <input
                 id="cur-pwd"
                 type="password"
+                autoComplete="current-password"
                 required
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
-                className="w-full h-12 rounded-2xl bg-[#F5F5F5] px-4 text-[14px] text-[#1C1C1C] border border-[#E6E6E6] focus:border-[#0F9D8A] focus:ring-4 focus:ring-[#DDF1EC] focus:bg-white focus:outline-none transition"
+                className="w-full h-12 rounded-2xl bg-[#F5F5F5] px-4 text-[14px] text-[#1C1C1C] border border-[#E6E6E6] focus-visible:border-[#0A6E61] focus-visible:ring-4 focus-visible:ring-[#DDF1EC] focus-visible:bg-white focus-visible:outline-none transition"
               />
             </div>
 
@@ -95,11 +96,12 @@ export function ChangePasswordPage() {
               <input
                 id="new-pwd"
                 type="password"
+                autoComplete="new-password"
                 required
                 minLength={10}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full h-12 rounded-2xl bg-[#F5F5F5] px-4 text-[14px] text-[#1C1C1C] border border-[#E6E6E6] focus:border-[#0F9D8A] focus:ring-4 focus:ring-[#DDF1EC] focus:bg-white focus:outline-none transition"
+                className="w-full h-12 rounded-2xl bg-[#F5F5F5] px-4 text-[14px] text-[#1C1C1C] border border-[#E6E6E6] focus-visible:border-[#0A6E61] focus-visible:ring-4 focus-visible:ring-[#DDF1EC] focus-visible:bg-white focus-visible:outline-none transition"
               />
             </div>
 
@@ -110,18 +112,19 @@ export function ChangePasswordPage() {
               <input
                 id="conf-pwd"
                 type="password"
+                autoComplete="new-password"
                 required
                 minLength={10}
                 value={confirmation}
                 onChange={(e) => setConfirmation(e.target.value)}
-                className="w-full h-12 rounded-2xl bg-[#F5F5F5] px-4 text-[14px] text-[#1C1C1C] border border-[#E6E6E6] focus:border-[#0F9D8A] focus:ring-4 focus:ring-[#DDF1EC] focus:bg-white focus:outline-none transition"
+                className="w-full h-12 rounded-2xl bg-[#F5F5F5] px-4 text-[14px] text-[#1C1C1C] border border-[#E6E6E6] focus-visible:border-[#0A6E61] focus-visible:ring-4 focus-visible:ring-[#DDF1EC] focus-visible:bg-white focus-visible:outline-none transition"
               />
             </div>
 
             <button
               type="submit"
               disabled={submitting}
-              className="w-full h-12 mt-2 rounded-2xl bg-gradient-to-b from-[#1fb5a3]/88 via-[#149e8d]/88 to-[#0e8577]/92 backdrop-blur-xl hover:brightness-105 active:translate-y-px disabled:opacity-60 text-white font-semibold text-[14px] ring-1 ring-white/35 shadow-[0_8px_20px_-6px_rgba(14,133,119,0.42),0_2px_4px_rgba(14,133,119,0.16),inset_0_1px_0_rgba(255,255,255,0.42),inset_0_-3px_0_rgba(8,68,60,0.24)] inline-flex items-center justify-center gap-2 transition cursor-pointer"
+              className="w-full h-12 mt-2 rounded-2xl bg-gradient-to-b from-[#0d8274] via-[#0b7366] to-[#085e53] hover:brightness-105 active:translate-y-px disabled:opacity-60 text-white font-semibold text-[14px] ring-1 ring-white/30 shadow-[0_8px_20px_-6px_rgba(8,94,83,0.42),0_2px_4px_rgba(8,94,83,0.16),inset_0_1px_0_rgba(255,255,255,0.35),inset_0_-3px_0_rgba(5,48,42,0.28)] inline-flex items-center justify-center gap-2 transition cursor-pointer"
             >
               <KeyRound aria-hidden="true" className="size-4" />
               <span>{submitting ? 'Menyimpan...' : 'Simpan Kata Sandi Baru'}</span>

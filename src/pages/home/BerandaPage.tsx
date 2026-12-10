@@ -1,4 +1,5 @@
 import React from 'react';
+import { HarianEkonomiNeracaSection } from '../../components/nerwilis/HarianEkonomiNeracaSection';
 import { PageNavigationProps } from '../../types';
 import { BentoDirectorySection } from './BentoDirectorySection';
 import { EvaluasiPengembanganSection } from './EvaluasiPengembanganSection';
@@ -26,6 +27,15 @@ export function BerandaPage({ onNavigate }: PageNavigationProps) {
         <MatrixEvaluasiSection />
         <StrukturTimSection />
         <PotretStatistikSection />
+        <section
+          id="section-berita"
+          className="py-16 sm:py-24 border-b border-[#E6E6E6] w-full"
+          data-name="Section 05B / Berita Ekonomi & Nerwilis"
+        >
+          <div className="container-smofbar">
+            <HarianEkonomiNeracaSection compact onOpenNerwilis={() => onNavigate('07')} />
+          </div>
+        </section>
         <EvaluasiPengembanganSection onNavigate={onNavigate} />
       </main>
       <HomeFooterSection onNavigate={onNavigate} />

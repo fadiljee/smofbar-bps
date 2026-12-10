@@ -213,7 +213,7 @@ export const POTRET_SLIDES: PotretSlideItem[] = [
     title: 'Potret Sensus Pertanian 2023 & Indikator Makro Daerah',
     subtitle: 'Kabupaten Bangka Barat dalam Angka & Sorotan Strategis Pembangunan Daerah',
     metricValue: 'ST2023',
-    metricLabel: 'Mencatat Pertanian Indonesia — Kedaulatan Pangan & Kesejahteraan Petani',
+    metricLabel: 'Mencatat Pertanian Indonesia: Kedaulatan Pangan & Kesejahteraan Petani',
     highlights: [
       '6 Kecamatan & 64 Desa/Kelurahan di Kabupaten Bangka Barat',
       'Integrasi Data Makro: Demografi, IPM, Kemiskinan, Ketahanan Pangan & PDRB',
@@ -241,7 +241,7 @@ export const POTRET_SLIDES: PotretSlideItem[] = [
     title: 'Peningkatan Kualitas Pembangunan Manusia (IPM)',
     subtitle: 'Dimensi Umur Panjang, Pengetahuan, dan Standar Hidup Layak',
     metricValue: '69,60 Poin',
-    metricLabel: 'Kategori IPM Sedang Menuju Tinggi — Tren Meningkat Konsisten',
+    metricLabel: 'Kategori IPM Sedang Menuju Tinggi: Tren Meningkat Konsisten',
     highlights: [
       'Umur Harapan Hidup saat Lahir (UHH) mencapai 71,24 Tahun',
       'Harapan Lama Sekolah (HLS) 12,18 Tahun & Rata-rata Lama Sekolah 8,15 Tahun',

@@ -116,7 +116,7 @@ export function Navbar({
             onClick={onOpenSearch}
             aria-label="Cari di SMOFBAR (Ctrl+K)"
             title="Cari di SMOFBAR (Ctrl+K)"
-            className="bg-[#F5F5F5] hover:bg-[#DDF1EC] text-[#3D3D3D] hover:text-[#0F9D8A] cursor-pointer size-9 rounded-full flex items-center justify-center transition-colors duration-150 shrink-0"
+            className="bg-[#F5F5F5] hover:bg-[#DDF1EC] text-[#3D3D3D] hover:text-[#0A6E61] cursor-pointer size-11 sm:size-9 rounded-full flex items-center justify-center transition-colors duration-150 shrink-0"
             data-node-id="1:25"
           >
             <Search aria-hidden="true" className="size-4 shrink-0" />
@@ -126,10 +126,10 @@ export function Navbar({
             <button
               type="button"
               onClick={() => onNavigate('admin')}
-              className={`h-9 rounded-full px-4 text-[13px] font-semibold flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition duration-150 ${
+              className={`min-h-11 sm:min-h-9 rounded-full px-4 text-[13px] font-semibold flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition duration-150 ${
                 currentPage === 'admin'
-                  ? 'bg-[#DDF1EC] text-[#0F9D8A]'
-                  : 'bg-gradient-to-b from-[#1fb5a3]/88 via-[#149e8d]/88 to-[#0e8577]/92 backdrop-blur-xl text-white ring-1 ring-white/35 shadow-[0_8px_18px_-6px_rgba(14,133,119,0.42),inset_0_1px_0_rgba(255,255,255,0.42),inset_0_-3px_0_rgba(8,68,60,0.24)] hover:brightness-105 active:translate-y-px'
+                  ? 'bg-[#DDF1EC] text-[#0A6E61]'
+                  : 'bg-gradient-to-b from-[#0d8274] via-[#0b7366] to-[#085e53] text-white ring-1 ring-white/30 shadow-[0_8px_18px_-6px_rgba(8,94,83,0.42),inset_0_1px_0_rgba(255,255,255,0.35),inset_0_-3px_0_rgba(5,48,42,0.28)] hover:brightness-105 active:translate-y-px'
               }`}
               title="Buka Dashboard Panel"
             >
@@ -144,7 +144,7 @@ export function Navbar({
               onClick={() => setConfirmLogoutOpen(true)}
               title={`Keluar (${user.name})`}
               aria-label="Keluar dari SMOFBAR"
-              className="bg-[#F5F5F5] hover:bg-[#FDE8E8] size-9 rounded-full text-[#3D3D3D] hover:text-[#E5484D] flex items-center justify-center cursor-pointer transition-colors shrink-0"
+              className="bg-[#F5F5F5] hover:bg-[#FDE8E8] size-11 sm:size-9 rounded-full text-[#3D3D3D] hover:text-[#B91C1C] flex items-center justify-center cursor-pointer transition-colors shrink-0"
             >
               <LogOut aria-hidden="true" className="size-4" />
             </button>
@@ -153,7 +153,7 @@ export function Navbar({
           <button
             type="button"
             onClick={onOpenMobileMenu}
-            className="xl:hidden bg-gradient-to-b from-[#1fb5a3]/88 via-[#149e8d]/88 to-[#0e8577]/92 backdrop-blur-xl text-white font-semibold text-[13px] px-4 h-9 rounded-full ring-1 ring-white/35 shadow-[0_8px_18px_-6px_rgba(14,133,119,0.42),inset_0_1px_0_rgba(255,255,255,0.42),inset_0_-3px_0_rgba(8,68,60,0.24)] hover:brightness-105 active:translate-y-px cursor-pointer whitespace-nowrap flex items-center gap-1.5 transition"
+            className="xl:hidden bg-gradient-to-b from-[#0d8274] via-[#0b7366] to-[#085e53] text-white font-semibold text-[13px] px-4 min-h-11 sm:min-h-9 rounded-full ring-1 ring-white/30 shadow-[0_8px_18px_-6px_rgba(8,94,83,0.42),inset_0_1px_0_rgba(255,255,255,0.35),inset_0_-3px_0_rgba(5,48,42,0.28)] hover:brightness-105 active:translate-y-px cursor-pointer whitespace-nowrap flex items-center gap-1.5 transition"
           >
             <Menu aria-hidden="true" className="size-4" />
             <span>Menu</span>

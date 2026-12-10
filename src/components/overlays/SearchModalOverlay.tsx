@@ -1,11 +1,10 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowRightIcon as ArrowRight,
   MagnifyingGlassIcon as Search,
   XMarkIcon as X,
 } from '@heroicons/react/24/outline';
 import { SEARCH_ENTRIES_20 } from '../../data/portalData';
-import { useAnimatedOverlay } from '../../hooks';
 import { PageId, SearchEntryItem } from '../../types';
 
 interface SearchModalOverlayProps {
@@ -20,15 +19,36 @@ export function SearchModalOverlay({
   onNavigate,
 }: SearchModalOverlayProps) {
   const [query, setQuery] = useState('');
+  const dialogRef = useRef<HTMLDialogElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const pressedOutsideRef = useRef(false);
 
-  const { shouldRender, animateIn } = useAnimatedOverlay(isOpen, {
-    closeDelayMs: 220,
-    onOpen: () => setQuery(''),
-    onEntered: () => inputRef.current?.focus(),
-  });
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
 
-  if (!shouldRender) return null;
+    if (isOpen) {
+      setQuery('');
+      if (!dialog.open) {
+        dialog.showModal();
+      }
+      inputRef.current?.focus();
+    } else if (dialog.open) {
+      dialog.close();
+    }
+  }, [isOpen]);
+
+  const isPointerOutside = (e: React.PointerEvent<HTMLDialogElement>) => {
+    const dialog = dialogRef.current;
+    if (!dialog) return false;
+    const rect = dialog.getBoundingClientRect();
+    return (
+      e.clientX < rect.left ||
+      e.clientX > rect.right ||
+      e.clientY < rect.top ||
+      e.clientY > rect.bottom
+    );
+  };
 
   const normalized = query.trim().toLowerCase();
   const filtered = normalized
@@ -48,48 +68,58 @@ export function SearchModalOverlay({
   };
 
   return (
-    <div
-      className={`fixed inset-0 z-50 flex items-start justify-center pt-[84px] px-4 transition-all duration-200 ease-out ${
-        animateIn ? 'bg-black/45 opacity-100' : 'bg-black/0 opacity-0'
-      }`}
-      onClick={onClose}
+    <dialog
+      ref={dialogRef}
+      aria-label="Pencarian SMOFBAR"
+      {...({ closedby: 'any' } as Record<string, string>)}
+      onClose={() => {
+        if (isOpen) onClose();
+      }}
+      onPointerDown={(e) => {
+        if (!('closedBy' in HTMLDialogElement.prototype)) {
+          pressedOutsideRef.current = isPointerOutside(e);
+        }
+      }}
+      onPointerUp={(e) => {
+        if (
+          !('closedBy' in HTMLDialogElement.prototype) &&
+          pressedOutsideRef.current &&
+          isPointerOutside(e)
+        ) {
+          dialogRef.current?.close();
+        }
+        pressedOutsideRef.current = false;
+      }}
+      className="fixed inset-x-0 top-[76px] mx-auto w-[calc(100%-2rem)] max-w-[680px] rounded-[26px] bg-white/84 backdrop-blur-lg ring-1 ring-white/80 p-0 shadow-[0_24px_56px_-12px_rgba(20,20,20,0.18),inset_0_1px_0_rgba(255,255,255,0.95)] backdrop:bg-[#1C1C1C]/35 backdrop:backdrop-blur-[2px] overflow-clip"
+      data-node-id="1:258"
+      data-name="Overlay / Pencarian SMOFBAR"
     >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label="Pencarian SMOFBAR"
-        className={`bg-white border border-[#E6E6E6] flex flex-col gap-[12px] items-start overflow-clip px-[20px] py-[18px] relative rounded-[22px] shadow-[0px_24px_56px_rgba(20,20,20,0.22)] w-full max-w-[680px] origin-top transition-all duration-200 ease-out ${
-          animateIn
-            ? 'opacity-100 translate-y-0 scale-100'
-            : 'opacity-0 -translate-y-3 scale-95 pointer-events-none'
-        }`}
-        data-node-id="1:258"
-        data-name="Overlay / Pencarian SMOFBAR"
-        onClick={(e) => e.stopPropagation()}
-      >
+      <div className="flex flex-col gap-[12px] items-start px-[20px] py-[18px] w-full">
         <div
-          className="bg-[#1C1C1C] relative rounded-full shrink-0 w-full flex items-center justify-between pl-[16px] pr-[10px] py-[8px] gap-3"
+          className="bg-white/72 relative rounded-full shrink-0 w-full flex items-center justify-between pl-[16px] pr-[10px] py-[8px] gap-3 ring-1 ring-black/10 shadow-[0_6px_18px_-6px_rgba(20,20,20,0.08),inset_0_1px_0_rgba(255,255,255,0.95)]"
           data-node-id="1:259"
         >
-          <Search className="size-4 text-[#E6E6E6] shrink-0" aria-hidden="true" />
+          <Search className="size-4 text-[#0A6E61] shrink-0" aria-hidden="true" />
           <input
             ref={inputRef}
-            type="text"
+            type="search"
+            autoFocus
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             aria-label="Kata kunci pencarian SMOFBAR"
             placeholder="Cari layanan, matriks, struktur, evaluasi, atau survei..."
-            className="bg-transparent font-jakarta text-[#DDF1EC] placeholder:text-[#E6E6E6] text-[14px] w-full focus:outline-none"
+            className="bg-transparent font-jakarta text-[#1C1C1C] placeholder:text-[#6B6B6B] text-[14px] w-full rounded-full px-1.5 py-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A6E61]"
           />
           <button
             type="button"
-            onClick={onClose}
-            className="bg-[#262626] hover:bg-[#3D3D3D] cursor-pointer rounded-full px-[12px] py-[6px] shrink-0 flex items-center gap-1 transition-colors"
+            onClick={() => dialogRef.current?.close()}
+            aria-label="Tutup pencarian"
+            className="bg-[#F0F0F0]/90 hover:bg-[#DDF1EC] text-[#3D3D3D] hover:text-[#0A6E61] cursor-pointer rounded-full px-[12px] py-[6px] min-h-[32px] shrink-0 flex items-center gap-1 ring-1 ring-black/5 transition-colors"
           >
-            <span className="font-fira font-semibold text-[#DDF1EC] text-[10px] whitespace-nowrap">
+            <span className="font-mono font-semibold text-[10px] whitespace-nowrap">
               ESC
             </span>
-            <X className="size-3 text-[#DDF1EC]" aria-hidden="true" />
+            <X className="size-3" aria-hidden="true" />
           </button>
         </div>
 
@@ -135,6 +165,6 @@ export function SearchModalOverlay({
           </div>
         )}
       </div>
-    </div>
+    </dialog>
   );
 }

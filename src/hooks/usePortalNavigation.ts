@@ -74,7 +74,7 @@ export function usePortalNavigation(initialPage: PageId = '01') {
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      if (currentPage === '01' && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         setIsMoreOpen(false);
         setIsMobileMenuOpen(false);
@@ -85,7 +85,7 @@ export function usePortalNavigation(initialPage: PageId = '01') {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [closeAllOverlays]);
+  }, [currentPage, closeAllOverlays]);
 
   return {
     currentPage,
