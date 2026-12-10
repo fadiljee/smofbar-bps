@@ -121,7 +121,7 @@ export function ChangePasswordPage() {
             <button
               type="submit"
               disabled={submitting}
-              className="w-full h-12 mt-2 rounded-2xl bg-gradient-to-b from-[#78c4b8]/95 via-[#67b6aa]/92 to-[#58a89c]/95 backdrop-blur-md hover:brightness-[1.03] active:translate-y-px disabled:opacity-60 text-white font-semibold text-[14px] ring-1 ring-white/40 shadow-[0_8px_20px_-6px_rgba(94,172,160,0.42),0_2px_4px_rgba(94,172,160,0.14),inset_0_1px_0_rgba(255,255,255,0.6),inset_0_-3px_0_rgba(28,88,80,0.18)] inline-flex items-center justify-center gap-2 transition cursor-pointer"
+              className="w-full h-12 mt-2 rounded-2xl bg-gradient-to-b from-[#1fb5a3]/88 via-[#149e8d]/88 to-[#0e8577]/92 backdrop-blur-xl hover:brightness-105 active:translate-y-px disabled:opacity-60 text-white font-semibold text-[14px] ring-1 ring-white/35 shadow-[0_8px_20px_-6px_rgba(14,133,119,0.42),0_2px_4px_rgba(14,133,119,0.16),inset_0_1px_0_rgba(255,255,255,0.42),inset_0_-3px_0_rgba(8,68,60,0.24)] inline-flex items-center justify-center gap-2 transition cursor-pointer"
             >
               <KeyRound aria-hidden="true" className="size-4" />
               <span>{submitting ? 'Menyimpan...' : 'Simpan Kata Sandi Baru'}</span>
