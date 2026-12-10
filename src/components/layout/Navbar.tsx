@@ -129,7 +129,7 @@ export function Navbar({
               className={`h-9 rounded-full px-4 text-[13px] font-semibold flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition duration-150 ${
                 currentPage === 'admin'
                   ? 'bg-[#DDF1EC] text-[#0F9D8A]'
-                  : 'bg-[#4DB6AC] text-white shadow-[0_6px_16px_-4px_rgba(77,182,172,0.45),inset_0_-3px_0_rgba(0,0,0,0.08)] hover:brightness-105'
+                  : 'bg-[#4DB6AC] hover:bg-[#0F9D8A] text-white'
               }`}
               title="Buka Dashboard Panel"
             >
@@ -153,7 +153,7 @@ export function Navbar({
           <button
             type="button"
             onClick={onOpenMobileMenu}
-            className="xl:hidden bg-[#4DB6AC] text-white font-semibold text-[13px] px-4 h-9 rounded-full shadow-[0_6px_16px_-4px_rgba(77,182,172,0.45),inset_0_-3px_0_rgba(0,0,0,0.08)] hover:brightness-105 cursor-pointer whitespace-nowrap flex items-center gap-1.5 transition"
+            className="xl:hidden bg-[#4DB6AC] hover:bg-[#0F9D8A] text-white font-semibold text-[13px] px-4 h-9 rounded-full cursor-pointer whitespace-nowrap flex items-center gap-1.5 transition-colors"
           >
             <Menu aria-hidden="true" className="size-4" />
             <span>Menu</span>
