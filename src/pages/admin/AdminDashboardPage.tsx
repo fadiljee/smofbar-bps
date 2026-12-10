@@ -9,8 +9,12 @@ import {
   BuildingOffice2Icon as Factory,
   ChartBarIcon as Activity,
   ChevronRightIcon as ChevronRight,
+  ClipboardDocumentCheckIcon as ClipboardCheck,
+  DocumentTextIcon as DocumentText,
+  EyeIcon as Eye,
   HomeIcon as LayoutDashboard,
   NewspaperIcon as Newspaper,
+  PhotoIcon as PhotoIcon,
   PlusIcon as Plus,
   ShieldCheckIcon as ShieldCheck,
   Square3Stack3DIcon as Layers,
@@ -47,7 +51,12 @@ import {
   PaginatedResponse,
 } from '../../types';
 import { ActivityLogsPanel } from './ActivityLogsPanel';
+import { AdminEvaluationsPanel } from './AdminEvaluationsPanel';
+import { AdminHrPanel } from './AdminHrPanel';
+import { AdminSlidesPanel } from './AdminSlidesPanel';
 import { DashboardOverviewPanel } from './DashboardOverviewPanel';
+import { SuperAdminPagesPanel } from './SuperAdminPagesPanel';
+import { SuperAdminTeamsPanel } from './SuperAdminTeamsPanel';
 import { SuperAdminUsersPanel } from './SuperAdminUsersPanel';
 import { TeamCardsCrudPanel } from './TeamCardsCrudPanel';
 import {
@@ -78,7 +87,9 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
       items.push(
         { id: 'users', label: 'Pengguna & Peran Tim', group: 'Administrasi', icon: <Users className="size-4 shrink-0" /> },
         { id: 'imports', label: 'Impor CSV Pegawai', group: 'Administrasi', icon: <Upload className="size-4 shrink-0" /> },
-        { id: 'teams', label: 'Tim Kerja', group: 'Administrasi', icon: <Layers className="size-4 shrink-0" /> },
+        { id: 'teams', label: 'Tim Kerja & Anggota', group: 'Administrasi', icon: <Layers className="size-4 shrink-0" /> },
+        { id: 'pages', label: 'Halaman Portal', group: 'Administrasi', icon: <DocumentText className="size-4 shrink-0" /> },
+        { id: 'slides', label: 'Slide Potret & Distribusi', group: 'Administrasi', icon: <PhotoIcon className="size-4 shrink-0" /> },
         { id: 'logs', label: 'Log Aktivitas', group: 'Administrasi', icon: <Activity className="size-4 shrink-0" /> }
       );
     }
@@ -90,6 +101,22 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
           label: `Card ${team.name}`,
           group: 'Konten Tim Kerja',
           icon: <LayoutGrid className="size-4 shrink-0" />,
+        });
+      }
+      if (team.code === 'sdm') {
+        items.push({
+          id: 'mod:hr',
+          label: 'SDM: Disiplin & PPNPN',
+          group: 'Konten Tim Kerja',
+          icon: <Users className="size-4 shrink-0" />,
+        });
+      }
+      if (team.code === 'evaluasi') {
+        items.push({
+          id: 'mod:evaluations',
+          label: 'Evaluasi SMOFBAR',
+          group: 'Konten Tim Kerja',
+          icon: <ClipboardCheck className="size-4 shrink-0" />,
         });
       }
       if (team.code === 'nerwilis') {
@@ -132,6 +159,23 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
           icon: <Users className="size-4 shrink-0" />,
         });
       }
+    }
+
+    if (isSuperAdmin && !items.some((i) => i.id === 'mod:hr')) {
+      items.push({
+        id: 'mod:hr',
+        label: 'SDM: Disiplin & PPNPN',
+        group: 'Konten Tim Kerja',
+        icon: <Users className="size-4 shrink-0" />,
+      });
+    }
+    if (isSuperAdmin && !items.some((i) => i.id === 'mod:evaluations')) {
+      items.push({
+        id: 'mod:evaluations',
+        label: 'Evaluasi SMOFBAR',
+        group: 'Konten Tim Kerja',
+        icon: <ClipboardCheck className="size-4 shrink-0" />,
+      });
     }
 
     return items;
@@ -187,6 +231,16 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
   // Pagination states (Super Admin)
   const [importsPage, setImportsPage] = useState(1);
   const [csvFile, setCsvFile] = useState<File | null>(null);
+  const [previewBatchId, setPreviewBatchId] = useState<number | null>(null);
+
+  const previewBatchRes = useApiQuery<{
+    data: ApiImportBatch & {
+      updated_count?: number;
+      missing_count?: number;
+      errors?: { row?: number; field?: string; message?: string }[] | Record<string, unknown>[];
+      missing?: { nip?: string; name?: string }[] | string[];
+    };
+  }>(previewBatchId ? `/api/admin/imports/${previewBatchId}` : null);
 
   // Super Admin Queries (for KPI cards & tabs)
   const usersRes = useApiQuery<PaginatedResponse<ApiAdminUser>>(
@@ -222,10 +276,18 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
   const requestConfirm = (opts: {
     title: string;
     description: string;
-    confirmLabel: string;
-    onConfirm: () => Promise<void>;
+    confirmLabel?: string;
+    onConfirm: () => Promise<void> | void;
   }) => {
-    setConfirmState({ open: true, ...opts });
+    setConfirmState({
+      open: true,
+      title: opts.title,
+      description: opts.description,
+      confirmLabel: opts.confirmLabel ?? 'Ya, Lanjutkan',
+      onConfirm: async () => {
+        await opts.onConfirm();
+      },
+    });
   };
 
   const handleSelectTab = (id: string) => {
@@ -618,7 +680,15 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
                             {b.total_rows} baris • +{b.new_count} baru • {b.error_count} error
                           </TableCell>
                           <TableCell className="text-right">
-                            <div className="inline-flex gap-2">
+                            <div className="inline-flex flex-wrap justify-end gap-2">
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => setPreviewBatchId(b.id)}
+                              >
+                                <Eye className="size-3.5" />
+                                <span>Detail</span>
+                              </Button>
                               {b.status === 'previewed' && b.error_count === 0 && (
                                 <Button
                                   size="sm"
@@ -656,32 +726,85 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
             </div>
           )}
 
-          {/* SUPER ADMIN: TIM KERJA */}
+          {/* SUPER ADMIN: TIM KERJA & ANGGOTA */}
           {isSuperAdmin && activeTab === 'teams' && (
-            <Card>
-              <CardHeader>
-                <CardTitle>Daftar Tim Kerja BPS Kab. Bangka Barat</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                  {(teamsRes.data?.data ?? []).map((tm) => (
-                    <div
-                      key={tm.id}
-                      className="rounded-[20px] bg-[#F5F5F5] p-4 ring-1 ring-black/5 transition-colors hover:bg-[#DDF1EC]/50"
-                    >
-                      <Badge variant="default" className="mb-2 font-mono uppercase">
-                        {tm.code}
-                      </Badge>
-                      <p className="font-semibold text-sm text-[#1C1C1C]">{tm.name}</p>
-                    </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
+            <SuperAdminTeamsPanel
+              onNotify={(msg) => {
+                setActionErr(null);
+                setFeedback(msg);
+              }}
+              onError={(msg) => {
+                setFeedback(null);
+                setActionErr(msg);
+              }}
+              onRequestConfirm={requestConfirm}
+              onTeamsChanged={() => teamsRes.refetch()}
+            />
+          )}
+
+          {/* SUPER ADMIN: MANAJEMEN HALAMAN PORTAL */}
+          {isSuperAdmin && activeTab === 'pages' && (
+            <SuperAdminPagesPanel
+              teams={teamsRes.data?.data ?? []}
+              onNotify={(msg) => {
+                setActionErr(null);
+                setFeedback(msg);
+              }}
+              onError={(msg) => {
+                setFeedback(null);
+                setActionErr(msg);
+              }}
+              onRequestConfirm={requestConfirm}
+            />
+          )}
+
+          {/* SUPER ADMIN: SLIDE POTRET & DISTRIBUSI */}
+          {isSuperAdmin && activeTab === 'slides' && (
+            <AdminSlidesPanel
+              onNotify={(msg) => {
+                setActionErr(null);
+                setFeedback(msg);
+              }}
+              onError={(msg) => {
+                setFeedback(null);
+                setActionErr(msg);
+              }}
+              onRequestConfirm={requestConfirm}
+            />
           )}
 
           {/* SUPER ADMIN: LOG AKTIVITAS */}
           {isSuperAdmin && activeTab === 'logs' && <ActivityLogsPanel />}
+
+          {/* MODUL SDM (DISIPLIN, PENGHARGAAN, PPNPN) */}
+          {(isSuperAdmin || isTeamAdmin('sdm')) && activeTab === 'mod:hr' && (
+            <AdminHrPanel
+              onNotify={(msg) => {
+                setActionErr(null);
+                setFeedback(msg);
+              }}
+              onError={(msg) => {
+                setFeedback(null);
+                setActionErr(msg);
+              }}
+              onRequestConfirm={requestConfirm}
+            />
+          )}
+
+          {/* MODUL EVALUASI SMOFBAR (PERIODE & RESPONDEN) */}
+          {(isSuperAdmin || isTeamAdmin('evaluasi')) && activeTab === 'mod:evaluations' && (
+            <AdminEvaluationsPanel
+              onNotify={(msg) => {
+                setActionErr(null);
+                setFeedback(msg);
+              }}
+              onError={(msg) => {
+                setFeedback(null);
+                setActionErr(msg);
+              }}
+              onRequestConfirm={requestConfirm}
+            />
+          )}
 
           {/* KETUA TIM: CRUD PER CARD HALAMAN TIM */}
           {activeTeamForCards && (
@@ -773,6 +896,118 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
           </main>
         </div>
       </div>
+
+      <Sheet
+        open={previewBatchId !== null}
+        onClose={() => setPreviewBatchId(null)}
+        title={`Detail Batch CSV${previewBatchRes.data?.data?.filename ? `: ${previewBatchRes.data.data.filename}` : ''}`}
+        description="Pratinjau ringkasan baris, daftar error validasi, dan pegawai yang tidak tercantum di CSV."
+      >
+        {previewBatchRes.loading ? (
+          <p className="text-xs text-[#6B6B6B] py-6 text-center">Memuat rincian batch...</p>
+        ) : previewBatchRes.data?.data ? (
+          <div className="space-y-4">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <div className="rounded-xl bg-[#F5F5F5] p-3 text-center">
+                <p className="text-[11px] text-[#6B6B6B]">Total Baris</p>
+                <p className="font-bold text-lg tabular-nums">{previewBatchRes.data.data.total_rows}</p>
+              </div>
+              <div className="rounded-xl bg-[#DDF1EC] p-3 text-center">
+                <p className="text-[11px] text-[#0A6E61]">Baru</p>
+                <p className="font-bold text-lg tabular-nums text-[#0A6E61]">
+                  +{previewBatchRes.data.data.new_count}
+                </p>
+              </div>
+              <div className="rounded-xl bg-[#F5F5F5] p-3 text-center">
+                <p className="text-[11px] text-[#6B6B6B]">Diperbarui</p>
+                <p className="font-bold text-lg tabular-nums">
+                  {previewBatchRes.data.data.updated_count ?? 0}
+                </p>
+              </div>
+              <div className="rounded-xl bg-[#FDE8E8] p-3 text-center">
+                <p className="text-[11px] text-[#B91C1C]">Error</p>
+                <p className="font-bold text-lg tabular-nums text-[#B91C1C]">
+                  {previewBatchRes.data.data.error_count}
+                </p>
+              </div>
+            </div>
+
+            {Array.isArray(previewBatchRes.data.data.errors) &&
+            previewBatchRes.data.data.errors.length > 0 ? (
+              <div className="space-y-2">
+                <p className="text-xs font-semibold text-[#B91C1C]">
+                  Rincian Error ({previewBatchRes.data.data.errors.length})
+                </p>
+                <div className="max-h-60 overflow-y-auto space-y-1.5">
+                  {previewBatchRes.data.data.errors.map((err, i) => (
+                    <div
+                      key={i}
+                      className="rounded-xl bg-[#FDE8E8]/60 border border-[#B91C1C]/20 px-3 py-2 text-xs text-[#1C1C1C]"
+                    >
+                      {typeof err === 'object' && err !== null ? (
+                        <span className="font-mono">
+                          {('row' in err && err.row ? `Baris ${err.row}: ` : '') +
+                            ('message' in err && err.message
+                              ? String(err.message)
+                              : JSON.stringify(err))}
+                        </span>
+                      ) : (
+                        <span>{String(err)}</span>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              <div className="rounded-xl bg-[#D6F5DC] px-4 py-3 text-xs font-medium text-[#166534]">
+                Tidak ada error validasi. Batch siap diterapkan.
+              </div>
+            )}
+
+            {Array.isArray(previewBatchRes.data.data.missing) &&
+              previewBatchRes.data.data.missing.length > 0 && (
+                <div className="space-y-2">
+                  <p className="text-xs font-semibold text-[#3D3D3D]">
+                    Tidak Ada di CSV ({previewBatchRes.data.data.missing.length})
+                  </p>
+                  <div className="max-h-40 overflow-y-auto space-y-1">
+                    {previewBatchRes.data.data.missing.map((m, i) => (
+                      <div
+                        key={i}
+                        className="rounded-lg bg-[#F5F5F5] px-3 py-1.5 text-xs font-mono text-[#3D3D3D]"
+                      >
+                        {typeof m === 'string'
+                          ? m
+                          : `${m.nip || '-'} · ${m.name || '-'}`}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+            {previewBatchRes.data.data.status === 'previewed' &&
+              previewBatchRes.data.data.error_count === 0 && (
+                <div className="flex justify-end pt-3 border-t border-[#E6E6E6]">
+                  <Button
+                    onClick={() =>
+                      runAction(async () => {
+                        await api(`/api/admin/imports/${previewBatchRes.data!.data.id}/apply`, {
+                          method: 'POST',
+                        });
+                        setPreviewBatchId(null);
+                        importsRes.refetch();
+                      }, 'Batch CSV berhasil diterapkan.')
+                    }
+                  >
+                    Terapkan Batch Ini
+                  </Button>
+                </div>
+              )}
+          </div>
+        ) : (
+          <p className="text-xs text-[#6B6B6B] py-4">Data batch tidak ditemukan.</p>
+        )}
+      </Sheet>
 
       <ConfirmDialog
         open={Boolean(confirmState?.open)}
