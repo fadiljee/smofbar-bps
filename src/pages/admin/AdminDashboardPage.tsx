@@ -376,7 +376,7 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
                     type="button"
                     title={collapsed ? item.label : undefined}
                     onClick={() => handleSelectTab(item.id)}
-                    className={`w-full flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-[13px] transition-colors ${
+                    className={`w-full flex items-center gap-2.5 rounded-[12px] px-3 py-2 text-[13px] transition-colors ${
                       collapsed ? 'justify-center' : 'justify-between text-left'
                     } ${
                       active
@@ -511,11 +511,10 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
         {renderSidebarInner(false)}
       </Sheet>
 
-      {/* Main Inset Workspace Canvas */}
-      <div className="flex-1 min-w-0 lg:p-2.5 flex flex-col">
-        <div className="flex-1 flex flex-col bg-white lg:rounded-[28px] border border-[#E6E6E6] shadow-xs overflow-x-clip">
+      {/* Main Full-Page Workspace Canvas (edge-to-edge, no top gap) */}
+      <div className="flex-1 min-w-0 flex flex-col bg-white border-l border-[#E6E6E6] min-h-screen overflow-x-clip">
           {/* Integrated Workspace Topbar */}
-          <header className="sticky top-0 z-30 h-14 border-b border-[#E6E6E6] bg-white/95 backdrop-blur-sm px-4 sm:px-6 flex items-center justify-between gap-4">
+          <header className="sticky top-0 z-30 h-14 border-b border-[#E6E6E6] bg-white/95 backdrop-blur-sm px-5 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
             <div className="flex items-center gap-2.5 min-w-0">
               <button
                 type="button"
@@ -571,7 +570,7 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
             </div>
           </header>
 
-          <main className="p-4 sm:p-6 max-w-[1360px] w-full mx-auto space-y-5">
+          <main className="p-5 sm:p-6 lg:p-8 w-full space-y-6">
             {feedback && (
               <Alert variant="success">
                 <AlertDescription>{feedback}</AlertDescription>
@@ -897,7 +896,6 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
             />
           )}
           </main>
-        </div>
       </div>
 
       <Sheet
