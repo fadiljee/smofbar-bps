@@ -270,22 +270,8 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
     <div className="flex flex-col justify-between h-full">
       <div className="p-3 space-y-4 overflow-y-auto">
         {/* Brand Header */}
-        <div
-          className={`flex items-center gap-2.5 px-2 py-1.5 ${
-            collapsed ? 'justify-center' : ''
-          }`}
-        >
-          <BpsLogoBadge className="h-8 w-auto shrink-0" />
-          {!collapsed && (
-            <div className="min-w-0">
-              <p className="font-display text-sm font-bold leading-tight truncate text-[#1C1C1C]">
-                SMOFBAR
-              </p>
-              <p className="text-[11px] font-medium text-[#0F9D8A] truncate">
-                {isSuperAdmin ? 'Admin Super' : 'Ketua Tim Kerja'}
-              </p>
-            </div>
-          )}
+        <div className="flex items-center justify-center px-2 py-2">
+          <BpsLogoBadge className={`${collapsed ? 'h-8' : 'h-11'} w-auto shrink-0`} />
         </div>
 
         <Separator />
