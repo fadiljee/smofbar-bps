@@ -24,7 +24,6 @@ interface DashboardOverviewPanelProps {
   userName: string;
   userNip?: string | null;
   isSuperAdmin: boolean;
-  isDark?: boolean;
   usersTotal: number;
   teams: ApiAdminTeam[];
   adminTeams: { code: string; name: string }[];
@@ -83,7 +82,6 @@ export function DashboardOverviewPanel({
   userName,
   userNip,
   isSuperAdmin,
-  isDark = false,
   usersTotal,
   teams,
   adminTeams,
@@ -219,7 +217,7 @@ export function DashboardOverviewPanel({
   const seg2Len = (actionBreakdown.contentCount / gTotal) * halfCircumference;
   const seg3Len = (actionBreakdown.adminCount / gTotal) * halfCircumference;
 
-  // Quick actions (4 cards)
+  // Quick actions (4 cards — Home Page Teal & Soft-Minimal palette)
   const quickActions = isSuperAdmin
     ? [
         {
@@ -227,28 +225,28 @@ export function DashboardOverviewPanel({
           title: 'Kelola Pengguna',
           subtitle: `${usersTotal} akun pegawai aktif`,
           icon: Users,
-          tint: 'bg-indigo-500/12 text-indigo-500',
+          tint: 'bg-[#DDF1EC] text-[#0A6E61]',
         },
         {
           id: 'imports',
           title: 'Impor CSV Pegawai',
           subtitle: 'Pratinjau & terapkan batch',
           icon: Upload,
-          tint: 'bg-sky-500/12 text-sky-500',
+          tint: 'bg-[#DDF1EC] text-[#0A6E61]',
         },
         {
           id: 'teams',
           title: 'Daftar Tim Kerja',
           subtitle: `${teams.length} unit fungsi BPS 1903`,
           icon: Layers,
-          tint: 'bg-amber-500/12 text-amber-500',
+          tint: 'bg-[#F0F0F0] text-[#1C1C1C]',
         },
         {
           id: 'logs',
           title: 'Log Aktivitas',
           subtitle: `${logsTotal} catatan audit`,
           icon: Activity,
-          tint: 'bg-emerald-500/12 text-emerald-500',
+          tint: 'bg-[#DDF1EC] text-[#0A6E61]',
         },
       ]
     : manageableTabs.slice(0, 4).map((t, i) => ({
@@ -256,15 +254,10 @@ export function DashboardOverviewPanel({
         title: t.label.replace(/^Card\s+/i, ''),
         subtitle: t.group,
         icon: i % 2 === 0 ? LayoutGrid : DocumentText,
-        tint: [
-          'bg-indigo-500/12 text-indigo-500',
-          'bg-sky-500/12 text-sky-500',
-          'bg-amber-500/12 text-amber-500',
-          'bg-emerald-500/12 text-emerald-500',
-        ][i % 4],
+        tint: i % 2 === 0 ? 'bg-[#DDF1EC] text-[#0A6E61]' : 'bg-[#F0F0F0] text-[#1C1C1C]',
       }));
 
-  // 4 KPI Cards (real data only)
+  // 4 KPI Cards (real data only — Home Page palette)
   const kpiCards = isSuperAdmin
     ? [
         {
@@ -272,7 +265,7 @@ export function DashboardOverviewPanel({
           label: 'Total Pengguna',
           value: String(usersTotal),
           meta: 'Terintegrasi Sanctum',
-          iconBg: 'bg-[#18181b] text-white',
+          iconBg: 'bg-[#1C1C1C] text-white',
           icon: Users,
         },
         {
@@ -280,7 +273,7 @@ export function DashboardOverviewPanel({
           label: 'Tim Kerja Aktif',
           value: String(teams.length),
           meta: 'Unit fungsi BPS 1903',
-          iconBg: 'bg-sky-500 text-white',
+          iconBg: 'bg-[#0A6E61] text-white',
           icon: Layers,
         },
         {
@@ -288,7 +281,7 @@ export function DashboardOverviewPanel({
           label: 'Aktivitas Tercatat',
           value: String(totalInRange),
           meta: `dari ${logsTotal} total log`,
-          iconBg: 'bg-amber-500 text-white',
+          iconBg: 'bg-[#4DB6AC] text-[#1C1C1C]',
           icon: Clock,
         },
         {
@@ -296,7 +289,7 @@ export function DashboardOverviewPanel({
           label: 'Super Admin',
           value: String(manageableTabs.length),
           meta: 'Modul dapat dikelola',
-          iconBg: 'bg-indigo-500 text-white',
+          iconBg: 'bg-[#DDF1EC] text-[#0A6E61]',
           icon: ShieldCheck,
         },
       ]
@@ -306,7 +299,7 @@ export function DashboardOverviewPanel({
           label: 'Tim Dikelola',
           value: String(adminTeams.length),
           meta: adminTeams.map((t) => t.code.toUpperCase()).join(', ') || '-',
-          iconBg: 'bg-[#18181b] text-white',
+          iconBg: 'bg-[#1C1C1C] text-white',
           icon: Layers,
         },
         {
@@ -314,7 +307,7 @@ export function DashboardOverviewPanel({
           label: 'Modul CRUD',
           value: String(manageableTabs.length),
           meta: 'Card & modul khusus',
-          iconBg: 'bg-sky-500 text-white',
+          iconBg: 'bg-[#0A6E61] text-white',
           icon: LayoutGrid,
         },
         {
@@ -322,7 +315,7 @@ export function DashboardOverviewPanel({
           label: 'Ketua Tim',
           value: 'Aktif',
           meta: userNip || 'Terverifikasi',
-          iconBg: 'bg-emerald-500 text-white',
+          iconBg: 'bg-[#4DB6AC] text-[#1C1C1C]',
           icon: CheckCircle,
         },
         {
@@ -330,17 +323,17 @@ export function DashboardOverviewPanel({
           label: 'Halaman Publik',
           value: '14',
           meta: 'Kanal kerja SMOFBAR',
-          iconBg: 'bg-indigo-500 text-white',
+          iconBg: 'bg-[#DDF1EC] text-[#0A6E61]',
           icon: DocumentText,
         },
       ];
 
   const barColors = [
-    'bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border-indigo-500/20',
-    'bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/20',
-    'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/20',
-    'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/20',
-    'bg-violet-500/15 text-violet-700 dark:text-violet-300 border-violet-500/20',
+    'bg-[#DDF1EC] text-[#0A6E61] border-[#86CDB9]/50',
+    'bg-[#F5F5F5] text-[#1C1C1C] border-[#E6E6E6]',
+    'bg-[#DDF1EC]/75 text-[#0A6E61] border-[#86CDB9]/40',
+    'bg-[#F5F5F5] text-[#1C1C1C] border-[#E6E6E6]',
+    'bg-[#DDF1EC]/60 text-[#0A6E61] border-[#86CDB9]/35',
   ];
 
   return (
@@ -375,9 +368,7 @@ export function DashboardOverviewPanel({
         <button
           type="button"
           onClick={() => onSelectTab(isSuperAdmin ? 'users' : manageableTabs[0]?.id || 'overview')}
-          className={`self-start sm:self-auto inline-flex items-center gap-1.5 h-9 px-4 rounded-full text-[13px] font-semibold transition-opacity hover:opacity-90 ${
-            isDark ? 'bg-white text-[#18181b]' : 'bg-[#18181b] text-white'
-          }`}
+          className="btn-brand self-start sm:self-auto min-h-10 h-10 px-4 rounded-full text-[13px]"
         >
           <Plus className="size-4" />
           <span>{isSuperAdmin ? 'Kelola Pengguna' : 'Kelola Konten'}</span>
@@ -439,7 +430,7 @@ export function DashboardOverviewPanel({
                 <span className="font-display text-2xl font-bold tabular-nums text-[var(--adm-ink)]">
                   {kpi.value}
                 </span>
-                <span className="text-[12px] font-medium text-emerald-600 truncate">
+                <span className="text-[12px] font-medium text-[#0A6E61] truncate">
                   {kpi.meta}
                 </span>
               </div>
@@ -560,7 +551,7 @@ export function DashboardOverviewPanel({
               <path
                 d="M 24 102 A 76 76 0 0 1 176 102"
                 fill="none"
-                stroke={isDark ? '#26262b' : '#ececea'}
+                stroke="#E6E6E6"
                 strokeWidth="14"
                 strokeLinecap="round"
               />
@@ -569,7 +560,7 @@ export function DashboardOverviewPanel({
                 <path
                   d="M 24 102 A 76 76 0 0 1 176 102"
                   fill="none"
-                  stroke="#6366f1"
+                  stroke="#0A6E61"
                   strokeWidth="14"
                   strokeLinecap="round"
                   strokeDasharray={`${seg1Len} ${halfCircumference}`}
@@ -580,7 +571,7 @@ export function DashboardOverviewPanel({
                 <path
                   d="M 24 102 A 76 76 0 0 1 176 102"
                   fill="none"
-                  stroke="#a5b4fc"
+                  stroke="#4DB6AC"
                   strokeWidth="14"
                   strokeLinecap="round"
                   strokeDasharray={`${seg2Len} ${halfCircumference}`}
@@ -592,7 +583,7 @@ export function DashboardOverviewPanel({
                 <path
                   d="M 24 102 A 76 76 0 0 1 176 102"
                   fill="none"
-                  stroke="#f59e0b"
+                  stroke="#86CDB9"
                   strokeWidth="14"
                   strokeLinecap="round"
                   strokeDasharray={`${seg3Len} ${halfCircumference}`}
@@ -604,7 +595,7 @@ export function DashboardOverviewPanel({
                 y="84"
                 textAnchor="middle"
                 className="font-display font-bold text-[26px]"
-                fill={isDark ? '#f4f4f6' : '#18181b'}
+                fill="#1C1C1C"
               >
                 {actionBreakdown.total > 0 ? `${actionBreakdown.primaryPct}%` : '0%'}
               </text>
@@ -613,7 +604,7 @@ export function DashboardOverviewPanel({
                 y="102"
                 textAnchor="middle"
                 className="text-[10.5px]"
-                fill={isDark ? '#a1a1aa' : '#71717a'}
+                fill="#6B6B6B"
               >
                 auth &amp; konten
               </text>
@@ -623,7 +614,7 @@ export function DashboardOverviewPanel({
           <div className="grid grid-cols-3 gap-2 pt-2 border-t border-[var(--adm-border)] text-[12px]">
             <div>
               <span className="flex items-center gap-1.5 text-[var(--adm-muted)]">
-                <span className="size-2 rounded-full bg-indigo-500" aria-hidden="true" />
+                <span className="size-2 rounded-full bg-[#0A6E61]" aria-hidden="true" />
                 Auth
               </span>
               <p className="font-semibold tabular-nums text-[var(--adm-ink)] mt-0.5">
@@ -632,7 +623,7 @@ export function DashboardOverviewPanel({
             </div>
             <div>
               <span className="flex items-center gap-1.5 text-[var(--adm-muted)]">
-                <span className="size-2 rounded-full bg-indigo-300" aria-hidden="true" />
+                <span className="size-2 rounded-full bg-[#4DB6AC]" aria-hidden="true" />
                 Konten
               </span>
               <p className="font-semibold tabular-nums text-[var(--adm-ink)] mt-0.5">
@@ -641,7 +632,7 @@ export function DashboardOverviewPanel({
             </div>
             <div>
               <span className="flex items-center gap-1.5 text-[var(--adm-muted)]">
-                <span className="size-2 rounded-full bg-amber-500" aria-hidden="true" />
+                <span className="size-2 rounded-full bg-[#86CDB9]" aria-hidden="true" />
                 Admin
               </span>
               <p className="font-semibold tabular-nums text-[var(--adm-ink)] mt-0.5">
@@ -733,7 +724,7 @@ export function DashboardOverviewPanel({
                       x2={svgWidth - padRight}
                       y1={y}
                       y2={y}
-                      stroke={isDark ? '#26262b' : '#ececea'}
+                      stroke="#E6E6E6"
                       strokeDasharray="3 3"
                     />
                     <text
@@ -741,7 +732,7 @@ export function DashboardOverviewPanel({
                       y={y + 4}
                       textAnchor="end"
                       className="text-[10px] font-mono"
-                      fill={isDark ? '#71717a' : '#a1a1aa'}
+                      fill="#6B6B6B"
                     >
                       {tick}
                     </text>
@@ -755,8 +746,9 @@ export function DashboardOverviewPanel({
                   x2={activePoint.x}
                   y1={padTop}
                   y2={padTop + plotH}
-                  stroke={isDark ? '#52525b' : '#18181b'}
+                  stroke="#4DB6AC"
                   strokeWidth="1"
+                  strokeDasharray="3 3"
                 />
               )}
 
@@ -764,7 +756,7 @@ export function DashboardOverviewPanel({
                 <path
                   d={linePath}
                   fill="none"
-                  stroke={isDark ? '#818cf8' : '#6366f1'}
+                  stroke="#0A6E61"
                   strokeWidth="2.2"
                   strokeLinejoin="round"
                   strokeLinecap="round"
@@ -777,8 +769,8 @@ export function DashboardOverviewPanel({
                     cx={pt.x}
                     cy={pt.y}
                     r={hoveredIdx === idx ? 5 : 3}
-                    fill={isDark ? '#818cf8' : '#6366f1'}
-                    stroke={isDark ? '#18181b' : '#ffffff'}
+                    fill="#0A6E61"
+                    stroke="#FFFFFF"
                     strokeWidth={hoveredIdx === idx ? 2 : 1.5}
                   />
                   <rect
@@ -796,7 +788,7 @@ export function DashboardOverviewPanel({
                       y={svgHeight - 6}
                       textAnchor="middle"
                       className="text-[10px]"
-                      fill={isDark ? '#71717a' : '#71717a'}
+                      fill="#6B6B6B"
                     >
                       {pt.label}
                     </text>

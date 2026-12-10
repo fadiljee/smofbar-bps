@@ -10,13 +10,11 @@ import {
   ChartBarIcon as Activity,
   ChevronRightIcon as ChevronRight,
   HomeIcon as LayoutDashboard,
-  MoonIcon as Moon,
   NewspaperIcon as Newspaper,
   PlusIcon as Plus,
   ShieldCheckIcon as ShieldCheck,
   Square3Stack3DIcon as Layers,
   Squares2X2Icon as LayoutGrid,
-  SunIcon as Sun,
   UsersIcon as Users,
 } from '@heroicons/react/24/outline';
 import { BpsLogoBadge } from '../../components/common/VisualAssets';
@@ -140,25 +138,6 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
   }, [isSuperAdmin, adminTeams]);
 
   const defaultTab = navItems[0]?.id ?? 'overview';
-  const [adminTheme, setAdminTheme] = useState<'light' | 'dark'>(() => {
-    try {
-      return localStorage.getItem('smofbar:admin_theme') === 'dark' ? 'dark' : 'light';
-    } catch {
-      return 'light';
-    }
-  });
-  const toggleAdminTheme = () => {
-    setAdminTheme((prev) => {
-      const next = prev === 'dark' ? 'light' : 'dark';
-      try {
-        localStorage.setItem('smofbar:admin_theme', next);
-      } catch {
-        // abaikan
-      }
-      return next;
-    });
-  };
-  const isDark = adminTheme === 'dark';
 
   const [activeTab, setActiveTab] = useState<string>(() => {
     if (typeof window !== 'undefined') {
@@ -289,12 +268,12 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
   }, [navItems]);
 
   const TEAM_DOT_COLORS = [
-    'bg-indigo-500',
-    'bg-sky-500',
-    'bg-amber-500',
-    'bg-emerald-500',
-    'bg-violet-500',
-    'bg-teal-500',
+    'bg-[#0A6E61]',
+    'bg-[#0F9D8A]',
+    'bg-[#4DB6AC]',
+    'bg-[#86CDB9]',
+    'bg-[#1C1C1C]',
+    'bg-[#2E9E4F]',
   ];
 
   const userInitials = (user?.name || 'AD')
@@ -340,8 +319,8 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
                       collapsed ? 'justify-center' : 'justify-between text-left'
                     } ${
                       active
-                        ? 'bg-[var(--adm-active-bg)] text-[var(--adm-ink)] font-semibold shadow-xs ring-1 ring-[var(--adm-border)]'
-                        : 'text-[var(--adm-body)] font-medium hover:bg-[var(--adm-hover)] hover:text-[var(--adm-ink)]'
+                        ? 'bg-[#DDF1EC] text-[#0A6E61] font-semibold'
+                        : 'text-[#3D3D3D] font-medium hover:bg-[#EBEBEB] hover:text-[#1C1C1C]'
                     }`}
                   >
                     <span className="flex items-center gap-2.5 min-w-0">
@@ -458,9 +437,7 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
   );
 
   return (
-    <div
-      className={`admin-shell ${isDark ? 'admin-dark' : ''} min-h-screen bg-[var(--adm-rail)] flex text-[var(--adm-ink)] transition-colors duration-200`}
-    >
+    <div className="admin-shell min-h-screen bg-[#F5F5F5] flex text-[#1C1C1C]">
       {/* Desktop Collapsible Seamless Sidebar */}
       <aside
         className={`hidden lg:flex flex-col shrink-0 sticky top-0 h-screen transition-[width] duration-200 ${
@@ -475,16 +452,16 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
         open={mobileNavOpen}
         onClose={() => setMobileNavOpen(false)}
         side="left"
-        className={`p-0 ${isDark ? 'bg-[#0f0f10] text-[#f4f4f6] border-[#26262b]' : 'bg-[#f7f7f6]'}`}
+        className="p-0 bg-[#F5F5F5]"
       >
         {renderSidebarInner(false)}
       </Sheet>
 
       {/* Main Inset Workspace Canvas */}
       <div className="flex-1 min-w-0 lg:p-2.5 flex flex-col">
-        <div className="flex-1 flex flex-col bg-[var(--adm-canvas)] lg:rounded-2xl border border-[var(--adm-border)] shadow-xs overflow-x-clip">
+        <div className="flex-1 flex flex-col bg-white lg:rounded-[28px] border border-[#E6E6E6] shadow-xs overflow-x-clip">
           {/* Integrated Workspace Topbar */}
-          <header className="sticky top-0 z-30 h-13 border-b border-[var(--adm-border)] bg-[var(--adm-canvas)]/95 backdrop-blur-sm px-4 sm:px-6 flex items-center justify-between gap-4">
+          <header className="sticky top-0 z-30 h-14 border-b border-[#E6E6E6] bg-white/95 backdrop-blur-sm px-4 sm:px-6 flex items-center justify-between gap-4">
             <div className="flex items-center gap-2.5 min-w-0">
               <button
                 type="button"
@@ -496,18 +473,18 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
                     setSidebarCollapsed((v) => !v);
                   }
                 }}
-                className="size-9 rounded-lg text-[var(--adm-muted)] hover:text-[var(--adm-ink)] hover:bg-[var(--adm-hover)] flex items-center justify-center transition-colors shrink-0"
+                className="size-9 rounded-full text-[#6B6B6B] hover:text-[#1C1C1C] hover:bg-[#F5F5F5] flex items-center justify-center transition-colors shrink-0"
               >
                 <PanelLeft className="size-4" />
               </button>
               <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[13px] min-w-0">
-                <span className="font-semibold text-[var(--adm-ink)] truncate">
+                <span className="font-semibold text-[#1C1C1C] truncate">
                   {activeNavMeta?.label || 'Dashboard'}
                 </span>
                 {activeNavMeta?.group && activeNavMeta.group !== 'Utama' && (
                   <>
-                    <ChevronRight className="size-3.5 text-[var(--adm-muted)] hidden sm:inline shrink-0" />
-                    <span className="text-[var(--adm-muted)] hidden sm:inline truncate">
+                    <ChevronRight className="size-3.5 text-[#6B6B6B] hidden sm:inline shrink-0" />
+                    <span className="text-[#6B6B6B] hidden sm:inline truncate">
                       {activeNavMeta.group}
                     </span>
                   </>
@@ -516,42 +493,30 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
             </div>
 
             <div className="flex items-center gap-2 shrink-0">
-              <span className="hidden md:inline-flex items-center gap-1.5 text-[12px] text-[var(--adm-muted)] mr-1">
-                <span className="size-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
+              <span className="hidden md:inline-flex items-center gap-1.5 text-[12px] text-[#6B6B6B] mr-1">
+                <span className="size-1.5 rounded-full bg-[#0A6E61]" aria-hidden="true" />
                 <span>Sanctum SPA aktif</span>
               </span>
 
               <button
                 type="button"
                 onClick={() => onNavigate('01')}
-                className="hidden sm:inline-flex items-center gap-1.5 h-8 px-3 rounded-full border border-[var(--adm-border)] bg-[var(--adm-card)] hover:bg-[var(--adm-hover)] text-[12px] font-medium text-[var(--adm-ink)] transition-colors"
+                className="hidden sm:inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full border border-[#E6E6E6] bg-[#F5F5F5] hover:bg-[#DDF1EC] text-[12.5px] font-medium text-[#1C1C1C] hover:text-[#0A6E61] transition-colors"
               >
                 <ArrowLeft className="size-3.5" />
-                <span>Portal</span>
+                <span>Home Page</span>
               </button>
 
               {isSuperAdmin && (
                 <button
                   type="button"
                   onClick={() => handleSelectTab('users')}
-                  className={`inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full text-[12px] font-semibold transition-opacity hover:opacity-90 ${
-                    isDark ? 'bg-white text-[#18181b]' : 'bg-[#18181b] text-white'
-                  }`}
+                  className="btn-brand min-h-9 h-9 px-4 rounded-full text-[12.5px]"
                 >
                   <Plus className="size-3.5" />
                   <span className="hidden sm:inline">Pengguna</span>
                 </button>
               )}
-
-              <button
-                type="button"
-                onClick={toggleAdminTheme}
-                aria-label={isDark ? 'Ganti ke mode terang' : 'Ganti ke mode gelap'}
-                title={isDark ? 'Mode Terang' : 'Mode Gelap'}
-                className="size-9 rounded-full border border-[var(--adm-border)] bg-[var(--adm-card)] hover:bg-[var(--adm-hover)] text-[var(--adm-ink)] flex items-center justify-center transition-colors"
-              >
-                {isDark ? <Sun className="size-4" /> : <Moon className="size-4" />}
-              </button>
             </div>
           </header>
 
@@ -572,7 +537,6 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
                 userName={user?.name || 'Pengguna'}
                 userNip={user?.nip}
                 isSuperAdmin={isSuperAdmin}
-                isDark={isDark}
                 usersTotal={getPageMeta(usersRes.data, 1).total}
                 teams={teamsRes.data?.data ?? []}
                 adminTeams={adminTeams}
