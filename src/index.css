@@ -34,7 +34,7 @@
   --shadow-sm: 0 2px 8px rgba(20, 20, 20, 0.06);
   --shadow-card: 0 12px 32px -8px rgba(20, 20, 20, 0.1), 0 2px 6px rgba(20, 20, 20, 0.04);
   --shadow-float: 0 24px 48px -12px rgba(20, 20, 20, 0.16);
-  --shadow-brand: none;
+  --shadow-brand: 0 8px 20px -6px rgba(15, 157, 138, 0.45), 0 2px 4px rgba(15, 157, 138, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.48), inset 0 -3px 0 rgba(10, 75, 68, 0.22);
 }
 
 @layer base {
@@ -132,15 +132,15 @@
   }
 
   .btn-brand {
-    @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-xl px-5 text-[13px] font-semibold transition-colors duration-150 bg-[#4DB6AC] text-white hover:bg-[#0F9D8A];
+    @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-xl px-5 text-[13px] font-semibold text-white backdrop-blur-md bg-gradient-to-b from-[#55c3b9]/95 via-[#4DB6AC]/92 to-[#3da399]/95 ring-1 ring-white/25 shadow-[0_8px_20px_-6px_rgba(15,157,138,0.45),0_2px_4px_rgba(15,157,138,0.18),inset_0_1px_0_rgba(255,255,255,0.48),inset_0_-3px_0_rgba(10,75,68,0.22)] transition duration-150 hover:brightness-105 active:translate-y-px active:shadow-[0_3px_10px_-4px_rgba(15,157,138,0.4),inset_0_1px_0_rgba(255,255,255,0.35),inset_0_-1px_0_rgba(10,75,68,0.22)];
   }
 
   .btn-white {
-    @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-xl px-5 text-[13px] font-semibold transition-colors duration-150 bg-white text-[#1C1C1C] ring-1 ring-black/10 hover:bg-[#F5F5F5];
+    @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-xl px-5 text-[13px] font-semibold text-[#1C1C1C] bg-white/75 backdrop-blur-md ring-1 ring-black/8 shadow-[0_4px_12px_-4px_rgba(20,20,20,0.10),inset_0_1px_0_rgba(255,255,255,0.95),inset_0_-2px_0_rgba(20,20,20,0.06)] transition duration-150 hover:bg-white/90 active:translate-y-px;
   }
 
   .btn-mint {
-    @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-2xl px-5 text-[13px] font-semibold transition-colors duration-150 bg-[#86CDB9] text-white hover:bg-[#4DB6AC];
+    @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-2xl px-5 text-[13px] font-semibold text-white backdrop-blur-md bg-gradient-to-b from-[#94d6c4]/95 to-[#78c5b0]/95 ring-1 ring-white/30 shadow-[0_6px_14px_-4px_rgba(134,205,185,0.5),inset_0_1px_0_rgba(255,255,255,0.5),inset_0_-2px_0_rgba(15,100,88,0.18)] transition duration-150 hover:brightness-105 active:translate-y-px;
   }
 
   .chip {

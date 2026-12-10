@@ -48,7 +48,7 @@ export function Navbar({
         Lewati ke konten utama
       </a>
 
-      <div className="flex w-full max-w-[1360px] items-center justify-between gap-3 rounded-full bg-white/95 backdrop-blur-md px-3.5 py-2 shadow-[0_2px_8px_rgba(20,20,20,0.06)] ring-1 ring-black/5">
+      <div className="flex w-full max-w-[1360px] items-center justify-between gap-3 rounded-full bg-white/75 backdrop-blur-xl px-3.5 py-2 shadow-[0_8px_28px_-8px_rgba(20,20,20,0.12),inset_0_1px_0_rgba(255,255,255,0.95)] ring-1 ring-black/6">
         <button
           type="button"
           onClick={() => onNavigate('01')}
@@ -129,7 +129,7 @@ export function Navbar({
               className={`h-9 rounded-full px-4 text-[13px] font-semibold flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition duration-150 ${
                 currentPage === 'admin'
                   ? 'bg-[#DDF1EC] text-[#0F9D8A]'
-                  : 'bg-[#4DB6AC] hover:bg-[#0F9D8A] text-white'
+                  : 'bg-gradient-to-b from-[#55c3b9]/95 via-[#4DB6AC]/92 to-[#3da399]/95 backdrop-blur-md text-white ring-1 ring-white/25 shadow-[0_8px_18px_-6px_rgba(15,157,138,0.45),inset_0_1px_0_rgba(255,255,255,0.48),inset_0_-3px_0_rgba(10,75,68,0.22)] hover:brightness-105 active:translate-y-px'
               }`}
               title="Buka Dashboard Panel"
             >
@@ -153,7 +153,7 @@ export function Navbar({
           <button
             type="button"
             onClick={onOpenMobileMenu}
-            className="xl:hidden bg-[#4DB6AC] hover:bg-[#0F9D8A] text-white font-semibold text-[13px] px-4 h-9 rounded-full cursor-pointer whitespace-nowrap flex items-center gap-1.5 transition-colors"
+            className="xl:hidden bg-gradient-to-b from-[#55c3b9]/95 via-[#4DB6AC]/92 to-[#3da399]/95 backdrop-blur-md text-white font-semibold text-[13px] px-4 h-9 rounded-full ring-1 ring-white/25 shadow-[0_8px_18px_-6px_rgba(15,157,138,0.45),inset_0_1px_0_rgba(255,255,255,0.48),inset_0_-3px_0_rgba(10,75,68,0.22)] hover:brightness-105 active:translate-y-px cursor-pointer whitespace-nowrap flex items-center gap-1.5 transition"
           >
             <Menu aria-hidden="true" className="size-4" />
             <span>Menu</span>
