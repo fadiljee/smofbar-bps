@@ -338,15 +338,6 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
     return Object.entries(groups);
   }, [navItems]);
 
-  const TEAM_DOT_COLORS = [
-    'bg-[#0A6E61]',
-    'bg-[#0F9D8A]',
-    'bg-[#4DB6AC]',
-    'bg-[#86CDB9]',
-    'bg-[#1C1C1C]',
-    'bg-[#2E9E4F]',
-  ];
-
   const userInitials = (user?.name || 'AD')
     .split(/\s+/)
     .slice(0, 2)
@@ -374,11 +365,10 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
                   {groupLabel}
                 </p>
               )}
-              {items.map((item, idx) => {
+              {items.map((item) => {
                 const active = activeTab === item.id;
                 const isTeamItem = item.id.startsWith('team:');
                 const teamCode = isTeamItem ? item.id.slice(5, 8).toUpperCase() : null;
-                const dotColor = TEAM_DOT_COLORS[idx % TEAM_DOT_COLORS.length];
 
                 return (
                   <button
@@ -395,16 +385,9 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
                     }`}
                   >
                     <span className="flex items-center gap-2.5 min-w-0">
-                      {isTeamItem ? (
-                        <span
-                          aria-hidden="true"
-                          className={`size-2 rounded-full shrink-0 ${dotColor}`}
-                        />
-                      ) : (
-                        <span className={active ? 'text-[var(--adm-accent)]' : 'text-[var(--adm-muted)]'}>
-                          {item.icon}
-                        </span>
-                      )}
+                      <span className={active ? 'text-[#0A6E61]' : 'text-[#6B6B6B]'}>
+                        {item.icon}
+                      </span>
                       {!collapsed && (
                         <span className="truncate">
                           {isTeamItem ? item.label.replace(/^Card\s+/i, '') : item.label}
