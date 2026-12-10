@@ -376,7 +376,7 @@ export function DashboardOverviewPanel({
       </div>
 
       {/* Row 1: 4 Quick Action Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
         {quickActions.map((act) => {
           const Icon = act.icon;
           return (
@@ -384,18 +384,18 @@ export function DashboardOverviewPanel({
               key={act.id}
               type="button"
               onClick={() => onSelectTab(act.id)}
-              className="group text-left rounded-[16px] border border-[#E6E6E6] bg-white hover:border-[#0A6E61]/40 hover:bg-[#F5F5F5]/60 p-4 flex items-center gap-3.5 transition-colors"
+              className="group text-left rounded-2xl border border-[var(--adm-border)] bg-[var(--adm-card)] hover:border-[var(--adm-border-strong)] p-3.5 flex items-center gap-3 transition-colors"
             >
               <span
-                className={`size-10 rounded-[12px] flex items-center justify-center shrink-0 ${act.tint}`}
+                className={`size-10 rounded-xl flex items-center justify-center shrink-0 ${act.tint}`}
               >
                 <Icon aria-hidden="true" className="size-5" />
               </span>
               <span className="min-w-0">
-                <span className="block text-[13.5px] font-semibold text-[#1C1C1C] truncate group-hover:text-[#0A6E61] transition-colors">
+                <span className="block text-[13.5px] font-semibold text-[var(--adm-ink)] truncate group-hover:text-[var(--adm-accent)] transition-colors">
                   {act.title}
                 </span>
-                <span className="block text-[12px] text-[#6B6B6B] truncate">
+                <span className="block text-[12px] text-[var(--adm-muted)] truncate">
                   {act.subtitle}
                 </span>
               </span>
@@ -405,29 +405,29 @@ export function DashboardOverviewPanel({
       </div>
 
       {/* Row 2: Unified 4-Column KPI Strip */}
-      <div className="rounded-[20px] border border-[#E6E6E6] bg-[#F5F5F5] p-2 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2">
+      <div className="rounded-2xl border border-[var(--adm-border)] bg-[var(--adm-card-subtle)] p-1.5 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-1.5">
         {kpiCards.map((kpi) => {
           const Icon = kpi.icon;
           return (
             <div
               key={kpi.label}
-              className="rounded-[14px] border border-[#E6E6E6] bg-white p-4 flex flex-col justify-between gap-4"
+              className="rounded-xl border border-[var(--adm-border)] bg-[var(--adm-card)] p-4 flex flex-col justify-between gap-4"
             >
               <div className="flex items-center gap-3">
                 <span
-                  className={`size-9 rounded-[10px] flex items-center justify-center shrink-0 ${kpi.iconBg}`}
+                  className={`size-9 rounded-xl flex items-center justify-center shrink-0 ${kpi.iconBg}`}
                 >
                   <Icon aria-hidden="true" className="size-4" />
                 </span>
                 <div className="min-w-0">
-                  <p className="text-[11.5px] text-[#6B6B6B] truncate">{kpi.eyebrow}</p>
-                  <p className="text-[13.5px] font-semibold text-[#1C1C1C] truncate">
+                  <p className="text-[11.5px] text-[var(--adm-muted)] truncate">{kpi.eyebrow}</p>
+                  <p className="text-[13.5px] font-semibold text-[var(--adm-ink)] truncate">
                     {kpi.label}
                   </p>
                 </div>
               </div>
               <div className="flex items-baseline gap-2">
-                <span className="font-display text-2xl font-bold tabular-nums text-[#1C1C1C]">
+                <span className="font-display text-2xl font-bold tabular-nums text-[var(--adm-ink)]">
                   {kpi.value}
                 </span>
                 <span className="text-[12px] font-medium text-[#0A6E61] truncate">
@@ -440,9 +440,9 @@ export function DashboardOverviewPanel({
       </div>
 
       {/* Row 3: 8-col Module/Team Channels + 4-col Activity Composition Gauge */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        {/* Left: Kanal Modul & Tim Kerja */}
-        <div className="lg:col-span-8 rounded-[20px] border border-[#E6E6E6] bg-white p-5 sm:p-6 flex flex-col gap-4">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        {/* Left: Kanal Modul & Tim Kerja (Timeline-style horizontal bars) */}
+        <div className="lg:col-span-8 rounded-2xl border border-[var(--adm-border)] bg-[var(--adm-card)] p-5 flex flex-col gap-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="text-[15px] font-semibold text-[var(--adm-ink)]">
@@ -524,7 +524,7 @@ export function DashboardOverviewPanel({
         </div>
 
         {/* Right: Semi-Circle Gauge (Komposisi Aktivitas) */}
-        <div className="lg:col-span-4 rounded-[20px] border border-[#E6E6E6] bg-white p-5 sm:p-6 flex flex-col justify-between gap-4">
+        <div className="lg:col-span-4 rounded-2xl border border-[var(--adm-border)] bg-[var(--adm-card)] p-5 flex flex-col justify-between gap-4">
           <div className="flex items-start justify-between gap-2">
             <div>
               <h2 className="text-[15px] font-semibold text-[var(--adm-ink)]">
@@ -645,9 +645,9 @@ export function DashboardOverviewPanel({
 
       {/* Row 4: 8-col Daily Activity Line Chart + 4-col Recent Activity Feed */}
       {isSuperAdmin && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
           {/* Left: Line Chart */}
-          <div className="lg:col-span-8 rounded-[20px] border border-[#E6E6E6] bg-white p-5 sm:p-6 flex flex-col gap-4">
+          <div className="lg:col-span-8 rounded-2xl border border-[var(--adm-border)] bg-[var(--adm-card)] p-5 flex flex-col gap-4">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <h2 className="text-[15px] font-semibold text-[var(--adm-ink)]">
@@ -799,7 +799,7 @@ export function DashboardOverviewPanel({
           </div>
 
           {/* Right: Aktivitas Terbaru (Team-style vertical feed) */}
-          <div className="lg:col-span-4 rounded-[20px] border border-[#E6E6E6] bg-white p-5 sm:p-6 flex flex-col gap-4">
+          <div className="lg:col-span-4 rounded-2xl border border-[var(--adm-border)] bg-[var(--adm-card)] p-5 flex flex-col gap-4">
             <div className="flex items-start justify-between gap-2">
               <div>
                 <h2 className="text-[15px] font-semibold text-[var(--adm-ink)]">

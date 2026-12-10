@@ -91,6 +91,7 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
         { id: 'teams', label: 'Tim Kerja & Anggota', group: 'Administrasi', icon: <Layers className="size-4 shrink-0" /> },
         { id: 'pages', label: 'Halaman Portal', group: 'Administrasi', icon: <DocumentText className="size-4 shrink-0" /> },
         { id: 'slides', label: 'Slide Potret & Distribusi', group: 'Administrasi', icon: <PhotoIcon className="size-4 shrink-0" /> },
+        { id: 'news-sync', label: 'Kontrol Berita & Sync', group: 'Administrasi', icon: <Newspaper className="size-4 shrink-0" /> },
         { id: 'logs', label: 'Log Aktivitas', group: 'Administrasi', icon: <Activity className="size-4 shrink-0" /> }
       );
     }
@@ -121,20 +122,12 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
         });
       }
       if (team.code === 'nerwilis') {
-        items.push(
-          {
-            id: 'mod:news',
-            label: 'Berita Nerwilis',
-            group: 'Konten Tim Kerja',
-            icon: <Newspaper className="size-4 shrink-0" />,
-          },
-          {
-            id: 'mod:news-sync',
-            label: 'Kontrol Berita & Sync',
-            group: 'Konten Tim Kerja',
-            icon: <Activity className="size-4 shrink-0" />,
-          }
-        );
+        items.push({
+          id: 'mod:news',
+          label: 'Berita Nerwilis',
+          group: 'Konten Tim Kerja',
+          icon: <Newspaper className="size-4 shrink-0" />,
+        });
       }
       if (team.code === 'pss') {
         items.push({
@@ -338,6 +331,15 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
     return Object.entries(groups);
   }, [navItems]);
 
+  const TEAM_DOT_COLORS = [
+    'bg-[#0A6E61]',
+    'bg-[#0F9D8A]',
+    'bg-[#4DB6AC]',
+    'bg-[#86CDB9]',
+    'bg-[#1C1C1C]',
+    'bg-[#2E9E4F]',
+  ];
+
   const userInitials = (user?.name || 'AD')
     .split(/\s+/)
     .slice(0, 2)
@@ -365,10 +367,11 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
                   {groupLabel}
                 </p>
               )}
-              {items.map((item) => {
+              {items.map((item, idx) => {
                 const active = activeTab === item.id;
                 const isTeamItem = item.id.startsWith('team:');
                 const teamCode = isTeamItem ? item.id.slice(5, 8).toUpperCase() : null;
+                const dotColor = TEAM_DOT_COLORS[idx % TEAM_DOT_COLORS.length];
 
                 return (
                   <button
@@ -376,7 +379,7 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
                     type="button"
                     title={collapsed ? item.label : undefined}
                     onClick={() => handleSelectTab(item.id)}
-                    className={`w-full flex items-center gap-2.5 rounded-[12px] px-3 py-2 text-[13px] transition-colors ${
+                    className={`w-full flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-[13px] transition-colors ${
                       collapsed ? 'justify-center' : 'justify-between text-left'
                     } ${
                       active
@@ -385,9 +388,16 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
                     }`}
                   >
                     <span className="flex items-center gap-2.5 min-w-0">
-                      <span className={active ? 'text-[#0A6E61]' : 'text-[#6B6B6B]'}>
-                        {item.icon}
-                      </span>
+                      {isTeamItem ? (
+                        <span
+                          aria-hidden="true"
+                          className={`size-2 rounded-full shrink-0 ${dotColor}`}
+                        />
+                      ) : (
+                        <span className={active ? 'text-[var(--adm-accent)]' : 'text-[var(--adm-muted)]'}>
+                          {item.icon}
+                        </span>
+                      )}
                       {!collapsed && (
                         <span className="truncate">
                           {isTeamItem ? item.label.replace(/^Card\s+/i, '') : item.label}
@@ -415,14 +425,14 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
       {/* Sidebar Footer (Portal Status Card + User Profile) */}
       <div className="p-3 border-t border-[var(--adm-border)] space-y-2.5">
         {!collapsed && (
-          <div className="rounded-[14px] bg-white border border-[#E6E6E6] px-3.5 py-3 shadow-xs space-y-2.5">
-            <div className="flex items-center justify-between text-[12px]">
-              <span className="font-semibold text-[#1C1C1C]">SMOFBAR 1903</span>
-              <span className="text-[#6B6B6B] tabular-nums">
+          <div className="rounded-xl bg-[var(--adm-card)] border border-[var(--adm-border)] p-3 space-y-2">
+            <div className="flex items-center justify-between text-[11.5px]">
+              <span className="font-semibold text-[var(--adm-ink)]">SMOFBAR 1903</span>
+              <span className="text-[var(--adm-muted)] tabular-nums">
                 {totalTeamsCount} tim
               </span>
             </div>
-            <div className="flex items-center justify-between" aria-hidden="true">
+            <div className="flex items-center gap-1" aria-hidden="true">
               {Array.from({ length: 18 }).map((_, i) => (
                 <span
                   key={i}
@@ -511,10 +521,11 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
         {renderSidebarInner(false)}
       </Sheet>
 
-      {/* Main Full-Page Workspace Canvas (edge-to-edge, no top gap) */}
-      <div className="flex-1 min-w-0 flex flex-col bg-white border-l border-[#E6E6E6] min-h-screen overflow-x-clip">
+      {/* Main Inset Workspace Canvas */}
+      <div className="flex-1 min-w-0 lg:p-2.5 flex flex-col">
+        <div className="flex-1 flex flex-col bg-white lg:rounded-[28px] border border-[#E6E6E6] shadow-xs overflow-x-clip">
           {/* Integrated Workspace Topbar */}
-          <header className="sticky top-0 z-30 h-14 border-b border-[#E6E6E6] bg-white/95 backdrop-blur-sm px-5 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+          <header className="sticky top-0 z-30 h-14 border-b border-[#E6E6E6] bg-white/95 backdrop-blur-sm px-4 sm:px-6 flex items-center justify-between gap-4">
             <div className="flex items-center gap-2.5 min-w-0">
               <button
                 type="button"
@@ -546,7 +557,10 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
             </div>
 
             <div className="flex items-center gap-2 shrink-0">
-             
+              <span className="hidden md:inline-flex items-center gap-1.5 text-[12px] text-[#6B6B6B] mr-1">
+                <span className="size-1.5 rounded-full bg-[#0A6E61]" aria-hidden="true" />
+                <span>Sanctum SPA aktif</span>
+              </span>
 
               <button
                 type="button"
@@ -570,7 +584,7 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
             </div>
           </header>
 
-          <main className="p-5 sm:p-6 lg:p-8 w-full space-y-6">
+          <main className="p-4 sm:p-6 max-w-[1360px] w-full mx-auto space-y-5">
             {feedback && (
               <Alert variant="success">
                 <AlertDescription>{feedback}</AlertDescription>
@@ -761,11 +775,8 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
             />
           )}
 
-          {/* SUPER ADMIN: LOG AKTIVITAS */}
-          {isSuperAdmin && activeTab === 'logs' && <ActivityLogsPanel />}
-
-          {/* KETUA TIM NERWILIS: KONTROL BERITA & SYNC */}
-          {isTeamAdmin('nerwilis') && activeTab === 'mod:news-sync' && (
+          {/* SUPER ADMIN: KONTROL BERITA & SYNC */}
+          {isSuperAdmin && activeTab === 'news-sync' && (
             <SuperAdminNewsSyncPanel
               onNotify={(msg) => {
                 setActionErr(null);
@@ -777,6 +788,9 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
               }}
             />
           )}
+
+          {/* SUPER ADMIN: LOG AKTIVITAS */}
+          {isSuperAdmin && activeTab === 'logs' && <ActivityLogsPanel />}
 
           {/* MODUL SDM (DISIPLIN, PENGHARGAAN, PPNPN) */}
           {(isSuperAdmin || isTeamAdmin('sdm')) && activeTab === 'mod:hr' && (
@@ -896,6 +910,7 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
             />
           )}
           </main>
+        </div>
       </div>
 
       <Sheet

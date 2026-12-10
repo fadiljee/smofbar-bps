@@ -1,15 +1,12 @@
-import React, { useMemo, useState } from 'react';
+import React, { useState } from 'react';
 import {
   ArchiveBoxIcon as ArchiveBox,
   ArrowPathIcon as RefreshCw,
-  MagnifyingGlassIcon as Search,
   NewspaperIcon as Newspaper,
-  XMarkIcon as X,
 } from '@heroicons/react/24/outline';
 import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
-import { Input } from '../../components/ui/input';
 import { PaginationBar } from '../../components/ui/pagination';
 import {
   Table,
@@ -54,54 +51,17 @@ export function SuperAdminNewsSyncPanel({ onNotify, onError }: SuperAdminNewsSyn
   const [syncing, setSyncing] = useState(false);
   const [archiving, setArchiving] = useState(false);
 
-  const [searchInput, setSearchInput] = useState('');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [statusFilter, setStatusFilter] = useState('');
-  const [triggerFilter, setTriggerFilter] = useState('');
-  const [dateFrom, setDateFrom] = useState('');
-  const [dateTo, setDateTo] = useState('');
-
-  const apiPath = useMemo(() => {
-    const params = new URLSearchParams();
-    params.set('page', String(page));
-    params.set('per_page', '15');
-    if (searchQuery) params.set('q', searchQuery);
-    if (statusFilter) params.set('status', statusFilter);
-    if (triggerFilter) params.set('trigger', triggerFilter);
-    if (dateFrom) params.set('date_from', dateFrom);
-    if (dateTo) params.set('date_to', dateTo);
-    return `/api/nerwilis/news-sync/logs?${params.toString()}`;
-  }, [page, searchQuery, statusFilter, triggerFilter, dateFrom, dateTo]);
-
-  const res = useApiQuery<NewsSyncResponse>(apiPath);
+  const res = useApiQuery<NewsSyncResponse>(`/api/admin/news-sync/logs?page=${page}&per_page=15`);
   const summary = res.data?.summary;
   const logs = res.data?.logs?.data ?? [];
   const currentPage = res.data?.logs?.current_page ?? res.data?.logs?.meta?.current_page ?? page;
   const lastPage = res.data?.logs?.last_page ?? res.data?.logs?.meta?.last_page ?? 1;
   const total = res.data?.logs?.total ?? res.data?.logs?.meta?.total ?? logs.length;
 
-  const hasActiveFilter = Boolean(searchQuery || statusFilter || triggerFilter || dateFrom || dateTo);
-
-  const handleApplySearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    setPage(1);
-    setSearchQuery(searchInput.trim());
-  };
-
-  const handleResetFilters = () => {
-    setSearchInput('');
-    setSearchQuery('');
-    setStatusFilter('');
-    setTriggerFilter('');
-    setDateFrom('');
-    setDateTo('');
-    setPage(1);
-  };
-
   const handleRunSync = async () => {
     setSyncing(true);
     try {
-      const result = await api<{ message: string }>('/api/nerwilis/news-sync/run', {
+      const result = await api<{ message: string }>('/api/admin/news-sync/run', {
         method: 'POST',
       });
       onNotify(result.message || 'Sinkronisasi berita selesai.');
@@ -116,7 +76,7 @@ export function SuperAdminNewsSyncPanel({ onNotify, onError }: SuperAdminNewsSyn
   const handleRunArchive = async () => {
     setArchiving(true);
     try {
-      const result = await api<{ message: string }>('/api/nerwilis/news-sync/archive', {
+      const result = await api<{ message: string }>('/api/admin/news-sync/archive', {
         method: 'POST',
         body: JSON.stringify({ days: 7 }),
       });
@@ -210,95 +170,6 @@ export function SuperAdminNewsSyncPanel({ onNotify, onError }: SuperAdminNewsSyn
         </CardHeader>
 
         <CardContent className="space-y-4">
-          {/* Search & Filter Toolbar */}
-          <form
-            onSubmit={handleApplySearch}
-            className="grid grid-cols-1 md:grid-cols-12 gap-2.5 pt-1"
-          >
-            <div className="relative md:col-span-4">
-              <Search
-                aria-hidden="true"
-                className="size-4 text-[#6B6B6B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
-              />
-              <Input
-                value={searchInput}
-                onChange={(e) => setSearchInput(e.target.value)}
-                aria-label="Cari riwayat sync berita"
-                placeholder="Cari pemicu, status, atau error..."
-                className="pl-9 h-10 text-xs"
-              />
-            </div>
-
-            <select
-              aria-label="Filter status sync"
-              value={statusFilter}
-              onChange={(e) => {
-                setStatusFilter(e.target.value);
-                setPage(1);
-              }}
-              className="md:col-span-2 h-10 rounded-xl border border-[#E6E6E6] bg-[#F5F5F5] px-3 text-xs font-medium text-[#1C1C1C]"
-            >
-              <option value="">Semua Status</option>
-              <option value="success">Berhasil (success)</option>
-              <option value="failed">Gagal (failed)</option>
-              <option value="running">Berjalan (running)</option>
-            </select>
-
-            <select
-              aria-label="Filter pemicu sync"
-              value={triggerFilter}
-              onChange={(e) => {
-                setTriggerFilter(e.target.value);
-                setPage(1);
-              }}
-              className="md:col-span-2 h-10 rounded-xl border border-[#E6E6E6] bg-[#F5F5F5] px-3 text-xs font-medium text-[#1C1C1C]"
-            >
-              <option value="">Semua Pemicu</option>
-              <option value="manual">Manual</option>
-              <option value="schedule">Schedule</option>
-            </select>
-
-            <input
-              type="date"
-              aria-label="Tanggal mulai sync"
-              value={dateFrom}
-              onChange={(e) => {
-                setDateFrom(e.target.value);
-                setPage(1);
-              }}
-              className="md:col-span-2 h-10 rounded-xl border border-[#E6E6E6] bg-[#F5F5F5] px-2.5 text-xs text-[#1C1C1C]"
-            />
-
-            <div className="md:col-span-2 flex items-center gap-1.5">
-              <input
-                type="date"
-                aria-label="Tanggal akhir sync"
-                value={dateTo}
-                onChange={(e) => {
-                  setDateTo(e.target.value);
-                  setPage(1);
-                }}
-                className="flex-1 min-w-0 h-10 rounded-xl border border-[#E6E6E6] bg-[#F5F5F5] px-2.5 text-xs text-[#1C1C1C]"
-              />
-              <Button type="submit" size="sm" className="shrink-0">
-                Cari
-              </Button>
-              {hasActiveFilter && (
-                <Button
-                  type="button"
-                  size="icon"
-                  variant="ghost"
-                  title="Reset filter"
-                  aria-label="Reset filter"
-                  onClick={handleResetFilters}
-                  className="shrink-0"
-                >
-                  <X className="size-4" />
-                </Button>
-              )}
-            </div>
-          </form>
-
           <div className="rounded-2xl border border-[#E6E6E6] overflow-hidden">
             <Table>
               <TableHeader>
