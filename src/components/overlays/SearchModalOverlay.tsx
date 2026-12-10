@@ -90,16 +90,16 @@ export function SearchModalOverlay({
         }
         pressedOutsideRef.current = false;
       }}
-      className="fixed inset-x-0 top-[76px] mx-auto w-[calc(100%-2rem)] max-w-[680px] rounded-[22px] bg-white border border-[#E6E6E6] p-0 shadow-[0px_24px_56px_rgba(20,20,20,0.22)] backdrop:bg-black/45 overflow-clip"
+      className="fixed inset-x-0 top-[76px] mx-auto w-[calc(100%-2rem)] max-w-[680px] rounded-[26px] bg-white/84 backdrop-blur-lg ring-1 ring-white/80 p-0 shadow-[0_24px_56px_-12px_rgba(20,20,20,0.18),inset_0_1px_0_rgba(255,255,255,0.95)] backdrop:bg-[#1C1C1C]/35 backdrop:backdrop-blur-[2px] overflow-clip"
       data-node-id="1:258"
       data-name="Overlay / Pencarian SMOFBAR"
     >
       <div className="flex flex-col gap-[12px] items-start px-[20px] py-[18px] w-full">
         <div
-          className="bg-[#1C1C1C] relative rounded-full shrink-0 w-full flex items-center justify-between pl-[16px] pr-[10px] py-[8px] gap-3"
+          className="bg-white/72 relative rounded-full shrink-0 w-full flex items-center justify-between pl-[16px] pr-[10px] py-[8px] gap-3 ring-1 ring-black/10 shadow-[0_6px_18px_-6px_rgba(20,20,20,0.08),inset_0_1px_0_rgba(255,255,255,0.95)]"
           data-node-id="1:259"
         >
-          <Search className="size-4 text-[#E6E6E6] shrink-0" aria-hidden="true" />
+          <Search className="size-4 text-[#0A6E61] shrink-0" aria-hidden="true" />
           <input
             ref={inputRef}
             type="search"
@@ -108,18 +108,18 @@ export function SearchModalOverlay({
             onChange={(e) => setQuery(e.target.value)}
             aria-label="Kata kunci pencarian SMOFBAR"
             placeholder="Cari layanan, matriks, struktur, evaluasi, atau survei..."
-            className="bg-transparent font-jakarta text-[#DDF1EC] placeholder:text-[#E6E6E6] text-[14px] w-full rounded-full px-1.5 py-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4DB6AC]"
+            className="bg-transparent font-jakarta text-[#1C1C1C] placeholder:text-[#6B6B6B] text-[14px] w-full rounded-full px-1.5 py-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A6E61]"
           />
           <button
             type="button"
             onClick={() => dialogRef.current?.close()}
             aria-label="Tutup pencarian"
-            className="bg-[#262626] hover:bg-[#3D3D3D] cursor-pointer rounded-full px-[12px] py-[6px] min-h-[32px] shrink-0 flex items-center gap-1 transition-colors"
+            className="bg-[#F0F0F0]/90 hover:bg-[#DDF1EC] text-[#3D3D3D] hover:text-[#0A6E61] cursor-pointer rounded-full px-[12px] py-[6px] min-h-[32px] shrink-0 flex items-center gap-1 ring-1 ring-black/5 transition-colors"
           >
-            <span className="font-fira font-semibold text-[#DDF1EC] text-[10px] whitespace-nowrap">
+            <span className="font-mono font-semibold text-[10px] whitespace-nowrap">
               ESC
             </span>
-            <X className="size-3 text-[#DDF1EC]" aria-hidden="true" />
+            <X className="size-3" aria-hidden="true" />
           </button>
         </div>
 
