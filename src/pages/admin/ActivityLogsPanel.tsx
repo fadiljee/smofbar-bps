@@ -1,0 +1,340 @@
+import React, { useMemo, useState } from 'react';
+import {
+  ArrowPathIcon as RefreshCw,
+  FunnelIcon as Filter,
+  LockClosedIcon as Lock,
+  MagnifyingGlassIcon as Search,
+  XMarkIcon as X,
+} from '@heroicons/react/24/outline';
+import { Badge } from '../../components/ui/badge';
+import { Button } from '../../components/ui/button';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '../../components/ui/card';
+import { Input } from '../../components/ui/input';
+import { PaginationBar } from '../../components/ui/pagination';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '../../components/ui/table';
+import { useAuth } from '../../context/AuthContext';
+import { useApiQuery } from '../../hooks';
+import { ApiActivityLog, PaginatedResponse } from '../../types';
+
+interface ActivityLogsResponse extends PaginatedResponse<ApiActivityLog> {
+  available_actions?: string[];
+}
+
+function formatLogTime(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
+  return new Intl.DateTimeFormat('id-ID', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+  }).format(date);
+}
+
+function formatSubject(subjectType: string | null, subjectId: number | null): string {
+  if (!subjectType) return '-';
+  const shortName = subjectType.split('\\').pop() || subjectType;
+  return subjectId ? `${shortName} #${subjectId}` : shortName;
+}
+
+function formatProperties(props?: Record<string, unknown> | null): string {
+  if (!props || typeof props !== 'object') return '';
+  const entries = Object.entries(props).slice(0, 3);
+  if (entries.length === 0) return '';
+  return entries
+    .map(([k, v]) => `${k}: ${typeof v === 'object' ? JSON.stringify(v) : String(v)}`)
+    .join(' · ');
+}
+
+function getActionBadgeVariant(action: string): 'default' | 'secondary' | 'success' | 'destructive' {
+  const lower = action.toLowerCase();
+  if (lower.includes('delete') || lower.includes('destroy') || lower.includes('deactivate') || lower.includes('fail')) {
+    return 'destructive';
+  }
+  if (lower.includes('login') || lower.includes('create') || lower.includes('store') || lower.includes('activate')) {
+    return 'success';
+  }
+  if (lower.includes('update') || lower.includes('reset') || lower.includes('admin')) {
+    return 'default';
+  }
+  return 'secondary';
+}
+
+export function ActivityLogsPanel() {
+  const { isSuperAdmin } = useAuth();
+  const [page, setPage] = useState(1);
+  const [searchInput, setSearchInput] = useState('');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [actionFilter, setActionFilter] = useState('');
+  const [dateFrom, setDateFrom] = useState('');
+  const [dateTo, setDateTo] = useState('');
+
+  const queryPath = useMemo(() => {
+    if (!isSuperAdmin) return null;
+    const params = new URLSearchParams();
+    params.set('per_page', '20');
+    params.set('page', String(page));
+    if (searchQuery.trim()) params.set('q', searchQuery.trim());
+    if (actionFilter) params.set('action', actionFilter);
+    if (dateFrom) params.set('date_from', dateFrom);
+    if (dateTo) params.set('date_to', dateTo);
+    return `/api/admin/activity-logs?${params.toString()}`;
+  }, [isSuperAdmin, page, searchQuery, actionFilter, dateFrom, dateTo]);
+
+  const logsRes = useApiQuery<ActivityLogsResponse>(queryPath);
+
+  if (!isSuperAdmin) {
+    return (
+      <Card>
+        <CardContent className="py-10 text-center space-y-2">
+          <div className="mx-auto size-11 rounded-2xl bg-[#FDE8E8] text-[#E5484D] flex items-center justify-center">
+            <Lock className="size-5" aria-hidden="true" />
+          </div>
+          <p className="font-semibold text-[#1C1C1C]">Akses Terbatas</p>
+          <p className="text-sm text-[#3D3D3D]">
+            Log Aktivitas Sistem hanya dapat diakses oleh Super Admin.
+          </p>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  const logs = logsRes.data?.data ?? [];
+  const availableActions = logsRes.data?.available_actions ?? [];
+  const currentPage = logsRes.data?.meta?.current_page ?? logsRes.data?.current_page ?? page;
+  const lastPage = logsRes.data?.meta?.last_page ?? logsRes.data?.last_page ?? 1;
+  const total = logsRes.data?.meta?.total ?? logsRes.data?.total ?? logs.length;
+
+  const hasActiveFilter = Boolean(searchQuery || actionFilter || dateFrom || dateTo);
+
+  const handleApplySearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    setPage(1);
+    setSearchQuery(searchInput.trim());
+  };
+
+  const handleReset = () => {
+    setSearchInput('');
+    setSearchQuery('');
+    setActionFilter('');
+    setDateFrom('');
+    setDateTo('');
+    setPage(1);
+  };
+
+  return (
+    <Card>
+      <CardHeader className="gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+          <div className="space-y-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <CardTitle>Log Aktivitas Sistem</CardTitle>
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#DDF1EC] px-2.5 py-0.5 text-[11px] font-semibold text-[#0F9D8A]">
+                <Lock className="size-3" aria-hidden="true" />
+                Khusus Super Admin
+              </span>
+            </div>
+            <CardDescription>
+              Audit seluruh aktivitas login, perubahan data, dan administrasi portal ({total} catatan).
+            </CardDescription>
+          </div>
+
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={logsRes.refetch}
+            disabled={logsRes.loading}
+            className="gap-1.5 self-start shrink-0"
+          >
+            <RefreshCw className={`size-3.5 ${logsRes.loading ? 'animate-spin' : ''}`} aria-hidden="true" />
+            <span>Muat Ulang</span>
+          </Button>
+        </div>
+
+        {/* Filter & Search Toolbar */}
+        <form
+          onSubmit={handleApplySearch}
+          className="grid grid-cols-1 md:grid-cols-12 gap-2.5 pt-2 border-t border-[#E6E6E6]"
+        >
+          <div className="relative md:col-span-4">
+            <Search
+              aria-hidden="true"
+              className="size-4 text-[#9B9B9B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+            />
+            <Input
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
+              placeholder="Cari aksi, nama, NIP, subjek, atau IP..."
+              className="pl-9 h-10"
+            />
+          </div>
+
+          <div className="relative md:col-span-3">
+            <Filter
+              aria-hidden="true"
+              className="size-3.5 text-[#9B9B9B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+            />
+            <select
+              aria-label="Filter jenis aksi"
+              value={actionFilter}
+              onChange={(e) => {
+                setActionFilter(e.target.value);
+                setPage(1);
+              }}
+              className="w-full h-10 rounded-xl bg-[#F5F5F5] pl-9 pr-3 text-[13px] text-[#1C1C1C] ring-1 ring-[#E6E6E6] focus:ring-2 focus:ring-[#0F9D8A] focus:bg-white focus:outline-none"
+            >
+              <option value="">Semua Aksi</option>
+              {availableActions.map((act) => (
+                <option key={act} value={act}>
+                  {act}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="md:col-span-2">
+            <Input
+              type="date"
+              aria-label="Tanggal mulai"
+              value={dateFrom}
+              onChange={(e) => {
+                setDateFrom(e.target.value);
+                setPage(1);
+              }}
+              className="h-10 text-[12.5px]"
+            />
+          </div>
+
+          <div className="md:col-span-2">
+            <Input
+              type="date"
+              aria-label="Tanggal akhir"
+              value={dateTo}
+              onChange={(e) => {
+                setDateTo(e.target.value);
+                setPage(1);
+              }}
+              className="h-10 text-[12.5px]"
+            />
+          </div>
+
+          <div className="md:col-span-1 flex items-center gap-1.5">
+            <Button type="submit" size="sm" className="h-10 flex-1">
+              Cari
+            </Button>
+            {hasActiveFilter && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handleReset}
+                aria-label="Reset filter log"
+                className="h-10 px-2.5"
+              >
+                <X className="size-4" aria-hidden="true" />
+              </Button>
+            )}
+          </div>
+        </form>
+      </CardHeader>
+
+      <CardContent>
+        {logsRes.error ? (
+          <div
+            role="alert"
+            className="rounded-2xl bg-[#FDE8E8] px-4 py-3 text-[13px] text-[#E5484D] font-medium"
+          >
+            {logsRes.error}
+          </div>
+        ) : logsRes.loading && logs.length === 0 ? (
+          <div className="py-10 text-center text-sm text-[#9B9B9B]">
+            Memuat log aktivitas sistem...
+          </div>
+        ) : logs.length === 0 ? (
+          <div className="py-10 text-center text-sm text-[#9B9B9B]">
+            Tidak ada catatan aktivitas yang cocok dengan filter saat ini.
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Waktu</TableHead>
+                  <TableHead>Aksi</TableHead>
+                  <TableHead>Pengguna</TableHead>
+                  <TableHead>Subjek &amp; Detail</TableHead>
+                  <TableHead>IP</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {logs.map((log) => {
+                  const detailText = formatProperties(log.properties);
+                  return (
+                    <TableRow key={log.id}>
+                      <TableCell className="text-xs text-[#3D3D3D] whitespace-nowrap tabular-nums">
+                        {formatLogTime(log.created_at)}
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant={getActionBadgeVariant(log.action)} className="font-mono text-[11px]">
+                          {log.action}
+                        </Badge>
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex flex-col">
+                          <span className="font-medium text-[13px] text-[#1C1C1C]">
+                            {log.user?.employee?.name || log.user?.email || 'Sistem'}
+                          </span>
+                          {(log.user?.employee?.nip || log.user?.email) && (
+                            <span className="text-[11px] text-[#9B9B9B] tabular-nums">
+                              {log.user?.employee?.nip || log.user?.email}
+                            </span>
+                          )}
+                        </div>
+                      </TableCell>
+                      <TableCell className="max-w-[280px]">
+                        <p className="text-[12.5px] font-medium text-[#1C1C1C] truncate">
+                          {formatSubject(log.subject_type, log.subject_id)}
+                        </p>
+                        {detailText && (
+                          <p className="text-[11px] text-[#9B9B9B] truncate" title={detailText}>
+                            {detailText}
+                          </p>
+                        )}
+                      </TableCell>
+                      <TableCell className="font-mono text-xs text-[#3D3D3D] whitespace-nowrap">
+                        {log.ip || '-'}
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
+              </TableBody>
+            </Table>
+          </div>
+        )}
+
+        <PaginationBar
+          currentPage={currentPage}
+          lastPage={lastPage}
+          total={total}
+          onPageChange={setPage}
+        />
+      </CardContent>
+    </Card>
+  );
+}

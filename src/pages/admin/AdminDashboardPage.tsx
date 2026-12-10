@@ -46,6 +46,7 @@ import {
   PageNavigationProps,
   PaginatedResponse,
 } from '../../types';
+import { ActivityLogsPanel } from './ActivityLogsPanel';
 import { DashboardOverviewPanel } from './DashboardOverviewPanel';
 import { SuperAdminUsersPanel } from './SuperAdminUsersPanel';
 import { TeamCardsCrudPanel } from './TeamCardsCrudPanel';
@@ -184,7 +185,6 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
 
   // Pagination states (Super Admin)
   const [importsPage, setImportsPage] = useState(1);
-  const [logsPage, setLogsPage] = useState(1);
   const [csvFile, setCsvFile] = useState<File | null>(null);
 
   // Super Admin Queries (for KPI cards & tabs)
@@ -198,7 +198,7 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
     isSuperAdmin ? '/api/admin/teams' : null
   );
   const logsRes = useApiQuery<PaginatedResponse<ApiActivityLog>>(
-    isSuperAdmin ? `/api/admin/activity-logs?per_page=15&page=${logsPage}` : null
+    isSuperAdmin && activeTab === 'overview' ? '/api/admin/activity-logs?per_page=15' : null
   );
 
   const getPageMeta = <T,>(res: PaginatedResponse<T> | null, fallbackPage: number) => ({
@@ -592,46 +592,7 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
           )}
 
           {/* SUPER ADMIN: LOG AKTIVITAS */}
-          {isSuperAdmin && activeTab === 'logs' && (
-            <Card>
-              <CardHeader>
-                <CardTitle>Log Aktivitas Sistem</CardTitle>
-                <CardDescription>
-                  Audit seluruh aktivitas login, perubahan data, dan administrasi.
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Waktu</TableHead>
-                      <TableHead>Aksi</TableHead>
-                      <TableHead>Pengguna</TableHead>
-                      <TableHead>IP</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {(logsRes.data?.data ?? []).map((log) => (
-                      <TableRow key={log.id}>
-                        <TableCell className="font-mono text-xs">{log.created_at}</TableCell>
-                        <TableCell>
-                          <Badge variant="secondary" className="font-mono">
-                            {log.action}
-                          </Badge>
-                        </TableCell>
-                        <TableCell>{log.user?.employee?.name || log.user?.email || '-'}</TableCell>
-                        <TableCell className="font-mono text-xs">{log.ip || '-'}</TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-                <PaginationBar
-                  {...getPageMeta(logsRes.data, logsPage)}
-                  onPageChange={setLogsPage}
-                />
-              </CardContent>
-            </Card>
-          )}
+          {isSuperAdmin && activeTab === 'logs' && <ActivityLogsPanel />}
 
           {/* KETUA TIM: CRUD PER CARD HALAMAN TIM */}
           {activeTeamForCards && (

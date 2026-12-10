@@ -273,6 +273,8 @@ export interface ApiActivityLog {
   subject_type: string | null;
   subject_id: number | null;
   ip: string | null;
+  user_agent?: string | null;
+  properties?: Record<string, unknown> | null;
   created_at: string;
-  user?: { id: number; email: string | null; employee?: { name: string } };
+  user?: { id: number; email: string | null; employee?: { name: string; nip?: string | null } };
 }
