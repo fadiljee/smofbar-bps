@@ -78,6 +78,7 @@ export const TEAM_CARD_CONFIGS: Record<string, { pageTitle: string; cards: TeamC
     pageTitle: 'Pembinaan Statistik Sektoral',
     cards: [
       { section: 'web_pss', title: 'Web PSS', description: 'Tautan utama portal Web Pembinaan Statistik Sektoral.' },
+      { section: 'kumpulan_spk', title: 'Kumpulan SPK', description: 'Kumpulan dokumen SPK untuk OPD.' },
       { section: 'kumpulan_link', title: 'Kumpulan Link', description: 'Kumpulan tautan berkas dan pendukung PSS.' },
       { section: 'romantik_metadata_spesial', title: 'Romantik, Metadata & Spesial', description: 'Romantik (Eksternal & Admin), Metadata (Web INDAH), dan Spesial (Web Spesial).' },
       { section: 'kegiatan_pembinaan', title: 'Kegiatan Pembinaan', description: 'Spreadsheet rancangan pembinaan statistik sektoral.' },

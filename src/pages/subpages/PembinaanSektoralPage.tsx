@@ -166,6 +166,13 @@ export function PembinaanSektoralPage(props: PageNavigationProps) {
   const webPssLinks = [...(linksBySection.web_pss ?? []), ...(linksBySection.portal ?? [])];
   const webPssUrl = webPssLinks[0]?.url || 'https://pssbabar.my.canva.site/';
 
+  const spkLinks = linksBySection.kumpulan_spk ?? [];
+  const spkOpdUrl =
+    resolveSlotUrl(spkLinks, {
+      label: 'OPD',
+      matchKeywords: ['opd', 'spk'],
+    }) || spkLinks[0]?.url || null;
+
   const kumpulanLinks =
     (linksBySection.kumpulan_link?.length ?? 0) > 0
       ? linksBySection.kumpulan_link
@@ -195,11 +202,11 @@ export function PembinaanSektoralPage(props: PageNavigationProps) {
   return (
     <SubpageLayout
       pageId="10"
-      badgeText="Pembinaan Statistik Sektoral · 6 Modul Layanan"
+      badgeText="Pembinaan Statistik Sektoral · 7 Modul Layanan"
       title={pageRes.data?.page.title || 'Pembinaan Statistik Sektoral'}
       subtitle={
         pageRes.data?.page.subtitle ||
-        'Portal Web PSS, Kumpulan Link, Romantik, Metadata, Spesial, Rancangan Pembinaan, Aliran Data, dan EPSS.'
+        'Portal Web PSS, Kumpulan SPK OPD, Kumpulan Link, Romantik, Metadata, Spesial, Rancangan Pembinaan, Aliran Data, dan EPSS.'
       }
       {...props}
     >
@@ -211,10 +218,10 @@ export function PembinaanSektoralPage(props: PageNavigationProps) {
         <ApiErrorCard message={sektoralRes.error} onRetry={sektoralRes.refetch} />
       )}
 
-      {/* Baris 1: Card 1 (Web PSS) & Card 2 (Kumpulan Link) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+      {/* Baris 1: Card 1 (Web PSS), Card 2 (Kumpulan SPK), Card 3 (Kumpulan Link) */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
         {/* 1. Web PSS */}
-        <article className="card lg:col-span-5 flex flex-col justify-between gap-5 min-w-0">
+        <article className="card flex flex-col justify-between gap-5 min-w-0">
           <div className="space-y-3">
             <div className="flex items-center justify-between gap-3">
               <p className="label-kartu flex items-center gap-1.5">
@@ -247,13 +254,43 @@ export function PembinaanSektoralPage(props: PageNavigationProps) {
           </div>
         </article>
 
-        {/* 2. Kumpulan Link */}
-        <article className="card lg:col-span-7 flex flex-col justify-between gap-5 min-w-0">
+        {/* 2. Kumpulan SPK */}
+        <article className="card flex flex-col justify-between gap-5 min-w-0">
+          <div className="space-y-3">
+            <div className="flex items-center justify-between gap-3">
+              <p className="label-kartu flex items-center gap-1.5">
+                <FolderOpen aria-hidden="true" className="size-4 text-[#0A6E61]" />
+                <span>02 · Dokumen SPK</span>
+              </p>
+              <span className="chip shrink-0">OPD</span>
+            </div>
+            <h2 className="text-[22px] font-semibold tracking-tight text-[#1C1C1C]">
+              Kumpulan SPK
+            </h2>
+            <p className="text-[14px] text-[#3D3D3D] leading-relaxed">
+              Direktori kumpulan Surat Perintah Kerja (SPK) untuk Organisasi Perangkat Daerah (OPD).
+            </p>
+          </div>
+
+          <div className="pt-1 flex flex-col gap-2.5">
+            <SlotLinkRow
+              label="OPD"
+              subtitle="Kumpulan SPK Organisasi Perangkat Daerah"
+              url={spkOpdUrl}
+            />
+            {spkLinks.slice(1).map((link) => (
+              <ApiLinkButton key={link.id} link={link} variant="sunken" />
+            ))}
+          </div>
+        </article>
+
+        {/* 3. Kumpulan Link */}
+        <article className="card flex flex-col justify-between gap-5 min-w-0">
           <div className="space-y-2">
             <div className="flex items-center justify-between gap-3">
               <p className="label-kartu flex items-center gap-1.5">
                 <LinkIcon aria-hidden="true" className="size-4 text-[#0A6E61]" />
-                <span>02 · Direktori Tautan</span>
+                <span>03 · Direktori Tautan</span>
               </p>
               <span className="chip tabular-nums shrink-0">{kumpulanLinks.length} tautan</span>
             </div>
@@ -279,13 +316,13 @@ export function PembinaanSektoralPage(props: PageNavigationProps) {
         </article>
       </div>
 
-      {/* Baris 2: Card 3 (Romantik, Metadata & Spesial) */}
+      {/* Baris 2: Card 4 (Romantik, Metadata & Spesial) */}
       <article className="card flex flex-col gap-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="space-y-1">
             <p className="label-kartu flex items-center gap-1.5">
               <Database aria-hidden="true" className="size-4 text-[#0A6E61]" />
-              <span>03 · Layanan Statistik Sektoral</span>
+              <span>04 · Layanan Statistik Sektoral</span>
             </p>
             <h2 className="text-[22px] font-semibold tracking-tight text-[#1C1C1C]">
               Romantik, Metadata &amp; Spesial
@@ -357,15 +394,15 @@ export function PembinaanSektoralPage(props: PageNavigationProps) {
         </div>
       </article>
 
-      {/* Baris 3: Card 4 (Kegiatan Pembinaan) & Card 5 (Aliran Data) */}
+      {/* Baris 3: Card 5 (Kegiatan Pembinaan) & Card 6 (Aliran Data) */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
-        {/* 4. Kegiatan Pembinaan */}
+        {/* 5. Kegiatan Pembinaan */}
         <article className="card flex flex-col justify-between gap-5 min-w-0">
           <div className="space-y-2">
             <div className="flex items-center justify-between gap-3">
               <p className="label-kartu flex items-center gap-1.5">
                 <TableCells aria-hidden="true" className="size-4 text-[#0A6E61]" />
-                <span>04 · Perencanaan Pembinaan</span>
+                <span>05 · Perencanaan Pembinaan</span>
               </p>
               <span className="chip shrink-0">Spreadsheet</span>
             </div>
@@ -389,13 +426,13 @@ export function PembinaanSektoralPage(props: PageNavigationProps) {
           </div>
         </article>
 
-        {/* 5. Aliran Data */}
+        {/* 6. Aliran Data */}
         <article className="card flex flex-col justify-between gap-5 min-w-0">
           <div className="space-y-2">
             <div className="flex items-center justify-between gap-3">
               <p className="label-kartu flex items-center gap-1.5">
                 <ClipboardList aria-hidden="true" className="size-4 text-[#0A6E61]" />
-                <span>05 · Pemantauan Data</span>
+                <span>06 · Pemantauan Data</span>
               </p>
               <span className="chip shrink-0">Lembar Kerja</span>
             </div>
@@ -420,13 +457,13 @@ export function PembinaanSektoralPage(props: PageNavigationProps) {
         </article>
       </div>
 
-      {/* Baris 4: Card 6 (EPSS - Evaluasi Pembinaan Statistik Sektoral) */}
+      {/* Baris 4: Card 7 (EPSS - Evaluasi Pembinaan Statistik Sektoral) */}
       <article className="rounded-[28px] bg-[#DDF1EC]/65 p-6 sm:p-7 shadow-sm ring-1 ring-[#4DB6AC]/35 flex flex-col gap-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="space-y-1">
             <p className="label-kartu text-[#0A6E61] flex items-center gap-1.5">
               <ChartBar aria-hidden="true" className="size-4 text-[#0A6E61]" />
-              <span>06 · Evaluasi Pembinaan Statistik Sektoral</span>
+              <span>07 · Evaluasi Pembinaan Statistik Sektoral</span>
             </p>
             <h2 className="text-[22px] font-semibold tracking-tight text-[#1C1C1C]">
               EPSS (Evaluasi Pembinaan Statistik Sektoral)
