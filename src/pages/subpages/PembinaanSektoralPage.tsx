@@ -1,74 +1,206 @@
 import React from 'react';
-import { ArrowRight } from 'lucide-react';
-import { SubpageLayout } from '../../components';
-import { PageNavigationProps } from '../../types';
+import {
+  ArrowUpRightIcon as ArrowUpRight,
+  BookOpenIcon as BookOpen,
+  CalendarIcon as Calendar,
+  VideoCameraIcon as Video,
+} from '@heroicons/react/24/outline';
+import { ApiErrorCard, ApiLinkButton, ApiLoadingCard, SubpageLayout } from '../../components';
+import { formatSectionTitle } from '../../data/teamCards';
+import { useApiQuery } from '../../hooks';
+import { ApiPageDetail, ApiSektoralResponse, PageNavigationProps } from '../../types';
 
-const SEKTORAL_CARDS = [
-  {
-    badge: 'SEKSI 01  /  ADMINISTRASI PERSURATAN',
-    title: 'Nomor Surat',
-    description:
-      'Spreadsheet pencatatan nomor surat pembinaan statistik sektoral kepada perangkat daerah.',
-    cta: 'Buka Nomor Surat',
-    href: 'https://docs.google.com/spreadsheets/d/1-4qzpLG_pDLbD5ktRhPQuVGIAjPpVaeNhE3RsNE85g0/edit?usp=sharing',
-    sage: false,
-  },
-  {
-    badge: 'SEKSI 02  /  EVALUASI SEKTORAL',
-    title: 'EPSS 2023',
-    description:
-      'Portal berkas & indikator Evaluasi Penyelenggaraan Statistik Sektoral Kabupaten Bangka Barat.',
-    cta: 'Buka EPSS 2023',
-    href: 'http://s.bps.go.id/EPSSBabar2023',
-    sage: true,
-  },
-  {
-    badge: 'SEKSI 03  /  ASISTENSI OPD DAERAH',
-    title: 'Monitoring Asistensi Pembinaan',
-    description:
-      'Pelacakan progres pendampingan metadata, Romantik, dan Satu Data Indonesia bersama OPD.',
-    cta: 'Buka Monitoring Asistensi',
-    href: 'https://docs.google.com/spreadsheets/d/1kwGQajsgSqiGaFn1ZeysrM-4wJeIyFX_OA63R3tbUxU/edit?usp=drive_link',
-    sage: false,
-  },
-];
+function formatDate(iso: string | null): string {
+  if (!iso) return '-';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  return new Intl.DateTimeFormat('id-ID', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  }).format(d);
+}
 
 export function PembinaanSektoralPage(props: PageNavigationProps) {
+  const pageRes = useApiQuery<ApiPageDetail>('/api/pages/pembinaan-sektoral');
+  const sektoralRes = useApiQuery<ApiSektoralResponse>('/api/sektoral');
+
+  const agendas = sektoralRes.data?.agendas ?? [];
+  const modules = sektoralRes.data?.modules ?? [];
+  const archives = sektoralRes.data?.bimtek_archives ?? [];
+  const linksBySection = pageRes.data?.links ?? {};
+
   return (
     <SubpageLayout
       pageId="10"
-      badgeText="BERANDA / MORE / PEMBINAAN SEKTORAL  |  EVALUASI PENYELENGGARAAN STATISTIK SEKTORAL (EPSS)"
-      title="Pembinaan Statistik Sektoral dan EPSS"
-      subtitle="Administrasi persuratan pembinaan, portal EPSS 2023, dan monitoring asistensi OPD Kabupaten Bangka Barat."
+      badgeText={`Pembinaan Sektoral · ${agendas.length} agenda, ${modules.length} modul, ${archives.length} arsip`}
+      title={pageRes.data?.page.title || 'Pembinaan Statistik Sektoral'}
+      subtitle={
+        pageRes.data?.page.subtitle ||
+        'Agenda Pembinaan Statistik Sektoral, Modul PSS, Arsip Bimtek & Layanan Romantik.'
+      }
       {...props}
     >
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-[20px] w-full" data-node-id="1:1077">
-        {SEKTORAL_CARDS.map((card) => (
-          <div
-            key={card.title}
-            className={`${
-              card.sage ? 'bg-[#e7f0e4] border-[#c5d9bf]' : 'bg-white border-[#d6e0de]'
-            } border rounded-[14px] px-[25px] py-[29px] flex flex-col gap-[14px] justify-between`}
-          >
-            <div className="space-y-3">
-              <p className="font-fira font-bold text-[#134f5c] text-[11px]">{card.badge}</p>
-              <h2 className="font-jakarta font-bold text-[#0e1d21] text-[22px]">{card.title}</h2>
-              <p className="font-jakarta font-normal text-[#3d5258] text-[14px]">
-                {card.description}
-              </p>
-            </div>
-            <a
-              href={card.href}
-              target="_blank"
-              rel="noreferrer"
-              className="group bg-[#134f5c] hover:bg-[#195f6f] rounded-[8px] w-full px-[16px] py-[12px] flex items-center justify-center gap-2 font-jakarta font-bold text-[13px] text-white transition-colors"
+      {(pageRes.loading || sektoralRes.loading) && (
+        <ApiLoadingCard label="Memuat data Pembinaan Statistik Sektoral dari API..." />
+      )}
+      {pageRes.error && <ApiErrorCard message={pageRes.error} onRetry={pageRes.refetch} />}
+      {sektoralRes.error && (
+        <ApiErrorCard message={sektoralRes.error} onRetry={sektoralRes.refetch} />
+      )}
+
+      {Object.keys(linksBySection).length > 0 && (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {Object.entries(linksBySection).map(([sectionKey, items]) => (
+            <article
+              key={sectionKey}
+              className="card flex flex-col gap-4 h-full min-w-0 hover:shadow-[0_12px_32px_-8px_rgba(20,20,20,0.10),0_2px_6px_rgba(20,20,20,0.04)] transition-shadow"
             >
-              <span>{card.cta}</span>
-              <ArrowRight className="size-3.5 text-[#facc15] transition-transform duration-150 group-hover:translate-x-0.5" />
-            </a>
+              <div className="flex items-center justify-between gap-3">
+                <p className="label-kartu">{sectionKey.replace(/_/g, ' ')}</p>
+                <span className="chip tabular-nums shrink-0">{items.length} tautan</span>
+              </div>
+              <h2 className="text-[20px] font-semibold tracking-tight text-[#1C1C1C]">
+                {formatSectionTitle(sectionKey)}
+              </h2>
+              <div className="mt-auto pt-2 flex flex-wrap gap-2.5">
+                {items.map((link) => (
+                  <ApiLinkButton key={link.id} link={link} variant="sunken" />
+                ))}
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+
+      {agendas.length > 0 && (
+        <article className="card flex flex-col gap-5">
+          <div className="flex items-center justify-between gap-3">
+            <p className="label-kartu flex items-center gap-1.5">
+              <Calendar aria-hidden="true" className="size-4 text-[#0F9D8A]" />
+              <span>Agenda Pembinaan Statistik Sektoral</span>
+            </p>
+            <span className="chip tabular-nums">{agendas.length} series</span>
           </div>
-        ))}
-      </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {agendas.map((agenda) => (
+              <div
+                key={agenda.id}
+                className="rounded-[20px] bg-[#F5F5F5] p-5 ring-1 ring-black/5 flex flex-col justify-between gap-4"
+              >
+                <div className="space-y-1.5">
+                  <span className="text-[12px] font-semibold text-[#0F9D8A] tabular-nums">
+                    TA {agenda.year} · Series {agenda.series} · {formatDate(agenda.scheduled_at)}
+                  </span>
+                  <h3 className="text-[17px] font-semibold text-[#1C1C1C] leading-snug">
+                    {agenda.title}
+                  </h3>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {agenda.zoom_url && (
+                    <a
+                      href={agenda.zoom_url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="btn-brand min-h-9 px-3.5 text-[12px]"
+                    >
+                      <Video aria-hidden="true" className="size-3.5" />
+                      <span>Link Zoom</span>
+                    </a>
+                  )}
+                  {agenda.attendance_url && (
+                    <a
+                      href={agenda.attendance_url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="btn-white min-h-9 px-3.5 text-[12px]"
+                    >
+                      <span>Daftar Hadir</span>
+                      <ArrowUpRight aria-hidden="true" className="size-3.5 text-[#0F9D8A]" />
+                    </a>
+                  )}
+                  {agenda.certificate_url && (
+                    <a
+                      href={agenda.certificate_url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="btn-white min-h-9 px-3.5 text-[12px]"
+                    >
+                      <span>Sertifikat</span>
+                      <ArrowUpRight aria-hidden="true" className="size-3.5 text-[#0F9D8A]" />
+                    </a>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </article>
+      )}
+
+      {modules.length > 0 && (
+        <article className="rounded-[28px] bg-[#DDF1EC]/65 p-6 sm:p-7 shadow-sm ring-1 ring-[#4DB6AC]/30 flex flex-col gap-5">
+          <div className="flex items-center justify-between gap-3">
+            <p className="label-kartu text-[#1C1C1C] flex items-center gap-1.5">
+              <BookOpen aria-hidden="true" className="size-4 text-[#0F9D8A]" />
+              <span>Modul Pembinaan Statistik Sektoral</span>
+            </p>
+            <span className="chip bg-white tabular-nums">{modules.length} modul</span>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4">
+            {modules.map((mod) => (
+              <a
+                key={mod.id}
+                href={mod.url || '#'}
+                target={mod.url ? '_blank' : undefined}
+                rel={mod.url ? 'noreferrer' : undefined}
+                className="group rounded-[20px] bg-white p-5 shadow-sm ring-1 ring-black/5 hover:shadow-[0_12px_32px_-8px_rgba(20,20,20,0.10),0_2px_6px_rgba(20,20,20,0.04)] flex flex-col justify-between gap-3 transition-shadow h-full"
+              >
+                <div>
+                  <p className="font-semibold text-[15px] text-[#1C1C1C] leading-snug">{mod.title}</p>
+                  {mod.description && (
+                    <p className="text-[13px] text-[#3D3D3D] mt-1.5 leading-relaxed">{mod.description}</p>
+                  )}
+                </div>
+                <span className="text-[12.5px] font-semibold text-[#0F9D8A] inline-flex items-center gap-1 pt-2">
+                  <span>Buka Modul</span>
+                  <ArrowUpRight aria-hidden="true" className="size-3.5" />
+                </span>
+              </a>
+            ))}
+          </div>
+        </article>
+      )}
+
+      {archives.length > 0 && (
+        <article className="card flex flex-col gap-5">
+          <div className="flex items-center justify-between gap-3">
+            <p className="label-kartu">Arsip Bimtek</p>
+            <span className="chip tabular-nums">{archives.length} kegiatan</span>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {archives.map((item) => (
+              <a
+                key={item.id}
+                href={item.url || '#'}
+                target={item.url ? '_blank' : undefined}
+                rel={item.url ? 'noreferrer' : undefined}
+                className="rounded-[20px] bg-[#F5F5F5] hover:bg-white p-5 ring-1 ring-black/5 hover:shadow-sm flex flex-col justify-between gap-3 transition"
+              >
+                <div className="space-y-1">
+                  <span className="text-[12px] font-semibold text-[#0F9D8A] tabular-nums">
+                    TA {item.year} · {formatDate(item.held_at)}
+                  </span>
+                  <h3 className="font-semibold text-[15px] text-[#1C1C1C] leading-snug">{item.title}</h3>
+                </div>
+                <span className="text-[12.5px] font-semibold text-[#0F9D8A] inline-flex items-center gap-1">
+                  <span>Buka Folder Arsip</span>
+                  <ArrowUpRight aria-hidden="true" className="size-3.5" />
+                </span>
+              </a>
+            ))}
+          </div>
+        </article>
+      )}
     </SubpageLayout>
   );
 }

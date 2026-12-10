@@ -1,5 +1,10 @@
 import React, { useState } from 'react';
-import { ArrowRight, ArrowUp, ArrowUpRight, Layers, MapPin } from 'lucide-react';
+import {
+  ArrowUpIcon as ArrowUp,
+  ArrowUpRightIcon as ArrowUpRight,
+  MapPinIcon as MapPin,
+  Square3Stack3DIcon as Layers,
+} from '@heroicons/react/24/outline';
 import { BpsLogoBadge, SocialIconBadge } from '../../components';
 import { PageId } from '../../types';
 
@@ -49,254 +54,192 @@ export function HomeFooterSection({ onNavigate }: HomeFooterSectionProps) {
   return (
     <footer
       id="section-footer"
-      className="bg-[#141c1e] relative shrink-0 w-full mt-auto"
+      className="bg-[#F5F5F5] relative shrink-0 w-full mt-auto border-t border-[#E6E6E6]"
       data-node-id="1:180"
-      data-name="Section 06 / Civic Dark Footer"
+      data-name="Section 06 / Soft-Minimal Canvas Footer"
     >
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-[80px] pt-[36px] pb-[28px]">
-        <div className="max-w-[1280px] mx-auto flex flex-col gap-[20px]" data-node-id="1:181">
-          {/* Top 12-Col Grid: Identity + Address & Minimap (5 cols) | External Quick Portals (7 cols) */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 w-full items-start">
-            {/* Left (5 cols): Compact Identity, Office Address, and Satellite Minimap */}
-            <div className="lg:col-span-5 flex flex-col gap-[10px] items-start">
+      <div className="container-smofbar py-12 sm:py-14 flex flex-col gap-10" data-node-id="1:181">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          {/* Column 1: Identity & Map directly on footer canvas */}
+          <div className="lg:col-span-5 flex flex-col gap-4">
+            <div className="flex flex-col gap-3">
               <div className="flex items-center gap-3">
-                <BpsLogoBadge className="h-[36px] w-[72px] shrink-0" />
+                <BpsLogoBadge className="h-10 w-auto shrink-0" />
                 <div className="flex flex-col min-w-0">
-                  <p className="font-jakarta font-bold text-[#f7f9f8] text-[15px] leading-snug">
+                  <p className="font-semibold text-[#1C1C1C] text-[15px] leading-snug">
                     Badan Pusat Statistik Kabupaten Bangka Barat
                   </p>
-                  <p className="font-fira text-[11px] text-[#9bb6bc]">
+                  <p className="text-[12px] font-medium text-[#0F9D8A]">
                     Portal Smart Office (SMOFBAR)
                   </p>
                 </div>
               </div>
 
-              {/* Office Address */}
-              <div className="flex items-start gap-2 text-[#c7d6d9]">
-                <MapPin className="size-3.5 text-[#facc15] shrink-0 mt-0.5" aria-hidden="true" />
-                <p className="font-jakarta font-normal leading-[18px] text-[12px]">
+              <div className="flex items-start gap-2 text-[#3D3D3D]">
+                <MapPin className="size-4 text-[#0F9D8A] shrink-0 mt-0.5" aria-hidden="true" />
+                <p className="text-[13px] leading-relaxed">
                   Kompleks Perkantoran Pemerintah Kabupaten Bangka Barat, Kp. Daya Baru, Belo Laut,
-                  Muntok (Mentok), Kabupaten Bangka Barat, Kepulauan Bangka Belitung 33351
+                  Muntok (Mentok), Kep. Bangka Belitung 33351
                 </p>
               </div>
+            </div>
 
-              {/* Compact Office Minimap (Default Hybrid Satellite + Labels) */}
-              <div className="rounded-[10px] overflow-hidden border border-[#2c3d42] bg-[#1a2528] w-full">
+            <div className="flex flex-col gap-3">
+              <div className="relative rounded-[20px] overflow-hidden ring-1 ring-black/5 w-full">
+                <div className="pointer-events-none absolute top-3 left-3 z-10 inline-flex items-center gap-1.5 rounded-full bg-white/95 backdrop-blur-sm px-3 py-1 text-[11px] font-semibold text-[#1C1C1C] shadow-sm ring-1 ring-black/5">
+                  <span className="size-2 rounded-full bg-[#0F9D8A]" aria-hidden="true" />
+                  <span>Kantor BPS · Mentok</span>
+                </div>
                 <iframe
                   key={mapLayer}
                   src={`https://maps.google.com/maps?q=${OFFICE_COORDINATES}&t=${mapLayer}&z=17&ie=UTF8&iwloc=&output=embed`}
                   title="Peta Lokasi Kantor BPS Kabupaten Bangka Barat"
                   loading="lazy"
                   referrerPolicy="no-referrer-when-downgrade"
-                  className="w-full h-[145px] border-0 block"
+                  className="w-full h-[220px] sm:h-[240px] border-0 block"
                 />
-                <div className="px-2.5 py-1.5 border-t border-[#2c3d42] flex flex-wrap items-center justify-between gap-2">
-                  <div
-                    className="inline-flex items-center gap-0.5 bg-[#141c1e] border border-[#2c3d42] rounded-[6px] p-0.5"
-                    role="group"
-                    aria-label="Pilih tampilan lapisan peta"
-                  >
-                    <Layers className="size-3.5 text-[#9bb6bc] ml-1.5 mr-0.5" aria-hidden="true" />
-                    <button
-                      type="button"
-                      onClick={() => setMapLayer('h')}
-                      aria-pressed={mapLayer === 'h'}
-                      className={`${
-                        mapLayer === 'h'
-                          ? 'bg-[#134f5c] text-[#facc15] font-bold'
-                          : 'text-[#a8bcc0] hover:text-white font-medium'
-                      } min-h-[32px] px-2.5 rounded-[4px] font-jakarta text-[11px] cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#facc15]`}
-                    >
-                      Satelit
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setMapLayer('m')}
-                      aria-pressed={mapLayer === 'm'}
-                      className={`${
-                        mapLayer === 'm'
-                          ? 'bg-[#134f5c] text-[#facc15] font-bold'
-                          : 'text-[#a8bcc0] hover:text-white font-medium'
-                      } min-h-[32px] px-2.5 rounded-[4px] font-jakarta text-[11px] cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#facc15]`}
-                    >
-                      Peta
-                    </button>
-                  </div>
-
-                  <a
-                    href={`https://www.google.com/maps?q=${OFFICE_COORDINATES}`}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="group inline-flex items-center gap-1 min-h-[32px] px-1 font-jakarta font-semibold text-[11.5px] text-[#facc15] hover:text-[#fde047] rounded-[4px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#facc15]"
-                  >
-                    <span>Buka di Google Maps</span>
-                    <ArrowUpRight
-                      className="size-3.5 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                      aria-hidden="true"
-                    />
-                  </a>
-                </div>
               </div>
-            </div>
 
-            {/* Right (7 cols): Compact Akses Cepat Portal (External BPS Portals) */}
-            <div className="lg:col-span-7 flex flex-col gap-[10px] items-start w-full">
-              <p className="font-fira font-medium text-[#facc15] text-[11px]">
-                AKSES CEPAT PORTAL
-              </p>
-
-              {/* Sleek Single-Line Featured External Dashboard */}
-              <a
-                href="https://skd.bps.go.id/SKD2022/web/hasil/dashboard/index"
-                target="_blank"
-                rel="noreferrer"
-                className="group w-full bg-[#1d282b] hover:bg-[#263539] border border-[#2c3d42] min-h-[44px] rounded-[8px] px-[14px] py-[8px] flex items-center justify-between gap-3 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#facc15]"
-              >
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <span className="font-jakarta font-semibold text-[#e2eff2] group-hover:text-[#facc15] text-[13.5px] truncate transition-colors">
-                    Dashboard Survei Kebutuhan Data (SKD)
-                  </span>
-                  <span className="hidden sm:inline font-fira text-[11px] text-[#8fa8ae] shrink-0">
-                    skd.bps.go.id
-                  </span>
-                </div>
-                <ArrowUpRight
-                  className="size-4 text-[#facc15] shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                  aria-hidden="true"
-                />
-              </a>
-
-              {/* Unified Hairline-Bordered 2-Column Grid of Verified External BPS Portals */}
-              <div className="bg-[#192326] border border-[#263438] rounded-[10px] p-1.5 grid grid-cols-1 sm:grid-cols-2 gap-1 w-full">
-                {QUICK_PORTAL_LINKS.map((item) => (
-                  <a
-                    key={item.href}
-                    href={item.href}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="group min-h-[40px] rounded-[6px] hover:bg-[#223034] px-3 py-1.5 flex items-center justify-between gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#facc15]"
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div
+                  className="inline-flex items-center gap-0.5 bg-white ring-1 ring-black/5 rounded-full p-1 shadow-xs"
+                  role="group"
+                  aria-label="Pilih tampilan lapisan peta"
+                >
+                  <Layers className="size-3.5 text-[#9B9B9B] ml-2 mr-1" aria-hidden="true" />
+                  <button
+                    type="button"
+                    onClick={() => setMapLayer('h')}
+                    aria-pressed={mapLayer === 'h'}
+                    className={`${
+                      mapLayer === 'h'
+                        ? 'bg-[#0F9D8A] text-white font-semibold shadow-xs'
+                        : 'text-[#3D3D3D] hover:text-[#1C1C1C] font-medium'
+                    } min-h-7 px-3 rounded-full text-[11.5px] cursor-pointer transition-colors`}
                   >
-                    <span className="font-jakarta font-medium text-[12.5px] text-[#d6e4e7] group-hover:text-white truncate">
-                      {item.label}
-                    </span>
-                    <ArrowUpRight
-                      className="size-3.5 text-[#facc15] shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                      aria-hidden="true"
-                    />
-                  </a>
-                ))}
+                    Satelit
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setMapLayer('m')}
+                    aria-pressed={mapLayer === 'm'}
+                    className={`${
+                      mapLayer === 'm'
+                        ? 'bg-[#0F9D8A] text-white font-semibold shadow-xs'
+                        : 'text-[#3D3D3D] hover:text-[#1C1C1C] font-medium'
+                    } min-h-7 px-3 rounded-full text-[11.5px] cursor-pointer transition-colors`}
+                  >
+                    Peta
+                  </button>
+                </div>
+
+                <a
+                  href={`https://www.google.com/maps?q=${OFFICE_COORDINATES}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-white hover:bg-[#0F9D8A] ring-1 ring-black/5 shadow-xs px-3.5 py-1.5 text-[12px] font-semibold text-[#0F9D8A] hover:text-white transition-colors"
+                >
+                  <span>Buka Google Maps</span>
+                  <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                </a>
               </div>
             </div>
           </div>
 
-          {/* Middle Row: Compact Full-Width Official Social Media */}
-          <div className="border-t border-[#263438] pt-[16px] flex flex-col gap-2.5 w-full">
-            <p className="font-fira font-medium text-[#facc15] text-[11px]">
-              MEDIA SOSIAL RESMI BPS BANGKA BARAT
-            </p>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 w-full">
-              {SOCIAL_LINKS.map((social) => (
+          {/* Column 2 & 3: Quick Portal Links */}
+          <div className="lg:col-span-7 flex flex-col gap-4 items-start w-full">
+            <p className="label-kartu">Akses cepat portal</p>
+
+            <a
+              href="https://skd.bps.go.id/SKD2022/web/hasil/dashboard/index"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group w-full rounded-[20px] bg-white px-5 py-3.5 shadow-sm ring-1 ring-black/5 hover:shadow-card flex items-center justify-between gap-3 transition-shadow"
+            >
+              <div className="flex items-center gap-2.5 min-w-0">
+                <span className="font-semibold text-[#1C1C1C] text-[14px] truncate">
+                  Dashboard Survei Kebutuhan Data (SKD)
+                </span>
+                <span className="hidden sm:inline chip shrink-0">skd.bps.go.id</span>
+              </div>
+              <ArrowUpRight className="size-4 text-[#0F9D8A] shrink-0" aria-hidden="true" />
+            </a>
+
+            <div className="rounded-[24px] bg-white p-3 shadow-sm ring-1 ring-black/5 grid grid-cols-1 sm:grid-cols-2 gap-1 w-full">
+              {QUICK_PORTAL_LINKS.map((item) => (
                 <a
-                  key={social.type}
-                  href={social.href}
+                  key={item.href}
+                  href={item.href}
                   target="_blank"
-                  rel="noreferrer"
-                  className="group bg-[#1d282b] hover:bg-[#263539] border border-[#2c3d42] min-h-[44px] rounded-[8px] px-3.5 py-2 flex items-center justify-between gap-2.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#facc15]"
+                  rel="noopener noreferrer"
+                  className="group min-h-10 rounded-xl hover:bg-[#F5F5F5] px-3 py-2 flex items-center justify-between gap-2 transition-colors"
                 >
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <SocialIconBadge type={social.type} />
-                    <span className="font-jakarta font-semibold text-[#f7f9f8] text-[13px] shrink-0">
-                      {social.label}
-                    </span>
-                    <span className="font-fira text-[11px] text-[#8fa8ae] truncate">
-                      {social.handle}
-                    </span>
-                  </div>
-                  <ArrowUpRight
-                    className="size-3.5 text-[#9bb6bc] group-hover:text-[#facc15] shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                    aria-hidden="true"
-                  />
+                  <span className="text-[13px] font-medium text-[#3D3D3D] group-hover:text-[#1C1C1C] truncate">
+                    {item.label}
+                  </span>
+                  <ArrowUpRight className="size-3.5 text-[#9B9B9B] group-hover:text-[#0F9D8A] shrink-0" aria-hidden="true" />
                 </a>
               ))}
             </div>
-          </div>
 
-          {/* Copyright & Legal Trio Row */}
-          <div className="border-t border-[#263438] pt-[16px] flex flex-col sm:flex-row items-center justify-between gap-3 w-full">
-            <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 text-center sm:text-left">
-              <p className="font-jakarta font-normal text-[#a8bcc0] text-[12.5px]">
-                Copyright @ BPS Kabupaten Bangka Barat. Seluruh hak cipta dilindungi.
-              </p>
-              <div className="flex items-center justify-center sm:justify-start gap-3 text-[12px] font-jakarta text-[#9bb6bc]">
-                <button
-                  type="button"
-                  onClick={() => onNavigate('privacy')}
-                  className="hover:text-[#facc15] cursor-pointer rounded-[4px] py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#facc15]"
-                >
-                  Kebijakan Privasi
-                </button>
-                <span aria-hidden="true">•</span>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('terms')}
-                  className="hover:text-[#facc15] cursor-pointer rounded-[4px] py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#facc15]"
-                >
-                  Syarat &amp; Ketentuan
-                </button>
-                <span aria-hidden="true">•</span>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('data-deletion')}
-                  className="hover:text-[#facc15] cursor-pointer rounded-[4px] py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#facc15]"
-                >
-                  Hapus Data
-                </button>
+            {/* Social Media Row in White Circles (§6.11) */}
+            <div className="w-full pt-2 flex flex-wrap items-center justify-between gap-4">
+              <div className="flex flex-wrap items-center gap-2.5">
+                {SOCIAL_LINKS.map((social) => (
+                  <a
+                    key={social.type}
+                    href={social.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 rounded-full bg-white pl-1.5 pr-3.5 py-1.5 shadow-sm ring-1 ring-black/5 hover:shadow-card text-[13px] font-medium text-[#1C1C1C] transition-shadow"
+                  >
+                    <SocialIconBadge type={social.type} />
+                    <span>{social.label}</span>
+                  </a>
+                ))}
               </div>
-            </div>
 
+              <button
+                type="button"
+                onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+                className="btn-white rounded-full px-4"
+              >
+                <span>Kembali ke Atas</span>
+                <ArrowUp className="size-4 text-[#0F9D8A]" aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Bottom Legal Row */}
+        <div className="border-t border-[#E6E6E6] pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 w-full text-[13px] text-[#9B9B9B]">
+          <p>
+            Copyright @ BPS Kabupaten Bangka Barat. Seluruh hak cipta dilindungi.
+          </p>
+          <div className="flex items-center gap-3 font-medium">
             <button
               type="button"
-              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-              className="group bg-[#1d282b] hover:bg-[#134f5c] border border-[#354b52] hover:border-[#facc15]/60 cursor-pointer min-h-[44px] rounded-[8px] pl-[14px] pr-[10px] py-[6px] font-jakarta font-semibold text-[#f7f9f8] text-[12.5px] flex items-center gap-[8px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#facc15]"
+              onClick={() => onNavigate('privacy')}
+              className="hover:text-[#1C1C1C] cursor-pointer py-1"
             >
-              <span>Kembali ke Atas</span>
-              <span className="size-[24px] rounded-[6px] bg-[#0c343d] group-hover:bg-[#facc15] border border-[#2b6b79] group-hover:border-[#facc15] flex items-center justify-center transition-colors">
-                <ArrowUp
-                  className="size-3.5 text-[#facc15] group-hover:text-[#0c343d] transition-transform duration-200 group-hover:-translate-y-0.5"
-                  aria-hidden="true"
-                />
-              </span>
+              Kebijakan Privasi
             </button>
-          </div>
-
-          {/* Compact Footer Presentation Stepper (01/13) */}
-          <div
-            className="bg-[#1c2b2f] border border-[#2b4349] rounded-[10px] w-full px-[16px] py-[10px] flex flex-col sm:flex-row items-center justify-between gap-2.5"
-            data-node-id="1:210"
-          >
-            <p className="font-fira font-medium text-[#a3bec4] text-[11.5px] tabular-nums">
-              ALUR PRESENTASI: 01 / 14 &nbsp;|&nbsp; BERANDA PORTAL SMOFBAR
-            </p>
-            <div className="flex flex-wrap gap-[8px] items-center">
-              <button
-                type="button"
-                onClick={() => onNavigate('00')}
-                className="bg-[#0c343d] hover:bg-[#103e4a] border border-[#2b5b66] min-h-[44px] rounded-[8px] px-[14px] py-[8px] font-jakarta font-semibold text-[#e7f0e4] text-[12.5px] cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#facc15]"
-              >
-                Peta Situs &amp; Alur (00)
-              </button>
-              <button
-                type="button"
-                onClick={() => onNavigate('02')}
-                className="group bg-[#facc15] hover:bg-[#fde047] min-h-[44px] rounded-[8px] px-[14px] py-[8px] font-jakarta font-bold text-[#0c343d] text-[12.5px] cursor-pointer flex items-center gap-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[#1c2b2f] focus-visible:ring-[#facc15]"
-              >
-                <span>Lanjut 02: Subbagian Umum</span>
-                <ArrowRight
-                  className="size-3.5 transition-transform duration-150 group-hover:translate-x-0.5"
-                  aria-hidden="true"
-                />
-              </button>
-            </div>
+            <span aria-hidden="true">•</span>
+            <button
+              type="button"
+              onClick={() => onNavigate('terms')}
+              className="hover:text-[#1C1C1C] cursor-pointer py-1"
+            >
+              Syarat &amp; Ketentuan
+            </button>
+            <span aria-hidden="true">•</span>
+            <button
+              type="button"
+              onClick={() => onNavigate('data-deletion')}
+              className="hover:text-[#1C1C1C] cursor-pointer py-1"
+            >
+              Hapus Data
+            </button>
           </div>
         </div>
       </div>

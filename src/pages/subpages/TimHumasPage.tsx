@@ -47,39 +47,35 @@ export function TimHumasPage(props: PageNavigationProps) {
   return (
     <SubpageLayout
       pageId="12"
-      badgeText="BERANDA / MORE / HUMAS  |  PORTAL KEHUMASAN & KANAL RESMI"
+      badgeText="Humas · Portal Kehumasan & Kanal Resmi"
       title="Humas"
       subtitle="Pusat tautan kehumasan, dokumentasi publikasi, dan kanal informasi resmi BPS Kabupaten Bangka Barat."
       {...props}
     >
-      {/* Single-Focus Asymmetric Split Spotlight */}
-      <div className="bg-white border border-[#d6e0de] rounded-[14px] w-full overflow-hidden grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-[#e2eae8]">
+      <div className="rounded-[28px] bg-white shadow-sm ring-1 ring-black/5 w-full overflow-hidden grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-[#E6E6E6]">
         {/* Left: Primary Humas Portal */}
         <div className="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-between gap-6">
           <div className="space-y-3">
-            <div className="flex items-center gap-2 text-[#134f5c]">
+            <div className="flex items-center gap-2 text-[#0F9D8A]">
               <Megaphone className="size-4 shrink-0" aria-hidden="true" />
-              <span className="font-fira font-bold text-[10.5px] tracking-wider uppercase">
-                PORTAL KEHUMASAN BPS KAB. BANGKA BARAT
+              <span className="label-kartu text-[#0F9D8A]">
+                Portal Kehumasan BPS Kab. Bangka Barat
               </span>
             </div>
-            <h2 className="font-jakarta font-extrabold text-[24px] sm:text-[28px] text-[#0e1d21] tracking-tight">
+            <h2 className="font-display font-bold text-[24px] sm:text-[28px] text-[#1C1C1C] tracking-tight">
               Portal Humas BPS Kab. Bangka Barat
             </h2>
-            <p className="font-jakarta text-[14px] text-[#3d5258] leading-relaxed max-w-xl">
+            <p className="text-[14.5px] text-[#3D3D3D] leading-relaxed max-w-xl">
               Akses terpusat seluruh tautan kerja kehumasan BPS Kabupaten Bangka Barat untuk
               kebutuhan publikasi, dokumentasi kegiatan, rilis media, dan materi komunikasi publik.
             </p>
           </div>
 
           <div className="space-y-4">
-            {/* URL Readout & Copy Control */}
-            <div className="bg-[#f7f9f8] border border-[#e2eae8] rounded-[10px] px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div className="bg-[#F5F5F5] ring-1 ring-black/5 rounded-[20px] px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
               <div className="min-w-0">
-                <span className="block font-fira text-[10px] font-bold text-[#546a70] uppercase">
-                  ALAMAT TAUTAN RESMI
-                </span>
-                <span className="font-fira font-semibold text-[13px] text-[#0e1d21] break-all">
+                <span className="block label-kartu">Alamat Tautan Resmi</span>
+                <span className="font-semibold text-[13.5px] text-[#1C1C1C] break-all">
                   {SIPALINK_HUMAS_URL}
                 </span>
               </div>
@@ -87,16 +83,16 @@ export function TimHumasPage(props: PageNavigationProps) {
                 type="button"
                 onClick={handleCopyUrl}
                 aria-label="Salin tautan Portal Humas"
-                className="min-h-[38px] bg-white hover:bg-[#eef3f1] border border-[#d6e0de] text-[#0e1d21] rounded-[8px] px-3 py-1.5 font-jakarta font-bold text-[12px] flex items-center gap-1.5 cursor-pointer transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134f5c]"
+                className="btn-white min-h-9 px-3.5 text-[12px] shrink-0"
               >
                 {copied ? (
                   <>
-                    <Check className="size-3.5 text-[#134f5c]" aria-hidden="true" />
+                    <Check className="size-3.5 text-[#0F9D8A]" aria-hidden="true" />
                     <span>Tersalin</span>
                   </>
                 ) : (
                   <>
-                    <Copy className="size-3.5 text-[#546a70]" aria-hidden="true" />
+                    <Copy className="size-3.5 text-[#9B9B9B]" aria-hidden="true" />
                     <span>Salin</span>
                   </>
                 )}
@@ -107,53 +103,46 @@ export function TimHumasPage(props: PageNavigationProps) {
               href={SIPALINK_HUMAS_URL}
               target="_blank"
               rel="noreferrer"
-              className="group bg-[#134f5c] hover:bg-[#0c343d] text-white min-h-[48px] rounded-[8px] px-6 py-3 font-jakarta font-bold text-[14px] inline-flex items-center justify-center gap-2.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#134f5c]"
+              className="btn-brand h-12 px-6"
             >
               <span>Buka Portal Humas</span>
-              <ArrowUpRight
-                className="size-4 text-[#facc15] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                aria-hidden="true"
-              />
+              <ArrowUpRight className="size-4" aria-hidden="true" />
             </a>
           </div>
         </div>
 
-        {/* Right: Official Social Channels Managed by Humas */}
-        <div className="lg:col-span-5 bg-[#e7f0e4]/75 p-6 sm:p-8 flex flex-col justify-between gap-5">
+        {/* Right: Official Social Channels */}
+        <div className="lg:col-span-5 bg-[#DDF1EC]/55 p-6 sm:p-8 flex flex-col justify-between gap-5">
           <div className="space-y-1.5">
-            <span className="font-fira font-bold text-[10.5px] text-[#0c343d] tracking-wider uppercase">
-              KANAL RESMI DIKELOLA HUMAS
-            </span>
-            <h3 className="font-jakarta font-extrabold text-[19px] text-[#0e1d21]">
+            <span className="label-kartu text-[#0F9D8A]">Kanal Resmi Dikelola Humas</span>
+            <h3 className="font-display font-bold text-[20px] text-[#1C1C1C]">
               Media Sosial BPS Bangka Barat
             </h3>
-            <p className="font-jakarta text-[13px] text-[#354b45] leading-relaxed">
+            <p className="text-[13.5px] text-[#3D3D3D] leading-relaxed">
               Kanal diseminasi publik resmi yang terhubung dengan aktivitas kehumasan satuan kerja.
             </p>
           </div>
 
-          <div className="bg-white border border-[#c5d9bf] rounded-[10px] overflow-hidden divide-y divide-[#e2eae8]">
+          <div className="bg-white rounded-[20px] shadow-sm ring-1 ring-black/5 overflow-hidden divide-y divide-[#E6E6E6]">
             {HUMAS_SOCIAL_CHANNELS.map((channel) => (
               <a
                 key={channel.type}
                 href={channel.href}
                 target="_blank"
                 rel="noreferrer"
-                className="group min-h-[56px] px-4 py-3 hover:bg-[#f4f7f6] flex items-center justify-between gap-3 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#134f5c]"
+                className="group min-h-[58px] px-4 py-3 hover:bg-[#F5F5F5] flex items-center justify-between gap-3 transition-colors"
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <SocialIconBadge type={channel.type} />
                   <div className="min-w-0">
-                    <p className="font-jakarta font-bold text-[13.5px] text-[#0e1d21] group-hover:text-[#134f5c] transition-colors">
+                    <p className="font-semibold text-[14px] text-[#1C1C1C] group-hover:text-[#0F9D8A] transition-colors">
                       {channel.platform}
                     </p>
-                    <p className="font-fira text-[11px] text-[#546a70] truncate">
-                      {channel.handle}
-                    </p>
+                    <p className="text-[12px] text-[#9B9B9B] truncate">{channel.handle}</p>
                   </div>
                 </div>
                 <ArrowUpRight
-                  className="size-4 text-[#8fa4a8] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 group-hover:text-[#134f5c] shrink-0 transition-all duration-150"
+                  className="size-4 text-[#9B9B9B] group-hover:text-[#0F9D8A] shrink-0 transition-colors"
                   aria-hidden="true"
                 />
               </a>

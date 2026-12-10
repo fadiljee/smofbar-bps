@@ -1,8 +1,16 @@
-import React from 'react';
-import { ChevronDown, Menu, Search } from 'lucide-react';
+import React, { useState } from 'react';
+import {
+  ArrowRightStartOnRectangleIcon as LogOut,
+  Bars3Icon as Menu,
+  ChevronDownIcon as ChevronDown,
+  MagnifyingGlassIcon as Search,
+  ShieldCheckIcon as Shield,
+} from '@heroicons/react/24/outline';
+import { useAuth } from '../../context/AuthContext';
 import { MORE_PAGE_IDS, PAGES_META, PRIMARY_NAV_ITEMS } from '../../data/portalData';
 import { PageId } from '../../types';
 import { BpsLogoBadge } from '../common/VisualAssets';
+import { ConfirmDialog } from '../ui/confirm-dialog';
 
 interface NavbarProps {
   currentPage: PageId;
@@ -21,122 +29,157 @@ export function Navbar({
   onOpenSearch,
   onOpenMobileMenu,
 }: NavbarProps) {
-  const isHome = currentPage === '01';
+  const { user, logout } = useAuth();
+  const [confirmLogoutOpen, setConfirmLogoutOpen] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
   const currentMeta = PAGES_META[currentPage];
   const isMorePage = MORE_PAGE_IDS.includes(currentPage);
-  const moreLabelText =
-    isMorePage && currentMeta?.moreLabel ? currentMeta.moreLabel : 'Menu Lainnya';
 
   return (
     <header
-      className="bg-[#0c343d] border-b border-[#1b4d59] sticky top-0 z-40 w-full"
+      className="sticky top-2 sm:top-3 z-40 flex justify-center px-3 sm:px-6 pt-2 sm:pt-3 w-full"
       data-node-id="1:3"
       data-name="Navbar"
     >
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-[80px] py-[14px]">
-        <div className="flex items-center justify-between gap-2 w-full">
-          {/* Brand Identity */}
+      <a
+        href="#main-content"
+        className="visually-hidden focus:fixed focus:top-3 focus:left-3 focus:z-50 bg-[#1C1C1C] text-white font-semibold text-[13px] px-4 py-2.5 rounded-full shadow-sm"
+      >
+        Lewati ke konten utama
+      </a>
+
+      <div className="flex w-full max-w-[1360px] items-center justify-between gap-3 rounded-full bg-white/92 backdrop-blur-xl px-3.5 py-2 shadow-[0_8px_28px_-8px_rgba(20,20,20,0.12),inset_0_1px_0_rgba(255,255,255,0.95)] ring-1 ring-black/6">
+        <button
+          type="button"
+          onClick={() => onNavigate('01')}
+          className="flex items-center gap-2 pl-1.5 pr-2 cursor-pointer text-left shrink-0 min-h-[40px]"
+          data-node-id="1:5"
+        >
+          <BpsLogoBadge className="h-7 w-auto shrink-0" />
+          <span className="font-display font-bold text-[#1C1C1C] text-[15px] tracking-[-0.02em] whitespace-nowrap">
+            SMOFBAR
+          </span>
+        </button>
+
+        <nav
+          aria-label="Utama"
+          className="hidden xl:flex items-center justify-center gap-1 min-w-0"
+          data-node-id="1:11"
+        >
+          {PRIMARY_NAV_ITEMS.map((nav) => {
+            const active = currentPage === nav.id;
+            return (
+              <button
+                type="button"
+                key={nav.id}
+                aria-current={active ? 'page' : undefined}
+                onClick={() => onNavigate(nav.id)}
+                className={`h-9 rounded-full px-3.5 text-[13px] whitespace-nowrap cursor-pointer transition-colors duration-150 flex items-center ${
+                  active
+                    ? 'font-semibold text-[#1C1C1C]'
+                    : 'font-medium text-[#595959] hover:text-[#1C1C1C]'
+                }`}
+              >
+                <span>{nav.label}</span>
+              </button>
+            );
+          })}
+
           <button
-            onClick={() => onNavigate('01')}
-            className="flex items-center gap-[10px] sm:gap-[14px] cursor-pointer text-left group shrink-0"
-            data-node-id="1:5"
+            type="button"
+            onClick={onOpenMore}
+            aria-expanded={isMoreOpen}
+            title={isMorePage && currentMeta ? `Aktif: ${currentMeta.shortTitle}` : 'Menu Lainnya'}
+            className={`h-9 rounded-full px-3 text-[13px] whitespace-nowrap cursor-pointer transition-colors duration-150 flex items-center gap-1.5 ${
+              isMorePage || isMoreOpen
+                ? 'text-[#1C1C1C] font-semibold'
+                : 'text-[#595959] hover:text-[#1C1C1C] font-medium'
+            }`}
+            data-node-id="1:22"
           >
-            <BpsLogoBadge className="h-[34px] w-[68px] sm:h-[38px] sm:w-[76px] group-hover:border-[#facc15] transition-colors shrink-0" />
-            {isHome ? (
-              <>
-                <div className="bg-[#245866] h-[28px] w-px hidden sm:block" />
-                <div className="flex flex-col gap-[1px] items-start leading-tight">
-                  <span className="font-jakarta font-bold text-[#f8faf9] text-[12px] sm:text-[13px] whitespace-nowrap">
-                    SMOFBAR
-                  </span>
-                  <span className="font-jakarta font-medium text-[#a8c5cb] text-[10px] sm:text-[11px] whitespace-nowrap">
-                    BPS Kab. Bangka Barat
-                  </span>
-                </div>
-              </>
-            ) : (
-              <span className="font-fira font-medium text-[#c2d8dc] text-[10px] sm:text-[11px] whitespace-nowrap">
-                BPS Kab. Bangka Barat
-              </span>
-            )}
+            <span>Lainnya</span>
+            <span className="text-[11px] font-semibold tabular-nums px-1.5 py-0.5 rounded-full bg-[#F0F0F0] text-[#3D3D3D] leading-none">
+              {MORE_PAGE_IDS.length}
+            </span>
+            <ChevronDown
+              aria-hidden="true"
+              className={`size-3.5 transition-transform duration-200 ${
+                isMoreOpen ? 'rotate-180 text-[#0F9D8A]' : 'rotate-0 opacity-75'
+              }`}
+            />
+          </button>
+        </nav>
+
+        <div className="flex items-center gap-1.5 shrink-0" data-node-id="1:24">
+          <button
+            type="button"
+            onClick={onOpenSearch}
+            aria-label="Cari di SMOFBAR (Ctrl+K)"
+            title="Cari di SMOFBAR (Ctrl+K)"
+            className="bg-[#F5F5F5] hover:bg-[#DDF1EC] text-[#3D3D3D] hover:text-[#0F9D8A] cursor-pointer size-9 rounded-full flex items-center justify-center transition-colors duration-150 shrink-0"
+            data-node-id="1:25"
+          >
+            <Search aria-hidden="true" className="size-4 shrink-0" />
           </button>
 
-          {/* Desktop Nav Menu */}
-          <nav className="hidden lg:flex items-center gap-[6px]" data-node-id="1:11">
-            {PRIMARY_NAV_ITEMS.map((nav) => {
-              const active = currentPage === nav.id;
-              return (
-                <button
-                  key={nav.id}
-                  onClick={() => onNavigate(nav.id)}
-                  className={
-                    active
-                      ? 'bg-[#134f5c] border border-[#2b6b79] min-h-[40px] rounded-[8px] px-[15px] py-[9px] font-jakarta font-bold text-[#facc15] text-[13px] cursor-pointer transition-all duration-200'
-                      : 'hover:bg-[#103e4a] min-h-[40px] rounded-[8px] px-[14px] py-[8px] font-jakarta font-semibold text-[#e2eff2] text-[13px] cursor-pointer transition-all duration-200'
-                  }
-                >
-                  {nav.label}
-                </button>
-              );
-            })}
-
+          {user?.can_access_admin && (
             <button
-              onClick={onOpenMore}
-              aria-expanded={isMoreOpen}
-              className={`${
-                isMorePage || isMoreOpen
-                  ? 'bg-[#134f5c] border border-[rgba(250,204,21,0.5)] text-[#facc15] font-bold shadow-sm'
-                  : 'bg-[#103e4a] hover:bg-[#134f5c] border border-[#245866] text-[#f8faf9] font-semibold'
-              } min-h-[40px] rounded-[8px] px-[14px] py-[8px] font-jakarta text-[13px] cursor-pointer transition-all duration-200 flex items-center gap-2`}
-              data-node-id="1:22"
+              type="button"
+              onClick={() => onNavigate('admin')}
+              className={`h-9 rounded-full px-4 text-[13px] font-semibold flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition duration-150 ${
+                currentPage === 'admin'
+                  ? 'bg-[#DDF1EC] text-[#0F9D8A]'
+                  : 'bg-gradient-to-b from-[#1fb5a3]/88 via-[#149e8d]/88 to-[#0e8577]/92 backdrop-blur-xl text-white ring-1 ring-white/35 shadow-[0_8px_18px_-6px_rgba(14,133,119,0.42),inset_0_1px_0_rgba(255,255,255,0.42),inset_0_-3px_0_rgba(8,68,60,0.24)] hover:brightness-105 active:translate-y-px'
+              }`}
+              title="Buka Dashboard Panel"
             >
-              <span>{moreLabelText}</span>
-              <span
-                className={`${
-                  isMorePage || isMoreOpen
-                    ? 'bg-[#0c343d] text-[#facc15] border-[#facc15]/40'
-                    : 'bg-[#092830] text-[#c2d8dc] border-[#245866]'
-                } border font-fira text-[10px] font-bold px-1.5 py-0.5 rounded-[5px] leading-none`}
-              >
-                {MORE_PAGE_IDS.length}
-              </span>
-              <ChevronDown
-                className={`size-4 transition-transform duration-300 ease-out ${
-                  isMoreOpen ? 'rotate-180 text-[#facc15]' : 'rotate-0 opacity-85'
-                }`}
-              />
+              <Shield aria-hidden="true" className="size-3.5 shrink-0" />
+              <span className="hidden sm:inline">Dashboard</span>
             </button>
-          </nav>
+          )}
 
-          {/* Actions: Search & Mobile Trigger */}
-          <div className="flex items-center gap-2 shrink-0" data-node-id="1:24">
+          {user && (
             <button
-              onClick={onOpenSearch}
-              className="bg-[#09252c] hover:bg-[#0e353f] border border-[#2b6372] cursor-pointer min-h-[36px] sm:min-h-[40px] rounded-[8px] px-2.5 sm:px-[14px] py-1.5 sm:py-[8px] flex items-center gap-2 sm:gap-[10px] transition-all duration-200 whitespace-nowrap"
-              data-node-id="1:25"
+              type="button"
+              onClick={() => setConfirmLogoutOpen(true)}
+              title={`Keluar (${user.name})`}
+              aria-label="Keluar dari SMOFBAR"
+              className="bg-[#F5F5F5] hover:bg-[#FDE8E8] size-9 rounded-full text-[#3D3D3D] hover:text-[#E5484D] flex items-center justify-center cursor-pointer transition-colors shrink-0"
             >
-              <Search className="size-3.5 text-[#c2d8dc] shrink-0" />
-              <span className="font-jakarta font-medium text-[#c2d8dc] text-[11px] sm:text-[13px]">
-                <span className="sm:hidden">Cari</span>
-                <span className="hidden sm:inline">
-                  {isHome ? 'Cari layanan...' : 'Cari di SMOFBAR...'}
-                </span>
-              </span>
-              <span className="hidden sm:inline font-fira font-bold text-[#facc15] bg-[#103e4a] border border-[#245866] px-1.5 py-0.5 rounded text-[10px]">
-                CTRL+K
-              </span>
+              <LogOut aria-hidden="true" className="size-4" />
             </button>
+          )}
 
-            <button
-              onClick={onOpenMobileMenu}
-              className="lg:hidden bg-[#134f5c] hover:bg-[#195f6f] border border-[#2b6b79] text-[#facc15] font-jakarta font-bold text-[11px] sm:text-[12px] px-3 min-h-[36px] sm:min-h-[40px] rounded-[8px] cursor-pointer whitespace-nowrap flex items-center gap-1.5 transition-all duration-200"
-            >
-              <Menu className="size-3.5" />
-              <span>Menu</span>
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={onOpenMobileMenu}
+            className="xl:hidden bg-gradient-to-b from-[#1fb5a3]/88 via-[#149e8d]/88 to-[#0e8577]/92 backdrop-blur-xl text-white font-semibold text-[13px] px-4 h-9 rounded-full ring-1 ring-white/35 shadow-[0_8px_18px_-6px_rgba(14,133,119,0.42),inset_0_1px_0_rgba(255,255,255,0.42),inset_0_-3px_0_rgba(8,68,60,0.24)] hover:brightness-105 active:translate-y-px cursor-pointer whitespace-nowrap flex items-center gap-1.5 transition"
+          >
+            <Menu aria-hidden="true" className="size-4" />
+            <span>Menu</span>
+          </button>
         </div>
       </div>
+
+      <ConfirmDialog
+        open={confirmLogoutOpen}
+        title="Keluar dari SMOFBAR?"
+        description={`Sesi aktif akun ${user?.name || 'Anda'} akan diakhiri dan Anda perlu login kembali untuk mengakses portal.`}
+        confirmLabel="Ya, Keluar"
+        cancelLabel="Batal"
+        variant="destructive"
+        loading={loggingOut}
+        onCancel={() => setConfirmLogoutOpen(false)}
+        onConfirm={async () => {
+          setLoggingOut(true);
+          try {
+            await logout();
+          } finally {
+            setLoggingOut(false);
+            setConfirmLogoutOpen(false);
+          }
+        }}
+      />
     </header>
   );
 }

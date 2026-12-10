@@ -1,180 +1,220 @@
-import React from 'react';
-import { ArrowRight } from 'lucide-react';
-import { MatrixCardArtwork, SubpageLayout } from '../../components';
-import { PageNavigationProps } from '../../types';
+import React, { useState } from 'react';
+import {
+  CheckCircleIcon as CheckCircle2,
+  PaperAirplaneIcon as Send,
+} from '@heroicons/react/24/outline';
+import { ApiErrorCard, ApiLinkButton, ApiLoadingCard, SubpageLayout } from '../../components';
+import { formatSectionTitle } from '../../data/teamCards';
+import { useApiQuery } from '../../hooks';
+import { api, extractErrorMessage } from '../../lib/api';
+import { ApiEvaluationPeriod, ApiPageDetail, PageNavigationProps } from '../../types';
 
-const EVALUATION_DIMENSIONS = [
-  {
-    code: '01 / AKSES',
-    title: 'Akses',
-    desc: 'Kemudahan akses kapanpun dan dimanapun.',
-    score: 4.92,
-    pct: '98%',
+const EVALUASI_SECTIONS: Record<string, { kicker: string; title: string }> = {
+  skd: {
+    kicker: 'Survei Kebutuhan Data (SKD)',
+    title: 'Dashboard SKD',
   },
-  {
-    code: '02 / TAMPILAN',
-    title: 'Tampilan',
-    desc: 'Tampilan layar dan tema SMOFBAR.',
-    score: 4.85,
-    pct: '97%',
-  },
-  {
-    code: '03 / KEMUDAHAN',
-    title: 'Kemudahan',
-    desc: 'Kemudahan penggunaan (pencarian menu/submenu, monitoring, dsb).',
-    score: 4.88,
-    pct: '97.6%',
-  },
-  {
-    code: '04 / EDITING',
-    title: 'Editing',
-    desc: 'Kemudahan pengelola untuk mengedit menu, submenu & tampilan.',
-    score: 4.76,
-    pct: '95%',
-  },
-  {
-    code: '05 / FITUR',
-    title: 'Fitur',
-    desc: 'Kepuasan terhadap kelengkapan fitur yang sudah tersedia.',
-    score: 4.84,
-    pct: '96.8%',
-  },
-];
+};
+
+const DIMENSIONS = [
+  { key: 'access', label: 'Kemudahan Akses Portal' },
+  { key: 'display', label: 'Tampilan & Kerapian Antarmuka' },
+  { key: 'ease', label: 'Kemudahan Penggunaan' },
+  { key: 'editing', label: 'Kemudahan Pemutakhiran Data' },
+  { key: 'features', label: 'Kelengkapan Fitur Kerja' },
+] as const;
 
 export function AnalisisEvaluasiPage(props: PageNavigationProps) {
+  const pageRes = useApiQuery<ApiPageDetail>('/api/pages/analisis-evaluasi');
+  const periodsRes = useApiQuery<{ data: ApiEvaluationPeriod[] }>('/api/evaluations/periods');
+  const periods = periodsRes.data?.data ?? [];
+  const linksBySection = pageRes.data?.links ?? {};
+  const linkSections = Object.entries(linksBySection).filter(([, items]) => items.length > 0);
+
+  const [periodId, setPeriodId] = useState<number | ''>('');
+  const [scores, setScores] = useState<Record<string, number>>({
+    access: 5,
+    display: 5,
+    ease: 5,
+    editing: 5,
+    features: 5,
+  });
+  const [comment, setComment] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [submitMsg, setSubmitMsg] = useState<string | null>(null);
+  const [submitErr, setSubmitErr] = useState<string | null>(null);
+
+  const effectivePeriodId = periodId || periods[0]?.id || '';
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!effectivePeriodId) return;
+    setSubmitting(true);
+    setSubmitMsg(null);
+    setSubmitErr(null);
+    try {
+      await api('/api/evaluations', {
+        method: 'POST',
+        body: JSON.stringify({
+          evaluation_period_id: Number(effectivePeriodId),
+          access: scores.access,
+          display: scores.display,
+          ease: scores.ease,
+          editing: scores.editing,
+          features: scores.features,
+          comment: comment.trim() || null,
+        }),
+      });
+      setSubmitMsg('Terima kasih! Jawaban angket evaluasi Anda telah tersimpan.');
+      setComment('');
+    } catch (err) {
+      setSubmitErr(extractErrorMessage(err, 'Gagal mengirim angket evaluasi.'));
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   return (
     <SubpageLayout
       pageId="14"
-      badgeText="BERANDA / EVALUASI SMOFBAR / ANALISIS ANGKET  |  5 VARIABEL EVALUASI & 2 PANEL GRAFIK"
-      title="Analisis Evaluasi"
-      subtitle="Evaluasi kepuasan penggunaan SMOFBAR berdasarkan 5 variabel utama dan laporan grafik survei internal BPS Bangka Barat."
+      badgeText="Analisis Evaluasi SMOFBAR · Angket 5 Dimensi"
+      title={pageRes.data?.page.title || 'Analisis Evaluasi SMOFBAR'}
+      subtitle={
+        pageRes.data?.page.subtitle ||
+        'Pengisian angket kepuasan 5 dimensi (Akses, Tampilan, Kemudahan, Editing, Fitur) langsung ke backend.'
+      }
       {...props}
     >
-      {/* Card / 5 Variabel Evaluasi SMOFBAR */}
-      <div
-        className="bg-white border border-[#d6e0de] rounded-[14px] w-full px-[29px] py-[25px] flex flex-col gap-[16px]"
-        data-node-id="1:1410"
-      >
-        <p className="font-fira font-bold text-[#134f5c] text-[11px]">
-          VARIABEL EVALUASI SMOFBAR (5 DIMENSI PENGUKURAN)
-        </p>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-[12px] w-full">
-          {EVALUATION_DIMENSIONS.map((d) => (
-            <div
-              key={d.code}
-              className="bg-[#f7f9f8] border border-[#d6e0de] rounded-[10px] p-[17px] flex flex-col gap-[6px] items-start"
-            >
-              <span className="font-fira font-bold text-[#134f5c] text-[10px]">{d.code}</span>
-              <h3 className="font-jakarta font-bold text-[#0e1d21] text-[15px]">{d.title}</h3>
-              <p className="font-jakarta font-normal leading-[18px] text-[#3d5258] text-[12px]">
-                {d.desc}
-              </p>
-            </div>
-          ))}
-        </div>
-      </div>
+      {pageRes.error && <ApiErrorCard message={pageRes.error} onRetry={pageRes.refetch} />}
 
-      {/* 2-Col Embed Hasil Angket Evaluasi */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-[20px] w-full" data-node-id="1:1433">
-        {/* Embed 01 / Rekap Skor 5 Dimensi */}
-        <div className="bg-white border border-[#d6e0de] rounded-[14px] p-[25px] flex flex-col gap-[12px]">
-          <p className="font-fira font-bold text-[#134f5c] text-[11px]">
-            EMBED 01  /  GRAFIK DISTRIBUSI SKOR 5 VARIABEL EVALUASI
-          </p>
-          <div className="bg-[#eef3f1] border border-[#d6e0de] min-h-[190px] rounded-[10px] w-full px-[21px] py-[19px] flex flex-col justify-between gap-3">
-            <div className="text-center">
-              <p className="font-jakarta font-bold text-[#0e1d21] text-[15px]">
-                Visualisasi Grafik Hasil Angket Evaluasi (Custom Embed 1)
-              </p>
-              <p className="font-fira text-[#546a70] text-[11px]">
-                Akses &nbsp;|&nbsp; Tampilan &nbsp;|&nbsp; Kemudahan &nbsp;|&nbsp; Editing
-                &nbsp;|&nbsp; Fitur
-              </p>
+      {!pageRes.loading && !pageRes.error && linkSections.length > 0 && (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 w-full">
+          {linkSections.map(([sectionKey, items]) => {
+            const meta = EVALUASI_SECTIONS[sectionKey] ?? {
+              kicker: sectionKey.replace(/_/g, ' '),
+              title: formatSectionTitle(sectionKey),
+            };
+            return (
+              <article
+                key={sectionKey}
+                className={`card flex flex-col gap-4 h-full min-w-0 hover:shadow-[0_12px_32px_-8px_rgba(20,20,20,0.10),0_2px_6px_rgba(20,20,20,0.04)] transition-shadow ${
+                  linkSections.length === 1 ? 'lg:col-span-2' : ''
+                }`}
+              >
+                <div className="flex items-center justify-between gap-3">
+                  <p className="label-kartu">{meta.kicker}</p>
+                  <span className="chip tabular-nums">{items.length} tautan</span>
+                </div>
+                <h2 className="text-[20px] font-semibold tracking-tight text-[#1C1C1C]">
+                  {meta.title}
+                </h2>
+                <div className="mt-auto pt-2 flex flex-wrap gap-2.5">
+                  {items.map((link) => (
+                    <ApiLinkButton key={link.id} link={link} variant="sunken" />
+                  ))}
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      )}
+
+      {periodsRes.loading && <ApiLoadingCard label="Memuat periode evaluasi..." />}
+      {periodsRes.error && <ApiErrorCard message={periodsRes.error} onRetry={periodsRes.refetch} />}
+
+      {!periodsRes.loading && !periodsRes.error && (
+        <article className="card flex flex-col gap-5 max-w-3xl">
+          <div className="border-b border-[#E6E6E6] pb-4">
+            <p className="label-kartu">Formulir angket evaluasi (1x per periode per pegawai)</p>
+            <h2 className="text-[20px] font-semibold text-[#1C1C1C] mt-1">
+              Kirim Penilaian Portal SMOFBAR
+            </h2>
+          </div>
+
+          {submitMsg && (
+            <div className="rounded-2xl bg-[#D6F5DC] text-[#2E9E4F] px-4 py-3 text-[13.5px] font-semibold flex items-center gap-2">
+              <CheckCircle2 aria-hidden="true" className="size-4 shrink-0" />
+              <span>{submitMsg}</span>
             </div>
-            <div className="space-y-2 pt-1">
-              {EVALUATION_DIMENSIONS.map((d) => (
-                <div key={d.code} className="flex items-center gap-3 text-[12px]">
-                  <span className="font-jakarta font-bold text-[#0e1d21] w-24 shrink-0">
-                    {d.title}
-                  </span>
-                  <div className="flex-1 bg-white h-2.5 rounded-full overflow-hidden border border-[#d6e0de]">
-                    <div className="bg-[#134f5c] h-full" style={{ width: d.pct }} />
+          )}
+
+          {submitErr && <ApiErrorCard message={submitErr} />}
+
+          {periods.length === 0 ? (
+            <p className="text-[14px] text-[#3D3D3D]">Belum ada periode evaluasi aktif.</p>
+          ) : (
+            <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="eval-period" className="text-[13px] font-medium text-[#3D3D3D]">
+                  Periode Evaluasi
+                </label>
+                <select
+                  id="eval-period"
+                  value={effectivePeriodId}
+                  onChange={(e) => setPeriodId(Number(e.target.value))}
+                  className="h-11 rounded-xl bg-[#F5F5F5] px-4 text-[14px] text-[#1C1C1C] ring-1 ring-[#E6E6E6] focus:ring-2 focus:ring-[#0F9D8A] focus:bg-white focus:outline-none transition"
+                >
+                  {periods.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.name} (TA {p.year})
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {DIMENSIONS.map((dim) => (
+                  <div
+                    key={dim.key}
+                    className="rounded-[20px] bg-[#F5F5F5] p-4 ring-1 ring-black/5 flex flex-col gap-2.5"
+                  >
+                    <span className="text-[13px] font-semibold text-[#1C1C1C]">{dim.label}</span>
+                    <div className="flex gap-1.5">
+                      {[1, 2, 3, 4, 5].map((val) => (
+                        <button
+                          key={val}
+                          type="button"
+                          onClick={() => setScores((prev) => ({ ...prev, [dim.key]: val }))}
+                          className={`min-h-9 flex-1 rounded-xl font-semibold text-[13px] tabular-nums transition ${
+                            scores[dim.key] === val
+                              ? 'bg-[#4DB6AC] text-white shadow-xs'
+                              : 'bg-white text-[#3D3D3D] ring-1 ring-black/5 hover:bg-[#DDF1EC] hover:text-[#0F9D8A]'
+                          }`}
+                        >
+                          {val}
+                        </button>
+                      ))}
+                    </div>
                   </div>
-                  <span className="font-fira font-bold text-[#134f5c] w-12 text-right tabular-nums">
-                    {d.score}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
+                ))}
+              </div>
 
-        {/* Embed 02 / Masukan & Tren Kepuasan */}
-        <div className="bg-white border border-[#d6e0de] rounded-[14px] p-[25px] flex flex-col gap-[12px]">
-          <p className="font-fira font-bold text-[#134f5c] text-[11px]">
-            EMBED 02  /  REKAP MASUKAN &amp; SARAN PENGEMBANGAN SMOFBAR
-          </p>
-          <div className="bg-[#eef3f1] border border-[#d6e0de] min-h-[190px] rounded-[10px] w-full px-[21px] py-[19px] flex flex-col justify-between gap-3">
-            <div className="text-center">
-              <p className="font-jakarta font-bold text-[#0e1d21] text-[15px]">
-                Ringkasan Masukan Responden &amp; Skor Kepuasan (Custom Embed 2)
-              </p>
-              <p className="font-fira text-[#546a70] text-[11px]">
-                Sumber: Angket Evaluasi SMOFBAR BPS Kabupaten Bangka Barat
-              </p>
-            </div>
-            <div className="grid grid-cols-3 gap-3 pt-1">
-              <div className="bg-white border border-[#d6e0de] rounded-[8px] p-3 text-center">
-                <div className="font-jakarta font-extrabold text-[22px] text-[#134f5c] tabular-nums">
-                  4,85 / 5
-                </div>
-                <div className="font-jakarta text-[11px] text-[#3d5258]">Indeks Kepuasan</div>
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="eval-comment" className="text-[13px] font-medium text-[#3D3D3D]">
+                  Saran &amp; Masukan (Opsional)
+                </label>
+                <textarea
+                  id="eval-comment"
+                  rows={3}
+                  value={comment}
+                  onChange={(e) => setComment(e.target.value)}
+                  placeholder="Tuliskan masukan pengembangan portal SMOFBAR..."
+                  className="rounded-xl bg-[#F5F5F5] p-3.5 text-[14px] text-[#1C1C1C] placeholder:text-[#9B9B9B] ring-1 ring-[#E6E6E6] focus:ring-2 focus:ring-[#0F9D8A] focus:bg-white focus:outline-none transition"
+                />
               </div>
-              <div className="bg-white border border-[#d6e0de] rounded-[8px] p-3 text-center">
-                <div className="font-jakarta font-extrabold text-[22px] text-[#134f5c] tabular-nums">
-                  96,9%
-                </div>
-                <div className="font-jakarta text-[11px] text-[#3d5258]">Sangat Puas / Puas</div>
-              </div>
-              <div className="bg-white border border-[#d6e0de] rounded-[8px] p-3 text-center">
-                <div className="font-jakarta font-extrabold text-[22px] text-[#134f5c] tabular-nums">
-                  14 Kanal
-                </div>
-                <div className="font-jakarta text-[11px] text-[#3d5258]">Tersinkronisasi</div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
 
-      {/* CTA Banner / Form Evaluasi SMOFBAR */}
-      <div
-        className="bg-[#e7f0e4] border border-[#c5d9bf] rounded-[14px] w-full px-[29px] py-[23px] flex flex-col md:flex-row items-start md:items-center justify-between gap-4"
-        data-node-id="1:1444"
-      >
-        <div className="flex gap-[16px] items-center">
-          <div className="h-[72px] w-[98px] rounded-[10px] shrink-0 overflow-hidden">
-            <MatrixCardArtwork variant={4} />
-          </div>
-          <div className="flex flex-col gap-[4px]">
-            <h3 className="font-jakarta font-bold text-[#0e1d21] text-[18px]">
-              Berikan Masukan untuk Pengembangan SMOFBAR
-            </h3>
-            <p className="font-jakarta font-normal text-[#3d5258] text-[13px]">
-              Isi form evaluasi resmi atau buka rekap spreadsheet evaluasi SMOFBAR.
-            </p>
-          </div>
-        </div>
-        <a
-          href="http://s.bps.go.id/evalsmofbar"
-          target="_blank"
-          rel="noreferrer"
-          className="group bg-[#134f5c] hover:bg-[#195f6f] rounded-[8px] px-[22px] py-[13px] font-jakarta font-bold text-[13px] text-white shrink-0 flex items-center gap-2 transition-colors"
-        >
-          <span>Isi Form Evaluasi (s.bps.go.id/evalsmofbar)</span>
-          <ArrowRight className="size-4 text-[#facc15] transition-transform duration-150 group-hover:translate-x-0.5" />
-        </a>
-      </div>
+              <button
+                type="submit"
+                disabled={submitting}
+                className="btn-brand self-start h-11 px-6 disabled:opacity-60"
+              >
+                <Send aria-hidden="true" className="size-4" />
+                <span>{submitting ? 'Mengirim...' : 'Kirim Angket Evaluasi'}</span>
+              </button>
+            </form>
+          )}
+        </article>
+      )}
     </SubpageLayout>
   );
 }

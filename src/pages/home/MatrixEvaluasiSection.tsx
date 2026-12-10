@@ -1,125 +1,113 @@
 import React from 'react';
-import { ArrowUpRight } from 'lucide-react';
-import { LazyRevealSection, MatrixCardArtwork } from '../../components';
+import { ArrowUpRightIcon } from '@heroicons/react/24/outline';
+import { MatrixCardArtwork } from '../../components';
 
 export function MatrixEvaluasiSection() {
   return (
-    <LazyRevealSection
+    <section
       id="section-matriks"
-      className="bg-white border-y border-[#d6e0de]"
-      skeletonVariant="matrix"
-      skeletonHeight={540}
-      loadDelayMs={380}
+      className="py-16 sm:py-24 border-b border-[#E6E6E6] w-full"
+      data-node-id="1:108"
+      data-name="Section 03 / Matriks Kegiatan & Beban Kerja"
     >
-      <section
-        className="bg-white relative shrink-0 w-full"
-        data-node-id="1:108"
-        data-name="Section 03 / Featured Matrix & Beban Kerja"
-      >
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-[80px] pt-[72px] pb-[68px]">
-          <div className="max-w-[1280px] mx-auto flex flex-col gap-[24px]" data-node-id="1:109">
-            <div className="flex flex-col gap-[6px]">
-              <p className="font-fira font-medium text-[11.5px] text-[#134f5c] tracking-[1px]">
-                DOKUMEN KENDALI OPERASIONAL / SATU SUMBER KEBENARAN
-              </p>
-              <h2 className="font-jakarta font-extrabold text-[28px] sm:text-[34px] text-[#0e1d21] tracking-[-0.8px]">
-                Matriks Kegiatan &amp; Beban Kerja
-              </h2>
-            </div>
-
-            {/* 12-Column Grid: Lead Matrix (7 cols) + Beban Kerja (5 cols) */}
-            <div
-              className="grid grid-cols-1 lg:grid-cols-12 gap-[24px] items-stretch w-full"
-              data-node-id="1:113"
+      <div className="container-smofbar flex flex-col gap-10">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div className="space-y-2">
+            <p className="label-kartu">Dokumen kendali operasional</p>
+            <h2
+              className="font-display font-bold text-[#1C1C1C] leading-[1.15]"
+              style={{ fontSize: 'var(--fs-section)' }}
             >
-              {/* Lead Card / Matriks Kegiatan 2024 */}
-              <div
-                className="lg:col-span-7 bg-[#f7f9f8] border border-[#d6e0de] rounded-[14px] p-[24px] flex flex-col gap-[16px] items-start justify-between"
-                data-node-id="1:114"
-              >
-                <div className="w-full flex flex-col gap-[16px]">
-                  <div className="border border-[#d6e0de] h-[210px] rounded-[10px] w-full overflow-hidden">
-                    <MatrixCardArtwork variant={1} />
-                  </div>
-                  <div className="space-y-2">
-                    <p className="font-fira font-medium text-[11px] text-[#134f5c]">
-                      SPREADSHEET UTAMA / SELURUH TIM KERJA BPS BANGKA BARAT
-                    </p>
-                    <h3 className="font-jakarta font-extrabold text-[22px] sm:text-[23px] text-[#0e1d21] tracking-[-0.4px]">
-                      2024 - Matriks Seluruh Kegiatan BPS Kabupaten Bangka Barat
-                    </h3>
-                    <p className="font-jakarta font-normal leading-[23px] text-[14.5px] text-[#3d5258]">
-                      Jadwal induk kegiatan sensus, survei, pengolahan, dan diseminasi lintas
-                      fungsi sepanjang tahun anggaran berjalan.
-                    </p>
-                  </div>
-                </div>
-                <a
-                  href="https://docs.google.com/spreadsheets/d/10-wd-haQVD0eNC7fGLeZn9FlkASmUpQS/edit?usp=sharing"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="group bg-[#134f5c] hover:bg-[#0c343d] min-h-[46px] rounded-[8px] px-[20px] py-[12px] inline-flex items-center gap-2 font-jakarta font-bold text-[#f8faf9] text-[14px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#134f5c]"
-                  data-node-id="1:119"
-                >
-                  <span>Buka Spreadsheet Matriks Kegiatan</span>
-                  <ArrowUpRight
-                    className="size-4 text-[#facc15] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                    aria-hidden="true"
-                  />
-                </a>
-              </div>
-
-              {/* Secondary Card / Beban Kerja dan Honor */}
-              <div
-                className="lg:col-span-5 bg-[#f7f9f8] border border-[#d6e0de] rounded-[14px] p-[24px] flex flex-col gap-[16px] items-start justify-between"
-                data-node-id="1:121"
-              >
-                <div className="w-full flex flex-col gap-[16px]">
-                  <div className="border border-[#d6e0de] h-[210px] rounded-[10px] w-full overflow-hidden">
-                    <MatrixCardArtwork variant={2} />
-                  </div>
-                  <div className="space-y-2">
-                    <p className="font-fira font-medium text-[11px] text-[#134f5c]">
-                      DISTRIBUSI TUGAS / PEGAWAI &amp; MITRA
-                    </p>
-                    <h3 className="font-jakarta font-extrabold text-[22px] sm:text-[23px] text-[#0e1d21] tracking-[-0.4px]">
-                      Matriks Beban Kerja dan Honor
-                    </h3>
-                    <p className="font-jakarta font-normal leading-[23px] text-[14.5px] text-[#3d5258]">
-                      Alokasi pekerjaan dan honor seluruh pegawai organik maupun mitra non-organik.
-                    </p>
-                  </div>
-                </div>
-                <a
-                  href="https://docs.google.com/spreadsheets/d/1vGGNUW0auQOJxX_YzSFYIaGaZtG9VOC1/edit?usp=sharing"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="group bg-white hover:bg-[#eef3f1] border border-[#8fa4a8] min-h-[46px] rounded-[8px] w-full px-[18px] py-[12px] flex items-center justify-between font-jakarta font-bold text-[13.5px] text-[#134f5c] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134f5c]"
-                >
-                  <span>Buka Matriks Beban Kerja &amp; Honor</span>
-                  <ArrowUpRight
-                    className="size-4 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                    aria-hidden="true"
-                  />
-                </a>
-              </div>
-            </div>
-
-            {/* Editorial Quote Callout */}
-            <blockquote
-              className="border-l-4 border-[#134f5c] bg-[#f7f9f8] rounded-r-[10px] w-full pl-[22px] pr-[24px] py-[18px] flex flex-col md:flex-row md:items-center justify-between gap-2"
-              data-node-id="1:149"
-            >
-              <p className="font-jakarta font-semibold italic text-[17px] text-[#0c343d]">
-                &quot;percuma absen tepat waktu, kalo di jam kerja kosong mulu&quot;
-              </p>
-              <cite className="not-italic font-fira font-medium text-[11px] text-[#546a70] shrink-0">
-                PENGINGAT BUDAYA KERJA / BPS KABUPATEN BANGKA BARAT
-              </cite>
-            </blockquote>
+              Matriks Kegiatan &amp; Beban Kerja
+            </h2>
           </div>
+          <p className="text-[14px] sm:text-[15px] text-[#3D3D3D] max-w-md leading-relaxed">
+            Satu sumber jadwal induk kegiatan sensus, survei, dan alokasi beban kerja pegawai maupun mitra.
+          </p>
         </div>
-      </section>
-    </LazyRevealSection>
+
+        <div
+          className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch w-full"
+          data-node-id="1:113"
+        >
+          <article
+            className="card flex h-full min-w-0 flex-col justify-between gap-5"
+            data-node-id="1:114"
+          >
+            <div className="flex flex-col gap-5">
+              <div className="rounded-[20px] border border-[#E6E6E6] h-[200px] w-full overflow-hidden bg-[#F5F5F5]">
+                <MatrixCardArtwork variant={1} />
+              </div>
+              <div className="space-y-2">
+                <p className="label-kartu">Spreadsheet utama · seluruh tim</p>
+                <h3 className="text-[20px] font-semibold text-[#1C1C1C] leading-[1.3]">
+                  2024 - Matriks Seluruh Kegiatan BPS Kabupaten Bangka Barat
+                </h3>
+                <p className="text-[14px] leading-relaxed text-[#3D3D3D]">
+                  Jadwal induk kegiatan sensus, survei, pengolahan, dan diseminasi lintas fungsi
+                  sepanjang tahun anggaran berjalan.
+                </p>
+              </div>
+            </div>
+            <div className="mt-auto pt-2">
+              <a
+                href="https://docs.google.com/spreadsheets/d/10-wd-haQVD0eNC7fGLeZn9FlkASmUpQS/edit?usp=sharing"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-brand w-full sm:w-auto"
+                data-node-id="1:119"
+              >
+                <span>Buka Matriks Kegiatan</span>
+                <ArrowUpRightIcon aria-hidden="true" className="size-4" />
+              </a>
+            </div>
+          </article>
+
+          <article
+            className="card flex h-full min-w-0 flex-col justify-between gap-5"
+            data-node-id="1:121"
+          >
+            <div className="flex flex-col gap-5">
+              <div className="rounded-[20px] border border-[#E6E6E6] h-[200px] w-full overflow-hidden bg-[#F5F5F5]">
+                <MatrixCardArtwork variant={2} />
+              </div>
+              <div className="space-y-2">
+                <p className="label-kartu">Distribusi tugas · pegawai &amp; mitra</p>
+                <h3 className="text-[20px] font-semibold text-[#1C1C1C] leading-[1.3]">
+                  Matriks Beban Kerja dan Honor
+                </h3>
+                <p className="text-[14px] leading-relaxed text-[#3D3D3D]">
+                  Alokasi pekerjaan dan honor seluruh pegawai organik maupun mitra non-organik
+                  secara transparan dan terukur.
+                </p>
+              </div>
+            </div>
+            <div className="mt-auto pt-2">
+              <a
+                href="https://docs.google.com/spreadsheets/d/1vGGNUW0auQOJxX_YzSFYIaGaZtG9VOC1/edit?usp=sharing"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-white w-full sm:w-auto"
+              >
+                <span>Buka Matriks Beban Kerja &amp; Honor</span>
+                <ArrowUpRightIcon aria-hidden="true" className="size-4 text-[#0F9D8A]" />
+              </a>
+            </div>
+          </article>
+        </div>
+
+        <blockquote
+          className="rounded-[28px] bg-white px-6 py-5 shadow-sm ring-1 ring-black/5 flex flex-col md:flex-row md:items-center justify-between gap-3"
+          data-node-id="1:149"
+        >
+          <p className="font-display font-semibold italic text-[17px] text-[#1C1C1C]">
+            &quot;percuma absen tepat waktu, kalo di jam kerja kosong mulu&quot;
+          </p>
+          <cite className="not-italic chip shrink-0">
+            Budaya Kerja · BPS Bangka Barat
+          </cite>
+        </blockquote>
+      </div>
+    </section>
   );
 }

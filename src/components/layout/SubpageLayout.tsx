@@ -1,9 +1,12 @@
 import React from 'react';
-import { ArrowUp, ChevronLeft, ChevronRight } from 'lucide-react';
+import {
+  ArrowUpIcon as ArrowUp,
+  ChevronLeftIcon as ChevronLeft,
+  ChevronRightIcon as ChevronRight,
+} from '@heroicons/react/24/outline';
 import { ORDERED_PAGE_IDS, PAGES_META } from '../../data/portalData';
 import { PageId, PageNavigationProps } from '../../types';
 import { LazyRevealSection } from '../common/LazyRevealSection';
-import { Navbar } from './Navbar';
 
 interface SubpageLayoutProps extends PageNavigationProps {
   pageId: PageId;
@@ -20,11 +23,7 @@ export function SubpageLayout({
   title,
   subtitle,
   headerRight,
-  isMoreOpen = false,
   onNavigate,
-  onOpenMore,
-  onOpenSearch,
-  onOpenMobileMenu,
   children,
 }: SubpageLayoutProps) {
   const idx = ORDERED_PAGE_IDS.indexOf(pageId);
@@ -37,44 +36,58 @@ export function SubpageLayout({
   const nextMeta = PAGES_META[nextId];
 
   return (
-    <div className="bg-[#f7f9f8] min-h-screen flex flex-col justify-between w-full">
+    <div className="min-h-[calc(100vh-112px)] flex flex-col justify-between w-full">
       <div>
-        <Navbar
-          currentPage={pageId}
-          isMoreOpen={isMoreOpen}
-          onNavigate={onNavigate}
-          onOpenMore={onOpenMore}
-          onOpenSearch={onOpenSearch}
-          onOpenMobileMenu={onOpenMobileMenu}
-        />
+        <section className="border-b border-[#E6E6E6] w-full">
+          <div className="container-smofbar py-8 sm:py-11 flex flex-col gap-3">
+            <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-[13px] font-medium text-[#9B9B9B]">
+              <button
+                type="button"
+                onClick={() => onNavigate('01')}
+                className="hover:text-[#1C1C1C] transition-colors"
+              >
+                Beranda
+              </button>
+              <span aria-hidden="true">/</span>
+              <span className="text-[#1C1C1C] font-semibold">{currentMeta?.shortTitle || title}</span>
+            </nav>
 
-        {/* Hero Subpage */}
-        <section className="bg-[#0c343d] w-full">
-          <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-[80px] py-[44px] flex flex-col gap-[12px]">
-            <p className="font-fira font-bold text-[#facc15] text-[11px]">{badgeText}</p>
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-              <h1 className="font-jakarta font-extrabold text-[32px] sm:text-[40px] text-white leading-tight">
+            <div className="flex flex-wrap items-center gap-2.5 mt-1">
+              <span className="chip tabular-nums">
+                Tim {currentMeta?.code || pageId}
+              </span>
+              <p className="label-kartu">{badgeText}</p>
+            </div>
+
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+              <h1
+                className="font-display font-bold text-[#1C1C1C] leading-[1.1]"
+                style={{ fontSize: 'var(--fs-subpage-hero)' }}
+              >
                 {title}
               </h1>
               {headerRight && <div className="shrink-0">{headerRight}</div>}
             </div>
+
             {subtitle && (
-              <p className="font-jakarta font-normal text-[#c2d8dc] text-[15px] max-w-5xl">
+              <p className="text-[15px] sm:text-[16px] text-[#3D3D3D] leading-[1.6] max-w-2xl">
                 {subtitle}
               </p>
             )}
           </div>
         </section>
 
-        {/* Body Content with Per-Section Lazy Loading */}
-        <main className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-[80px] pt-[40px] pb-[56px] flex flex-col gap-[24px]">
+        <main
+          id="main-content"
+          className="container-smofbar min-h-[60vh] pt-8 pb-16 flex flex-col gap-6"
+        >
           {React.Children.toArray(children).map((child, index) => (
             <LazyRevealSection
               key={`${pageId}-sec-${index}`}
               compact
               skeletonVariant={index % 2 === 1 ? 'cards' : 'inline-card'}
               skeletonHeight={index === 0 ? 160 : 240}
-              loadDelayMs={300 + index * 70}
+              loadDelayMs={200}
             >
               {child}
             </LazyRevealSection>
@@ -82,72 +95,74 @@ export function SubpageLayout({
         </main>
       </div>
 
-      {/* Subpage Footer & Presentation Stepper */}
-      <footer className="bg-[#141c1e] w-full mt-auto border-t border-[#233135]">
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-[80px] py-[22px] flex flex-col lg:flex-row items-center justify-between gap-4">
+      <footer className="border-t border-[#E6E6E6] bg-[#F5F5F5] w-full mt-auto">
+        <div className="container-smofbar py-7 flex flex-col lg:flex-row items-center justify-between gap-4">
           <div className="flex flex-col gap-1.5 items-center lg:items-start text-center lg:text-left min-w-0">
-            <p className="font-jakarta font-semibold text-[#c2d8dc] text-[13px] whitespace-nowrap">
-              copyright @ BPS Kabupaten Bangka Barat &nbsp;|&nbsp; {currentMeta?.code || pageId} /{' '}
-              {ORDERED_PAGE_IDS.length} {currentMeta?.shortTitle || title}
+            <p className="font-semibold text-[#1C1C1C] text-[13px] whitespace-nowrap">
+              BPS Kabupaten Bangka Barat ·{' '}
+              <span className="text-[#0F9D8A] tabular-nums">
+                {currentMeta?.code || pageId}/{ORDERED_PAGE_IDS.length}
+              </span>{' '}
+              {currentMeta?.shortTitle || title}
             </p>
-            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2.5 text-[11px] font-jakarta text-[#9bb6bc]">
+            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2.5 text-[12px] font-medium text-[#9B9B9B]">
               <button
+                type="button"
                 onClick={() => onNavigate('privacy')}
-                className="hover:text-[#facc15] cursor-pointer underline-offset-2 hover:underline whitespace-nowrap"
+                className="hover:text-[#1C1C1C] cursor-pointer whitespace-nowrap"
               >
                 Kebijakan Privasi
               </button>
-              <span>•</span>
+              <span aria-hidden="true">•</span>
               <button
+                type="button"
                 onClick={() => onNavigate('terms')}
-                className="hover:text-[#facc15] cursor-pointer underline-offset-2 hover:underline whitespace-nowrap"
+                className="hover:text-[#1C1C1C] cursor-pointer whitespace-nowrap"
               >
                 Syarat &amp; Ketentuan
               </button>
-              <span>•</span>
+              <span aria-hidden="true">•</span>
               <button
+                type="button"
                 onClick={() => onNavigate('data-deletion')}
-                className="hover:text-[#facc15] cursor-pointer underline-offset-2 hover:underline whitespace-nowrap"
+                className="hover:text-[#1C1C1C] cursor-pointer whitespace-nowrap"
               >
                 Hapus Data
               </button>
             </div>
           </div>
 
-          <div className="flex flex-wrap sm:flex-nowrap items-center justify-center lg:justify-end gap-[8px] shrink-0">
+          <div className="flex flex-wrap sm:flex-nowrap items-center justify-center lg:justify-end gap-2 shrink-0">
             <button
+              type="button"
               onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
               title="Kembali ke Atas"
-              className="group bg-[#1d2b2f] hover:bg-[#134f5c] border border-[#2f474e] hover:border-[#facc15]/60 rounded-[8px] px-[12px] py-[9px] font-jakarta font-semibold text-[#f8faf9] text-[12px] cursor-pointer flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-all"
+              className="btn-white px-3.5"
             >
-              <ArrowUp className="size-3.5 text-[#facc15] transition-transform duration-200 group-hover:-translate-y-0.5" />
+              <ArrowUp className="size-4 text-[#0F9D8A]" aria-hidden="true" />
               <span>Atas</span>
             </button>
             <button
+              type="button"
               onClick={() => onNavigate(prevId)}
-              className="group bg-[#1d2b2f] hover:bg-[#27393e] border border-[#2f474e] rounded-[8px] px-[14px] py-[9px] font-jakarta font-semibold text-[#f8faf9] text-[12px] cursor-pointer flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
+              className="btn-white px-3.5"
             >
-              <ChevronLeft className="size-3.5 text-[#c2d8dc] transition-transform duration-150 group-hover:-translate-x-0.5" />
+              <ChevronLeft className="size-4 text-[#9B9B9B]" aria-hidden="true" />
               <span>
                 {prevMeta?.code} {prevMeta?.shortTitle}
               </span>
             </button>
             <button
-              onClick={() => onNavigate('00')}
-              className="bg-[#1d2b2f] hover:bg-[#27393e] border border-[#2f474e] rounded-[8px] px-[14px] py-[9px] font-fira font-bold text-[#facc15] text-[11px] cursor-pointer whitespace-nowrap shrink-0 transition-colors"
-            >
-              Peta Situs (00)
-            </button>
-            <button
+              type="button"
               onClick={() => onNavigate(nextId)}
-              className="group bg-[#134f5c] hover:bg-[#196373] rounded-[8px] px-[14px] py-[9px] font-jakarta font-bold text-white text-[12px] cursor-pointer flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
+              className="btn-brand px-4"
             >
               <span>
                 {pageId === ORDERED_PAGE_IDS[ORDERED_PAGE_IDS.length - 1]
                   ? 'Kembali ke 01 Beranda'
                   : `${nextMeta?.code} ${nextMeta?.shortTitle}`}
               </span>
-              <ChevronRight className="size-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
+              <ChevronRight className="size-4" aria-hidden="true" />
             </button>
           </div>
         </div>

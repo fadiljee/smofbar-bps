@@ -1,228 +1,193 @@
 import React from 'react';
-import { ArrowRight } from 'lucide-react';
-import { LazyRevealSection } from '../../components';
+import {
+  AcademicCapIcon,
+  ArrowRightIcon,
+  BuildingOffice2Icon,
+  ChartBarIcon,
+  ChartPieIcon,
+  ClipboardDocumentCheckIcon,
+  CpuChipIcon,
+  CubeIcon,
+  LightBulbIcon,
+  MegaphoneIcon,
+  ShieldCheckIcon,
+  TruckIcon,
+  UserGroupIcon,
+  UsersIcon,
+} from '@heroicons/react/24/outline';
 import { PageId } from '../../types';
 
 interface BentoDirectorySectionProps {
   onNavigate: (page: PageId) => void;
 }
 
-const STAT_FUNCTIONS: { id: PageId; code: string; label: string }[] = [
-  { id: '04', code: '04 / SOSIAL', label: 'Statistik Sosial' },
-  { id: '05', code: '05 / PRODUKSI', label: 'Statistik Produksi' },
-  { id: '06', code: '06 / DISTRIBUSI', label: 'Statistik Distribusi' },
-  { id: '07', code: '07 / NERWILIS', label: 'Nerwilis' },
-  { id: '08', code: '08 / IPDS', label: 'PTI (Pengolahan & TI)' },
-];
+interface UnitCardItem {
+  id: PageId;
+  code: string;
+  title: string;
+  desc: string;
+  icon: React.ComponentType<React.SVGProps<SVGSVGElement>>;
+}
 
-const GOVERNANCE_CHANNELS: { id: PageId; code: string; title: string; desc: string }[] = [
+const ALL_UNITS: UnitCardItem[] = [
+  {
+    id: '02',
+    code: '02',
+    title: 'Subbagian Umum',
+    desc: 'Pusat administrasi, SRIKANDI, SIMORAT, SK KPA, CKP, LDS, RPD, FRA, SAKTI, dan SPAN.',
+    icon: BuildingOffice2Icon,
+  },
+  {
+    id: '03',
+    code: '03',
+    title: 'Manajemen SDM',
+    desc: 'Struktur Tim 2025, Disiplin KJK, Pegawai Teladan, dan pengelolaan database kepegawaian.',
+    icon: UsersIcon,
+  },
+  {
+    id: '04',
+    code: '04',
+    title: 'Statistik Sosial',
+    desc: 'Survei kependudukan, Sakernas, Susenas, Podes, dan indikator kesejahteraan sosial.',
+    icon: UserGroupIcon,
+  },
+  {
+    id: '05',
+    code: '05',
+    title: 'Statistik Produksi',
+    desc: 'Kegiatan statistik pertanian, hayati, mineral, industri, dan konstruksi wilayah.',
+    icon: CubeIcon,
+  },
+  {
+    id: '06',
+    code: '06',
+    title: 'Statistik Distribusi',
+    desc: 'Pemantauan harga konsumen, inflasi, perdagangan, transportasi, dan pariwisata.',
+    icon: TruckIcon,
+  },
+  {
+    id: '07',
+    code: '07',
+    title: 'Nerwilis',
+    desc: 'Neraca wilayah, PDRB, target realisasi, analisis statistik, serta berita ekonomi harian.',
+    icon: ChartPieIcon,
+  },
+  {
+    id: '08',
+    code: '08',
+    title: 'PTI (Pengolahan & TI)',
+    desc: 'Integrasi pengolahan dan diseminasi statistik, IPDS, FASIH, PST, dan peta digital.',
+    icon: CpuChipIcon,
+  },
   {
     id: '09',
-    code: '09 / MITRA',
+    code: '09',
     title: 'Lapangan & Mitra',
-    desc: 'Database Mitra KEPKA & penilaian kinerja lapangan.',
+    desc: 'Database Mitra KEPKA, rekrutmen, jadwal lapangan, dan penilaian kinerja mitra.',
+    icon: ClipboardDocumentCheckIcon,
   },
   {
     id: '10',
-    code: '10 / SEKTORAL',
+    code: '10',
     title: 'Pembinaan Sektoral',
-    desc: 'EPSS, nomor surat sektoral & asistensi OPD daerah.',
+    desc: 'EPSS, modul pembinaan statistik sektoral, agenda pembinaan, dan asistensi OPD.',
+    icon: AcademicCapIcon,
   },
   {
     id: '11',
-    code: '11 / ZONA INTEGRITAS',
+    code: '11',
     title: 'Reformasi Birokrasi & ZI',
-    desc: '6 Pilar Pembangunan Zona Integritas BPS Bangka Barat.',
+    desc: 'Enam pilar pembangunan Zona Integritas, lembar kerja evaluasi, dan tata kelola.',
+    icon: ShieldCheckIcon,
   },
   {
     id: '12',
-    code: '12 / HUMAS',
-    title: 'Humas',
-    desc: 'Portal kehumasan & kanal media sosial resmi.',
+    code: '12',
+    title: 'Tim Humas',
+    desc: 'Portal kehumasan, dokumentasi publikasi, dan pengelolaan kanal media sosial resmi.',
+    icon: MegaphoneIcon,
   },
   {
     id: '13',
-    code: '13 / INOVASI',
+    code: '13',
     title: 'Inovasi',
-    desc: 'ISTIMEWA, All in 1 PST, SOPACAK, SIMORAT, SIMODDA & SIGAP-NR.',
+    desc: 'Katalog inovasi daerah: ISTIMEWA, All in 1 PST, SOPACAK, SIMORAT, dan SIGAP-NR.',
+    icon: LightBulbIcon,
+  },
+  {
+    id: '14',
+    code: '14',
+    title: 'Analisis Evaluasi',
+    desc: 'Hasil angket kepuasan 5 dimensi layanan SMOFBAR: akses, tampilan, kemudahan, dan fitur.',
+    icon: ChartBarIcon,
   },
 ];
 
 export function BentoDirectorySection({ onNavigate }: BentoDirectorySectionProps) {
   return (
-    <LazyRevealSection
-      className="bg-[#f7f9f8]"
-      skeletonVariant="bento"
-      skeletonHeight={540}
-      loadDelayMs={360}
+    <section
+      id="section-direktori"
+      className="py-16 sm:py-24 border-b border-[#E6E6E6] w-full"
+      data-node-id="1:52"
+      data-name="Section 02 / Direktori Unit Kerja"
     >
-      <section
-        className="bg-[#f7f9f8] relative shrink-0 w-full"
-        data-node-id="1:52"
-        data-name="Section 02 / Bento Unit Directory"
-      >
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-[80px] py-[68px]">
-          <div className="max-w-[1280px] mx-auto flex flex-col gap-[24px]" data-node-id="1:53">
-            {/* Section Header */}
-            <div className="flex flex-col gap-[6px]">
-              <p className="font-fira font-medium text-[11.5px] text-[#134f5c] tracking-[1px]">
-                NAVIGASI LANGSUNG / 13 KANAL SUBPAGE BPS BANGKA BARAT
-              </p>
-              <h2 className="font-jakarta font-extrabold text-[28px] sm:text-[34px] text-[#0e1d21] tracking-[-0.8px]">
-                Direktori Fungsi &amp; Unit Kerja Terpadu
-              </h2>
-            </div>
+      <div className="container-smofbar flex flex-col gap-10">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div className="space-y-2">
+            <p className="label-kartu">Direktori unit kerja</p>
+            <h2
+              className="font-display font-bold text-[#1C1C1C] leading-[1.15]"
+              style={{ fontSize: 'var(--fs-section)' }}
+            >
+              Seluruh 13 Fungsi &amp; Tim Kerja
+            </h2>
+          </div>
+          <p className="text-[14px] sm:text-[15px] text-[#3D3D3D] max-w-md leading-relaxed">
+            Pilih unit kerja untuk membuka dokumen operasional, tautan aplikasi, dan pemantauan kegiatan.
+          </p>
+        </div>
 
-            {/* Tier 1: Administrasi Utama + SDM & Evaluasi */}
-            <div className="flex flex-col lg:flex-row gap-[20px] items-stretch w-full" data-node-id="1:59">
+        <div
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
+          data-node-id="1:59"
+        >
+          {ALL_UNITS.map((unit) => {
+            const Icon = unit.icon;
+            return (
               <button
+                key={unit.id}
                 type="button"
-                onClick={() => onNavigate('02')}
-                className="group w-full lg:w-[560px] shrink-0 bg-[#0c343d] hover:bg-[#103e4a] min-h-[214px] rounded-[14px] p-[28px] flex flex-col items-start justify-between text-left cursor-pointer transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#134f5c]"
-                data-node-id="1:60"
+                onClick={() => onNavigate(unit.id)}
+                className="card group flex h-full min-w-0 flex-col text-left transition-shadow duration-200 hover:shadow-[0_12px_32px_-8px_rgba(20,20,20,0.10),0_2px_6px_rgba(20,20,20,0.04)]"
               >
                 <div className="flex items-center justify-between w-full">
-                  <span className="font-fira font-medium text-[#facc15] text-[11px]">
-                    02 / PUSAT ADMINISTRASI (51 TAUTAN)
+                  <span className="grid size-11 place-items-center rounded-2xl bg-[#DDF1EC] text-[#0F9D8A]">
+                    <Icon aria-hidden="true" className="size-5 stroke-[1.75]" />
                   </span>
-                  <span className="font-jakarta font-bold text-[#f8faf9] group-hover:text-[#facc15] text-[13px] flex items-center gap-1.5 transition-colors">
-                    <span>Buka Halaman</span>
-                    <ArrowRight
-                      className="size-3.5 transition-transform duration-150 group-hover:translate-x-0.5"
-                      aria-hidden="true"
-                    />
+                  <span className="rounded-full bg-[#F0F0F0] px-2.5 py-1 text-[12px] font-medium text-[#3D3D3D] tabular-nums">
+                    Tim {unit.code}
                   </span>
                 </div>
-                <div className="space-y-2 my-2">
-                  <h3 className="font-jakarta font-extrabold text-[#f8faf9] text-[24px] tracking-[-0.4px]">
-                    Subbagian Umum &amp; Perbendaharaan
-                  </h3>
-                  <p className="font-jakarta font-normal leading-[22px] text-[#c2d8dc] text-[14px]">
-                    Persuratan SRIKANDI, SIMORAT 2025, SK KPA, CKP, Realisasi Anggaran (LDS), RPD,
-                    FRA 2022-2025, E-Monev, BOS, SAKTI, dan SPAN.
-                  </p>
+
+                <h3 className="mt-5 text-[20px] font-semibold tracking-tight text-[#1C1C1C] leading-[1.3]">
+                  {unit.title}
+                </h3>
+                <p className="mt-2 line-clamp-3 text-[14px] leading-relaxed text-[#3D3D3D] break-words">
+                  {unit.desc}
+                </p>
+
+                <div className="mt-auto pt-6 flex items-center gap-1.5 text-[13px] font-semibold text-[#0F9D8A]">
+                  <span>Buka halaman</span>
+                  <ArrowRightIcon
+                    aria-hidden="true"
+                    className="size-4 transition-transform duration-150 group-hover:translate-x-0.5"
+                  />
                 </div>
               </button>
-
-              {/* Unified Split Panel: Manajemen SDM + Evaluasi */}
-              <div className="flex-1 min-w-0 bg-white border border-[#d6e0de] rounded-[14px] overflow-hidden grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-[#e2eae8]">
-                <button
-                  type="button"
-                  onClick={() => onNavigate('03')}
-                  className="group p-[24px] flex flex-col items-start justify-between gap-4 text-left cursor-pointer hover:bg-[#f7f9f8] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#134f5c]"
-                  data-node-id="1:66"
-                >
-                  <div className="space-y-2">
-                    <span className="font-fira font-bold text-[10.5px] text-[#134f5c]">
-                      03 / KEPEGAWAIAN &amp; KJK
-                    </span>
-                    <h3 className="font-jakarta font-bold text-[19px] text-[#0e1d21]">
-                      Manajemen SDM
-                    </h3>
-                    <p className="font-jakarta font-normal leading-[21px] text-[13.5px] text-[#3d5258]">
-                      Struktur Tim 2025, Disiplin KJK, Penilaian Pegawai Teladan Triwulanan, dan
-                      Database SDM.
-                    </p>
-                  </div>
-                  <span className="font-jakarta font-bold text-[13px] text-[#134f5c] flex items-center gap-1.5">
-                    <span>Buka Manajemen SDM</span>
-                    <ArrowRight
-                      className="size-3.5 transition-transform duration-150 group-hover:translate-x-0.5"
-                      aria-hidden="true"
-                    />
-                  </span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => onNavigate('14')}
-                  className="group p-[24px] flex flex-col items-start justify-between gap-4 text-left cursor-pointer hover:bg-[#f7f9f8] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#134f5c]"
-                  data-node-id="1:71"
-                >
-                  <div className="space-y-2">
-                    <span className="font-fira font-bold text-[10.5px] text-[#134f5c]">
-                      14 / EVALUASI PORTAL
-                    </span>
-                    <h3 className="font-jakarta font-bold text-[19px] text-[#0e1d21]">
-                      Analisis Evaluasi SMOFBAR
-                    </h3>
-                    <p className="font-jakarta font-normal leading-[21px] text-[13.5px] text-[#3d5258]">
-                      Hasil angket 5 dimensi (Akses, Tampilan, Kemudahan, Editing, Fitur) &amp;
-                      grafik evaluasi.
-                    </p>
-                  </div>
-                  <span className="font-jakarta font-bold text-[13px] text-[#134f5c] flex items-center gap-1.5">
-                    <span>Buka Analisis Evaluasi</span>
-                    <ArrowRight
-                      className="size-3.5 transition-transform duration-150 group-hover:translate-x-0.5"
-                      aria-hidden="true"
-                    />
-                  </span>
-                </button>
-              </div>
-            </div>
-
-            {/* Tier 2: 5 Fungsi Teknis Statistik & IPDS (Unified Strip) */}
-            <div
-              className="bg-white border border-[#d6e0de] rounded-[14px] overflow-hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-[#e2eae8]"
-              data-node-id="1:89"
-            >
-              {STAT_FUNCTIONS.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => onNavigate(item.id)}
-                  className="group min-h-[76px] px-[18px] py-[16px] flex flex-col justify-between gap-[6px] items-start text-left cursor-pointer hover:bg-[#f4f7f6] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#134f5c]"
-                >
-                  <span className="font-fira font-bold text-[#134f5c] text-[10.5px]">
-                    {item.code}
-                  </span>
-                  <div className="flex items-center justify-between w-full gap-2">
-                    <span className="font-jakarta font-bold text-[#0e1d21] group-hover:text-[#134f5c] text-[14px] leading-snug transition-colors">
-                      {item.label}
-                    </span>
-                    <ArrowRight
-                      className="size-3.5 text-[#134f5c] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 shrink-0 transition-all duration-150 group-hover:translate-x-0.5"
-                      aria-hidden="true"
-                    />
-                  </div>
-                </button>
-              ))}
-            </div>
-
-            {/* Tier 3: Lintas Sektor & Tata Kelola (Unified Sage Strip) */}
-            <div
-              className="bg-[#e7f0e4]/80 border border-[#c5d9bf] rounded-[14px] overflow-hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-[#c5d9bf]"
-              data-node-id="1:76"
-            >
-              {GOVERNANCE_CHANNELS.map((tile) => (
-                <button
-                  key={tile.id}
-                  type="button"
-                  onClick={() => onNavigate(tile.id)}
-                  className="group px-[22px] py-[18px] min-h-[96px] flex flex-col gap-[6px] items-start justify-between text-left cursor-pointer hover:bg-[#dce9d8] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#0c343d]"
-                >
-                  <div className="flex items-center justify-between w-full gap-2">
-                    <span className="font-fira font-bold text-[10px] text-[#0c343d]">
-                      {tile.code}
-                    </span>
-                    <ArrowRight
-                      className="size-3.5 text-[#0c343d] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 shrink-0 transition-all duration-150 group-hover:translate-x-0.5"
-                      aria-hidden="true"
-                    />
-                  </div>
-                  <h4 className="font-jakarta font-bold text-[16px] text-[#0e1d21]">
-                    {tile.title}
-                  </h4>
-                  <p className="font-jakarta font-normal leading-[19px] text-[13px] text-[#354b45]">
-                    {tile.desc}
-                  </p>
-                </button>
-              ))}
-            </div>
-          </div>
+            );
+          })}
         </div>
-      </section>
-    </LazyRevealSection>
+      </div>
+    </section>
   );
 }

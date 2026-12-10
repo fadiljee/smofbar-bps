@@ -59,10 +59,10 @@ function InovasiEmblem({
   darkSurface?: boolean;
 }) {
   const dimensionClass = size === 'lg' ? 'size-16' : 'size-12';
-  const iconClass = size === 'lg' ? 'size-8 text-[#0c343d]' : 'size-5 text-[#134f5c]';
+  const iconClass = size === 'lg' ? 'size-8 text-[#1C1C1C]' : 'size-5 text-[#0F9D8A]';
   const surfaceClass = darkSurface
-    ? 'bg-[#facc15] border-[#fde047]'
-    : 'bg-[#e7f0e4] border-[#c4d5c0]';
+    ? 'bg-[#4DB6AC] border-[#86CDB9]'
+    : 'bg-[#DDF1EC] border-[#4DB6AC]';
 
   if (item.logoSrc) {
     return (
@@ -139,11 +139,11 @@ export function InovasiPage(props: PageNavigationProps) {
           onClick={() => props.onNavigate(item.internalPageId!)}
           className={`${
             variant === 'compact' ? 'min-h-[44px] px-[14px]' : 'flex-1 min-h-[44px] px-[16px]'
-          } group bg-[#134f5c] hover:bg-[#0c343d] rounded-[8px] py-[10px] font-jakarta font-bold text-[13px] text-[#f8faf9] inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#134f5c]`}
+          } group bg-[#0F9D8A] hover:bg-[#1C1C1C] rounded-xl py-[10px] font-jakarta font-bold text-[13px] text-[#FFFFFF] inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#0F9D8A]`}
         >
           <span>Buka {item.name}</span>
           <ArrowRight
-            className="size-3.5 text-[#facc15] transition-transform duration-150 group-hover:translate-x-0.5"
+            className="size-3.5 text-[#4DB6AC] transition-transform duration-150 group-hover:translate-x-0.5"
             aria-hidden="true"
           />
         </button>
@@ -156,7 +156,7 @@ export function InovasiPage(props: PageNavigationProps) {
           href={item.href}
           target="_blank"
           rel="noreferrer"
-          className="group bg-[#facc15] hover:bg-[#fde047] min-h-[46px] rounded-[8px] px-[20px] py-[12px] inline-flex items-center gap-2 font-jakarta font-bold text-[14px] text-[#0c343d] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0c343d] focus-visible:ring-[#facc15]"
+          className="group bg-[#4DB6AC] hover:bg-[#86CDB9] min-h-[46px] rounded-xl px-[20px] py-[12px] inline-flex items-center gap-2 font-jakarta font-bold text-[14px] text-[#1C1C1C] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[#1C1C1C] focus-visible:ring-[#4DB6AC]"
         >
           <span>Buka {item.name}</span>
           <ArrowUpRight
@@ -174,11 +174,11 @@ export function InovasiPage(props: PageNavigationProps) {
         rel="noreferrer"
         className={`${
           variant === 'compact' ? 'min-h-[44px] px-[14px]' : 'flex-1 min-h-[44px] px-[16px]'
-        } group bg-[#134f5c] hover:bg-[#0c343d] rounded-[8px] py-[10px] font-jakarta font-bold text-[13px] text-[#f8faf9] inline-flex items-center justify-center gap-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#134f5c]`}
+        } group bg-[#0F9D8A] hover:bg-[#1C1C1C] rounded-xl py-[10px] font-jakarta font-bold text-[13px] text-[#FFFFFF] inline-flex items-center justify-center gap-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#0F9D8A]`}
       >
         <span>Buka Tautan</span>
         <ArrowUpRight
-          className="size-3.5 text-[#facc15] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+          className="size-3.5 text-[#4DB6AC] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
           aria-hidden="true"
         />
       </a>
@@ -192,11 +192,11 @@ export function InovasiPage(props: PageNavigationProps) {
       title="Inovasi"
       subtitle="Kumpulan tautan aplikasi dan inovasi layanan digital BPS Kabupaten Bangka Barat."
       headerRight={
-        <div className="bg-[#134f5c] border border-[#2b6b79] rounded-[10px] px-4 py-2.5 flex items-center gap-3">
-          <span className="font-jakarta font-extrabold text-[22px] text-[#facc15] tabular-nums">
+        <div className="bg-[#0F9D8A] border border-[#3D3D3D] rounded-[10px] px-4 py-2.5 flex items-center gap-3">
+          <span className="font-jakarta font-extrabold text-[22px] text-[#4DB6AC] tabular-nums">
             {INOVASI_ITEMS.length}
           </span>
-          <span className="font-fira font-medium text-[11px] text-[#e7f0e4] leading-tight">
+          <span className="font-fira font-medium text-[11px] text-[#DDF1EC] leading-tight">
             INOVASI &amp; APLIKASI
             <br />
             TERHUBUNG
@@ -206,7 +206,7 @@ export function InovasiPage(props: PageNavigationProps) {
       {...props}
     >
       {/* Interactive Category Filter & Search Toolbar */}
-      <section className="bg-white border border-[#d6e0de] rounded-[14px] p-4 sm:p-[18px] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <section className="bg-white border border-[#E6E6E6] rounded-[28px] shadow-sm ring-1 ring-black/5 p-4 sm:p-[18px] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div
           className="flex flex-wrap items-center gap-2"
           role="tablist"
@@ -223,14 +223,14 @@ export function InovasiPage(props: PageNavigationProps) {
                 onClick={() => setSelectedCategory(category)}
                 className={`${
                   active
-                    ? 'bg-[#0c343d] text-[#f8faf9] border-[#0c343d] font-bold'
-                    : 'bg-[#f7f9f8] hover:bg-[#eef3f1] text-[#0e1d21] border-[#d6e0de] font-semibold'
-                } border min-h-[44px] rounded-[8px] px-3.5 py-2 font-jakarta text-[12.5px] inline-flex items-center gap-2 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134f5c]`}
+                    ? 'bg-[#1C1C1C] text-[#FFFFFF] border-[#1C1C1C] font-bold'
+                    : 'bg-[#F5F5F5] hover:bg-[#F0F0F0] text-[#1C1C1C] border-[#E6E6E6] font-semibold'
+                } border min-h-[44px] rounded-xl px-3.5 py-2 font-jakarta text-[12.5px] inline-flex items-center gap-2 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F9D8A]`}
               >
                 <span>{category}</span>
                 <span
                   className={`${
-                    active ? 'bg-[#134f5c] text-[#facc15]' : 'bg-white text-[#3d5258]'
+                    active ? 'bg-[#0F9D8A] text-[#4DB6AC]' : 'bg-white text-[#3D3D3D]'
                   } font-fira text-[11px] px-1.5 py-0.5 rounded-[5px] tabular-nums`}
                 >
                   {categoryCounts[category] ?? 0}
@@ -242,7 +242,7 @@ export function InovasiPage(props: PageNavigationProps) {
 
         <div className="relative w-full lg:w-[290px] shrink-0">
           <Search
-            className="size-4 text-[#546a70] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+            className="size-4 text-[#3D3D3D] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
             aria-hidden="true"
           />
           <input
@@ -251,14 +251,14 @@ export function InovasiPage(props: PageNavigationProps) {
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Cari nama inovasi..."
             aria-label="Cari nama inovasi"
-            className="w-full min-h-[44px] bg-[#f7f9f8] focus:bg-white border border-[#d6e0de] focus:border-[#134f5c] rounded-[8px] pl-10 pr-10 py-2 font-jakarta text-[13px] text-[#0e1d21] placeholder:text-[#546a70] focus:outline-none focus:ring-2 focus:ring-[#134f5c]/20"
+            className="w-full min-h-[44px] bg-[#F5F5F5] focus:bg-white border border-[#E6E6E6] focus:border-[#0F9D8A] rounded-xl pl-10 pr-10 py-2 font-jakarta text-[13px] text-[#1C1C1C] placeholder:text-[#3D3D3D] focus:outline-none focus:ring-2 focus:ring-[#0F9D8A]/20"
           />
           {searchQuery && (
             <button
               type="button"
               onClick={() => setSearchQuery('')}
               aria-label="Hapus kata kunci pencarian"
-              className="absolute right-1.5 top-1/2 -translate-y-1/2 min-h-[36px] min-w-[36px] rounded-[6px] flex items-center justify-center text-[#546a70] hover:text-[#0e1d21] hover:bg-[#e2eae8] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134f5c]"
+              className="absolute right-1.5 top-1/2 -translate-y-1/2 min-h-[36px] min-w-[36px] rounded-[6px] flex items-center justify-center text-[#3D3D3D] hover:text-[#1C1C1C] hover:bg-[#E6E6E6] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F9D8A]"
             >
               <X className="size-4" aria-hidden="true" />
             </button>
@@ -271,43 +271,43 @@ export function InovasiPage(props: PageNavigationProps) {
           {/* Asymmetric Top Bento: Flagship Spotlight (7 cols) + Hairline 2-Row Stack (5 cols) */}
           <section className="grid grid-cols-1 lg:grid-cols-12 gap-[20px] items-stretch w-full">
             {/* Left (7 cols): Flagship Spotlight - ISTIMEWA */}
-            <div className="lg:col-span-7 bg-[#0c343d] border border-[#1a5665] rounded-[14px] p-[24px] sm:p-[28px] flex flex-col justify-between gap-6">
+            <div className="lg:col-span-7 bg-[#1C1C1C] border border-[#262626] rounded-[28px] shadow-sm ring-1 ring-black/5 p-[24px] sm:p-[28px] flex flex-col justify-between gap-6">
               <div className="flex flex-col gap-5">
                 <div className="flex items-start justify-between gap-4">
                   <InovasiEmblem item={flagshipItem} size="lg" darkSurface />
-                  <span className="font-fira font-bold text-[11px] text-[#facc15] bg-[#134f5c] border border-[#2b6b79] rounded-[6px] px-2.5 py-1 tabular-nums">
+                  <span className="font-fira font-bold text-[11px] text-[#4DB6AC] bg-[#0F9D8A] border border-[#3D3D3D] rounded-[6px] px-2.5 py-1 tabular-nums">
                     {flagshipItem.code} / INOVASI UNGGULAN
                   </span>
                 </div>
 
                 <div className="space-y-2">
-                  <p className="font-fira font-medium text-[11px] text-[#c2d8dc] tracking-[0.6px]">
+                  <p className="font-fira font-medium text-[11px] text-[#DDF1EC] tracking-[0.6px]">
                     {flagshipItem.category.toUpperCase()}
                   </p>
-                  <h2 className="font-jakarta font-extrabold text-[26px] sm:text-[30px] text-[#f8faf9] tracking-[-0.6px]">
+                  <h2 className="font-jakarta font-extrabold text-[26px] sm:text-[30px] text-[#FFFFFF] tracking-[-0.6px]">
                     {flagshipItem.name}
                   </h2>
-                  <p className="font-jakarta font-normal text-[14.5px] leading-[23px] text-[#c2d8dc] max-w-[540px]">
+                  <p className="font-jakarta font-normal text-[14.5px] leading-[23px] text-[#DDF1EC] max-w-[540px]">
                     {flagshipItem.description}
                   </p>
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2.5 pt-2 border-t border-[#1e5361]">
+              <div className="flex flex-wrap items-center gap-2.5 pt-2 border-t border-[#262626]">
                 {renderPrimaryAction(flagshipItem, 'flagship')}
                 <button
                   type="button"
                   onClick={() => handleCopy(flagshipItem)}
-                  className="bg-[#134f5c] hover:bg-[#196373] border border-[#2b6b79] min-h-[46px] rounded-[8px] px-[16px] py-[12px] font-jakarta font-semibold text-[13px] text-[#f8faf9] inline-flex items-center gap-2 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#facc15]"
+                  className="bg-[#0F9D8A] hover:bg-[#0F9D8A] border border-[#3D3D3D] min-h-[46px] rounded-xl px-[16px] py-[12px] font-jakarta font-semibold text-[13px] text-[#FFFFFF] inline-flex items-center gap-2 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4DB6AC]"
                 >
                   {copiedId === flagshipItem.id ? (
                     <>
-                      <Check className="size-4 text-[#facc15]" aria-hidden="true" />
+                      <Check className="size-4 text-[#4DB6AC]" aria-hidden="true" />
                       <span>Tersalin</span>
                     </>
                   ) : (
                     <>
-                      <Copy className="size-4 text-[#c2d8dc]" aria-hidden="true" />
+                      <Copy className="size-4 text-[#DDF1EC]" aria-hidden="true" />
                       <span>Salin Tautan</span>
                     </>
                   )}
@@ -316,22 +316,22 @@ export function InovasiPage(props: PageNavigationProps) {
             </div>
 
             {/* Right (5 cols): Unified Hairline-Divided 2-Row Stack (All in 1 PST & SMOFBAR) */}
-            <div className="lg:col-span-5 bg-white border border-[#d6e0de] rounded-[14px] overflow-hidden flex flex-col divide-y divide-[#e2eae8]">
+            <div className="lg:col-span-5 bg-white border border-[#E6E6E6] rounded-[28px] shadow-sm ring-1 ring-black/5 overflow-hidden flex flex-col divide-y divide-[#E6E6E6]">
               {topStackItems.map((item) => (
                 <div
                   key={item.id}
-                  className="flex-1 p-[22px] flex flex-col justify-between gap-4 hover:bg-[#f7f9f8]/70 transition-colors"
+                  className="flex-1 p-[22px] flex flex-col justify-between gap-4 hover:bg-[#F5F5F5]/70 transition-colors"
                 >
                   <div className="flex items-start gap-4">
                     <InovasiEmblem item={item} size="md" />
                     <div className="flex flex-col gap-1 min-w-0">
-                      <span className="font-fira font-bold text-[10.5px] text-[#134f5c] tabular-nums">
+                      <span className="font-fira font-bold text-[10.5px] text-[#0F9D8A] tabular-nums">
                         {item.code} / {item.category.toUpperCase()}
                       </span>
-                      <h3 className="font-jakarta font-bold text-[19px] text-[#0e1d21] leading-snug">
+                      <h3 className="font-jakarta font-bold text-[19px] text-[#1C1C1C] leading-snug">
                         {item.name}
                       </h3>
-                      <p className="font-jakarta font-normal text-[13px] leading-[20px] text-[#3d5258]">
+                      <p className="font-jakarta font-normal text-[13px] leading-[20px] text-[#3D3D3D]">
                         {item.description}
                       </p>
                     </div>
@@ -343,11 +343,11 @@ export function InovasiPage(props: PageNavigationProps) {
                       type="button"
                       onClick={() => handleCopy(item)}
                       aria-label={`Salin tautan ${item.name}`}
-                      className="bg-white hover:bg-[#eef3f1] border border-[#8fa4a8] min-h-[44px] rounded-[8px] px-3 py-2 font-jakarta font-semibold text-[12.5px] text-[#134f5c] inline-flex items-center gap-1.5 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134f5c]"
+                      className="bg-white hover:bg-[#F0F0F0] border border-[#9B9B9B] min-h-[44px] rounded-xl px-3 py-2 font-jakarta font-semibold text-[12.5px] text-[#0F9D8A] inline-flex items-center gap-1.5 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F9D8A]"
                     >
                       {copiedId === item.id ? (
                         <>
-                          <Check className="size-3.5 text-[#134f5c]" aria-hidden="true" />
+                          <Check className="size-3.5 text-[#0F9D8A]" aria-hidden="true" />
                           <span>Tersalin</span>
                         </>
                       ) : (
@@ -366,10 +366,10 @@ export function InovasiPage(props: PageNavigationProps) {
           {/* Structured 6-Item Grid (2 Balanced Rows of 3) */}
           <section className="flex flex-col gap-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="font-fira font-bold text-[11px] text-[#134f5c] tracking-[0.8px]">
+              <p className="font-fira font-bold text-[11px] text-[#0F9D8A] tracking-[0.8px]">
                 DIREKTORI INOVASI LAINNYA (04 - 09)
               </p>
-              <span className="font-fira text-[11px] text-[#546a70] tabular-nums">
+              <span className="font-fira text-[11px] text-[#3D3D3D] tabular-nums">
                 {gridItems.length} APLIKASI &amp; LAYANAN
               </span>
             </div>
@@ -378,37 +378,37 @@ export function InovasiPage(props: PageNavigationProps) {
               {gridItems.map((item) => (
                 <div
                   key={item.id}
-                  className="bg-white border border-[#d6e0de] hover:border-[#8fa4a8] rounded-[14px] p-[22px] flex flex-col justify-between gap-5 transition-colors"
+                  className="bg-white border border-[#E6E6E6] hover:border-[#9B9B9B] rounded-[28px] shadow-sm ring-1 ring-black/5 p-[22px] flex flex-col justify-between gap-5 transition-colors"
                 >
                   <div className="flex flex-col gap-4">
                     <div className="flex items-center justify-between gap-3">
                       <InovasiEmblem item={item} size="md" />
-                      <span className="font-fira font-bold text-[10.5px] text-[#134f5c] bg-[#eef3f1] border border-[#d6e0de] rounded-[6px] px-2.5 py-1 tabular-nums">
+                      <span className="font-fira font-bold text-[10.5px] text-[#0F9D8A] bg-[#F0F0F0] border border-[#E6E6E6] rounded-[6px] px-2.5 py-1 tabular-nums">
                         {item.code} / {item.category.toUpperCase()}
                       </span>
                     </div>
 
                     <div className="space-y-1.5">
-                      <h3 className="font-jakarta font-bold text-[18px] text-[#0e1d21] leading-snug">
+                      <h3 className="font-jakarta font-bold text-[18px] text-[#1C1C1C] leading-snug">
                         {item.name}
                       </h3>
-                      <p className="font-jakarta font-normal text-[13.5px] leading-[21px] text-[#3d5258]">
+                      <p className="font-jakarta font-normal text-[13.5px] leading-[21px] text-[#3D3D3D]">
                         {item.description}
                       </p>
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2 pt-3 border-t border-[#e2eae8]">
+                  <div className="flex items-center gap-2 pt-3 border-t border-[#E6E6E6]">
                     {renderPrimaryAction(item, 'card')}
                     <button
                       type="button"
                       onClick={() => handleCopy(item)}
                       aria-label={`Salin tautan ${item.name}`}
-                      className="bg-white hover:bg-[#eef3f1] border border-[#8fa4a8] min-h-[44px] rounded-[8px] px-3 py-2 font-jakarta font-semibold text-[12.5px] text-[#134f5c] inline-flex items-center gap-1.5 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134f5c]"
+                      className="bg-white hover:bg-[#F0F0F0] border border-[#9B9B9B] min-h-[44px] rounded-xl px-3 py-2 font-jakarta font-semibold text-[12.5px] text-[#0F9D8A] inline-flex items-center gap-1.5 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F9D8A]"
                     >
                       {copiedId === item.id ? (
                         <>
-                          <Check className="size-3.5 text-[#134f5c]" aria-hidden="true" />
+                          <Check className="size-3.5 text-[#0F9D8A]" aria-hidden="true" />
                           <span>Tersalin</span>
                         </>
                       ) : (
@@ -429,37 +429,37 @@ export function InovasiPage(props: PageNavigationProps) {
           {filteredItems.map((item) => (
             <div
               key={item.id}
-              className="bg-white border border-[#d6e0de] hover:border-[#8fa4a8] rounded-[14px] p-[22px] flex flex-col justify-between gap-5 transition-colors"
+              className="bg-white border border-[#E6E6E6] hover:border-[#9B9B9B] rounded-[28px] shadow-sm ring-1 ring-black/5 p-[22px] flex flex-col justify-between gap-5 transition-colors"
             >
               <div className="flex flex-col gap-4">
                 <div className="flex items-center justify-between gap-3">
                   <InovasiEmblem item={item} size="md" />
-                  <span className="font-fira font-bold text-[10.5px] text-[#134f5c] bg-[#eef3f1] border border-[#d6e0de] rounded-[6px] px-2.5 py-1 tabular-nums">
+                  <span className="font-fira font-bold text-[10.5px] text-[#0F9D8A] bg-[#F0F0F0] border border-[#E6E6E6] rounded-[6px] px-2.5 py-1 tabular-nums">
                     {item.code} / {item.category.toUpperCase()}
                   </span>
                 </div>
 
                 <div className="space-y-1.5">
-                  <h3 className="font-jakarta font-bold text-[18px] text-[#0e1d21] leading-snug">
+                  <h3 className="font-jakarta font-bold text-[18px] text-[#1C1C1C] leading-snug">
                     {item.name}
                   </h3>
-                  <p className="font-jakarta font-normal text-[13.5px] leading-[21px] text-[#3d5258]">
+                  <p className="font-jakarta font-normal text-[13.5px] leading-[21px] text-[#3D3D3D]">
                     {item.description}
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-center gap-2 pt-3 border-t border-[#e2eae8]">
+              <div className="flex items-center gap-2 pt-3 border-t border-[#E6E6E6]">
                 {renderPrimaryAction(item, 'card')}
                 <button
                   type="button"
                   onClick={() => handleCopy(item)}
                   aria-label={`Salin tautan ${item.name}`}
-                  className="bg-white hover:bg-[#eef3f1] border border-[#8fa4a8] min-h-[44px] rounded-[8px] px-3 py-2 font-jakarta font-semibold text-[12.5px] text-[#134f5c] inline-flex items-center gap-1.5 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134f5c]"
+                  className="bg-white hover:bg-[#F0F0F0] border border-[#9B9B9B] min-h-[44px] rounded-xl px-3 py-2 font-jakarta font-semibold text-[12.5px] text-[#0F9D8A] inline-flex items-center gap-1.5 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F9D8A]"
                 >
                   {copiedId === item.id ? (
                     <>
-                      <Check className="size-3.5 text-[#134f5c]" aria-hidden="true" />
+                      <Check className="size-3.5 text-[#0F9D8A]" aria-hidden="true" />
                       <span>Tersalin</span>
                     </>
                   ) : (
@@ -474,11 +474,11 @@ export function InovasiPage(props: PageNavigationProps) {
           ))}
         </section>
       ) : (
-        <section className="bg-white border border-[#d6e0de] rounded-[14px] p-10 flex flex-col items-center justify-center text-center gap-3">
-          <p className="font-jakarta font-bold text-[17px] text-[#0e1d21]">
+        <section className="bg-white border border-[#E6E6E6] rounded-[28px] shadow-sm ring-1 ring-black/5 p-10 flex flex-col items-center justify-center text-center gap-3">
+          <p className="font-jakarta font-bold text-[17px] text-[#1C1C1C]">
             Inovasi Tidak Ditemukan
           </p>
-          <p className="font-jakarta text-[13.5px] text-[#3d5258] max-w-[420px]">
+          <p className="font-jakarta text-[13.5px] text-[#3D3D3D] max-w-[420px]">
             Tidak ada inovasi yang cocok dengan kata kunci atau kategori yang dipilih.
           </p>
           <button
@@ -487,7 +487,7 @@ export function InovasiPage(props: PageNavigationProps) {
               setSelectedCategory('Semua');
               setSearchQuery('');
             }}
-            className="bg-[#134f5c] hover:bg-[#0c343d] min-h-[44px] rounded-[8px] px-4 py-2 font-jakarta font-bold text-[13px] text-white cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#134f5c]"
+            className="bg-[#0F9D8A] hover:bg-[#1C1C1C] min-h-[44px] rounded-xl px-4 py-2 font-jakarta font-bold text-[13px] text-white cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F9D8A]"
           >
             Reset Filter
           </button>

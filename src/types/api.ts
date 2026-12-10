@@ -1,0 +1,280 @@
+export interface AuthTeam {
+  id?: number;
+  code: string;
+  name: string;
+  role: 'admin' | 'member';
+  is_primary: boolean;
+}
+
+export interface AuthUser {
+  id: number;
+  name: string;
+  nip: string;
+  email: string | null;
+  is_super_admin: boolean;
+  must_change_password: boolean;
+  can_access_admin: boolean;
+  teams: AuthTeam[];
+}
+
+export interface ApiPage {
+  id?: number;
+  code: string;
+  slug: string;
+  title: string;
+  subtitle: string | null;
+  in_more_menu: boolean;
+  is_active?: boolean;
+  sort_order: number;
+  team_id?: number | null;
+  team?: { id: number; code: string; name: string } | null;
+}
+
+export interface ApiLink {
+  id: number;
+  team_id?: number;
+  section: string;
+  title: string;
+  description: string | null;
+  url: string;
+  icon: string | null;
+  badge: string | null;
+  sort_order?: number;
+  is_active?: boolean;
+}
+
+export interface ApiPageDetail {
+  page: {
+    code: string;
+    slug: string;
+    title: string;
+    subtitle: string | null;
+  };
+  links: Record<string, ApiLink[]>;
+}
+
+export interface ApiNewsCategory {
+  id: number;
+  slug: string;
+  name: string;
+}
+
+export interface ApiNewsItem {
+  id: number;
+  title: string;
+  url: string;
+  source: string;
+  region: string | null;
+  summary?: string | null;
+  image_url: string | null;
+  published_at: string;
+  category: ApiNewsCategory | null;
+}
+
+export interface PaginationMeta {
+  current_page: number;
+  last_page: number;
+  per_page: number;
+  total: number;
+}
+
+export interface PaginatedResponse<T> {
+  data: T[];
+  meta?: PaginationMeta;
+  current_page?: number;
+  last_page?: number;
+  per_page?: number;
+  total?: number;
+}
+
+export interface ApiEmployee {
+  id: number;
+  name: string;
+  position: string | null;
+  grade: string | null;
+  status: 'pns' | 'pppk' | 'ppnpn' | 'tenaga_ahli';
+  is_active: boolean;
+  nip?: string;
+  email?: string | null;
+  phone?: string | null;
+}
+
+export interface ApiSlide {
+  id: number;
+  context: 'potret' | 'distribusi_dokumentasi' | 'distribusi_inflasi';
+  title: string;
+  caption: string | null;
+  image_url: string;
+  sort_order: number;
+  is_active: boolean;
+}
+
+export interface ApiProductionSurvey {
+  id: number;
+  production_pillar_id: number;
+  code: string | null;
+  name: string;
+  url: string | null;
+  is_active: boolean;
+}
+
+export interface ApiProductionPillar {
+  id: number;
+  name: string;
+  sort_order: number;
+  surveys: ApiProductionSurvey[];
+}
+
+export interface ApiSektoralAgenda {
+  id: number;
+  year: number;
+  series: number;
+  title: string;
+  scheduled_at: string | null;
+  zoom_url: string | null;
+  attendance_url: string | null;
+  certificate_url: string | null;
+}
+
+export interface ApiSektoralModule {
+  id: number;
+  title: string;
+  description: string | null;
+  url: string | null;
+  sort_order: number;
+}
+
+export interface ApiBimtekArchive {
+  id: number;
+  year: number;
+  title: string;
+  url: string | null;
+  held_at: string | null;
+}
+
+export interface ApiSektoralResponse {
+  agendas: ApiSektoralAgenda[];
+  modules: ApiSektoralModule[];
+  bimtek_archives: ApiBimtekArchive[];
+}
+
+export interface ApiZiEvidence {
+  id: number;
+  zi_pillar_id: number;
+  year: number;
+  title: string;
+  url: string | null;
+  status: 'draft' | 'review' | 'final';
+}
+
+export interface ApiZiPillar {
+  id: number;
+  type: 'pemenuhan' | 'reform';
+  name: string;
+  sort_order: number;
+  evidences: ApiZiEvidence[];
+}
+
+export interface ApiPartner {
+  id: number;
+  sobat_id: string;
+  name: string;
+  district: string | null;
+  phone: string | null;
+  is_active: boolean;
+}
+
+export interface ApiAward {
+  id: number;
+  employee_id: number;
+  year: number;
+  quarter: number;
+  score: string | number | null;
+  rank: number | null;
+  employee?: { id: number; name: string; position?: string | null };
+}
+
+export interface ApiDisciplineRecord {
+  id: number;
+  employee_id: number;
+  period: string;
+  type: 'terlambat' | 'tidak_hadir' | 'pulang_cepat' | 'lainnya';
+  minutes: number;
+  notes: string | null;
+  employee?: { id: number; name: string };
+}
+
+export interface ApiPpnpnEvaluation {
+  id: number;
+  employee_id: number;
+  year: number;
+  semester: number;
+  scores: Record<string, number>;
+  final_score: string | number | null;
+  notes: string | null;
+  employee?: { id: number; name: string };
+}
+
+export interface ApiEvaluationPeriod {
+  id: number;
+  name: string;
+  year: number;
+  opened_at: string;
+  closed_at: string | null;
+}
+
+export interface ApiAdminUser {
+  id: number;
+  name?: string | null;
+  nip?: string | null;
+  position?: string | null;
+  status?: 'pns' | 'pppk' | 'ppnpn' | 'tenaga_ahli';
+  email: string | null;
+  is_super_admin: boolean;
+  is_active: boolean;
+  must_change_password: boolean;
+  locked_until?: string | null;
+  last_login_at?: string | null;
+  employee?: { id: number; nip: string; name: string; position: string | null; status: string };
+  teams?: Array<{
+    id: number;
+    code: string;
+    name: string;
+    role?: 'admin' | 'member';
+    is_primary?: boolean;
+    pivot?: { role: string; is_primary: boolean };
+  }>;
+}
+
+export interface ApiImportBatch {
+  id: number;
+  filename: string;
+  status: 'previewed' | 'applied' | 'failed';
+  total_rows: number;
+  new_count: number;
+  updated_count: number;
+  error_count: number;
+  missing_count: number;
+  errors?: Array<{ row: number; message: string }>;
+  has_credentials?: boolean;
+  created_at: string;
+}
+
+export interface ApiAdminTeam {
+  id: number;
+  code: string;
+  name: string;
+  sort_order: number;
+}
+
+export interface ApiActivityLog {
+  id: number;
+  action: string;
+  subject_type: string | null;
+  subject_id: number | null;
+  ip: string | null;
+  user_agent?: string | null;
+  properties?: Record<string, unknown> | null;
+  created_at: string;
+  user?: { id: number; email: string | null; employee?: { name: string; nip?: string | null } };
+}
