@@ -30,15 +30,15 @@ export function HeroSection({ onScrollToSection }: HeroSectionProps) {
       {/* Soft atmospheric scrims: crisp left readability, vibrant building center-right */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#F5F5F5]/95 via-[#F5F5F5]/72 via-42% to-[#F5F5F5]/10"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#F5F5F5]/88 via-[#F5F5F5]/52 via-38% to-transparent"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-[#F5F5F5]/65 via-[#F5F5F5]/20 to-transparent"
+        className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#F5F5F5]/50 via-transparent to-transparent"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#F5F5F5] via-[#F5F5F5]/45 to-transparent"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#F5F5F5] via-[#F5F5F5]/30 to-transparent"
       />
 
       {/* Main Hero Content */}
@@ -94,7 +94,7 @@ export function HeroSection({ onScrollToSection }: HeroSectionProps) {
           </div>
 
           {/* Floating Liquid Glass Card (Top-Right, matching reference) */}
-          <aside className="hidden lg:flex flex-col gap-3 w-[216px] rounded-[24px] bg-white/68 backdrop-blur-xl p-5 ring-1 ring-white/85 shadow-[0_12px_32px_-8px_rgba(20,20,20,0.12),inset_0_1px_0_rgba(255,255,255,0.95)] text-left shrink-0 mt-4">
+          <aside className="hidden lg:flex flex-col gap-3 w-[216px] rounded-[24px] bg-white/48 backdrop-blur-xl p-5 ring-1 ring-white/75 shadow-[0_12px_32px_-8px_rgba(20,20,20,0.12),inset_0_1px_0_rgba(255,255,255,0.92)] text-left shrink-0 mt-4">
             <span className="size-10 rounded-2xl bg-[#DDF1EC]/90 text-[#0F9D8A] flex items-center justify-center">
               <UsersIcon aria-hidden="true" className="size-5 stroke-[1.75]" />
             </span>
@@ -108,7 +108,7 @@ export function HeroSection({ onScrollToSection }: HeroSectionProps) {
         {/* Bottom Glass Stat Cards Row (3 Light Frosted + 1 Dark Frosted) */}
         <div className="flex flex-col gap-6">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4 items-stretch">
-            <div className="lg:col-span-3 rounded-[22px] bg-white/75 backdrop-blur-xl p-4 sm:p-5 ring-1 ring-white/85 shadow-[0_12px_28px_-8px_rgba(20,20,20,0.12),inset_0_1px_0_rgba(255,255,255,0.95)] flex items-center gap-3.5 text-left">
+            <div className="lg:col-span-3 rounded-[22px] bg-white/48 backdrop-blur-xl p-4 sm:p-5 ring-1 ring-white/75 shadow-[0_12px_28px_-8px_rgba(20,20,20,0.12),inset_0_1px_0_rgba(255,255,255,0.92)] flex items-center gap-3.5 text-left">
               <span className="size-11 rounded-full bg-[#0F9D8A] text-white flex items-center justify-center shrink-0 shadow-xs">
                 <DocumentTextIcon aria-hidden="true" className="size-5" />
               </span>
@@ -122,7 +122,7 @@ export function HeroSection({ onScrollToSection }: HeroSectionProps) {
               </div>
             </div>
 
-            <div className="lg:col-span-3 rounded-[22px] bg-white/75 backdrop-blur-xl p-4 sm:p-5 ring-1 ring-white/85 shadow-[0_12px_28px_-8px_rgba(20,20,20,0.12),inset_0_1px_0_rgba(255,255,255,0.95)] flex items-center gap-3.5 text-left">
+            <div className="lg:col-span-3 rounded-[22px] bg-white/48 backdrop-blur-xl p-4 sm:p-5 ring-1 ring-white/75 shadow-[0_12px_28px_-8px_rgba(20,20,20,0.12),inset_0_1px_0_rgba(255,255,255,0.92)] flex items-center gap-3.5 text-left">
               <span className="size-11 rounded-full bg-[#0F9D8A] text-white flex items-center justify-center shrink-0 shadow-xs">
                 <BuildingOffice2Icon aria-hidden="true" className="size-5" />
               </span>
@@ -136,7 +136,7 @@ export function HeroSection({ onScrollToSection }: HeroSectionProps) {
               </div>
             </div>
 
-            <div className="lg:col-span-3 rounded-[22px] bg-white/75 backdrop-blur-xl p-4 sm:p-5 ring-1 ring-white/85 shadow-[0_12px_28px_-8px_rgba(20,20,20,0.12),inset_0_1px_0_rgba(255,255,255,0.95)] flex items-center gap-3.5 text-left">
+            <div className="lg:col-span-3 rounded-[22px] bg-white/48 backdrop-blur-xl p-4 sm:p-5 ring-1 ring-white/75 shadow-[0_12px_28px_-8px_rgba(20,20,20,0.12),inset_0_1px_0_rgba(255,255,255,0.92)] flex items-center gap-3.5 text-left">
               <span className="size-11 rounded-full bg-[#0F9D8A] text-white flex items-center justify-center shrink-0 shadow-xs">
                 <CalendarDaysIcon aria-hidden="true" className="size-5" />
               </span>
@@ -151,7 +151,7 @@ export function HeroSection({ onScrollToSection }: HeroSectionProps) {
             </div>
 
             {/* Dark-Tinted Frosted Glass Identity Card (bottom-right) */}
-            <div className="lg:col-span-3 rounded-[22px] bg-[#1C1C1C]/62 backdrop-blur-xl p-4 sm:p-5 ring-1 ring-white/25 shadow-[0_12px_28px_-8px_rgba(20,20,20,0.22),inset_0_1px_0_rgba(255,255,255,0.2)] flex flex-col justify-center text-left text-white">
+            <div className="lg:col-span-3 rounded-[22px] bg-[#1C1C1C]/48 backdrop-blur-xl p-4 sm:p-5 ring-1 ring-white/30 shadow-[0_12px_28px_-8px_rgba(20,20,20,0.22),inset_0_1px_0_rgba(255,255,255,0.25)] flex flex-col justify-center text-left text-white">
               <div className="flex items-center gap-2">
                 <MapPinIcon aria-hidden="true" className="size-5 text-[#86CDB9] shrink-0" />
                 <span className="font-display font-bold text-[24px] leading-none tabular-nums">
