@@ -51,7 +51,7 @@ export function SuperAdminNewsSyncPanel({ onNotify, onError }: SuperAdminNewsSyn
   const [syncing, setSyncing] = useState(false);
   const [archiving, setArchiving] = useState(false);
 
-  const res = useApiQuery<NewsSyncResponse>(`/api/admin/news-sync/logs?page=${page}&per_page=15`);
+  const res = useApiQuery<NewsSyncResponse>(`/api/nerwilis/news-sync/logs?page=${page}&per_page=15`);
   const summary = res.data?.summary;
   const logs = res.data?.logs?.data ?? [];
   const currentPage = res.data?.logs?.current_page ?? res.data?.logs?.meta?.current_page ?? page;
@@ -61,7 +61,7 @@ export function SuperAdminNewsSyncPanel({ onNotify, onError }: SuperAdminNewsSyn
   const handleRunSync = async () => {
     setSyncing(true);
     try {
-      const result = await api<{ message: string }>('/api/admin/news-sync/run', {
+      const result = await api<{ message: string }>('/api/nerwilis/news-sync/run', {
         method: 'POST',
       });
       onNotify(result.message || 'Sinkronisasi berita selesai.');
@@ -76,7 +76,7 @@ export function SuperAdminNewsSyncPanel({ onNotify, onError }: SuperAdminNewsSyn
   const handleRunArchive = async () => {
     setArchiving(true);
     try {
-      const result = await api<{ message: string }>('/api/admin/news-sync/archive', {
+      const result = await api<{ message: string }>('/api/nerwilis/news-sync/archive', {
         method: 'POST',
         body: JSON.stringify({ days: 7 }),
       });

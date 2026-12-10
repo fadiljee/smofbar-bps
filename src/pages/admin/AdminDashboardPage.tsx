@@ -91,7 +91,6 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
         { id: 'teams', label: 'Tim Kerja & Anggota', group: 'Administrasi', icon: <Layers className="size-4 shrink-0" /> },
         { id: 'pages', label: 'Halaman Portal', group: 'Administrasi', icon: <DocumentText className="size-4 shrink-0" /> },
         { id: 'slides', label: 'Slide Potret & Distribusi', group: 'Administrasi', icon: <PhotoIcon className="size-4 shrink-0" /> },
-        { id: 'news-sync', label: 'Kontrol Berita & Sync', group: 'Administrasi', icon: <Newspaper className="size-4 shrink-0" /> },
         { id: 'logs', label: 'Log Aktivitas', group: 'Administrasi', icon: <Activity className="size-4 shrink-0" /> }
       );
     }
@@ -122,12 +121,20 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
         });
       }
       if (team.code === 'nerwilis') {
-        items.push({
-          id: 'mod:news',
-          label: 'Berita Nerwilis',
-          group: 'Konten Tim Kerja',
-          icon: <Newspaper className="size-4 shrink-0" />,
-        });
+        items.push(
+          {
+            id: 'mod:news',
+            label: 'Berita Nerwilis',
+            group: 'Konten Tim Kerja',
+            icon: <Newspaper className="size-4 shrink-0" />,
+          },
+          {
+            id: 'mod:news-sync',
+            label: 'Kontrol Berita & Sync',
+            group: 'Konten Tim Kerja',
+            icon: <Activity className="size-4 shrink-0" />,
+          }
+        );
       }
       if (team.code === 'pss') {
         items.push({
@@ -772,8 +779,11 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
             />
           )}
 
-          {/* SUPER ADMIN: KONTROL BERITA & SYNC */}
-          {isSuperAdmin && activeTab === 'news-sync' && (
+          {/* SUPER ADMIN: LOG AKTIVITAS */}
+          {isSuperAdmin && activeTab === 'logs' && <ActivityLogsPanel />}
+
+          {/* KETUA TIM NERWILIS: KONTROL BERITA & SYNC */}
+          {isTeamAdmin('nerwilis') && activeTab === 'mod:news-sync' && (
             <SuperAdminNewsSyncPanel
               onNotify={(msg) => {
                 setActionErr(null);
@@ -785,9 +795,6 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
               }}
             />
           )}
-
-          {/* SUPER ADMIN: LOG AKTIVITAS */}
-          {isSuperAdmin && activeTab === 'logs' && <ActivityLogsPanel />}
 
           {/* MODUL SDM (DISIPLIN, PENGHARGAAN, PPNPN) */}
           {(isSuperAdmin || isTeamAdmin('sdm')) && activeTab === 'mod:hr' && (
