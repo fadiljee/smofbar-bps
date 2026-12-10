@@ -281,3 +281,94 @@
     transition: none !important;
   }
 }
+
+/* Admin Panel Light & Dark Theme Tokens (Kivo-inspired inset workspace) */
+.admin-shell {
+  --adm-rail: #f7f7f6;
+  --adm-canvas: #ffffff;
+  --adm-card: #ffffff;
+  --adm-card-subtle: #fafaf9;
+  --adm-border: #ececea;
+  --adm-border-strong: #dededc;
+  --adm-ink: #18181b;
+  --adm-body: #3f3f46;
+  --adm-muted: #71717a;
+  --adm-hover: #f1f1ef;
+  --adm-active-bg: #ffffff;
+  --adm-accent: #6366f1;
+  --adm-accent-soft: #eef2ff;
+  --adm-accent-ink: #4338ca;
+}
+
+.admin-shell.admin-dark {
+  --adm-rail: #0f0f10;
+  --adm-canvas: #141416;
+  --adm-card: #18181b;
+  --adm-card-subtle: #1e1e22;
+  --adm-border: #26262b;
+  --adm-border-strong: #34343c;
+  --adm-ink: #f4f4f6;
+  --adm-body: #d4d4d8;
+  --adm-muted: #a1a1aa;
+  --adm-hover: #222227;
+  --adm-active-bg: #232329;
+  --adm-accent: #818cf8;
+  --adm-accent-soft: rgba(99, 102, 241, 0.16);
+  --adm-accent-ink: #c7d2fe;
+  color-scheme: dark;
+}
+
+.admin-shell.admin-dark .bg-white,
+.admin-shell.admin-dark .bg-white\/90 {
+  background-color: var(--adm-card) !important;
+}
+
+.admin-shell.admin-dark .bg-\[\#F5F5F5\],
+.admin-shell.admin-dark .bg-\[\#F0F0F0\],
+.admin-shell.admin-dark .bg-slate-50 {
+  background-color: var(--adm-card-subtle) !important;
+}
+
+.admin-shell.admin-dark .text-\[\#1C1C1C\],
+.admin-shell.admin-dark .text-slate-900,
+.admin-shell.admin-dark .text-slate-950 {
+  color: var(--adm-ink) !important;
+}
+
+.admin-shell.admin-dark .text-\[\#3D3D3D\],
+.admin-shell.admin-dark .text-slate-700,
+.admin-shell.admin-dark .text-slate-800 {
+  color: var(--adm-body) !important;
+}
+
+.admin-shell.admin-dark .text-\[\#6B6B6B\],
+.admin-shell.admin-dark .text-\[\#9B9B9B\],
+.admin-shell.admin-dark .text-slate-500,
+.admin-shell.admin-dark .text-slate-600 {
+  color: var(--adm-muted) !important;
+}
+
+.admin-shell.admin-dark .border-\[\#E6E6E6\],
+.admin-shell.admin-dark .border-slate-200,
+.admin-shell.admin-dark .border-slate-100 {
+  border-color: var(--adm-border) !important;
+}
+
+.admin-shell.admin-dark .ring-black\/5,
+.admin-shell.admin-dark .ring-black\/6,
+.admin-shell.admin-dark .ring-black\/10,
+.admin-shell.admin-dark .ring-black\/12 {
+  --tw-ring-color: var(--adm-border) !important;
+}
+
+.admin-shell.admin-dark input,
+.admin-shell.admin-dark select,
+.admin-shell.admin-dark textarea {
+  background-color: var(--adm-card-subtle) !important;
+  color: var(--adm-ink) !important;
+  border-color: var(--adm-border-strong) !important;
+}
+
+.admin-shell.admin-dark tr:hover {
+  background-color: var(--adm-hover) !important;
+}

@@ -10,10 +10,13 @@ import {
   ChartBarIcon as Activity,
   ChevronRightIcon as ChevronRight,
   HomeIcon as LayoutDashboard,
+  MoonIcon as Moon,
   NewspaperIcon as Newspaper,
+  PlusIcon as Plus,
   ShieldCheckIcon as ShieldCheck,
   Square3Stack3DIcon as Layers,
   Squares2X2Icon as LayoutGrid,
+  SunIcon as Sun,
   UsersIcon as Users,
 } from '@heroicons/react/24/outline';
 import { BpsLogoBadge } from '../../components/common/VisualAssets';
@@ -24,7 +27,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../..
 import { ConfirmDialog } from '../../components/ui/confirm-dialog';
 import { Input } from '../../components/ui/input';
 import { PaginationBar } from '../../components/ui/pagination';
-import { Separator } from '../../components/ui/separator';
 import { Sheet } from '../../components/ui/sheet';
 import {
   Table,
@@ -138,6 +140,26 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
   }, [isSuperAdmin, adminTeams]);
 
   const defaultTab = navItems[0]?.id ?? 'overview';
+  const [adminTheme, setAdminTheme] = useState<'light' | 'dark'>(() => {
+    try {
+      return localStorage.getItem('smofbar:admin_theme') === 'dark' ? 'dark' : 'light';
+    } catch {
+      return 'light';
+    }
+  });
+  const toggleAdminTheme = () => {
+    setAdminTheme((prev) => {
+      const next = prev === 'dark' ? 'light' : 'dark';
+      try {
+        localStorage.setItem('smofbar:admin_theme', next);
+      } catch {
+        // abaikan
+      }
+      return next;
+    });
+  };
+  const isDark = adminTheme === 'dark';
+
   const [activeTab, setActiveTab] = useState<string>(() => {
     if (typeof window !== 'undefined') {
       const fromUrl = pathToAdminTab(window.location.pathname);
@@ -266,6 +288,25 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
     return Object.entries(groups);
   }, [navItems]);
 
+  const TEAM_DOT_COLORS = [
+    'bg-indigo-500',
+    'bg-sky-500',
+    'bg-amber-500',
+    'bg-emerald-500',
+    'bg-violet-500',
+    'bg-teal-500',
+  ];
+
+  const userInitials = (user?.name || 'AD')
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase() ?? '')
+    .join('');
+
+  const totalTeamsCount = Math.max(teamsRes.data?.data?.length ?? 0, adminTeams.length, 1);
+  const activeModulesRatio = Math.min(1, Math.max(0.25, navItems.length / 18));
+  const filledDots = Math.round(activeModulesRatio * 18);
+
   const renderSidebarInner = (collapsed: boolean) => (
     <div className="flex flex-col justify-between h-full">
       <div className="p-3 space-y-4 overflow-y-auto">
@@ -274,35 +315,62 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
           <BpsLogoBadge className={`${collapsed ? 'h-9' : 'h-12'} w-auto shrink-0`} />
         </div>
 
-        <Separator />
-
         {/* Grouped Navigation */}
         <nav className="space-y-4" aria-label="Menu Dashboard">
           {groupedNav.map(([groupLabel, items]) => (
-            <div key={groupLabel} className="space-y-1">
-              {!collapsed && (
-                <p className="px-2.5 text-[11px] font-semibold uppercase tracking-wider text-[#6B6B6B]">
+            <div key={groupLabel} className="space-y-0.5">
+              {!collapsed && groupLabel !== 'Utama' && (
+                <p className="px-2.5 pb-1 text-[11px] font-medium text-[var(--adm-muted)]">
                   {groupLabel}
                 </p>
               )}
-              {items.map((item) => {
+              {items.map((item, idx) => {
                 const active = activeTab === item.id;
+                const isTeamItem = item.id.startsWith('team:');
+                const teamCode = isTeamItem ? item.id.slice(5, 8).toUpperCase() : null;
+                const dotColor = TEAM_DOT_COLORS[idx % TEAM_DOT_COLORS.length];
+
                 return (
                   <button
                     key={item.id}
                     type="button"
                     title={collapsed ? item.label : undefined}
                     onClick={() => handleSelectTab(item.id)}
-                    className={`w-full flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-[13.5px] transition-colors ${
-                      collapsed ? 'justify-center' : 'text-left'
+                    className={`w-full flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-[13px] transition-colors ${
+                      collapsed ? 'justify-center' : 'justify-between text-left'
                     } ${
                       active
-                        ? 'bg-[#DDF1EC] text-[#0A6E61] font-semibold'
-                        : 'text-[#3D3D3D] font-medium hover:bg-[#F5F5F5] hover:text-[#1C1C1C]'
+                        ? 'bg-[var(--adm-active-bg)] text-[var(--adm-ink)] font-semibold shadow-xs ring-1 ring-[var(--adm-border)]'
+                        : 'text-[var(--adm-body)] font-medium hover:bg-[var(--adm-hover)] hover:text-[var(--adm-ink)]'
                     }`}
                   >
-                    {item.icon}
-                    {!collapsed && <span className="truncate">{item.label}</span>}
+                    <span className="flex items-center gap-2.5 min-w-0">
+                      {isTeamItem ? (
+                        <span
+                          aria-hidden="true"
+                          className={`size-2 rounded-full shrink-0 ${dotColor}`}
+                        />
+                      ) : (
+                        <span className={active ? 'text-[var(--adm-accent)]' : 'text-[var(--adm-muted)]'}>
+                          {item.icon}
+                        </span>
+                      )}
+                      {!collapsed && (
+                        <span className="truncate">
+                          {isTeamItem ? item.label.replace(/^Card\s+/i, '') : item.label}
+                        </span>
+                      )}
+                    </span>
+                    {!collapsed && teamCode && (
+                      <span className="font-mono text-[10px] tracking-wider text-[var(--adm-muted)] shrink-0">
+                        {teamCode}
+                      </span>
+                    )}
+                    {!collapsed && item.id === 'logs' && (
+                      <span className="size-5 rounded-full bg-[var(--adm-accent)] text-white text-[10px] font-semibold flex items-center justify-center tabular-nums shrink-0">
+                        {Math.min(99, getPageMeta(logsRes.data, 1).total)}
+                      </span>
+                    )}
                   </button>
                 );
               })}
@@ -311,55 +379,92 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
         </nav>
       </div>
 
-      {/* Sidebar Footer */}
-      <div className="p-3 border-t border-[#E6E6E6] space-y-1.5">
+      {/* Sidebar Footer (Portal Status Card + User Profile) */}
+      <div className="p-3 border-t border-[var(--adm-border)] space-y-2.5">
         {!collapsed && (
-          <div className="px-3 py-2 rounded-2xl bg-[#F5F5F5] ring-1 ring-black/5 mb-1.5">
-            <p className="text-xs font-semibold text-[#1C1C1C] truncate">{user?.name}</p>
-            <p className="text-[11px] text-[#6B6B6B] truncate tabular-nums">{user?.nip}</p>
+          <div className="rounded-xl bg-[var(--adm-card)] border border-[var(--adm-border)] p-3 space-y-2">
+            <div className="flex items-center justify-between text-[11.5px]">
+              <span className="font-semibold text-[var(--adm-ink)]">SMOFBAR 1903</span>
+              <span className="text-[var(--adm-muted)] tabular-nums">
+                {totalTeamsCount} tim
+              </span>
+            </div>
+            <div className="flex items-center gap-1" aria-hidden="true">
+              {Array.from({ length: 18 }).map((_, i) => (
+                <span
+                  key={i}
+                  className={`size-1.5 rounded-full ${
+                    i < filledDots
+                      ? 'bg-[var(--adm-accent)]'
+                      : 'bg-[var(--adm-border-strong)]'
+                  }`}
+                />
+              ))}
+            </div>
+            <p className="text-[11px] text-[var(--adm-muted)] tabular-nums">
+              {navItems.length} modul aktif · {isSuperAdmin ? 'Admin Super' : 'Ketua Tim'}
+            </p>
           </div>
         )}
-        <Button
-          variant="outline"
-          size={collapsed ? 'icon' : 'sm'}
-          title="Kembali ke Home Page"
-          onClick={() => onNavigate('01')}
-          className={collapsed ? 'w-full' : 'w-full justify-start'}
-        >
-          <ArrowLeft className="size-4 shrink-0" />
-          {!collapsed && <span>Home Page</span>}
-        </Button>
-        <Button
-          variant="ghost"
-          size={collapsed ? 'icon' : 'sm'}
-          title="Keluar"
-          onClick={() =>
-            requestConfirm({
-              title: 'Keluar dari SMOFBAR?',
-              description: `Sesi aktif akun ${user?.name || 'Anda'} akan diakhiri.`,
-              confirmLabel: 'Ya, Keluar',
-              onConfirm: async () => {
-                await logout();
-              },
-            })
-          }
-          className={`${
-            collapsed ? 'w-full' : 'w-full justify-start'
-          } text-red-600 hover:text-red-700 hover:bg-red-50`}
-        >
-          <LogOut className="size-4 shrink-0" />
-          {!collapsed && <span>Keluar</span>}
-        </Button>
+
+        <div className="flex items-center justify-between gap-2 px-1">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="size-8 rounded-full bg-[var(--adm-accent-soft)] text-[var(--adm-accent-ink)] font-semibold text-xs flex items-center justify-center shrink-0">
+              {userInitials}
+            </div>
+            {!collapsed && (
+              <div className="min-w-0">
+                <p className="text-xs font-semibold text-[var(--adm-ink)] truncate">{user?.name}</p>
+                <p className="text-[11px] text-[var(--adm-muted)] truncate font-mono">
+                  {user?.nip || 'Admin'}
+                </p>
+              </div>
+            )}
+          </div>
+          {!collapsed && (
+            <div className="flex items-center gap-1 shrink-0">
+              <button
+                type="button"
+                title="Kembali ke Home Page"
+                aria-label="Kembali ke Home Page"
+                onClick={() => onNavigate('01')}
+                className="size-8 rounded-lg text-[var(--adm-muted)] hover:text-[var(--adm-ink)] hover:bg-[var(--adm-hover)] flex items-center justify-center transition-colors"
+              >
+                <ArrowLeft className="size-4" />
+              </button>
+              <button
+                type="button"
+                title="Keluar"
+                aria-label="Keluar dari SMOFBAR"
+                onClick={() =>
+                  requestConfirm({
+                    title: 'Keluar dari SMOFBAR?',
+                    description: `Sesi aktif akun ${user?.name || 'Anda'} akan diakhiri.`,
+                    confirmLabel: 'Ya, Keluar',
+                    onConfirm: async () => {
+                      await logout();
+                    },
+                  })
+                }
+                className="size-8 rounded-lg text-[var(--adm-muted)] hover:text-red-500 hover:bg-red-500/10 flex items-center justify-center transition-colors"
+              >
+                <LogOut className="size-4" />
+              </button>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
 
   return (
-    <div className="min-h-screen bg-[#F5F5F5] flex text-[#1C1C1C]">
-      {/* Desktop Collapsible Floating Sidebar */}
+    <div
+      className={`admin-shell ${isDark ? 'admin-dark' : ''} min-h-screen bg-[var(--adm-rail)] flex text-[var(--adm-ink)] transition-colors duration-200`}
+    >
+      {/* Desktop Collapsible Seamless Sidebar */}
       <aside
-        className={`hidden lg:flex flex-col m-3 rounded-[28px] bg-white shadow-[0_8px_28px_-8px_rgba(20,20,20,0.08)] ring-1 ring-black/5 shrink-0 sticky top-3 h-[calc(100vh-24px)] transition-[width] duration-200 ${
-          sidebarCollapsed ? 'w-[72px]' : 'w-[268px]'
+        className={`hidden lg:flex flex-col shrink-0 sticky top-0 h-screen transition-[width] duration-200 ${
+          sidebarCollapsed ? 'w-[68px]' : 'w-[252px]'
         }`}
       >
         {renderSidebarInner(sidebarCollapsed)}
@@ -370,81 +475,114 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
         open={mobileNavOpen}
         onClose={() => setMobileNavOpen(false)}
         side="left"
-        className="p-0"
+        className={`p-0 ${isDark ? 'bg-[#0f0f10] text-[#f4f4f6] border-[#26262b]' : 'bg-[#f7f7f6]'}`}
       >
         {renderSidebarInner(false)}
       </Sheet>
 
-      {/* Main Inset Canvas */}
-      <div className="flex-1 min-w-0 flex flex-col">
-        {/* Sticky Floating Liquid Glass Topbar */}
-        <header className="sticky top-3 z-30 mx-4 sm:mx-6 mt-3 h-14 rounded-full bg-white shadow-[0_8px_28px_-8px_rgba(20,20,20,0.10)] ring-1 ring-black/6 px-4 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label="Toggle sidebar"
-              onClick={() => {
-                if (window.innerWidth < 1024) {
-                  setMobileNavOpen(true);
-                } else {
-                  setSidebarCollapsed((v) => !v);
-                }
-              }}
-            >
-              <PanelLeft className="size-4 text-[#1C1C1C]" />
-            </Button>
-            <Separator orientation="vertical" className="h-5" />
-            <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[13px] min-w-0">
-              <span className="text-[#9B9B9B] hidden sm:inline">SMOFBAR</span>
-              <ChevronRight className="size-3.5 text-[#C9C9C9] hidden sm:inline shrink-0" />
-              <span className="text-[#9B9B9B] hidden md:inline">
-                {activeNavMeta?.group || 'Dashboard'}
+      {/* Main Inset Workspace Canvas */}
+      <div className="flex-1 min-w-0 lg:p-2.5 flex flex-col">
+        <div className="flex-1 flex flex-col bg-[var(--adm-canvas)] lg:rounded-2xl border border-[var(--adm-border)] shadow-xs overflow-x-clip">
+          {/* Integrated Workspace Topbar */}
+          <header className="sticky top-0 z-30 h-13 border-b border-[var(--adm-border)] bg-[var(--adm-canvas)]/95 backdrop-blur-sm px-4 sm:px-6 flex items-center justify-between gap-4">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <button
+                type="button"
+                aria-label="Toggle sidebar"
+                onClick={() => {
+                  if (window.innerWidth < 1024) {
+                    setMobileNavOpen(true);
+                  } else {
+                    setSidebarCollapsed((v) => !v);
+                  }
+                }}
+                className="size-9 rounded-lg text-[var(--adm-muted)] hover:text-[var(--adm-ink)] hover:bg-[var(--adm-hover)] flex items-center justify-center transition-colors shrink-0"
+              >
+                <PanelLeft className="size-4" />
+              </button>
+              <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[13px] min-w-0">
+                <span className="font-semibold text-[var(--adm-ink)] truncate">
+                  {activeNavMeta?.label || 'Dashboard'}
+                </span>
+                {activeNavMeta?.group && activeNavMeta.group !== 'Utama' && (
+                  <>
+                    <ChevronRight className="size-3.5 text-[var(--adm-muted)] hidden sm:inline shrink-0" />
+                    <span className="text-[var(--adm-muted)] hidden sm:inline truncate">
+                      {activeNavMeta.group}
+                    </span>
+                  </>
+                )}
+              </nav>
+            </div>
+
+            <div className="flex items-center gap-2 shrink-0">
+              <span className="hidden md:inline-flex items-center gap-1.5 text-[12px] text-[var(--adm-muted)] mr-1">
+                <span className="size-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
+                <span>Sanctum SPA aktif</span>
               </span>
-              <ChevronRight className="size-3.5 text-[#C9C9C9] hidden md:inline shrink-0" />
-              <span className="font-semibold text-[#1C1C1C] truncate">
-                {activeNavMeta?.label || 'Dashboard Panel'}
-              </span>
-            </nav>
-          </div>
 
-          <div className="flex items-center gap-1.5 shrink-0">
-            {isSuperAdmin && <Badge>Admin Super</Badge>}
-            {adminTeams.slice(0, 2).map((t) => (
-              <Badge key={t.code} variant="secondary" className="hidden sm:inline-flex">
-                Ketua {t.code.toUpperCase()}
-              </Badge>
-            ))}
-          </div>
-        </header>
+              <button
+                type="button"
+                onClick={() => onNavigate('01')}
+                className="hidden sm:inline-flex items-center gap-1.5 h-8 px-3 rounded-full border border-[var(--adm-border)] bg-[var(--adm-card)] hover:bg-[var(--adm-hover)] text-[12px] font-medium text-[var(--adm-ink)] transition-colors"
+              >
+                <ArrowLeft className="size-3.5" />
+                <span>Portal</span>
+              </button>
 
-        <main className="p-4 sm:p-6 max-w-[1320px] w-full mx-auto space-y-6">
-          {feedback && (
-            <Alert variant="success">
-              <AlertDescription>{feedback}</AlertDescription>
-            </Alert>
-          )}
-          {actionErr && (
-            <Alert variant="destructive">
-              <AlertDescription>{actionErr}</AlertDescription>
-            </Alert>
-          )}
+              {isSuperAdmin && (
+                <button
+                  type="button"
+                  onClick={() => handleSelectTab('users')}
+                  className={`inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full text-[12px] font-semibold transition-opacity hover:opacity-90 ${
+                    isDark ? 'bg-white text-[#18181b]' : 'bg-[#18181b] text-white'
+                  }`}
+                >
+                  <Plus className="size-3.5" />
+                  <span className="hidden sm:inline">Pengguna</span>
+                </button>
+              )}
 
-          {activeTab === 'overview' && (
-            <DashboardOverviewPanel
-              userName={user?.name || 'Pengguna'}
-              userNip={user?.nip}
-              isSuperAdmin={isSuperAdmin}
-              usersTotal={getPageMeta(usersRes.data, 1).total}
-              teams={teamsRes.data?.data ?? []}
-              adminTeams={adminTeams}
-              logs={logsRes.data?.data ?? []}
-              logsTotal={getPageMeta(logsRes.data, 1).total}
-              navItems={navItems}
-              onSelectTab={handleSelectTab}
-              onNavigate={onNavigate}
-            />
-          )}
+              <button
+                type="button"
+                onClick={toggleAdminTheme}
+                aria-label={isDark ? 'Ganti ke mode terang' : 'Ganti ke mode gelap'}
+                title={isDark ? 'Mode Terang' : 'Mode Gelap'}
+                className="size-9 rounded-full border border-[var(--adm-border)] bg-[var(--adm-card)] hover:bg-[var(--adm-hover)] text-[var(--adm-ink)] flex items-center justify-center transition-colors"
+              >
+                {isDark ? <Sun className="size-4" /> : <Moon className="size-4" />}
+              </button>
+            </div>
+          </header>
+
+          <main className="p-4 sm:p-6 max-w-[1360px] w-full mx-auto space-y-5">
+            {feedback && (
+              <Alert variant="success">
+                <AlertDescription>{feedback}</AlertDescription>
+              </Alert>
+            )}
+            {actionErr && (
+              <Alert variant="destructive">
+                <AlertDescription>{actionErr}</AlertDescription>
+              </Alert>
+            )}
+
+            {activeTab === 'overview' && (
+              <DashboardOverviewPanel
+                userName={user?.name || 'Pengguna'}
+                userNip={user?.nip}
+                isSuperAdmin={isSuperAdmin}
+                isDark={isDark}
+                usersTotal={getPageMeta(usersRes.data, 1).total}
+                teams={teamsRes.data?.data ?? []}
+                adminTeams={adminTeams}
+                logs={logsRes.data?.data ?? []}
+                logsTotal={getPageMeta(logsRes.data, 1).total}
+                navItems={navItems}
+                onSelectTab={handleSelectTab}
+                onNavigate={onNavigate}
+              />
+            )}
 
           {/* SUPER ADMIN: PENGGUNA & PERAN 12 TIM KERJA (FULL CRUD) */}
           {isSuperAdmin && activeTab === 'users' && (
@@ -668,7 +806,8 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
               onRequestConfirm={requestConfirm}
             />
           )}
-        </main>
+          </main>
+        </div>
       </div>
 
       <ConfirmDialog
