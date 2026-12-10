@@ -115,7 +115,7 @@ export function HeroSection({ onScrollToSection }: HeroSectionProps) {
           {/* Card 2 (Center Focal): Full-Bleed Gedung Kantor BPS */}
           <article className="relative min-h-[280px] sm:min-h-[300px] overflow-hidden rounded-[40px] bg-[#1C1C1C] shadow-[0_12px_32px_-8px_rgba(20,20,20,0.14),0_2px_6px_rgba(20,20,20,0.05)] ring-4 ring-white flex flex-col justify-between">
             <img
-              src="/images/kantor-bps.jpg"
+              src="/images/header-kantor.jpg"
               alt="Gedung Kantor Badan Pusat Statistik Kabupaten Bangka Barat di Mentok"
               className="absolute inset-0 size-full object-cover object-center"
             />
