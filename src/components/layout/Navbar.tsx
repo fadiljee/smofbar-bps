@@ -76,7 +76,7 @@ export function Navbar({
                 onClick={() => onNavigate(nav.id)}
                 className={`h-9 rounded-full px-3.5 text-[13px] whitespace-nowrap cursor-pointer transition-colors duration-150 flex items-center ${
                   active
-                    ? 'bg-[#DDF1EC] font-semibold text-[#0F9D8A]'
+                    ? 'font-semibold text-[#1C1C1C]'
                     : 'font-medium text-[#9B9B9B] hover:text-[#1C1C1C]'
                 }`}
               >
@@ -92,7 +92,7 @@ export function Navbar({
             title={isMorePage && currentMeta ? `Aktif: ${currentMeta.shortTitle}` : 'Menu Lainnya'}
             className={`h-9 rounded-full px-3 text-[13px] whitespace-nowrap cursor-pointer transition-colors duration-150 flex items-center gap-1.5 ${
               isMorePage || isMoreOpen
-                ? 'bg-[#DDF1EC] text-[#0F9D8A] font-semibold'
+                ? 'text-[#1C1C1C] font-semibold'
                 : 'text-[#9B9B9B] hover:text-[#1C1C1C] font-medium'
             }`}
             data-node-id="1:22"
