@@ -48,7 +48,7 @@ export function Navbar({
         Lewati ke konten utama
       </a>
 
-      <div className="flex w-full max-w-[1360px] items-center justify-between gap-3 rounded-full bg-white/55 backdrop-blur-xl px-3.5 py-2 shadow-[0_8px_28px_-8px_rgba(20,20,20,0.12),inset_0_1px_0_rgba(255,255,255,0.92)] ring-1 ring-white/75">
+      <div className="flex w-full max-w-[1360px] items-center justify-between gap-3 rounded-full bg-white/92 backdrop-blur-xl px-3.5 py-2 shadow-[0_8px_28px_-8px_rgba(20,20,20,0.12),inset_0_1px_0_rgba(255,255,255,0.95)] ring-1 ring-black/6">
         <button
           type="button"
           onClick={() => onNavigate('01')}
@@ -77,7 +77,7 @@ export function Navbar({
                 className={`h-9 rounded-full px-3.5 text-[13px] whitespace-nowrap cursor-pointer transition-colors duration-150 flex items-center ${
                   active
                     ? 'font-semibold text-[#1C1C1C]'
-                    : 'font-medium text-[#9B9B9B] hover:text-[#1C1C1C]'
+                    : 'font-medium text-[#595959] hover:text-[#1C1C1C]'
                 }`}
               >
                 <span>{nav.label}</span>
@@ -93,7 +93,7 @@ export function Navbar({
             className={`h-9 rounded-full px-3 text-[13px] whitespace-nowrap cursor-pointer transition-colors duration-150 flex items-center gap-1.5 ${
               isMorePage || isMoreOpen
                 ? 'text-[#1C1C1C] font-semibold'
-                : 'text-[#9B9B9B] hover:text-[#1C1C1C] font-medium'
+                : 'text-[#595959] hover:text-[#1C1C1C] font-medium'
             }`}
             data-node-id="1:22"
           >

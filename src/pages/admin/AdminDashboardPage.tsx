@@ -378,7 +378,7 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
       {/* Main Inset Canvas */}
       <div className="flex-1 min-w-0 flex flex-col">
         {/* Sticky Floating Liquid Glass Topbar */}
-        <header className="sticky top-3 z-30 mx-4 sm:mx-6 mt-3 h-14 rounded-full bg-white/70 backdrop-blur-xl shadow-[0_8px_28px_-8px_rgba(20,20,20,0.10),inset_0_1px_0_rgba(255,255,255,0.92)] ring-1 ring-white/80 px-4 flex items-center justify-between gap-4">
+        <header className="sticky top-3 z-30 mx-4 sm:mx-6 mt-3 h-14 rounded-full bg-white/92 backdrop-blur-xl shadow-[0_8px_28px_-8px_rgba(20,20,20,0.10),inset_0_1px_0_rgba(255,255,255,0.95)] ring-1 ring-black/6 px-4 flex items-center justify-between gap-4">
           <div className="flex items-center gap-2.5 min-w-0">
             <Button
               variant="ghost"
