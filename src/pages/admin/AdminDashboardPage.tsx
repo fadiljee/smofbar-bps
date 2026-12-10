@@ -425,14 +425,14 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
       {/* Sidebar Footer (Portal Status Card + User Profile) */}
       <div className="p-3 border-t border-[var(--adm-border)] space-y-2.5">
         {!collapsed && (
-          <div className="rounded-xl bg-[var(--adm-card)] border border-[var(--adm-border)] p-3 space-y-2">
-            <div className="flex items-center justify-between text-[11.5px]">
-              <span className="font-semibold text-[var(--adm-ink)]">SMOFBAR 1903</span>
-              <span className="text-[var(--adm-muted)] tabular-nums">
+          <div className="rounded-[14px] bg-white border border-[#E6E6E6] px-3.5 py-3 shadow-xs space-y-2.5">
+            <div className="flex items-center justify-between text-[12px]">
+              <span className="font-semibold text-[#1C1C1C]">SMOFBAR 1903</span>
+              <span className="text-[#6B6B6B] tabular-nums">
                 {totalTeamsCount} tim
               </span>
             </div>
-            <div className="flex items-center gap-1" aria-hidden="true">
+            <div className="flex items-center justify-between" aria-hidden="true">
               {Array.from({ length: 18 }).map((_, i) => (
                 <span
                   key={i}
@@ -557,10 +557,7 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
             </div>
 
             <div className="flex items-center gap-2 shrink-0">
-              <span className="hidden md:inline-flex items-center gap-1.5 text-[12px] text-[#6B6B6B] mr-1">
-                <span className="size-1.5 rounded-full bg-[#0A6E61]" aria-hidden="true" />
-                <span>Sanctum SPA aktif</span>
-              </span>
+             
 
               <button
                 type="button"
