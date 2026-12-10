@@ -347,9 +347,9 @@ export function TeamCardsCrudPanel({
           drawer.kind === 'new-card'
             ? `Buat Card Baru (${team.name})`
             : drawer.kind === 'add-item'
-            ? `Tambah Data — ${drawer.cardTitle}`
+            ? `Tambah Data: ${drawer.cardTitle}`
             : drawer.kind === 'edit-item'
-            ? `Edit Data — ${drawer.cardTitle}`
+            ? `Edit Data: ${drawer.cardTitle}`
             : ''
         }
         description={

@@ -213,7 +213,7 @@ export function LoginPage() {
                     triggerTypingPulse('id');
                   }}
                   placeholder={focusedField === 'id' ? 'NIP atau nama@bps.go.id' : ''}
-                  className="w-full h-12 bg-transparent pl-11 pr-4 text-[14px] text-[#1C1C1C] placeholder:text-[#9B9B9B] focus:outline-none"
+                  className="w-full h-12 bg-transparent pl-11 pr-4 text-[14px] text-[#1C1C1C] placeholder:text-[#6B6B6B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#0A6E61] rounded-2xl"
                 />
 
                 {/* Animated typing progress + keystroke shimmer bar */}
@@ -293,14 +293,14 @@ export function LoginPage() {
                     triggerTypingPulse('password');
                   }}
                   placeholder="Masukkan kata sandi"
-                  className="w-full h-12 bg-transparent pl-11 pr-12 text-[14px] text-[#1C1C1C] placeholder:text-[#9B9B9B] focus:outline-none"
+                  className="w-full h-12 bg-transparent pl-11 pr-12 text-[14px] text-[#1C1C1C] placeholder:text-[#6B6B6B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#0A6E61] rounded-2xl"
                 />
 
                 <button
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
                   aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 size-8 rounded-xl text-[#9B9B9B] hover:text-[#1C1C1C] hover:bg-[#E6E6E6]/60 flex items-center justify-center cursor-pointer transition-colors"
+                  className="absolute right-1.5 top-1/2 -translate-y-1/2 size-9 rounded-xl text-[#6B6B6B] hover:text-[#1C1C1C] hover:bg-[#E6E6E6]/60 flex items-center justify-center cursor-pointer transition-colors"
                 >
                   {showPassword ? (
                     <EyeOff className="size-4" aria-hidden="true" />
@@ -332,7 +332,7 @@ export function LoginPage() {
             <button
               type="submit"
               disabled={submitting}
-              className="group w-full h-12 mt-2 rounded-2xl bg-gradient-to-b from-[#1fb5a3]/88 via-[#149e8d]/88 to-[#0e8577]/92 backdrop-blur-xl hover:brightness-105 active:translate-y-px disabled:opacity-60 text-white font-semibold text-[14px] ring-1 ring-white/35 shadow-[0_8px_20px_-6px_rgba(14,133,119,0.42),0_2px_4px_rgba(14,133,119,0.16),inset_0_1px_0_rgba(255,255,255,0.42),inset_0_-3px_0_rgba(8,68,60,0.24)] inline-flex items-center justify-center gap-2 transition cursor-pointer"
+              className="group w-full h-12 mt-2 rounded-2xl bg-gradient-to-b from-[#0d8274] via-[#0b7366] to-[#085e53] hover:brightness-105 active:translate-y-px disabled:opacity-60 text-white font-semibold text-[14px] ring-1 ring-white/30 shadow-[0_8px_20px_-6px_rgba(8,94,83,0.42),0_2px_4px_rgba(8,94,83,0.16),inset_0_1px_0_rgba(255,255,255,0.35),inset_0_-3px_0_rgba(5,48,42,0.28)] inline-flex items-center justify-center gap-2 transition cursor-pointer"
             >
               <span>{submitting ? 'Memverifikasi...' : 'Masuk ke Portal'}</span>
               <ArrowRightIcon
@@ -343,14 +343,14 @@ export function LoginPage() {
           </form>
 
           <div className="mt-6 pt-5 border-t border-[#E6E6E6] text-center">
-            <p className="text-[12px] text-[#9B9B9B] leading-relaxed">
+            <p className="text-[12px] text-[#6B6B6B] leading-relaxed">
               Hak akses Anggota Tim, Ketua Tim, dan Admin Super otomatis menyesuaikan akun dinas Anda.
             </p>
           </div>
         </div>
       </main>
 
-      <footer className="relative z-10 py-5 text-center text-[12px] text-[#9B9B9B]">
+      <footer className="relative z-10 py-5 text-center text-[12px] text-[#6B6B6B]">
         BPS Kabupaten Bangka Barat · Smart Office (SMOFBAR)
       </footer>
     </div>

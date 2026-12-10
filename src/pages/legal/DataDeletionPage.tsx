@@ -67,7 +67,7 @@ export function DataDeletionPage(props: PageNavigationProps) {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Contoh: Ahmad Fauzi"
-                className="w-full bg-[#f7f9f8] border border-[#d6e0de] rounded-[8px] px-3.5 py-2.5 font-jakarta text-[14px] text-[#0e1d21] focus:outline-none focus:border-[#134f5c]"
+                className="w-full bg-[#f7f9f8] border border-[#d6e0de] rounded-[8px] px-3.5 py-2.5 font-jakarta text-[14px] text-[#0e1d21] focus-visible:outline-none focus-visible:border-[#0A6E61] focus-visible:ring-4 focus-visible:ring-[#DDF1EC]"
               />
             </div>
 
@@ -82,7 +82,7 @@ export function DataDeletionPage(props: PageNavigationProps) {
                   value={nipOrId}
                   onChange={(e) => setNipOrId(e.target.value)}
                   placeholder="1903xxxxxxxx / nama@bps.go.id"
-                  className="w-full bg-[#f7f9f8] border border-[#d6e0de] rounded-[8px] px-3.5 py-2.5 font-jakarta text-[14px] text-[#0e1d21] focus:outline-none focus:border-[#134f5c]"
+                  className="w-full bg-[#f7f9f8] border border-[#d6e0de] rounded-[8px] px-3.5 py-2.5 font-jakarta text-[14px] text-[#0e1d21] focus-visible:outline-none focus-visible:border-[#0A6E61] focus-visible:ring-4 focus-visible:ring-[#DDF1EC]"
                 />
               </div>
 
@@ -93,7 +93,7 @@ export function DataDeletionPage(props: PageNavigationProps) {
                 <select
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
-                  className="w-full bg-[#f7f9f8] border border-[#d6e0de] rounded-[8px] px-3.5 py-2.5 font-jakarta text-[14px] text-[#0e1d21] focus:outline-none focus:border-[#134f5c]"
+                  className="w-full bg-[#f7f9f8] border border-[#d6e0de] rounded-[8px] px-3.5 py-2.5 font-jakarta text-[14px] text-[#0e1d21] focus-visible:outline-none focus-visible:border-[#0A6E61] focus-visible:ring-4 focus-visible:ring-[#DDF1EC]"
                 >
                   <option>Mitra Statistik (KEPKA / MITBAR)</option>
                   <option>Pegawai Organik / PPNPN (Pindah Satker / Purna Tugas)</option>
@@ -112,7 +112,7 @@ export function DataDeletionPage(props: PageNavigationProps) {
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
                 placeholder="Jelaskan data atau tautan profil yang ingin dihapus dari portal SMOFBAR..."
-                className="w-full bg-[#f7f9f8] border border-[#d6e0de] rounded-[8px] px-3.5 py-2.5 font-jakarta text-[14px] text-[#0e1d21] focus:outline-none focus:border-[#134f5c]"
+                className="w-full bg-[#f7f9f8] border border-[#d6e0de] rounded-[8px] px-3.5 py-2.5 font-jakarta text-[14px] text-[#0e1d21] focus-visible:outline-none focus-visible:border-[#0A6E61] focus-visible:ring-4 focus-visible:ring-[#DDF1EC]"
               />
             </div>
 

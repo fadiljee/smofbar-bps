@@ -72,6 +72,9 @@ function InovasiEmblem({
         <img
           src={item.logoSrc}
           alt={`Logo ${item.name}`}
+          width={64}
+          height={64}
+          loading="lazy"
           className="size-full object-contain rounded-full"
         />
       </div>

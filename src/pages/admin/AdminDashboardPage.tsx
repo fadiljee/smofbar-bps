@@ -281,7 +281,7 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
           {groupedNav.map(([groupLabel, items]) => (
             <div key={groupLabel} className="space-y-1">
               {!collapsed && (
-                <p className="px-2.5 text-[11px] font-semibold uppercase tracking-wider text-[#9B9B9B]">
+                <p className="px-2.5 text-[11px] font-semibold uppercase tracking-wider text-[#6B6B6B]">
                   {groupLabel}
                 </p>
               )}
@@ -293,11 +293,11 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
                     type="button"
                     title={collapsed ? item.label : undefined}
                     onClick={() => handleSelectTab(item.id)}
-                    className={`w-full flex items-center gap-2.5 rounded-xl px-3 py-2 text-[13.5px] transition-colors ${
+                    className={`w-full flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-[13.5px] transition-colors ${
                       collapsed ? 'justify-center' : 'text-left'
                     } ${
                       active
-                        ? 'bg-[#DDF1EC] text-[#0F9D8A] font-semibold'
+                        ? 'bg-[#DDF1EC] text-[#0A6E61] font-semibold'
                         : 'text-[#3D3D3D] font-medium hover:bg-[#F5F5F5] hover:text-[#1C1C1C]'
                     }`}
                   >
@@ -316,7 +316,7 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
         {!collapsed && (
           <div className="px-3 py-2 rounded-2xl bg-[#F5F5F5] ring-1 ring-black/5 mb-1.5">
             <p className="text-xs font-semibold text-[#1C1C1C] truncate">{user?.name}</p>
-            <p className="text-[11px] text-[#9B9B9B] truncate tabular-nums">{user?.nip}</p>
+            <p className="text-[11px] text-[#6B6B6B] truncate tabular-nums">{user?.nip}</p>
           </div>
         )}
         <Button
@@ -358,7 +358,7 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
     <div className="min-h-screen bg-[#F5F5F5] flex text-[#1C1C1C]">
       {/* Desktop Collapsible Floating Sidebar */}
       <aside
-        className={`hidden lg:flex flex-col m-3 rounded-[28px] bg-white/90 backdrop-blur-xl shadow-[0_8px_28px_-8px_rgba(20,20,20,0.08)] ring-1 ring-black/5 shrink-0 sticky top-3 h-[calc(100vh-24px)] transition-[width] duration-200 ${
+        className={`hidden lg:flex flex-col m-3 rounded-[28px] bg-white shadow-[0_8px_28px_-8px_rgba(20,20,20,0.08)] ring-1 ring-black/5 shrink-0 sticky top-3 h-[calc(100vh-24px)] transition-[width] duration-200 ${
           sidebarCollapsed ? 'w-[72px]' : 'w-[268px]'
         }`}
       >
@@ -378,7 +378,7 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
       {/* Main Inset Canvas */}
       <div className="flex-1 min-w-0 flex flex-col">
         {/* Sticky Floating Liquid Glass Topbar */}
-        <header className="sticky top-3 z-30 mx-4 sm:mx-6 mt-3 h-14 rounded-full bg-white/92 backdrop-blur-xl shadow-[0_8px_28px_-8px_rgba(20,20,20,0.10),inset_0_1px_0_rgba(255,255,255,0.95)] ring-1 ring-black/6 px-4 flex items-center justify-between gap-4">
+        <header className="sticky top-3 z-30 mx-4 sm:mx-6 mt-3 h-14 rounded-full bg-white shadow-[0_8px_28px_-8px_rgba(20,20,20,0.10)] ring-1 ring-black/6 px-4 flex items-center justify-between gap-4">
           <div className="flex items-center gap-2.5 min-w-0">
             <Button
               variant="ghost"
@@ -533,7 +533,7 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
                               {b.has_credentials && (
                                 <a
                                   href={`${API_BASE_URL}/api/admin/imports/${b.id}/credentials`}
-                                  className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-xl bg-gradient-to-b from-[#1fb5a3]/88 via-[#149e8d]/88 to-[#0e8577]/92 text-white text-xs font-medium ring-1 ring-white/35 shadow-[0_6px_14px_-4px_rgba(14,133,119,0.38)] hover:brightness-105 transition"
+                                  className="inline-flex items-center gap-1.5 min-h-11 sm:min-h-9 px-3.5 rounded-xl bg-gradient-to-b from-[#0d8274] via-[#0b7366] to-[#085e53] text-white text-xs font-semibold ring-1 ring-white/30 shadow-[0_6px_14px_-4px_rgba(8,94,83,0.38)] hover:brightness-105 transition"
                                 >
                                   <Download className="size-3.5" />
                                   <span>Unduh Kredensial (1x)</span>

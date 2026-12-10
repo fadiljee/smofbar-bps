@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   MagnifyingGlassPlusIcon as ZoomIn,
   PhotoIcon as ImageIcon,
@@ -10,17 +10,33 @@ const STRUKTUR_IMAGE_SRC = '/images/struktur-tim-kerja.png';
 export function StrukturTimSection() {
   const [imageError, setImageError] = useState(false);
   const [isZoomOpen, setIsZoomOpen] = useState(false);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const pressedOutsideRef = useRef(false);
 
   useEffect(() => {
-    if (!isZoomOpen) return;
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setIsZoomOpen(false);
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+
+    if (isZoomOpen && !imageError) {
+      if (!dialog.open) {
+        dialog.showModal();
       }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isZoomOpen]);
+    } else if (dialog.open) {
+      dialog.close();
+    }
+  }, [isZoomOpen, imageError]);
+
+  const isPointerOutside = (e: React.PointerEvent<HTMLDialogElement>) => {
+    const dialog = dialogRef.current;
+    if (!dialog) return false;
+    const rect = dialog.getBoundingClientRect();
+    return (
+      e.clientX < rect.left ||
+      e.clientX > rect.right ||
+      e.clientY < rect.top ||
+      e.clientY > rect.bottom
+    );
+  };
 
   return (
     <section
@@ -67,6 +83,8 @@ export function StrukturTimSection() {
               <img
                 src={STRUKTUR_IMAGE_SRC}
                 alt="Bagan Struktur Tim Kerja BPS Kabupaten Bangka Barat"
+                width={1600}
+                height={900}
                 loading="lazy"
                 onError={() => setImageError(true)}
                 className="w-full max-h-[640px] object-contain"
@@ -90,41 +108,53 @@ export function StrukturTimSection() {
         </div>
       </div>
 
-      {isZoomOpen && !imageError && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Pratinjau Penuh Struktur Tim Kerja"
-          onClick={() => setIsZoomOpen(false)}
-          className="fixed inset-0 z-50 bg-[#1C1C1C]/75 backdrop-blur-xs p-4 sm:p-8 flex items-center justify-center"
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="relative max-w-[1200px] w-full max-h-[90vh] bg-white rounded-[28px] shadow-[0_24px_48px_-12px_rgba(20,20,20,0.16)] overflow-hidden flex flex-col ring-1 ring-black/5"
-          >
-            <div className="px-6 py-4 border-b border-[#E6E6E6] flex items-center justify-between bg-[#F5F5F5]">
-              <p className="label-kartu text-[#1C1C1C]">
-                Struktur Tim Kerja BPS Kabupaten Bangka Barat
-              </p>
-              <button
-                type="button"
-                onClick={() => setIsZoomOpen(false)}
-                aria-label="Tutup pratinjau struktur"
-                className="bg-white hover:bg-[#F0F0F0] ring-1 ring-black/5 size-9 rounded-full flex items-center justify-center text-[#1C1C1C] cursor-pointer transition-colors"
-              >
-                <X className="size-4" aria-hidden="true" />
-              </button>
-            </div>
-            <div className="p-4 overflow-auto flex items-center justify-center bg-white">
-              <img
-                src={STRUKTUR_IMAGE_SRC}
-                alt="Bagan Struktur Tim Kerja BPS Kabupaten Bangka Barat"
-                className="max-w-full max-h-[78vh] object-contain"
-              />
-            </div>
+      <dialog
+        ref={dialogRef}
+        aria-label="Pratinjau Penuh Struktur Tim Kerja"
+        {...({ closedby: 'any' } as Record<string, string>)}
+        onClose={() => setIsZoomOpen(false)}
+        onPointerDown={(e) => {
+          if (!('closedBy' in HTMLDialogElement.prototype)) {
+            pressedOutsideRef.current = isPointerOutside(e);
+          }
+        }}
+        onPointerUp={(e) => {
+          if (
+            !('closedBy' in HTMLDialogElement.prototype) &&
+            pressedOutsideRef.current &&
+            isPointerOutside(e)
+          ) {
+            dialogRef.current?.close();
+          }
+          pressedOutsideRef.current = false;
+        }}
+        className="fixed inset-0 m-auto max-w-[1200px] w-[calc(100%-2rem)] max-h-[90vh] bg-white rounded-[28px] p-0 shadow-[0_24px_48px_-12px_rgba(20,20,20,0.16)] overflow-hidden ring-1 ring-black/5 backdrop:bg-[#1C1C1C]/75"
+      >
+        <div className="flex flex-col max-h-[90vh] w-full">
+          <div className="px-6 py-4 border-b border-[#E6E6E6] flex items-center justify-between bg-[#F5F5F5]">
+            <p className="label-kartu text-[#1C1C1C]">
+              Struktur Tim Kerja BPS Kabupaten Bangka Barat
+            </p>
+            <button
+              type="button"
+              onClick={() => dialogRef.current?.close()}
+              aria-label="Tutup pratinjau struktur"
+              className="bg-white hover:bg-[#F0F0F0] ring-1 ring-black/5 size-11 sm:size-9 rounded-full flex items-center justify-center text-[#1C1C1C] cursor-pointer transition-colors"
+            >
+              <X className="size-4" aria-hidden="true" />
+            </button>
+          </div>
+          <div className="p-4 overflow-auto flex items-center justify-center bg-white">
+            <img
+              src={STRUKTUR_IMAGE_SRC}
+              alt="Bagan Struktur Tim Kerja BPS Kabupaten Bangka Barat"
+              width={1600}
+              height={900}
+              className="max-w-full max-h-[78vh] object-contain"
+            />
           </div>
         </div>
-      )}
+      </dialog>
     </section>
   );
 }

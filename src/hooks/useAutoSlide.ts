@@ -16,6 +16,12 @@ export function useAutoSlide({
 
   useEffect(() => {
     if (paused || total <= 1) return;
+    if (
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return;
+    }
     const timer = setInterval(() => {
       setIndex((prev) => (prev + 1) % total);
     }, intervalMs);

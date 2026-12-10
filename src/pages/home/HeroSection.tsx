@@ -24,6 +24,10 @@ export function HeroSection({ onScrollToSection }: HeroSectionProps) {
       <img
         src="/images/header-kantor.jpg"
         alt="Gedung Kantor Badan Pusat Statistik Kabupaten Bangka Barat di Mentok"
+        width={1920}
+        height={928}
+        fetchPriority="high"
+        decoding="sync"
         className="pointer-events-none absolute inset-0 size-full object-cover object-center select-none"
       />
 
@@ -46,7 +50,7 @@ export function HeroSection({ onScrollToSection }: HeroSectionProps) {
         {/* Top Split: Left Editorial Headline + Top-Right Floating Glass Card */}
         <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-8 pt-4 sm:pt-8">
           <div className="max-w-[560px] flex flex-col items-start text-left">
-            <p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-[#0F9D8A]">
+            <p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-[#0A6E61]">
               Portal Smart Office · BPS 1903
             </p>
 
@@ -88,7 +92,6 @@ export function HeroSection({ onScrollToSection }: HeroSectionProps) {
                 data-node-id="1:39"
               >
                 <span>Jelajahi Unit Kerja</span>
-                <ArrowRightIcon aria-hidden="true" className="size-4 text-[#0F9D8A]" />
               </button>
             </div>
           </div>

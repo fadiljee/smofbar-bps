@@ -214,9 +214,9 @@ export function DashboardOverviewPanel({
               <CardFooter className="flex-col items-start gap-0.5 text-xs pt-0">
                 <span className="font-medium text-[#3D3D3D] flex items-center gap-1">
                   Akun pegawai BPS 1903
-                  <Users className="size-3.5 text-[#9B9B9B]" />
+                  <Users className="size-3.5 text-[#6B6B6B]" />
                 </span>
-                <span className="text-[#9B9B9B]">Terintegrasi Sanctum SPA</span>
+                <span className="text-[#6B6B6B]">Terintegrasi Sanctum SPA</span>
               </CardFooter>
             </Card>
 
@@ -235,7 +235,7 @@ export function DashboardOverviewPanel({
               </CardHeader>
               <CardFooter className="flex-col items-start gap-0.5 text-xs pt-0">
                 <span className="font-medium text-[#3D3D3D]">Struktur fungsi SMOFBAR</span>
-                <span className="text-[#9B9B9B]">Hak akses per ketua tim</span>
+                <span className="text-[#6B6B6B]">Hak akses per ketua tim</span>
               </CardFooter>
             </Card>
 
@@ -256,7 +256,7 @@ export function DashboardOverviewPanel({
                 <span className="font-medium text-[#3D3D3D]">
                   {totalInRange} aksi dalam {daysCount} hari
                 </span>
-                <span className="text-[#9B9B9B]">Tercatat otomatis pada sistem</span>
+                <span className="text-[#6B6B6B]">Tercatat otomatis pada sistem</span>
               </CardFooter>
             </Card>
 
@@ -275,7 +275,7 @@ export function DashboardOverviewPanel({
               </CardHeader>
               <CardFooter className="flex-col items-start gap-0.5 text-xs pt-0">
                 <span className="font-medium text-[#3D3D3D] truncate max-w-full">{userName}</span>
-                <span className="text-[#9B9B9B] font-mono">{userNip || 'Admin Portal'}</span>
+                <span className="text-[#6B6B6B] font-mono">{userNip || 'Admin Portal'}</span>
               </CardFooter>
             </Card>
           </>
@@ -298,7 +298,7 @@ export function DashboardOverviewPanel({
                 <span className="font-medium text-[#3D3D3D] truncate max-w-full">
                   {adminTeams.map((t) => t.name).join(', ') || '-'}
                 </span>
-                <span className="text-[#9B9B9B]">Akses kelola konten tim</span>
+                <span className="text-[#6B6B6B]">Akses kelola konten tim</span>
               </CardFooter>
             </Card>
 
@@ -317,7 +317,7 @@ export function DashboardOverviewPanel({
               </CardHeader>
               <CardFooter className="flex-col items-start gap-0.5 text-xs pt-0">
                 <span className="font-medium text-[#3D3D3D]">Panel manajemen aktif</span>
-                <span className="text-[#9B9B9B]">Card &amp; modul khusus tim</span>
+                <span className="text-[#6B6B6B]">Card &amp; modul khusus tim</span>
               </CardFooter>
             </Card>
 
@@ -336,7 +336,7 @@ export function DashboardOverviewPanel({
               </CardHeader>
               <CardFooter className="flex-col items-start gap-0.5 text-xs pt-0">
                 <span className="font-medium text-[#3D3D3D] font-mono">{userNip || '-'}</span>
-                <span className="text-[#9B9B9B]">
+                <span className="text-[#6B6B6B]">
                   Pilih modul di sidebar atau kartu akses cepat di bawah untuk memperbarui konten.
                 </span>
               </CardFooter>
@@ -376,8 +376,8 @@ export function DashboardOverviewPanel({
                   }}
                   className={`px-3.5 py-1.5 text-xs rounded-full transition-colors cursor-pointer ${
                     range === opt.id
-                      ? 'bg-white text-[#0F9D8A] font-semibold shadow-sm'
-                      : 'text-[#9B9B9B] font-medium hover:text-[#1C1C1C]'
+                      ? 'bg-white text-[#0A6E61] font-semibold shadow-sm'
+                      : 'text-[#6B6B6B] font-medium hover:text-[#1C1C1C]'
                   }`}
                 >
                   {opt.label}
@@ -390,7 +390,7 @@ export function DashboardOverviewPanel({
               {activePoint && (
                 <div className="mb-2 flex items-center justify-between text-xs bg-[#DDF1EC]/60 border border-[#0F9D8A]/20 rounded-xl px-3.5 py-2">
                   <span className="font-medium text-[#1C1C1C]">{activePoint.label}</span>
-                  <span className="font-semibold tabular-nums text-[#0F9D8A]">
+                  <span className="font-semibold tabular-nums text-[#0A6E61]">
                     {activePoint.count} aktivitas
                   </span>
                 </div>
@@ -426,7 +426,7 @@ export function DashboardOverviewPanel({
                         x={padLeft - 8}
                         y={y + 4}
                         textAnchor="end"
-                        className="fill-[#9B9B9B] text-[10px] font-mono"
+                        className="fill-[#6B6B6B] text-[10px] font-mono"
                       >
                         {tick}
                       </text>
@@ -485,7 +485,7 @@ export function DashboardOverviewPanel({
                         x={pt.x}
                         y={svgHeight - 8}
                         textAnchor="middle"
-                        className="fill-[#9B9B9B] text-[10px]"
+                        className="fill-[#6B6B6B] text-[10px]"
                       >
                         {pt.label}
                       </text>
@@ -517,7 +517,7 @@ export function DashboardOverviewPanel({
                 >
                   <div className="min-w-0">
                     <p className="text-sm font-medium text-[#1C1C1C] truncate">{item.label}</p>
-                    <p className="text-[11px] text-[#9B9B9B]">{item.group}</p>
+                    <p className="text-[11px] text-[#6B6B6B]">{item.group}</p>
                   </div>
                   <div className="flex items-center gap-1.5 shrink-0">
                     {pageId && (
@@ -554,7 +554,7 @@ export function DashboardOverviewPanel({
             </CardHeader>
             <CardContent className="space-y-3">
               <div className="relative">
-                <Search className="size-3.5 text-[#9B9B9B] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Search className="size-3.5 text-[#6B6B6B] absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <Input
                   value={logSearch}
                   onChange={(e) => setLogSearch(e.target.value)}
@@ -574,7 +574,7 @@ export function DashboardOverviewPanel({
                   <TableBody>
                     {filteredLogs.length === 0 ? (
                       <TableRow>
-                        <TableCell colSpan={3} className="text-center text-xs text-[#9B9B9B] py-6">
+                        <TableCell colSpan={3} className="text-center text-xs text-[#6B6B6B] py-6">
                           Belum ada log aktivitas yang cocok.
                         </TableCell>
                       </TableRow>
@@ -589,7 +589,7 @@ export function DashboardOverviewPanel({
                           <TableCell className="text-xs text-[#3D3D3D] py-2.5">
                             {log.user?.employee?.name || log.user?.email || 'Sistem'}
                           </TableCell>
-                          <TableCell className="text-right text-[11px] font-mono text-[#9B9B9B] py-2.5 whitespace-nowrap">
+                          <TableCell className="text-right text-[11px] font-mono text-[#6B6B6B] py-2.5 whitespace-nowrap">
                             {new Date(log.created_at).toLocaleString('id-ID', {
                               day: '2-digit',
                               month: 'short',

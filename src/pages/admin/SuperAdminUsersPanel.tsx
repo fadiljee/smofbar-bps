@@ -183,7 +183,7 @@ export function SuperAdminUsersPanel({
           <AlertTitle>Password Sementara Akun Baru (Hanya Ditampilkan Sekali)</AlertTitle>
           <AlertDescription className="mt-1 flex flex-wrap items-center justify-between gap-2">
             <span>
-              <strong>{tempPasswordBanner.name}</strong> ({tempPasswordBanner.nip}) — Password:{' '}
+              <strong>{tempPasswordBanner.name}</strong> ({tempPasswordBanner.nip}) | Password:{' '}
               <code className="font-mono font-bold bg-white/80 px-2 py-0.5 rounded border border-emerald-300">
                 {tempPasswordBanner.password}
               </code>
