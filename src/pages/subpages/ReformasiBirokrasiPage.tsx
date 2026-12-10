@@ -1,12 +1,111 @@
 import React, { useState } from 'react';
 import {
+  ArchiveBoxIcon as ArchiveBox,
+  ArrowTopRightOnSquareIcon as ExternalLink,
   ArrowUpRightIcon as ArrowUpRight,
+  FolderOpenIcon as FolderOpen,
   ShieldCheckIcon as ShieldCheck,
+  TableCellsIcon as TableCells,
 } from '@heroicons/react/24/outline';
 import { ApiErrorCard, ApiLinkButton, ApiLoadingCard, SubpageLayout } from '../../components';
-import { formatSectionTitle } from '../../data/teamCards';
 import { useApiQuery } from '../../hooks';
-import { ApiPageDetail, ApiZiPillar, PageNavigationProps } from '../../types';
+import { ApiLink, ApiPageDetail, ApiZiPillar, PageNavigationProps } from '../../types';
+
+interface ZiArchiveSlot {
+  label: string;
+  subtitle: string;
+  kind: 'folder' | 'lk';
+  matchKeywords: string[];
+}
+
+const ARSIP_2024_SLOTS: ZiArchiveSlot[] = [
+  {
+    label: 'Folder Tahun 2024',
+    subtitle: 'Direktori arsip & bukti dukung ZI 2024',
+    kind: 'folder',
+    matchKeywords: ['folder tahun 2024', 'folder 2024', 'drive 2024', 'arsip 2024'],
+  },
+  {
+    label: 'LK Monitoring 2024',
+    subtitle: 'Lembar Kerja Monitoring ZI 2024',
+    kind: 'lk',
+    matchKeywords: ['lk monitoring 2024', 'lk 2024', 'lke 2024', 'monitoring 2024'],
+  },
+];
+
+const ARSIP_2025_SLOTS: ZiArchiveSlot[] = [
+  {
+    label: 'Folder Tahun 2025',
+    subtitle: 'Direktori arsip & bukti dukung ZI 2025',
+    kind: 'folder',
+    matchKeywords: ['folder tahun 2025', 'folder 2025', 'drive 2025', 'arsip 2025'],
+  },
+  {
+    label: 'LK Monitoring 2025',
+    subtitle: 'Lembar Kerja Monitoring ZI 2025',
+    kind: 'lk',
+    matchKeywords: ['lk monitoring 2025', 'lk 2025', 'lke 2025', 'monitoring 2025'],
+  },
+];
+
+function resolveSlotUrl(pool: ApiLink[], slot: ZiArchiveSlot): string | null {
+  const matched = pool.find((item) => {
+    const title = item.title.toLowerCase();
+    return slot.matchKeywords.some((kw) => title.includes(kw.toLowerCase()));
+  });
+  return matched?.url || null;
+}
+
+function ArchiveSlotRow({ slot, url }: { slot: ZiArchiveSlot; url: string | null }) {
+  const Icon = slot.kind === 'folder' ? FolderOpen : TableCells;
+
+  if (url) {
+    return (
+      <a
+        href={url}
+        target="_blank"
+        rel="noreferrer"
+        className="group rounded-2xl bg-white px-4 py-3.5 ring-1 ring-black/6 hover:bg-[#DDF1EC]/60 hover:ring-[#0A6E61]/25 flex items-center justify-between gap-3 transition min-h-[44px]"
+      >
+        <div className="flex items-center gap-3 min-w-0">
+          <span className="size-9 rounded-xl bg-[#DDF1EC] text-[#0A6E61] flex items-center justify-center shrink-0">
+            <Icon aria-hidden="true" className="size-4" />
+          </span>
+          <div className="min-w-0">
+            <p className="text-[14px] font-semibold text-[#1C1C1C] group-hover:text-[#0A6E61] truncate">
+              {slot.label}
+            </p>
+            <p className="text-[12px] text-[#6B6B6B] truncate">{slot.subtitle}</p>
+          </div>
+        </div>
+        <ArrowUpRight
+          aria-hidden="true"
+          className="size-4 text-[#0A6E61] shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+        />
+      </a>
+    );
+  }
+
+  return (
+    <div
+      aria-disabled="true"
+      className="rounded-2xl bg-[#F5F5F5] px-4 py-3.5 ring-1 ring-black/5 flex items-center justify-between gap-3 min-h-[44px]"
+    >
+      <div className="flex items-center gap-3 min-w-0">
+        <span className="size-9 rounded-xl bg-[#E6E6E6]/80 text-[#6B6B6B] flex items-center justify-center shrink-0">
+          <Icon aria-hidden="true" className="size-4" />
+        </span>
+        <div className="min-w-0">
+          <p className="text-[14px] font-semibold text-[#3D3D3D] truncate">{slot.label}</p>
+          <p className="text-[12px] text-[#6B6B6B] truncate">{slot.subtitle}</p>
+        </div>
+      </div>
+      <span className="shrink-0 rounded-full bg-[#E6E6E6] px-2.5 py-0.5 text-[11px] font-semibold text-[#3D3D3D]">
+        Segera
+      </span>
+    </div>
+  );
+}
 
 export function ReformasiBirokrasiPage(props: PageNavigationProps) {
   const [selectedYear, setSelectedYear] = useState<number>(2027);
@@ -19,6 +118,22 @@ export function ReformasiBirokrasiPage(props: PageNavigationProps) {
   const pemenuhan = pillars.filter((p) => p.type === 'pemenuhan');
   const reform = pillars.filter((p) => p.type === 'reform');
 
+  // Pool tautan Card 1: ZI (Tahun Berjalan)
+  const ziCurrentLinks = [
+    ...(linksBySection.zi_tahun_berjalan ?? []),
+    ...(linksBySection.portal ?? []),
+  ];
+  const ziCurrentPrimaryUrl =
+    ziCurrentLinks[0]?.url || 'https://pssbabar.my.canva.site/monitoringzi';
+
+  // Pool tautan Card 2: Arsip ZI
+  const arsipPool = [
+    ...(linksBySection.arsip_zi ?? []),
+    ...(linksBySection.arsip_2025 ?? []),
+    ...(linksBySection.arsip_2024 ?? []),
+    ...(linksBySection.arsip_2026 ?? []),
+  ];
+
   return (
     <SubpageLayout
       pageId="11"
@@ -26,7 +141,7 @@ export function ReformasiBirokrasiPage(props: PageNavigationProps) {
       title={pageRes.data?.page.title || 'Reformasi Birokrasi & Monitoring ZI'}
       subtitle={
         pageRes.data?.page.subtitle ||
-        'Monitoring ZI 2027, LKE, Bukti Dukung 6 Pilar (Pemenuhan & Reform), PresiZi & ZIAPP.'
+        'Portal Monitoring Zona Integritas Tahun Berjalan dan Arsip ZI (2024 & 2025).'
       }
       {...props}
     >
@@ -36,35 +151,96 @@ export function ReformasiBirokrasiPage(props: PageNavigationProps) {
       {pageRes.error && <ApiErrorCard message={pageRes.error} onRetry={pageRes.refetch} />}
       {pillarsRes.error && <ApiErrorCard message={pillarsRes.error} onRetry={pillarsRes.refetch} />}
 
-      {Object.keys(linksBySection).length > 0 && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {Object.entries(linksBySection).map(([sectionKey, items]) => (
-            <article
-              key={sectionKey}
-              className="card flex flex-col gap-4 h-full min-w-0 hover:shadow-[0_12px_32px_-8px_rgba(20,20,20,0.10),0_2px_6px_rgba(20,20,20,0.04)] transition-shadow"
-            >
-              <div className="flex items-center justify-between gap-3">
-                <p className="label-kartu">{sectionKey.replace(/_/g, ' ')}</p>
-                <span className="chip tabular-nums shrink-0">{items.length} tautan</span>
-              </div>
-              <h2 className="text-[20px] font-semibold tracking-tight text-[#1C1C1C]">
-                {formatSectionTitle(sectionKey)}
-              </h2>
-              <div className="mt-auto pt-2 flex flex-wrap gap-2.5">
-                {items.map((link) => (
-                  <ApiLinkButton key={link.id} link={link} variant="sunken" />
-                ))}
-              </div>
-            </article>
-          ))}
-        </div>
-      )}
+      {/* Card 1 (ZI Tahun Berjalan) & Card 2 (Arsip ZI) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        {/* 1. ZI (Tahun Berjalan) */}
+        <article className="card lg:col-span-5 flex flex-col justify-between gap-5 min-w-0">
+          <div className="space-y-3">
+            <div className="flex items-center justify-between gap-3">
+              <p className="label-kartu flex items-center gap-1.5">
+                <ShieldCheck aria-hidden="true" className="size-4 text-[#0A6E61]" />
+                <span>01 · Portal Aktif</span>
+              </p>
+              <span className="chip shrink-0">Tahun Berjalan</span>
+            </div>
+            <h2 className="text-[22px] font-semibold tracking-tight text-[#1C1C1C]">
+              ZI (Tahun Berjalan)
+            </h2>
+            <p className="text-[14px] text-[#3D3D3D] leading-relaxed">
+              Akses tautan utama Monitoring Zona Integritas tahun berjalan BPS Kabupaten Bangka
+              Barat.
+            </p>
+          </div>
 
+          <div className="pt-2 flex flex-wrap gap-2.5">
+            <a
+              href={ziCurrentPrimaryUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="btn-brand w-full sm:w-auto"
+            >
+              <span>Buka Portal ZI</span>
+              <ExternalLink aria-hidden="true" className="size-4" />
+            </a>
+            {ziCurrentLinks.slice(1).map((link) => (
+              <ApiLinkButton key={link.id} link={link} variant="sunken" />
+            ))}
+          </div>
+        </article>
+
+        {/* 2. Arsip ZI */}
+        <article className="card lg:col-span-7 flex flex-col gap-5 min-w-0">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="space-y-1">
+              <p className="label-kartu flex items-center gap-1.5">
+                <ArchiveBox aria-hidden="true" className="size-4 text-[#0A6E61]" />
+                <span>02 · Repositori Arsip</span>
+              </p>
+              <h2 className="text-[22px] font-semibold tracking-tight text-[#1C1C1C]">
+                Arsip ZI
+              </h2>
+            </div>
+            <span className="chip shrink-0">TA 2024 &amp; 2025</span>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {/* Tahun 2024 */}
+            <div className="rounded-[20px] bg-[#F5F5F5] p-4 ring-1 ring-black/5 flex flex-col gap-2.5">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#0A6E61] px-1">
+                Arsip Tahun 2024
+              </p>
+              {ARSIP_2024_SLOTS.map((slot) => (
+                <ArchiveSlotRow
+                  key={slot.label}
+                  slot={slot}
+                  url={resolveSlotUrl(arsipPool, slot)}
+                />
+              ))}
+            </div>
+
+            {/* Tahun 2025 */}
+            <div className="rounded-[20px] bg-[#F5F5F5] p-4 ring-1 ring-black/5 flex flex-col gap-2.5">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#0A6E61] px-1">
+                Arsip Tahun 2025
+              </p>
+              {ARSIP_2025_SLOTS.map((slot) => (
+                <ArchiveSlotRow
+                  key={slot.label}
+                  slot={slot}
+                  url={resolveSlotUrl(arsipPool, slot)}
+                />
+              ))}
+            </div>
+          </div>
+        </article>
+      </div>
+
+      {/* Bukti Dukung 6 Pilar Zona Integritas */}
       <article className="card flex flex-col gap-6">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E6E6E6] pb-4">
           <div>
             <p className="label-kartu flex items-center gap-1.5">
-              <ShieldCheck aria-hidden="true" className="size-4 text-[#0F9D8A]" />
+              <ShieldCheck aria-hidden="true" className="size-4 text-[#0A6E61]" />
               <span>Bukti Dukung 6 Pilar Zona Integritas (TA {selectedYear})</span>
             </p>
             <h2 className="text-[20px] font-semibold text-[#1C1C1C] mt-1">
@@ -80,8 +256,8 @@ export function ReformasiBirokrasiPage(props: PageNavigationProps) {
                 onClick={() => setSelectedYear(yr)}
                 className={
                   selectedYear === yr
-                    ? 'btn-brand min-h-9 px-4 tabular-nums'
-                    : 'btn-white min-h-9 px-4 tabular-nums'
+                    ? 'btn-brand min-h-11 sm:min-h-9 px-4 tabular-nums'
+                    : 'btn-white min-h-11 sm:min-h-9 px-4 tabular-nums'
                 }
               >
                 TA {yr}
@@ -122,7 +298,7 @@ export function ReformasiBirokrasiPage(props: PageNavigationProps) {
                           <span className="truncate">{ev.title}</span>
                           <span className="flex items-center gap-2 shrink-0">
                             <span className="chip text-[11px] py-0.5">{ev.status}</span>
-                            <ArrowUpRight aria-hidden="true" className="size-3.5 text-[#0F9D8A]" />
+                            <ArrowUpRight aria-hidden="true" className="size-3.5 text-[#0A6E61]" />
                           </span>
                         </a>
                       ))}

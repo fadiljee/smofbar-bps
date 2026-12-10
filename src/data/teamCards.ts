@@ -89,11 +89,8 @@ export const TEAM_CARD_CONFIGS: Record<string, { pageTitle: string; cards: TeamC
   rb: {
     pageTitle: 'Reformasi Birokrasi & Monitoring ZI',
     cards: [
-      { section: 'portal', title: 'Portal Monitoring ZI', description: 'Tautan utama portal Monitoring ZI.' },
-      { section: 'dokumen_inti', title: 'Dokumen Inti ZI 2027', description: 'LKE 2027, Drive Bukti Dukung, Pedoman ZIAPP, dan Materi Rapat.' },
-      { section: 'arsip_2026', title: 'Arsip ZI 2026', description: 'Site Provinsi, Drive Provinsi, dan LKE ZI 2026.' },
-      { section: 'presizi', title: 'Sumber PresiZi', description: 'Portal, sosialisasi, dan panduan PresiZi.' },
-      { section: 'ziapp', title: 'Sumber ZIAPP', description: 'Portal, panduan, materi launching, rekaman, dan tanya jawab.' },
+      { section: 'zi_tahun_berjalan', title: 'ZI (Tahun Berjalan)', description: 'Tautan utama Monitoring Zona Integritas tahun berjalan.' },
+      { section: 'arsip_zi', title: 'Arsip ZI', description: 'Folder Tahun 2024, LK Monitoring 2024, Folder Tahun 2025, dan LK Monitoring 2025.' },
     ],
   },
   humas: {
