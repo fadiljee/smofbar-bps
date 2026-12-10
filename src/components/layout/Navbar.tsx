@@ -77,7 +77,7 @@ export function Navbar({
                 className={`h-9 rounded-full px-3.5 text-[13px] whitespace-nowrap cursor-pointer transition-colors duration-150 flex items-center ${
                   active
                     ? 'bg-[#DDF1EC] font-semibold text-[#0F9D8A]'
-                    : 'font-medium text-[#3D3D3D] hover:text-[#1C1C1C] hover:bg-[#F5F5F5]'
+                    : 'font-medium text-[#9B9B9B] hover:text-[#1C1C1C]'
                 }`}
               >
                 <span>{nav.label}</span>
@@ -93,7 +93,7 @@ export function Navbar({
             className={`h-9 rounded-full px-3 text-[13px] whitespace-nowrap cursor-pointer transition-colors duration-150 flex items-center gap-1.5 ${
               isMorePage || isMoreOpen
                 ? 'bg-[#DDF1EC] text-[#0F9D8A] font-semibold'
-                : 'text-[#9B9B9B] hover:text-[#1C1C1C] hover:bg-[#F5F5F5] font-medium'
+                : 'text-[#9B9B9B] hover:text-[#1C1C1C] font-medium'
             }`}
             data-node-id="1:22"
           >
