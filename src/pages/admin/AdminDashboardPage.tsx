@@ -270,8 +270,8 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
     <div className="flex flex-col justify-between h-full">
       <div className="p-3 space-y-4 overflow-y-auto">
         {/* Brand Header */}
-        <div className="flex items-center justify-center px-2 py-2">
-          <BpsLogoBadge className={`${collapsed ? 'h-8' : 'h-11'} w-auto shrink-0`} />
+        <div className="flex items-center justify-center px-2 py-2.5">
+          <BpsLogoBadge className={`${collapsed ? 'h-10' : 'h-16'} w-auto shrink-0`} />
         </div>
 
         <Separator />
