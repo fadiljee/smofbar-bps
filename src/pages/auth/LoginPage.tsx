@@ -332,7 +332,7 @@ export function LoginPage() {
             <button
               type="submit"
               disabled={submitting}
-              className="group w-full h-12 mt-2 rounded-2xl bg-gradient-to-b from-[#17b09c]/95 to-[#0F9D8A]/95 backdrop-blur-md hover:brightness-105 active:translate-y-px disabled:opacity-60 text-white font-semibold text-[14px] ring-1 ring-white/25 shadow-[0_10px_24px_-6px_rgba(15,157,138,0.48),0_2px_4px_rgba(15,157,138,0.18),inset_0_1px_0_rgba(255,255,255,0.45),inset_0_-3px_0_rgba(7,68,60,0.26)] inline-flex items-center justify-center gap-2 transition cursor-pointer"
+              className="group w-full h-12 mt-2 rounded-2xl bg-gradient-to-b from-[#78c4b8]/95 via-[#67b6aa]/92 to-[#58a89c]/95 backdrop-blur-md hover:brightness-[1.03] active:translate-y-px disabled:opacity-60 text-white font-semibold text-[14px] ring-1 ring-white/40 shadow-[0_8px_20px_-6px_rgba(94,172,160,0.42),0_2px_4px_rgba(94,172,160,0.14),inset_0_1px_0_rgba(255,255,255,0.6),inset_0_-3px_0_rgba(28,88,80,0.18)] inline-flex items-center justify-center gap-2 transition cursor-pointer"
             >
               <span>{submitting ? 'Memverifikasi...' : 'Masuk ke Portal'}</span>
               <ArrowRightIcon

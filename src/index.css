@@ -34,7 +34,7 @@
   --shadow-sm: 0 2px 8px rgba(20, 20, 20, 0.06);
   --shadow-card: 0 12px 32px -8px rgba(20, 20, 20, 0.1), 0 2px 6px rgba(20, 20, 20, 0.04);
   --shadow-float: 0 24px 48px -12px rgba(20, 20, 20, 0.16);
-  --shadow-brand: 0 8px 20px -6px rgba(15, 157, 138, 0.45), 0 2px 4px rgba(15, 157, 138, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.48), inset 0 -3px 0 rgba(10, 75, 68, 0.22);
+  --shadow-brand: 0 8px 18px -6px rgba(103, 182, 170, 0.4), 0 2px 4px rgba(103, 182, 170, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.65), inset 0 -3px 0 rgba(32, 96, 88, 0.16);
 }
 
 @layer base {
@@ -132,7 +132,7 @@
   }
 
   .btn-brand {
-    @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-xl px-5 text-[13px] font-semibold text-white backdrop-blur-md bg-gradient-to-b from-[#55c3b9]/95 via-[#4DB6AC]/92 to-[#3da399]/95 ring-1 ring-white/25 shadow-[0_8px_20px_-6px_rgba(15,157,138,0.45),0_2px_4px_rgba(15,157,138,0.18),inset_0_1px_0_rgba(255,255,255,0.48),inset_0_-3px_0_rgba(10,75,68,0.22)] transition duration-150 hover:brightness-105 active:translate-y-px active:shadow-[0_3px_10px_-4px_rgba(15,157,138,0.4),inset_0_1px_0_rgba(255,255,255,0.35),inset_0_-1px_0_rgba(10,75,68,0.22)];
+    @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-xl px-5 text-[13px] font-semibold text-white backdrop-blur-md bg-gradient-to-b from-[#8dd3c7]/90 via-[#78c4b8]/88 to-[#67b6aa]/90 ring-1 ring-white/40 shadow-[0_8px_18px_-6px_rgba(103,182,170,0.4),0_2px_4px_rgba(103,182,170,0.14),inset_0_1px_0_rgba(255,255,255,0.65),inset_0_-3px_0_rgba(32,96,88,0.16)] transition duration-150 hover:brightness-[1.03] active:translate-y-px active:shadow-[0_3px_10px_-4px_rgba(103,182,170,0.35),inset_0_1px_0_rgba(255,255,255,0.5),inset_0_-1px_0_rgba(32,96,88,0.16)];
   }
 
   .btn-white {
@@ -140,7 +140,7 @@
   }
 
   .btn-mint {
-    @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-2xl px-5 text-[13px] font-semibold text-white backdrop-blur-md bg-gradient-to-b from-[#94d6c4]/95 to-[#78c5b0]/95 ring-1 ring-white/30 shadow-[0_6px_14px_-4px_rgba(134,205,185,0.5),inset_0_1px_0_rgba(255,255,255,0.5),inset_0_-2px_0_rgba(15,100,88,0.18)] transition duration-150 hover:brightness-105 active:translate-y-px;
+    @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-2xl px-5 text-[13px] font-semibold text-[#1C1C1C] backdrop-blur-md bg-gradient-to-b from-[#d2efe8]/92 to-[#b8e2d8]/92 ring-1 ring-white/55 shadow-[0_6px_14px_-4px_rgba(134,205,185,0.38),inset_0_1px_0_rgba(255,255,255,0.75),inset_0_-2px_0_rgba(32,96,88,0.12)] transition duration-150 hover:brightness-[1.02] active:translate-y-px;
   }
 
   .chip {

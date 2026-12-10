@@ -129,7 +129,7 @@ export function Navbar({
               className={`h-9 rounded-full px-4 text-[13px] font-semibold flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition duration-150 ${
                 currentPage === 'admin'
                   ? 'bg-[#DDF1EC] text-[#0F9D8A]'
-                  : 'bg-gradient-to-b from-[#55c3b9]/95 via-[#4DB6AC]/92 to-[#3da399]/95 backdrop-blur-md text-white ring-1 ring-white/25 shadow-[0_8px_18px_-6px_rgba(15,157,138,0.45),inset_0_1px_0_rgba(255,255,255,0.48),inset_0_-3px_0_rgba(10,75,68,0.22)] hover:brightness-105 active:translate-y-px'
+                  : 'bg-gradient-to-b from-[#8dd3c7]/90 via-[#78c4b8]/88 to-[#67b6aa]/90 backdrop-blur-md text-white ring-1 ring-white/40 shadow-[0_8px_18px_-6px_rgba(103,182,170,0.4),inset_0_1px_0_rgba(255,255,255,0.65),inset_0_-3px_0_rgba(32,96,88,0.16)] hover:brightness-[1.03] active:translate-y-px'
               }`}
               title="Buka Dashboard Panel"
             >
@@ -153,7 +153,7 @@ export function Navbar({
           <button
             type="button"
             onClick={onOpenMobileMenu}
-            className="xl:hidden bg-gradient-to-b from-[#55c3b9]/95 via-[#4DB6AC]/92 to-[#3da399]/95 backdrop-blur-md text-white font-semibold text-[13px] px-4 h-9 rounded-full ring-1 ring-white/25 shadow-[0_8px_18px_-6px_rgba(15,157,138,0.45),inset_0_1px_0_rgba(255,255,255,0.48),inset_0_-3px_0_rgba(10,75,68,0.22)] hover:brightness-105 active:translate-y-px cursor-pointer whitespace-nowrap flex items-center gap-1.5 transition"
+            className="xl:hidden bg-gradient-to-b from-[#8dd3c7]/90 via-[#78c4b8]/88 to-[#67b6aa]/90 backdrop-blur-md text-white font-semibold text-[13px] px-4 h-9 rounded-full ring-1 ring-white/40 shadow-[0_8px_18px_-6px_rgba(103,182,170,0.4),inset_0_1px_0_rgba(255,255,255,0.65),inset_0_-3px_0_rgba(32,96,88,0.16)] hover:brightness-[1.03] active:translate-y-px cursor-pointer whitespace-nowrap flex items-center gap-1.5 transition"
           >
             <Menu aria-hidden="true" className="size-4" />
             <span>Menu</span>
