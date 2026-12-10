@@ -55,6 +55,7 @@ import { AdminEvaluationsPanel } from './AdminEvaluationsPanel';
 import { AdminHrPanel } from './AdminHrPanel';
 import { AdminSlidesPanel } from './AdminSlidesPanel';
 import { DashboardOverviewPanel } from './DashboardOverviewPanel';
+import { SuperAdminNewsSyncPanel } from './SuperAdminNewsSyncPanel';
 import { SuperAdminPagesPanel } from './SuperAdminPagesPanel';
 import { SuperAdminTeamsPanel } from './SuperAdminTeamsPanel';
 import { SuperAdminUsersPanel } from './SuperAdminUsersPanel';
@@ -90,6 +91,7 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
         { id: 'teams', label: 'Tim Kerja & Anggota', group: 'Administrasi', icon: <Layers className="size-4 shrink-0" /> },
         { id: 'pages', label: 'Halaman Portal', group: 'Administrasi', icon: <DocumentText className="size-4 shrink-0" /> },
         { id: 'slides', label: 'Slide Potret & Distribusi', group: 'Administrasi', icon: <PhotoIcon className="size-4 shrink-0" /> },
+        { id: 'news-sync', label: 'Kontrol Berita & Sync', group: 'Administrasi', icon: <Newspaper className="size-4 shrink-0" /> },
         { id: 'logs', label: 'Log Aktivitas', group: 'Administrasi', icon: <Activity className="size-4 shrink-0" /> }
       );
     }
@@ -770,6 +772,20 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
                 setActionErr(msg);
               }}
               onRequestConfirm={requestConfirm}
+            />
+          )}
+
+          {/* SUPER ADMIN: KONTROL BERITA & SYNC */}
+          {isSuperAdmin && activeTab === 'news-sync' && (
+            <SuperAdminNewsSyncPanel
+              onNotify={(msg) => {
+                setActionErr(null);
+                setFeedback(msg);
+              }}
+              onError={(msg) => {
+                setFeedback(null);
+                setActionErr(msg);
+              }}
             />
           )}
 

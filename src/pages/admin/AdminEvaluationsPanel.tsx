@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import {
+  ArrowDownTrayIcon as Download,
   PencilSquareIcon as Pencil,
   PlusIcon as Plus,
   TrashIcon as Trash2,
@@ -18,7 +19,7 @@ import {
   TableRow,
 } from '../../components/ui/table';
 import { useApiQuery } from '../../hooks';
-import { api, extractErrorMessage } from '../../lib/api';
+import { API_BASE_URL, api, extractErrorMessage } from '../../lib/api';
 import { PaginatedResponse } from '../../types';
 
 interface EvaluationPeriodRow {
@@ -182,19 +183,28 @@ export function AdminEvaluationsPanel({
           </div>
 
           {subTab === 'responses' && (
-            <select
-              aria-label="Filter periode evaluasi"
-              value={filterPeriodId}
-              onChange={(e) => setFilterPeriodId(e.target.value)}
-              className="h-9 rounded-xl border border-[#E6E6E6] bg-[#F5F5F5] px-3 text-xs font-medium text-[#1C1C1C]"
-            >
-              <option value="">Semua Periode</option>
-              {periods.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name} ({p.year})
-                </option>
-              ))}
-            </select>
+            <div className="flex flex-wrap items-center gap-2">
+              <select
+                aria-label="Filter periode evaluasi"
+                value={filterPeriodId}
+                onChange={(e) => setFilterPeriodId(e.target.value)}
+                className="h-9 rounded-xl border border-[#E6E6E6] bg-[#F5F5F5] px-3 text-xs font-medium text-[#1C1C1C]"
+              >
+                <option value="">Semua Periode</option>
+                {periods.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name} ({p.year})
+                  </option>
+                ))}
+              </select>
+              <a
+                href={`${API_BASE_URL}/api/admin/exports/evaluations${filterPeriodId ? `?evaluation_period_id=${filterPeriodId}` : ''}`}
+                className="inline-flex items-center gap-1.5 min-h-9 px-3 rounded-lg border border-[#E6E6E6] bg-white hover:bg-[#DDF1EC] text-xs font-semibold text-[#1C1C1C] hover:text-[#0A6E61] transition-colors"
+              >
+                <Download className="size-3.5" aria-hidden="true" />
+                <span>Ekspor CSV</span>
+              </a>
+            </div>
           )}
         </div>
 
