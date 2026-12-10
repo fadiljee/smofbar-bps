@@ -2,8 +2,6 @@ import React from 'react';
 import {
   ChevronLeftIcon as ChevronLeft,
   ChevronRightIcon as ChevronRight,
-  PauseIcon as Pause,
-  PlayIcon as Play,
 } from '@heroicons/react/24/outline';
 import { PotretSlideVisual } from '../../components';
 import { POTRET_SLIDES } from '../../data/portalData';
@@ -17,7 +15,7 @@ const MACRO_INDICATORS = [
 ];
 
 export function PotretStatistikSection() {
-  const { index, setIndex, paused, next, prev, togglePause } = useAutoSlide({
+  const { index, setIndex, next, prev } = useAutoSlide({
     total: POTRET_SLIDES.length,
     intervalMs: 5500,
   });
@@ -142,26 +140,6 @@ export function PotretStatistikSection() {
               >
                 <span>Berikutnya</span>
                 <ChevronRight className="size-4" aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                onClick={togglePause}
-                aria-label={
-                  paused ? 'Putar rotasi otomatis potret' : 'Jeda rotasi otomatis potret'
-                }
-                className="btn-white px-3.5"
-              >
-                {paused ? (
-                  <>
-                    <Play className="size-3.5 fill-current" aria-hidden="true" />
-                    <span>Putar</span>
-                  </>
-                ) : (
-                  <>
-                    <Pause className="size-3.5 fill-current" aria-hidden="true" />
-                    <span>Jeda</span>
-                  </>
-                )}
               </button>
             </div>
           </div>

@@ -8,8 +8,6 @@ import {
   Database,
   FileSpreadsheet,
   Layers,
-  Pause,
-  Play,
   TrendingUp,
   Wallet,
 } from 'lucide-react';
@@ -422,24 +420,6 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
                   aria-hidden="true"
                 />
               </button>
-              <button
-                type="button"
-                onClick={docSlider.togglePause}
-                aria-label={docSlider.paused ? 'Putar slide dokumentasi' : 'Jeda slide dokumentasi'}
-                className="bg-white hover:bg-[#F0F0F0] border border-[#9B9B9B] min-h-[40px] px-3 rounded-xl font-fira font-bold text-[#0F9D8A] text-[11px] flex items-center gap-1.5 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F9D8A]"
-              >
-                {docSlider.paused ? (
-                  <>
-                    <Play className="size-3 fill-current" aria-hidden="true" />
-                    <span>Putar</span>
-                  </>
-                ) : (
-                  <>
-                    <Pause className="size-3 fill-current" aria-hidden="true" />
-                    <span>Jeda</span>
-                  </>
-                )}
-              </button>
             </div>
           </div>
         </div>
@@ -520,24 +500,6 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
                   className="size-3.5 text-[#86CDB9] transition-transform duration-150 group-hover:translate-x-0.5"
                   aria-hidden="true"
                 />
-              </button>
-              <button
-                type="button"
-                onClick={inflasiSlider.togglePause}
-                aria-label={inflasiSlider.paused ? 'Putar slide inflasi' : 'Jeda slide inflasi'}
-                className="bg-white hover:bg-[#F5F5F5] border border-[#9B9B9B] min-h-[40px] px-3 rounded-xl font-fira font-bold text-[#1C1C1C] text-[11px] flex items-center gap-1.5 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C1C1C]"
-              >
-                {inflasiSlider.paused ? (
-                  <>
-                    <Play className="size-3 fill-current" aria-hidden="true" />
-                    <span>Putar</span>
-                  </>
-                ) : (
-                  <>
-                    <Pause className="size-3 fill-current" aria-hidden="true" />
-                    <span>Jeda</span>
-                  </>
-                )}
               </button>
             </div>
           </div>
