@@ -1,5 +1,10 @@
 import React, { useState } from 'react';
-import { ArrowUpRight, Check, Copy, Megaphone } from 'lucide-react';
+import {
+  ArrowUpRightIcon as ArrowUpRight,
+  CheckIcon as Check,
+  DocumentDuplicateIcon as Copy,
+  MegaphoneIcon as Megaphone,
+} from '@heroicons/react/24/outline';
 import { SocialIconBadge, SubpageLayout } from '../../components';
 import { PageNavigationProps } from '../../types';
 

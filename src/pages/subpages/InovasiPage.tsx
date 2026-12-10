@@ -1,21 +1,21 @@
 import React, { useMemo, useState } from 'react';
 import {
-  Activity,
-  ArrowRight,
-  ArrowUpRight,
-  BookOpen,
-  Building2,
-  Check,
-  Compass,
-  Copy,
-  FileText,
-  Globe,
-  LayoutGrid,
-  Search,
-  Smartphone,
-  Smile,
-  X,
-} from 'lucide-react';
+  ArrowRightIcon as ArrowRight,
+  ArrowUpRightIcon as ArrowUpRight,
+  BookOpenIcon as BookOpen,
+  BuildingOffice2Icon as Building2,
+  ChartBarIcon as Activity,
+  CheckIcon as Check,
+  DevicePhoneMobileIcon as Smartphone,
+  DocumentDuplicateIcon as Copy,
+  DocumentTextIcon as FileText,
+  FaceSmileIcon as Smile,
+  GlobeAltIcon as Globe,
+  MagnifyingGlassIcon as Search,
+  MapIcon as Compass,
+  Squares2X2Icon as LayoutGrid,
+  XMarkIcon as X,
+} from '@heroicons/react/24/outline';
 import { SubpageLayout } from '../../components';
 import {
   INOVASI_CATEGORIES,

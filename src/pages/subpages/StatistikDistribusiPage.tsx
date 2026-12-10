@@ -1,16 +1,16 @@
 import React from 'react';
 import {
-  ArrowUpRight,
-  Building2,
-  CalendarClock,
-  ChevronLeft,
-  ChevronRight,
-  Database,
-  FileSpreadsheet,
-  Layers,
-  TrendingUp,
-  Wallet,
-} from 'lucide-react';
+  ArrowTrendingUpIcon as TrendingUp,
+  ArrowUpRightIcon as ArrowUpRight,
+  BuildingOffice2Icon as Building2,
+  CalendarDaysIcon as CalendarClock,
+  ChevronLeftIcon as ChevronLeft,
+  ChevronRightIcon as ChevronRight,
+  CircleStackIcon as Database,
+  DocumentChartBarIcon as FileSpreadsheet,
+  Square3Stack3DIcon as Layers,
+  WalletIcon as Wallet,
+} from '@heroicons/react/24/outline';
 import { SubpageLayout } from '../../components';
 import { DokumentasiSlideArtwork } from '../../components/distribusi/DokumentasiSlideArtwork';
 import { InflasiSlideArtwork } from '../../components/distribusi/InflasiSlideArtwork';
