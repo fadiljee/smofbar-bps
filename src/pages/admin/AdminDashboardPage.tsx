@@ -12,11 +12,11 @@ import {
   HomeIcon as LayoutDashboard,
   NewspaperIcon as Newspaper,
   ShieldCheckIcon as ShieldCheck,
-  ShieldExclamationIcon as Shield,
   Square3Stack3DIcon as Layers,
   Squares2X2Icon as LayoutGrid,
   UsersIcon as Users,
 } from '@heroicons/react/24/outline';
+import { BpsLogoBadge } from '../../components/common/VisualAssets';
 import { Alert, AlertDescription } from '../../components/ui/alert';
 import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
@@ -269,21 +269,19 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
   const renderSidebarInner = (collapsed: boolean) => (
     <div className="flex flex-col justify-between h-full">
       <div className="p-3 space-y-4 overflow-y-auto">
-        {/* Brand Header (sidebar-07 style) */}
+        {/* Brand Header */}
         <div
           className={`flex items-center gap-2.5 px-2 py-1.5 ${
             collapsed ? 'justify-center' : ''
           }`}
         >
-          <div className="size-8 rounded-lg bg-slate-900 text-amber-400 flex items-center justify-center shrink-0">
-            <Shield aria-hidden="true" className="size-4" />
-          </div>
+          <BpsLogoBadge className="h-8 w-auto shrink-0" />
           {!collapsed && (
             <div className="min-w-0">
-              <p className="text-sm font-semibold leading-tight truncate text-slate-950">
+              <p className="font-display text-sm font-bold leading-tight truncate text-[#1C1C1C]">
                 SMOFBAR
               </p>
-              <p className="text-[11px] text-slate-500 truncate">
+              <p className="text-[11px] font-medium text-[#0F9D8A] truncate">
                 {isSuperAdmin ? 'Admin Super' : 'Ketua Tim Kerja'}
               </p>
             </div>
@@ -297,7 +295,7 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
           {groupedNav.map(([groupLabel, items]) => (
             <div key={groupLabel} className="space-y-1">
               {!collapsed && (
-                <p className="px-2.5 text-[11px] font-medium uppercase tracking-wider text-slate-400">
+                <p className="px-2.5 text-[11px] font-semibold uppercase tracking-wider text-[#9B9B9B]">
                   {groupLabel}
                 </p>
               )}
@@ -309,12 +307,12 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
                     type="button"
                     title={collapsed ? item.label : undefined}
                     onClick={() => handleSelectTab(item.id)}
-                    className={`w-full flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium transition-colors ${
+                    className={`w-full flex items-center gap-2.5 rounded-xl px-3 py-2 text-[13.5px] transition-colors ${
                       collapsed ? 'justify-center' : 'text-left'
                     } ${
                       active
-                        ? 'bg-slate-900 text-white shadow-xs'
-                        : 'text-slate-600 hover:bg-slate-100 hover:text-slate-950'
+                        ? 'bg-[#DDF1EC] text-[#0F9D8A] font-semibold'
+                        : 'text-[#3D3D3D] font-medium hover:bg-[#F5F5F5] hover:text-[#1C1C1C]'
                     }`}
                   >
                     {item.icon}
@@ -328,11 +326,11 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
       </div>
 
       {/* Sidebar Footer */}
-      <div className="p-3 border-t border-slate-200 space-y-1.5">
+      <div className="p-3 border-t border-[#E6E6E6] space-y-1.5">
         {!collapsed && (
-          <div className="px-2.5 py-1.5 rounded-md bg-slate-50 border border-slate-200/70 mb-1">
-            <p className="text-xs font-semibold text-slate-900 truncate">{user?.name}</p>
-            <p className="text-[11px] font-mono text-slate-500 truncate">{user?.nip}</p>
+          <div className="px-3 py-2 rounded-2xl bg-[#F5F5F5] ring-1 ring-black/5 mb-1.5">
+            <p className="text-xs font-semibold text-[#1C1C1C] truncate">{user?.name}</p>
+            <p className="text-[11px] text-[#9B9B9B] truncate tabular-nums">{user?.nip}</p>
           </div>
         )}
         <Button
@@ -371,11 +369,11 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
   );
 
   return (
-    <div className="min-h-screen bg-slate-50/80 flex text-slate-950">
-      {/* Desktop Collapsible Sidebar (shadcn sidebar-07) */}
+    <div className="min-h-screen bg-[#F5F5F5] flex text-[#1C1C1C]">
+      {/* Desktop Collapsible Floating Sidebar */}
       <aside
-        className={`hidden lg:flex flex-col bg-white border-r border-slate-200 shrink-0 sticky top-0 h-screen transition-[width] duration-200 ${
-          sidebarCollapsed ? 'w-[68px]' : 'w-[260px]'
+        className={`hidden lg:flex flex-col m-3 rounded-[28px] bg-white/90 backdrop-blur-xl shadow-[0_8px_28px_-8px_rgba(20,20,20,0.08)] ring-1 ring-black/5 shrink-0 sticky top-3 h-[calc(100vh-24px)] transition-[width] duration-200 ${
+          sidebarCollapsed ? 'w-[72px]' : 'w-[268px]'
         }`}
       >
         {renderSidebarInner(sidebarCollapsed)}
@@ -391,10 +389,10 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
         {renderSidebarInner(false)}
       </Sheet>
 
-      {/* Main Inset Canvas (shadcn dashboard-01) */}
+      {/* Main Inset Canvas */}
       <div className="flex-1 min-w-0 flex flex-col">
-        {/* Sticky Breadcrumb Topbar */}
-        <header className="sticky top-0 z-30 h-14 bg-white/95 backdrop-blur border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between gap-4">
+        {/* Sticky Floating Liquid Glass Topbar */}
+        <header className="sticky top-3 z-30 mx-4 sm:mx-6 mt-3 h-14 rounded-full bg-white/70 backdrop-blur-xl shadow-[0_8px_28px_-8px_rgba(20,20,20,0.10),inset_0_1px_0_rgba(255,255,255,0.92)] ring-1 ring-white/80 px-4 flex items-center justify-between gap-4">
           <div className="flex items-center gap-2.5 min-w-0">
             <Button
               variant="ghost"
@@ -408,17 +406,17 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
                 }
               }}
             >
-              <PanelLeft className="size-4 text-slate-700" />
+              <PanelLeft className="size-4 text-[#1C1C1C]" />
             </Button>
             <Separator orientation="vertical" className="h-5" />
-            <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-sm min-w-0">
-              <span className="text-slate-500 hidden sm:inline">SMOFBAR</span>
-              <ChevronRight className="size-3.5 text-slate-400 hidden sm:inline shrink-0" />
-              <span className="text-slate-500 hidden md:inline">
+            <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[13px] min-w-0">
+              <span className="text-[#9B9B9B] hidden sm:inline">SMOFBAR</span>
+              <ChevronRight className="size-3.5 text-[#C9C9C9] hidden sm:inline shrink-0" />
+              <span className="text-[#9B9B9B] hidden md:inline">
                 {activeNavMeta?.group || 'Dashboard'}
               </span>
-              <ChevronRight className="size-3.5 text-slate-400 hidden md:inline shrink-0" />
-              <span className="font-semibold text-slate-950 truncate">
+              <ChevronRight className="size-3.5 text-[#C9C9C9] hidden md:inline shrink-0" />
+              <span className="font-semibold text-[#1C1C1C] truncate">
                 {activeNavMeta?.label || 'Dashboard Panel'}
               </span>
             </nav>
@@ -434,7 +432,7 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
           </div>
         </header>
 
-        <main className="p-4 sm:p-6 max-w-6xl w-full mx-auto space-y-6">
+        <main className="p-4 sm:p-6 max-w-[1320px] w-full mx-auto space-y-6">
           {feedback && (
             <Alert variant="success">
               <AlertDescription>{feedback}</AlertDescription>
@@ -549,7 +547,7 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
                               {b.has_credentials && (
                                 <a
                                   href={`${API_BASE_URL}/api/admin/imports/${b.id}/credentials`}
-                                  className="inline-flex items-center gap-1.5 h-8 px-3 rounded-md bg-emerald-600 text-white text-xs font-medium hover:bg-emerald-700"
+                                  className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-xl bg-gradient-to-b from-[#1fb5a3]/88 via-[#149e8d]/88 to-[#0e8577]/92 text-white text-xs font-medium ring-1 ring-white/35 shadow-[0_6px_14px_-4px_rgba(14,133,119,0.38)] hover:brightness-105 transition"
                                 >
                                   <Download className="size-3.5" />
                                   <span>Unduh Kredensial (1x)</span>
@@ -579,11 +577,14 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
               <CardContent>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                   {(teamsRes.data?.data ?? []).map((tm) => (
-                    <div key={tm.id} className="rounded-lg border border-slate-200 p-4 bg-slate-50/60">
-                      <Badge variant="outline" className="mb-1.5 font-mono uppercase">
+                    <div
+                      key={tm.id}
+                      className="rounded-[20px] bg-[#F5F5F5] p-4 ring-1 ring-black/5 transition-colors hover:bg-[#DDF1EC]/50"
+                    >
+                      <Badge variant="default" className="mb-2 font-mono uppercase">
                         {tm.code}
                       </Badge>
-                      <p className="font-semibold text-sm text-slate-900">{tm.name}</p>
+                      <p className="font-semibold text-sm text-[#1C1C1C]">{tm.name}</p>
                     </div>
                   ))}
                 </div>

@@ -4,13 +4,13 @@ import { cn } from '../../lib/utils';
 export function Table({ className, ...props }: React.HTMLAttributes<HTMLTableElement>) {
   return (
     <div className="relative w-full overflow-x-auto">
-      <table className={cn('w-full caption-bottom text-sm', className)} {...props} />
+      <table className={cn('w-full caption-bottom text-[14px]', className)} {...props} />
     </div>
   );
 }
 
 export function TableHeader({ className, ...props }: React.HTMLAttributes<HTMLTableSectionElement>) {
-  return <thead className={cn('[&_tr]:border-b bg-slate-50/80', className)} {...props} />;
+  return <thead className={cn('[&_tr]:border-b border-[#E6E6E6] bg-transparent', className)} {...props} />;
 }
 
 export function TableBody({ className, ...props }: React.HTMLAttributes<HTMLTableSectionElement>) {
@@ -20,7 +20,7 @@ export function TableBody({ className, ...props }: React.HTMLAttributes<HTMLTabl
 export function TableRow({ className, ...props }: React.HTMLAttributes<HTMLTableRowElement>) {
   return (
     <tr
-      className={cn('border-b border-slate-200 transition-colors hover:bg-slate-50/70', className)}
+      className={cn('border-b border-[#E6E6E6] transition-colors hover:bg-[#F5F5F5]', className)}
       {...props}
     />
   );
@@ -30,7 +30,7 @@ export function TableHead({ className, ...props }: React.ThHTMLAttributes<HTMLTa
   return (
     <th
       className={cn(
-        'h-10 px-4 text-left align-middle font-medium text-slate-500 text-xs uppercase tracking-wider',
+        'h-11 px-4 text-left align-middle font-semibold text-[#9B9B9B] text-[12px] uppercase tracking-wide',
         className
       )}
       {...props}
@@ -39,5 +39,5 @@ export function TableHead({ className, ...props }: React.ThHTMLAttributes<HTMLTa
 }
 
 export function TableCell({ className, ...props }: React.TdHTMLAttributes<HTMLTableCellElement>) {
-  return <td className={cn('p-4 align-middle text-slate-900', className)} {...props} />;
+  return <td className={cn('px-4 py-3.5 align-middle text-[#1C1C1C]', className)} {...props} />;
 }

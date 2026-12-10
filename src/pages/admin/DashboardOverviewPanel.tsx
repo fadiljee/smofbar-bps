@@ -194,149 +194,149 @@ export function DashboardOverviewPanel({
 
   return (
     <div className="space-y-6">
-      {/* Section Cards (shadcn/ui dashboard-01) */}
+      {/* Section Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         {isSuperAdmin ? (
           <>
-            <Card className="bg-gradient-to-t from-slate-50/90 to-white shadow-xs">
+            <Card>
               <CardHeader className="pb-2">
                 <div className="flex items-center justify-between gap-2">
                   <CardDescription>Total Pengguna</CardDescription>
-                  <Badge variant="outline" className="gap-1 font-normal text-[11px]">
-                    <TrendingUp className="size-3 text-emerald-600" />
+                  <Badge variant="default" className="gap-1 font-medium text-[11px]">
+                    <TrendingUp className="size-3" />
                     Aktif
                   </Badge>
                 </div>
-                <CardTitle className="text-2xl sm:text-3xl font-semibold tabular-nums pt-1">
+                <CardTitle className="text-2xl sm:text-3xl font-semibold tabular-nums pt-1 text-[#1C1C1C]">
                   {usersTotal}
                 </CardTitle>
               </CardHeader>
               <CardFooter className="flex-col items-start gap-0.5 text-xs pt-0">
-                <span className="font-medium text-slate-800 flex items-center gap-1">
+                <span className="font-medium text-[#3D3D3D] flex items-center gap-1">
                   Akun pegawai BPS 1903
-                  <Users className="size-3.5 text-slate-400" />
+                  <Users className="size-3.5 text-[#9B9B9B]" />
                 </span>
-                <span className="text-slate-500">Terintegrasi Sanctum SPA</span>
+                <span className="text-[#9B9B9B]">Terintegrasi Sanctum SPA</span>
               </CardFooter>
             </Card>
 
-            <Card className="bg-gradient-to-t from-slate-50/90 to-white shadow-xs">
+            <Card>
               <CardHeader className="pb-2">
                 <div className="flex items-center justify-between gap-2">
                   <CardDescription>Tim Kerja Aktif</CardDescription>
-                  <Badge variant="outline" className="gap-1 font-normal text-[11px]">
-                    <Layers className="size-3 text-slate-600" />
+                  <Badge variant="default" className="gap-1 font-medium text-[11px]">
+                    <Layers className="size-3" />
                     Unit
                   </Badge>
                 </div>
-                <CardTitle className="text-2xl sm:text-3xl font-semibold tabular-nums pt-1">
+                <CardTitle className="text-2xl sm:text-3xl font-semibold tabular-nums pt-1 text-[#1C1C1C]">
                   {teams.length}
                 </CardTitle>
               </CardHeader>
               <CardFooter className="flex-col items-start gap-0.5 text-xs pt-0">
-                <span className="font-medium text-slate-800">Struktur fungsi SMOFBAR</span>
-                <span className="text-slate-500">Hak akses per ketua tim</span>
+                <span className="font-medium text-[#3D3D3D]">Struktur fungsi SMOFBAR</span>
+                <span className="text-[#9B9B9B]">Hak akses per ketua tim</span>
               </CardFooter>
             </Card>
 
-            <Card className="bg-gradient-to-t from-slate-50/90 to-white shadow-xs">
+            <Card>
               <CardHeader className="pb-2">
                 <div className="flex items-center justify-between gap-2">
                   <CardDescription>Log Aktivitas</CardDescription>
-                  <Badge variant="outline" className="gap-1 font-normal text-[11px]">
-                    <Activity className="size-3 text-slate-600" />
+                  <Badge variant="default" className="gap-1 font-medium text-[11px]">
+                    <Activity className="size-3" />
                     Audit
                   </Badge>
                 </div>
-                <CardTitle className="text-2xl sm:text-3xl font-semibold tabular-nums pt-1">
+                <CardTitle className="text-2xl sm:text-3xl font-semibold tabular-nums pt-1 text-[#1C1C1C]">
                   {logsTotal}
                 </CardTitle>
               </CardHeader>
               <CardFooter className="flex-col items-start gap-0.5 text-xs pt-0">
-                <span className="font-medium text-slate-800">
+                <span className="font-medium text-[#3D3D3D]">
                   {totalInRange} aksi dalam {daysCount} hari
                 </span>
-                <span className="text-slate-500">Tercatat otomatis pada sistem</span>
+                <span className="text-[#9B9B9B]">Tercatat otomatis pada sistem</span>
               </CardFooter>
             </Card>
 
-            <Card className="bg-gradient-to-t from-slate-50/90 to-white shadow-xs">
+            <Card>
               <CardHeader className="pb-2">
                 <div className="flex items-center justify-between gap-2">
                   <CardDescription>Hak Akses Sesi</CardDescription>
-                  <Badge variant="outline" className="gap-1 font-normal text-[11px]">
-                    <Shield className="size-3 text-amber-600" />
+                  <Badge variant="default" className="gap-1 font-medium text-[11px]">
+                    <Shield className="size-3" />
                     Penuh
                   </Badge>
                 </div>
-                <CardTitle className="text-2xl sm:text-3xl font-semibold pt-1">
+                <CardTitle className="text-2xl sm:text-3xl font-semibold pt-1 text-[#1C1C1C]">
                   Super Admin
                 </CardTitle>
               </CardHeader>
               <CardFooter className="flex-col items-start gap-0.5 text-xs pt-0">
-                <span className="font-medium text-slate-800 truncate max-w-full">{userName}</span>
-                <span className="text-slate-500 font-mono">{userNip || 'Admin Portal'}</span>
+                <span className="font-medium text-[#3D3D3D] truncate max-w-full">{userName}</span>
+                <span className="text-[#9B9B9B] font-mono">{userNip || 'Admin Portal'}</span>
               </CardFooter>
             </Card>
           </>
         ) : (
           <>
-            <Card className="bg-gradient-to-t from-slate-50/90 to-white shadow-xs">
+            <Card>
               <CardHeader className="pb-2">
                 <div className="flex items-center justify-between gap-2">
                   <CardDescription>Tim Dikelola</CardDescription>
-                  <Badge variant="outline" className="gap-1 font-normal text-[11px]">
-                    <Layers className="size-3 text-slate-600" />
+                  <Badge variant="default" className="gap-1 font-medium text-[11px]">
+                    <Layers className="size-3" />
                     Ketua Tim
                   </Badge>
                 </div>
-                <CardTitle className="text-2xl sm:text-3xl font-semibold tabular-nums pt-1">
+                <CardTitle className="text-2xl sm:text-3xl font-semibold tabular-nums pt-1 text-[#1C1C1C]">
                   {adminTeams.length}
                 </CardTitle>
               </CardHeader>
               <CardFooter className="flex-col items-start gap-0.5 text-xs pt-0">
-                <span className="font-medium text-slate-800 truncate max-w-full">
+                <span className="font-medium text-[#3D3D3D] truncate max-w-full">
                   {adminTeams.map((t) => t.name).join(', ') || '-'}
                 </span>
-                <span className="text-slate-500">Akses kelola konten tim</span>
+                <span className="text-[#9B9B9B]">Akses kelola konten tim</span>
               </CardFooter>
             </Card>
 
-            <Card className="bg-gradient-to-t from-slate-50/90 to-white shadow-xs">
+            <Card>
               <CardHeader className="pb-2">
                 <div className="flex items-center justify-between gap-2">
                   <CardDescription>Modul CRUD</CardDescription>
-                  <Badge variant="outline" className="gap-1 font-normal text-[11px]">
-                    <LayoutGrid className="size-3 text-emerald-600" />
+                  <Badge variant="default" className="gap-1 font-medium text-[11px]">
+                    <LayoutGrid className="size-3" />
                     Siap
                   </Badge>
                 </div>
-                <CardTitle className="text-2xl sm:text-3xl font-semibold tabular-nums pt-1">
+                <CardTitle className="text-2xl sm:text-3xl font-semibold tabular-nums pt-1 text-[#1C1C1C]">
                   {manageableTabs.length}
                 </CardTitle>
               </CardHeader>
               <CardFooter className="flex-col items-start gap-0.5 text-xs pt-0">
-                <span className="font-medium text-slate-800">Panel manajemen aktif</span>
-                <span className="text-slate-500">Card &amp; modul khusus tim</span>
+                <span className="font-medium text-[#3D3D3D]">Panel manajemen aktif</span>
+                <span className="text-[#9B9B9B]">Card &amp; modul khusus tim</span>
               </CardFooter>
             </Card>
 
-            <Card className="bg-gradient-to-t from-slate-50/90 to-white shadow-xs sm:col-span-2">
+            <Card className="sm:col-span-2">
               <CardHeader className="pb-2">
                 <div className="flex items-center justify-between gap-2">
                   <CardDescription>Identitas Pengelola</CardDescription>
-                  <Badge variant="outline" className="gap-1 font-normal text-[11px]">
-                    <ShieldCheck className="size-3 text-emerald-600" />
+                  <Badge variant="success" className="gap-1 font-medium text-[11px]">
+                    <ShieldCheck className="size-3" />
                     Terverifikasi
                   </Badge>
                 </div>
-                <CardTitle className="text-xl sm:text-2xl font-semibold truncate pt-1">
+                <CardTitle className="text-xl sm:text-2xl font-semibold truncate pt-1 text-[#1C1C1C]">
                   {userName}
                 </CardTitle>
               </CardHeader>
               <CardFooter className="flex-col items-start gap-0.5 text-xs pt-0">
-                <span className="font-medium text-slate-800 font-mono">{userNip || '-'}</span>
-                <span className="text-slate-500">
+                <span className="font-medium text-[#3D3D3D] font-mono">{userNip || '-'}</span>
+                <span className="text-[#9B9B9B]">
                   Pilih modul di sidebar atau kartu akses cepat di bawah untuk memperbarui konten.
                 </span>
               </CardFooter>
@@ -345,10 +345,10 @@ export function DashboardOverviewPanel({
         )}
       </div>
 
-      {/* Chart Area Interactive (shadcn/ui dashboard-01) */}
+      {/* Chart Area Interactive */}
       {isSuperAdmin && (
         <Card>
-          <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-4">
+          <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-[#E6E6E6] pb-4">
             <div className="space-y-1">
               <CardTitle className="text-base">Aktivitas Portal Harian</CardTitle>
               <CardDescription>
@@ -356,7 +356,7 @@ export function DashboardOverviewPanel({
               </CardDescription>
             </div>
             <div
-              className="inline-flex items-center rounded-lg border border-slate-200 bg-slate-50 p-0.5 self-start sm:self-auto"
+              className="inline-flex items-center rounded-full border border-[#E6E6E6] bg-[#F5F5F5] p-1 self-start sm:self-auto"
               role="group"
               aria-label="Rentang waktu grafik"
             >
@@ -374,10 +374,10 @@ export function DashboardOverviewPanel({
                     setRange(opt.id);
                     setHoveredIdx(null);
                   }}
-                  className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer ${
+                  className={`px-3.5 py-1.5 text-xs rounded-full transition-colors cursor-pointer ${
                     range === opt.id
-                      ? 'bg-white text-slate-950 shadow-xs'
-                      : 'text-slate-500 hover:text-slate-900'
+                      ? 'bg-white text-[#0F9D8A] font-semibold shadow-sm'
+                      : 'text-[#9B9B9B] font-medium hover:text-[#1C1C1C]'
                   }`}
                 >
                   {opt.label}
@@ -388,9 +388,9 @@ export function DashboardOverviewPanel({
           <CardContent className="pt-4">
             <div className="relative w-full">
               {activePoint && (
-                <div className="mb-2 flex items-center justify-between text-xs bg-slate-50 border border-slate-200 rounded-md px-3 py-1.5">
-                  <span className="font-medium text-slate-700">{activePoint.label}</span>
-                  <span className="font-semibold tabular-nums text-slate-950">
+                <div className="mb-2 flex items-center justify-between text-xs bg-[#DDF1EC]/60 border border-[#0F9D8A]/20 rounded-xl px-3.5 py-2">
+                  <span className="font-medium text-[#1C1C1C]">{activePoint.label}</span>
+                  <span className="font-semibold tabular-nums text-[#0F9D8A]">
                     {activePoint.count} aktivitas
                   </span>
                 </div>
@@ -404,8 +404,8 @@ export function DashboardOverviewPanel({
               >
                 <defs>
                   <linearGradient id="smofbarAreaFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#0f172a" stopOpacity="0.22" />
-                    <stop offset="95%" stopColor="#0f172a" stopOpacity="0.01" />
+                    <stop offset="5%" stopColor="#0F9D8A" stopOpacity="0.24" />
+                    <stop offset="95%" stopColor="#0F9D8A" stopOpacity="0.01" />
                   </linearGradient>
                 </defs>
 
@@ -419,14 +419,14 @@ export function DashboardOverviewPanel({
                         x2={svgWidth - padRight}
                         y1={y}
                         y2={y}
-                        stroke="#e2e8f0"
+                        stroke="#E6E6E6"
                         strokeDasharray="3 3"
                       />
                       <text
                         x={padLeft - 8}
                         y={y + 4}
                         textAnchor="end"
-                        className="fill-slate-400 text-[10px] font-mono"
+                        className="fill-[#9B9B9B] text-[10px] font-mono"
                       >
                         {tick}
                       </text>
@@ -440,8 +440,8 @@ export function DashboardOverviewPanel({
                   <path
                     d={linePath}
                     fill="none"
-                    stroke="#0f172a"
-                    strokeWidth="2"
+                    stroke="#0F9D8A"
+                    strokeWidth="2.2"
                     strokeLinejoin="round"
                     strokeLinecap="round"
                   />
@@ -454,7 +454,7 @@ export function DashboardOverviewPanel({
                     x2={activePoint.x}
                     y1={padTop}
                     y2={padTop + plotH}
-                    stroke="#94a3b8"
+                    stroke="#4DB6AC"
                     strokeDasharray="3 3"
                   />
                 )}
@@ -467,8 +467,8 @@ export function DashboardOverviewPanel({
                       r={hoveredIdx === idx ? 5 : 3}
                       className={
                         hoveredIdx === idx
-                          ? 'fill-slate-950 stroke-white stroke-2'
-                          : 'fill-slate-900'
+                          ? 'fill-[#0F9D8A] stroke-white stroke-2'
+                          : 'fill-[#0F9D8A]'
                       }
                     />
                     <rect
@@ -485,7 +485,7 @@ export function DashboardOverviewPanel({
                         x={pt.x}
                         y={svgHeight - 8}
                         textAnchor="middle"
-                        className="fill-slate-500 text-[10px]"
+                        className="fill-[#9B9B9B] text-[10px]"
                       >
                         {pt.label}
                       </text>
@@ -513,11 +513,11 @@ export function DashboardOverviewPanel({
               return (
                 <div
                   key={item.id}
-                  className="flex items-center justify-between gap-2 rounded-lg border border-slate-200/80 px-3 py-2 hover:bg-slate-50 transition-colors"
+                  className="flex items-center justify-between gap-2 rounded-2xl border border-[#E6E6E6] px-3.5 py-2.5 hover:bg-[#F5F5F5] transition-colors"
                 >
                   <div className="min-w-0">
-                    <p className="text-sm font-medium text-slate-900 truncate">{item.label}</p>
-                    <p className="text-[11px] text-slate-500">{item.group}</p>
+                    <p className="text-sm font-medium text-[#1C1C1C] truncate">{item.label}</p>
+                    <p className="text-[11px] text-[#9B9B9B]">{item.group}</p>
                   </div>
                   <div className="flex items-center gap-1.5 shrink-0">
                     {pageId && (
@@ -554,15 +554,15 @@ export function DashboardOverviewPanel({
             </CardHeader>
             <CardContent className="space-y-3">
               <div className="relative">
-                <Search className="size-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <Search className="size-3.5 text-[#9B9B9B] absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <Input
                   value={logSearch}
                   onChange={(e) => setLogSearch(e.target.value)}
                   placeholder="Filter aksi atau nama pengguna..."
-                  className="pl-8 h-8 text-xs"
+                  className="pl-9 h-9 text-xs"
                 />
               </div>
-              <div className="rounded-md border border-slate-200 overflow-x-auto">
+              <div className="rounded-2xl border border-[#E6E6E6] overflow-x-auto">
                 <Table>
                   <TableHeader>
                     <TableRow>
@@ -574,7 +574,7 @@ export function DashboardOverviewPanel({
                   <TableBody>
                     {filteredLogs.length === 0 ? (
                       <TableRow>
-                        <TableCell colSpan={3} className="text-center text-xs text-slate-500 py-6">
+                        <TableCell colSpan={3} className="text-center text-xs text-[#9B9B9B] py-6">
                           Belum ada log aktivitas yang cocok.
                         </TableCell>
                       </TableRow>
@@ -582,14 +582,14 @@ export function DashboardOverviewPanel({
                       filteredLogs.map((log) => (
                         <TableRow key={log.id}>
                           <TableCell className="py-2.5">
-                            <Badge variant="secondary" className="font-mono text-[11px]">
+                            <Badge variant="default" className="font-mono text-[11px]">
                               {log.action}
                             </Badge>
                           </TableCell>
-                          <TableCell className="text-xs text-slate-700 py-2.5">
+                          <TableCell className="text-xs text-[#3D3D3D] py-2.5">
                             {log.user?.employee?.name || log.user?.email || 'Sistem'}
                           </TableCell>
-                          <TableCell className="text-right text-[11px] font-mono text-slate-500 py-2.5 whitespace-nowrap">
+                          <TableCell className="text-right text-[11px] font-mono text-[#9B9B9B] py-2.5 whitespace-nowrap">
                             {new Date(log.created_at).toLocaleString('id-ID', {
                               day: '2-digit',
                               month: 'short',
