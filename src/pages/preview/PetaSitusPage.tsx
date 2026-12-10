@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRightIcon as ArrowRight } from '@heroicons/react/24/outline';
 import { BpsLogoBadge } from '../../components';
 import { ORDERED_PAGE_IDS, PAGES_META } from '../../data/portalData';
 import { PageId, PageNavigationProps } from '../../types';

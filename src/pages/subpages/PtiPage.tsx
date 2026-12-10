@@ -1,22 +1,22 @@
 import React, { useRef, useState } from 'react';
 import {
-  ArrowRight,
-  ArrowUpRight,
-  BookOpen,
-  ClipboardCheck,
-  Database,
-  FileSpreadsheet,
-  FolderKanban,
-  Globe,
-  Headset,
-  Laptop,
-  Map,
-  MapPin,
-  Server,
-  ShieldCheck,
-  Smile,
-  Table2,
-} from 'lucide-react';
+  ArrowRightIcon as ArrowRight,
+  ArrowUpRightIcon as ArrowUpRight,
+  BookOpenIcon as BookOpen,
+  ChatBubbleLeftRightIcon as Headset,
+  CircleStackIcon as Database,
+  ClipboardDocumentCheckIcon as ClipboardCheck,
+  ComputerDesktopIcon as Laptop,
+  DocumentChartBarIcon as FileSpreadsheet,
+  FaceSmileIcon as Smile,
+  GlobeAltIcon as Globe,
+  MapIcon as Map,
+  MapPinIcon as MapPin,
+  ServerStackIcon as Server,
+  ShieldCheckIcon as ShieldCheck,
+  TableCellsIcon as Table2,
+  ViewColumnsIcon as FolderKanban,
+} from '@heroicons/react/24/outline';
 import { SubpageLayout } from '../../components';
 import { PtiSpreadsheetViewer } from '../../components/pti/PtiSpreadsheetViewer';
 import {
