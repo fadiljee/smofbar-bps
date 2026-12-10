@@ -1,0 +1,631 @@
+import React, { useState } from 'react';
+import { PlusIcon as Plus, TrashIcon as Trash2 } from '@heroicons/react/24/outline';
+import { Badge } from '../../components/ui/badge';
+import { Button } from '../../components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
+import { Input } from '../../components/ui/input';
+import { Sheet } from '../../components/ui/sheet';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '../../components/ui/table';
+import { useApiQuery } from '../../hooks';
+import { api, extractErrorMessage } from '../../lib/api';
+import { ApiEmployee, PaginatedResponse } from '../../types';
+
+interface DisciplineRow {
+  id: number;
+  employee_id: number;
+  employee?: { id: number; nip: string; name: string };
+  period: string;
+  type: 'terlambat' | 'tidak_hadir' | 'pulang_cepat' | 'lainnya';
+  minutes: number;
+  notes: string | null;
+}
+
+interface AwardRow {
+  id: number;
+  employee_id: number;
+  employee?: { id: number; name: string; position?: string | null };
+  year: number;
+  quarter: number;
+  score: number | null;
+  rank: number | null;
+}
+
+interface PpnpnRow {
+  id: number;
+  employee_id: number;
+  employee?: { id: number; nip: string; name: string };
+  year: number;
+  semester: number;
+  scores: Record<string, number>;
+  final_score: number | null;
+  notes: string | null;
+}
+
+interface AdminHrPanelProps {
+  onNotify: (msg: string) => void;
+  onError: (msg: string) => void;
+  onRequestConfirm: (opts: {
+    title: string;
+    description: string;
+    confirmLabel?: string;
+    onConfirm: () => Promise<void> | void;
+  }) => void;
+}
+
+export function AdminHrPanel({ onNotify, onError, onRequestConfirm }: AdminHrPanelProps) {
+  const [subTab, setSubTab] = useState<'discipline' | 'awards' | 'ppnpn'>('discipline');
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
+
+  const employeesRes = useApiQuery<PaginatedResponse<ApiEmployee>>('/api/employees?per_page=100');
+  const disciplineRes = useApiQuery<PaginatedResponse<DisciplineRow>>(
+    subTab === 'discipline' ? '/api/hr/discipline' : null
+  );
+  const awardsRes = useApiQuery<{ data: AwardRow[] }>(subTab === 'awards' ? '/api/hr/awards' : null);
+  const ppnpnRes = useApiQuery<PaginatedResponse<PpnpnRow>>(
+    subTab === 'ppnpn' ? '/api/hr/ppnpn' : null
+  );
+
+  const employees = employeesRes.data?.data ?? [];
+
+  // Form states
+  const [employeeId, setEmployeeId] = useState('');
+  const [period, setPeriod] = useState(() => new Date().toISOString().slice(0, 10));
+  const [discType, setDiscType] = useState<'terlambat' | 'tidak_hadir' | 'pulang_cepat' | 'lainnya'>('terlambat');
+  const [minutes, setMinutes] = useState('0');
+  const [notes, setNotes] = useState('');
+
+  const [year, setYear] = useState(String(new Date().getFullYear()));
+  const [quarter, setQuarter] = useState('1');
+  const [score, setScore] = useState('');
+  const [rank, setRank] = useState('1');
+
+  const [semester, setSemester] = useState('1');
+  const [scoreDisiplin, setScoreDisiplin] = useState('85');
+  const [scoreKinerja, setScoreKinerja] = useState('85');
+  const [scoreKerjasama, setScoreKerjasama] = useState('85');
+
+  const handleCreate = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!employeeId) return;
+    setSaving(true);
+    try {
+      if (subTab === 'discipline') {
+        await api('/api/hr/discipline', {
+          method: 'POST',
+          body: JSON.stringify({
+            employee_id: Number(employeeId),
+            period,
+            type: discType,
+            minutes: Number(minutes) || 0,
+            notes: notes.trim() || null,
+          }),
+        });
+        onNotify('Catatan disiplin pegawai berhasil disimpan.');
+        disciplineRes.refetch();
+      } else if (subTab === 'awards') {
+        await api('/api/hr/awards', {
+          method: 'POST',
+          body: JSON.stringify({
+            employee_id: Number(employeeId),
+            year: Number(year),
+            quarter: Number(quarter),
+            score: score !== '' ? Number(score) : null,
+            rank: rank !== '' ? Number(rank) : null,
+          }),
+        });
+        onNotify('Penghargaan Pegawai Terbaik berhasil disimpan.');
+        awardsRes.refetch();
+      } else {
+        const s1 = Number(scoreDisiplin) || 0;
+        const s2 = Number(scoreKinerja) || 0;
+        const s3 = Number(scoreKerjasama) || 0;
+        const avg = Math.round(((s1 + s2 + s3) / 3) * 100) / 100;
+        await api('/api/hr/ppnpn', {
+          method: 'POST',
+          body: JSON.stringify({
+            employee_id: Number(employeeId),
+            year: Number(year),
+            semester: Number(semester),
+            scores: { disiplin: s1, kinerja: s2, kerjasama: s3 },
+            final_score: avg,
+            notes: notes.trim() || null,
+          }),
+        });
+        onNotify('Evaluasi PPNPN berhasil disimpan.');
+        ppnpnRes.refetch();
+      }
+      setDrawerOpen(false);
+      setNotes('');
+    } catch (err) {
+      onError(extractErrorMessage(err));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleDelete = (endpoint: string, label: string, refetchFn: () => void) => {
+    onRequestConfirm({
+      title: `Hapus ${label}?`,
+      description: 'Data yang dihapus tidak dapat dikembalikan.',
+      confirmLabel: 'Ya, Hapus',
+      onConfirm: async () => {
+        try {
+          await api(endpoint, { method: 'DELETE' });
+          onNotify(`${label} berhasil dihapus.`);
+          refetchFn();
+        } catch (err) {
+          onError(extractErrorMessage(err));
+        }
+      },
+    });
+  };
+
+  return (
+    <Card>
+      <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <CardTitle>Modul SDM: Disiplin, Penghargaan &amp; PPNPN</CardTitle>
+          <CardDescription>
+            Kelola catatan disiplin pegawai, penghargaan Pegawai Terbaik, dan evaluasi PPNPN.
+          </CardDescription>
+        </div>
+        <Button onClick={() => setDrawerOpen(true)}>
+          <Plus className="size-4" />
+          <span>
+            {subTab === 'discipline'
+              ? 'Catat Disiplin'
+              : subTab === 'awards'
+              ? 'Tambah Penghargaan'
+              : 'Tambah Evaluasi PPNPN'}
+          </span>
+        </Button>
+      </CardHeader>
+
+      <CardContent className="space-y-4">
+        <div className="inline-flex items-center rounded-full bg-[#F0F0F0] p-1">
+          {(
+            [
+              { id: 'discipline', label: 'Disiplin Pegawai' },
+              { id: 'awards', label: 'Pegawai Terbaik' },
+              { id: 'ppnpn', label: 'Evaluasi PPNPN' },
+            ] as const
+          ).map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => setSubTab(t.id)}
+              className={`min-h-9 px-4 rounded-full text-xs font-semibold transition-colors ${
+                subTab === t.id
+                  ? 'bg-white text-[#0A6E61] shadow-xs'
+                  : 'text-[#3D3D3D] hover:text-[#1C1C1C]'
+              }`}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+
+        {/* Disiplin */}
+        {subTab === 'discipline' && (
+          <div className="rounded-2xl border border-[#E6E6E6] overflow-hidden">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Pegawai</TableHead>
+                  <TableHead>Tanggal</TableHead>
+                  <TableHead>Jenis</TableHead>
+                  <TableHead>Menit</TableHead>
+                  <TableHead>Catatan</TableHead>
+                  <TableHead className="text-right">Aksi</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {(disciplineRes.data?.data ?? []).length === 0 ? (
+                  <TableRow>
+                    <TableCell colSpan={6} className="text-center text-xs text-[#6B6B6B] py-6">
+                      Belum ada catatan disiplin pegawai.
+                    </TableCell>
+                  </TableRow>
+                ) : (
+                  (disciplineRes.data?.data ?? []).map((r) => (
+                    <TableRow key={r.id}>
+                      <TableCell className="font-medium text-xs">
+                        {r.employee?.name || `#${r.employee_id}`}
+                      </TableCell>
+                      <TableCell className="font-mono text-xs">{r.period}</TableCell>
+                      <TableCell>
+                        <Badge variant="secondary">{r.type.replace(/_/g, ' ')}</Badge>
+                      </TableCell>
+                      <TableCell className="font-mono text-xs">{r.minutes} mnt</TableCell>
+                      <TableCell className="text-xs text-[#6B6B6B]">{r.notes || '-'}</TableCell>
+                      <TableCell className="text-right">
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() =>
+                            handleDelete(
+                              `/api/hr/discipline/${r.id}`,
+                              'catatan disiplin',
+                              disciplineRes.refetch
+                            )
+                          }
+                          className="text-red-600 hover:bg-red-50"
+                        >
+                          <Trash2 className="size-3.5" />
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  ))
+                )}
+              </TableBody>
+            </Table>
+          </div>
+        )}
+
+        {/* Penghargaan */}
+        {subTab === 'awards' && (
+          <div className="rounded-2xl border border-[#E6E6E6] overflow-hidden">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Pegawai</TableHead>
+                  <TableHead>Periode</TableHead>
+                  <TableHead>Peringkat</TableHead>
+                  <TableHead>Skor</TableHead>
+                  <TableHead className="text-right">Aksi</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {(awardsRes.data?.data ?? []).length === 0 ? (
+                  <TableRow>
+                    <TableCell colSpan={5} className="text-center text-xs text-[#6B6B6B] py-6">
+                      Belum ada data penghargaan Pegawai Terbaik.
+                    </TableCell>
+                  </TableRow>
+                ) : (
+                  (awardsRes.data?.data ?? []).map((a) => (
+                    <TableRow key={a.id}>
+                      <TableCell className="font-medium text-xs">
+                        {a.employee?.name || `#${a.employee_id}`}
+                      </TableCell>
+                      <TableCell className="font-mono text-xs">
+                        {a.year} · TW {a.quarter}
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant="default">Juara #{a.rank ?? '-'}</Badge>
+                      </TableCell>
+                      <TableCell className="font-mono text-xs">{a.score ?? '-'}</TableCell>
+                      <TableCell className="text-right">
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() =>
+                            handleDelete(`/api/hr/awards/${a.id}`, 'penghargaan', awardsRes.refetch)
+                          }
+                          className="text-red-600 hover:bg-red-50"
+                        >
+                          <Trash2 className="size-3.5" />
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  ))
+                )}
+              </TableBody>
+            </Table>
+          </div>
+        )}
+
+        {/* Evaluasi PPNPN */}
+        {subTab === 'ppnpn' && (
+          <div className="rounded-2xl border border-[#E6E6E6] overflow-hidden">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Pegawai</TableHead>
+                  <TableHead>Periode</TableHead>
+                  <TableHead>Nilai Akhir</TableHead>
+                  <TableHead>Catatan</TableHead>
+                  <TableHead className="text-right">Aksi</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {(ppnpnRes.data?.data ?? []).length === 0 ? (
+                  <TableRow>
+                    <TableCell colSpan={5} className="text-center text-xs text-[#6B6B6B] py-6">
+                      Belum ada data evaluasi PPNPN.
+                    </TableCell>
+                  </TableRow>
+                ) : (
+                  (ppnpnRes.data?.data ?? []).map((ev) => (
+                    <TableRow key={ev.id}>
+                      <TableCell className="font-medium text-xs">
+                        {ev.employee?.name || `#${ev.employee_id}`}
+                      </TableCell>
+                      <TableCell className="font-mono text-xs">
+                        {ev.year} · Smt {ev.semester}
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant="success">{ev.final_score ?? '-'}</Badge>
+                      </TableCell>
+                      <TableCell className="text-xs text-[#6B6B6B]">{ev.notes || '-'}</TableCell>
+                      <TableCell className="text-right">
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() =>
+                            handleDelete(
+                              `/api/hr/ppnpn/${ev.id}`,
+                              'evaluasi PPNPN',
+                              ppnpnRes.refetch
+                            )
+                          }
+                          className="text-red-600 hover:bg-red-50"
+                        >
+                          <Trash2 className="size-3.5" />
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  ))
+                )}
+              </TableBody>
+            </Table>
+          </div>
+        )}
+      </CardContent>
+
+      <Sheet
+        open={drawerOpen}
+        onClose={() => setDrawerOpen(false)}
+        title={
+          subTab === 'discipline'
+            ? 'Tambah Catatan Disiplin'
+            : subTab === 'awards'
+            ? 'Tambah Pegawai Terbaik'
+            : 'Tambah Evaluasi PPNPN'
+        }
+      >
+        <form onSubmit={handleCreate} className="space-y-4">
+          <div className="space-y-1.5">
+            <label htmlFor="hr-emp" className="text-xs font-semibold text-[#1C1C1C]">
+              Pegawai
+            </label>
+            <select
+              id="hr-emp"
+              required
+              value={employeeId}
+              onChange={(e) => setEmployeeId(e.target.value)}
+              className="w-full h-11 rounded-xl border border-[#E6E6E6] bg-[#F5F5F5] px-3 text-sm text-[#1C1C1C]"
+            >
+              <option value="">-- Pilih Pegawai --</option>
+              {employees.map((emp) => (
+                <option key={emp.id} value={emp.id}>
+                  {emp.name} ({emp.nip})
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {subTab === 'discipline' && (
+            <>
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1.5">
+                  <label htmlFor="hr-date" className="text-xs font-semibold text-[#1C1C1C]">
+                    Tanggal
+                  </label>
+                  <Input
+                    id="hr-date"
+                    type="date"
+                    required
+                    value={period}
+                    onChange={(e) => setPeriod(e.target.value)}
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <label htmlFor="hr-min" className="text-xs font-semibold text-[#1C1C1C]">
+                    Durasi (menit)
+                  </label>
+                  <Input
+                    id="hr-min"
+                    type="number"
+                    min={0}
+                    value={minutes}
+                    onChange={(e) => setMinutes(e.target.value)}
+                  />
+                </div>
+              </div>
+              <div className="space-y-1.5">
+                <label htmlFor="hr-type" className="text-xs font-semibold text-[#1C1C1C]">
+                  Jenis Pelanggaran
+                </label>
+                <select
+                  id="hr-type"
+                  value={discType}
+                  onChange={(e) => setDiscType(e.target.value as typeof discType)}
+                  className="w-full h-11 rounded-xl border border-[#E6E6E6] bg-[#F5F5F5] px-3 text-sm text-[#1C1C1C]"
+                >
+                  <option value="terlambat">Terlambat</option>
+                  <option value="tidak_hadir">Tidak Hadir</option>
+                  <option value="pulang_cepat">Pulang Cepat</option>
+                  <option value="lainnya">Lainnya</option>
+                </select>
+              </div>
+              <div className="space-y-1.5">
+                <label htmlFor="hr-notes" className="text-xs font-semibold text-[#1C1C1C]">
+                  Catatan
+                </label>
+                <Input
+                  id="hr-notes"
+                  value={notes}
+                  onChange={(e) => setNotes(e.target.value)}
+                  placeholder="Keterangan tambahan..."
+                />
+              </div>
+            </>
+          )}
+
+          {subTab === 'awards' && (
+            <>
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1.5">
+                  <label htmlFor="aw-yr" className="text-xs font-semibold text-[#1C1C1C]">
+                    Tahun
+                  </label>
+                  <Input
+                    id="aw-yr"
+                    type="number"
+                    required
+                    value={year}
+                    onChange={(e) => setYear(e.target.value)}
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <label htmlFor="aw-q" className="text-xs font-semibold text-[#1C1C1C]">
+                    Triwulan (1-4)
+                  </label>
+                  <Input
+                    id="aw-q"
+                    type="number"
+                    min={1}
+                    max={4}
+                    required
+                    value={quarter}
+                    onChange={(e) => setQuarter(e.target.value)}
+                  />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1.5">
+                  <label htmlFor="aw-rank" className="text-xs font-semibold text-[#1C1C1C]">
+                    Peringkat
+                  </label>
+                  <Input
+                    id="aw-rank"
+                    type="number"
+                    min={1}
+                    value={rank}
+                    onChange={(e) => setRank(e.target.value)}
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <label htmlFor="aw-score" className="text-xs font-semibold text-[#1C1C1C]">
+                    Skor (0-100)
+                  </label>
+                  <Input
+                    id="aw-score"
+                    type="number"
+                    step="0.01"
+                    min={0}
+                    max={100}
+                    value={score}
+                    onChange={(e) => setScore(e.target.value)}
+                  />
+                </div>
+              </div>
+            </>
+          )}
+
+          {subTab === 'ppnpn' && (
+            <>
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1.5">
+                  <label htmlFor="pp-yr" className="text-xs font-semibold text-[#1C1C1C]">
+                    Tahun
+                  </label>
+                  <Input
+                    id="pp-yr"
+                    type="number"
+                    required
+                    value={year}
+                    onChange={(e) => setYear(e.target.value)}
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <label htmlFor="pp-smt" className="text-xs font-semibold text-[#1C1C1C]">
+                    Semester (1-2)
+                  </label>
+                  <Input
+                    id="pp-smt"
+                    type="number"
+                    min={1}
+                    max={2}
+                    required
+                    value={semester}
+                    onChange={(e) => setSemester(e.target.value)}
+                  />
+                </div>
+              </div>
+              <div className="grid grid-cols-3 gap-2">
+                <div className="space-y-1">
+                  <label htmlFor="pp-s1" className="text-[11px] font-semibold text-[#1C1C1C]">
+                    Disiplin
+                  </label>
+                  <Input
+                    id="pp-s1"
+                    type="number"
+                    min={0}
+                    max={100}
+                    value={scoreDisiplin}
+                    onChange={(e) => setScoreDisiplin(e.target.value)}
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label htmlFor="pp-s2" className="text-[11px] font-semibold text-[#1C1C1C]">
+                    Kinerja
+                  </label>
+                  <Input
+                    id="pp-s2"
+                    type="number"
+                    min={0}
+                    max={100}
+                    value={scoreKinerja}
+                    onChange={(e) => setScoreKinerja(e.target.value)}
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label htmlFor="pp-s3" className="text-[11px] font-semibold text-[#1C1C1C]">
+                    Kerjasama
+                  </label>
+                  <Input
+                    id="pp-s3"
+                    type="number"
+                    min={0}
+                    max={100}
+                    value={scoreKerjasama}
+                    onChange={(e) => setScoreKerjasama(e.target.value)}
+                  />
+                </div>
+              </div>
+              <div className="space-y-1.5">
+                <label htmlFor="pp-notes" className="text-xs font-semibold text-[#1C1C1C]">
+                  Catatan Evaluasi
+                </label>
+                <Input
+                  id="pp-notes"
+                  value={notes}
+                  onChange={(e) => setNotes(e.target.value)}
+                />
+              </div>
+            </>
+          )}
+
+          <div className="flex justify-end gap-2 pt-3 border-t border-[#E6E6E6]">
+            <Button type="button" variant="outline" onClick={() => setDrawerOpen(false)}>
+              Batal
+            </Button>
+            <Button type="submit" disabled={saving}>
+              {saving ? 'Menyimpan...' : 'Simpan'}
+            </Button>
+          </div>
+        </form>
+      </Sheet>
+    </Card>
+  );
+}

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import {
+  ArrowDownTrayIcon as Download,
   CheckIcon as Save,
   ClipboardDocumentIcon as Copy,
   KeyIcon as KeyRound,
@@ -24,7 +25,7 @@ import {
   TableRow,
 } from '../../components/ui/table';
 import { useApiQuery } from '../../hooks';
-import { api, extractErrorMessage } from '../../lib/api';
+import { API_BASE_URL, api, extractErrorMessage } from '../../lib/api';
 import { ApiAdminTeam, ApiAdminUser, PaginatedResponse } from '../../types';
 
 interface SuperAdminUsersPanelProps {
@@ -230,6 +231,13 @@ export function SuperAdminUsersPanel({
                 className="pl-9"
               />
             </div>
+            <a
+              href={`${API_BASE_URL}/api/admin/exports/users`}
+              className="inline-flex items-center gap-1.5 min-h-11 sm:min-h-10 px-3.5 rounded-xl border border-[#E6E6E6] bg-white hover:bg-[#DDF1EC] text-xs font-semibold text-[#1C1C1C] hover:text-[#0A6E61] transition-colors"
+            >
+              <Download className="size-4" aria-hidden="true" />
+              <span>Ekspor CSV</span>
+            </a>
             <select
               value={teamFilter}
               onChange={(e) => {

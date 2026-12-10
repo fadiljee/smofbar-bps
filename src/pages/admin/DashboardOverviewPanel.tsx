@@ -1,34 +1,17 @@
 import React, { useMemo, useState } from 'react';
 import {
-  ArrowTrendingUpIcon as TrendingUp,
   ArrowUpRightIcon as ArrowUpRight,
+  ArrowUpTrayIcon as Upload,
   ChartBarIcon as Activity,
-  MagnifyingGlassIcon as Search,
+  CheckCircleIcon as CheckCircle,
+  ClockIcon as Clock,
+  DocumentTextIcon as DocumentText,
+  PlusIcon as Plus,
   ShieldCheckIcon as ShieldCheck,
-  ShieldExclamationIcon as Shield,
   Square3Stack3DIcon as Layers,
   Squares2X2Icon as LayoutGrid,
   UsersIcon as Users,
 } from '@heroicons/react/24/outline';
-import { Badge } from '../../components/ui/badge';
-import { Button } from '../../components/ui/button';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '../../components/ui/card';
-import { Input } from '../../components/ui/input';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '../../components/ui/table';
 import { ApiActivityLog, ApiAdminTeam, PageId } from '../../types';
 
 interface NavSummaryItem {
@@ -79,6 +62,22 @@ function toDateKey(date: Date): string {
   return `${y}-${m}-${d}`;
 }
 
+function getGreeting(): string {
+  const hour = new Date().getHours();
+  if (hour < 11) return 'Selamat pagi';
+  if (hour < 15) return 'Selamat siang';
+  if (hour < 18) return 'Selamat sore';
+  return 'Selamat malam';
+}
+
+function getInitials(name: string): string {
+  return name
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase() ?? '')
+    .join('');
+}
+
 export function DashboardOverviewPanel({
   userName,
   userNip,
@@ -94,11 +93,12 @@ export function DashboardOverviewPanel({
 }: DashboardOverviewPanelProps) {
   const [range, setRange] = useState<RangeKey>('14d');
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
-  const [logSearch, setLogSearch] = useState('');
+  const [moduleFilter, setModuleFilter] = useState<'all' | 'teams'>('all');
 
   const daysCount = range === '7d' ? 7 : range === '14d' ? 14 : 30;
+  const firstName = userName.trim().split(/\s+/)[0] || 'Admin';
 
-  // Bangun seri aktivitas harian dari log aktual untuk Area Chart (shadcn dashboard-01)
+  // Seri aktivitas harian dari log aktual
   const chartPoints = useMemo(() => {
     const countsByDay = new Map<string, number>();
     for (const log of logs) {
@@ -134,13 +134,58 @@ export function DashboardOverviewPanel({
     [chartPoints]
   );
 
-  // Koordinat SVG responsif (viewBox 760 x 220)
-  const svgWidth = 760;
-  const svgHeight = 220;
-  const padLeft = 36;
-  const padRight = 16;
-  const padTop = 18;
-  const padBottom = 30;
+  // Komposisi aksi nyata untuk semi-circle gauge
+  const actionBreakdown = useMemo(() => {
+    let authCount = 0;
+    let contentCount = 0;
+    let adminCount = 0;
+
+    for (const log of logs) {
+      const a = log.action.toLowerCase();
+      if (a.includes('login') || a.includes('logout') || a.includes('password') || a.includes('auth')) {
+        authCount += 1;
+      } else if (
+        a.includes('link') ||
+        a.includes('news') ||
+        a.includes('slide') ||
+        a.includes('pillar') ||
+        a.includes('survey') ||
+        a.includes('agenda') ||
+        a.includes('module')
+      ) {
+        contentCount += 1;
+      } else {
+        adminCount += 1;
+      }
+    }
+
+    const total = authCount + contentCount + adminCount;
+    const primaryPct =
+      total > 0 ? Math.round(((authCount + contentCount) / total) * 100) : 0;
+
+    return { authCount, contentCount, adminCount, total, primaryPct };
+  }, [logs]);
+
+  const manageableTabs = useMemo(
+    () => navItems.filter((item) => item.id !== 'overview'),
+    [navItems]
+  );
+
+  const visibleModules = useMemo(() => {
+    const base =
+      moduleFilter === 'teams'
+        ? manageableTabs.filter((t) => t.id.startsWith('team:') || t.id.startsWith('mod:'))
+        : manageableTabs;
+    return base.slice(0, 5);
+  }, [manageableTabs, moduleFilter]);
+
+  // Koordinat SVG Line Chart (viewBox 640 x 210)
+  const svgWidth = 640;
+  const svgHeight = 210;
+  const padLeft = 34;
+  const padRight = 14;
+  const padTop = 16;
+  const padBottom = 28;
   const plotW = svgWidth - padLeft - padRight;
   const plotH = svgHeight - padTop - padBottom;
 
@@ -160,453 +205,662 @@ export function DashboardOverviewPanel({
       .join(' ');
   }, [coords]);
 
-  const areaPath = useMemo(() => {
-    if (coords.length === 0) return '';
-    const baseline = (padTop + plotH).toFixed(1);
-    const first = coords[0];
-    const last = coords[coords.length - 1];
-    return `${linePath} L ${last.x.toFixed(1)} ${baseline} L ${first.x.toFixed(1)} ${baseline} Z`;
-  }, [coords, linePath, plotH]);
-
-  const filteredLogs = useMemo(() => {
-    const q = logSearch.trim().toLowerCase();
-    if (!q) return logs.slice(0, 8);
-    return logs
-      .filter((log) => {
-        const actor = log.user?.employee?.name || log.user?.email || '';
-        return (
-          log.action.toLowerCase().includes(q) ||
-          actor.toLowerCase().includes(q) ||
-          (log.subject_type ?? '').toLowerCase().includes(q)
-        );
-      })
-      .slice(0, 8);
-  }, [logs, logSearch]);
-
-  const manageableTabs = useMemo(
-    () => navItems.filter((item) => item.id !== 'overview'),
-    [navItems]
-  );
-
   const activePoint = hoveredIdx !== null ? coords[hoveredIdx] : null;
   const yTicks = [0, Math.round(maxCount / 2), maxCount];
   const labelStride = range === '30d' ? 5 : range === '14d' ? 2 : 1;
 
+  // Semi-circle Gauge SVG math (radius 76, arc length = PI * 76 ≈ 238.76)
+  const gaugeRadius = 76;
+  const halfCircumference = Math.PI * gaugeRadius;
+  const gTotal = Math.max(1, actionBreakdown.total);
+  const seg1Len = (actionBreakdown.authCount / gTotal) * halfCircumference;
+  const seg2Len = (actionBreakdown.contentCount / gTotal) * halfCircumference;
+  const seg3Len = (actionBreakdown.adminCount / gTotal) * halfCircumference;
+
+  // Quick actions (4 cards — Home Page Teal & Soft-Minimal palette)
+  const quickActions = isSuperAdmin
+    ? [
+        {
+          id: 'users',
+          title: 'Kelola Pengguna',
+          subtitle: `${usersTotal} akun pegawai aktif`,
+          icon: Users,
+          tint: 'bg-[#DDF1EC] text-[#0A6E61]',
+        },
+        {
+          id: 'imports',
+          title: 'Impor CSV Pegawai',
+          subtitle: 'Pratinjau & terapkan batch',
+          icon: Upload,
+          tint: 'bg-[#DDF1EC] text-[#0A6E61]',
+        },
+        {
+          id: 'teams',
+          title: 'Daftar Tim Kerja',
+          subtitle: `${teams.length} unit fungsi BPS 1903`,
+          icon: Layers,
+          tint: 'bg-[#F0F0F0] text-[#1C1C1C]',
+        },
+        {
+          id: 'logs',
+          title: 'Log Aktivitas',
+          subtitle: `${logsTotal} catatan audit`,
+          icon: Activity,
+          tint: 'bg-[#DDF1EC] text-[#0A6E61]',
+        },
+      ]
+    : manageableTabs.slice(0, 4).map((t, i) => ({
+        id: t.id,
+        title: t.label.replace(/^Card\s+/i, ''),
+        subtitle: t.group,
+        icon: i % 2 === 0 ? LayoutGrid : DocumentText,
+        tint: i % 2 === 0 ? 'bg-[#DDF1EC] text-[#0A6E61]' : 'bg-[#F0F0F0] text-[#1C1C1C]',
+      }));
+
+  // 4 KPI Cards (real data only — Home Page palette)
+  const kpiCards = isSuperAdmin
+    ? [
+        {
+          eyebrow: 'Direktori pegawai',
+          label: 'Total Pengguna',
+          value: String(usersTotal),
+          meta: 'Terintegrasi Sanctum',
+          iconBg: 'bg-[#1C1C1C] text-white',
+          icon: Users,
+        },
+        {
+          eyebrow: 'Struktur SMOFBAR',
+          label: 'Tim Kerja Aktif',
+          value: String(teams.length),
+          meta: 'Unit fungsi BPS 1903',
+          iconBg: 'bg-[#0A6E61] text-white',
+          icon: Layers,
+        },
+        {
+          eyebrow: `${daysCount} hari terakhir`,
+          label: 'Aktivitas Tercatat',
+          value: String(totalInRange),
+          meta: `dari ${logsTotal} total log`,
+          iconBg: 'bg-[#4DB6AC] text-[#1C1C1C]',
+          icon: Clock,
+        },
+        {
+          eyebrow: 'Hak akses sesi',
+          label: 'Super Admin',
+          value: String(manageableTabs.length),
+          meta: 'Modul dapat dikelola',
+          iconBg: 'bg-[#DDF1EC] text-[#0A6E61]',
+          icon: ShieldCheck,
+        },
+      ]
+    : [
+        {
+          eyebrow: 'Penugasan aktif',
+          label: 'Tim Dikelola',
+          value: String(adminTeams.length),
+          meta: adminTeams.map((t) => t.code.toUpperCase()).join(', ') || '-',
+          iconBg: 'bg-[#1C1C1C] text-white',
+          icon: Layers,
+        },
+        {
+          eyebrow: 'Panel manajemen',
+          label: 'Modul CRUD',
+          value: String(manageableTabs.length),
+          meta: 'Card & modul khusus',
+          iconBg: 'bg-[#0A6E61] text-white',
+          icon: LayoutGrid,
+        },
+        {
+          eyebrow: 'Status autentikasi',
+          label: 'Ketua Tim',
+          value: 'Aktif',
+          meta: userNip || 'Terverifikasi',
+          iconBg: 'bg-[#4DB6AC] text-[#1C1C1C]',
+          icon: CheckCircle,
+        },
+        {
+          eyebrow: 'Akses portal',
+          label: 'Halaman Publik',
+          value: '14',
+          meta: 'Kanal kerja SMOFBAR',
+          iconBg: 'bg-[#DDF1EC] text-[#0A6E61]',
+          icon: DocumentText,
+        },
+      ];
+
+  const barColors = [
+    'bg-[#DDF1EC] text-[#0A6E61] border-[#86CDB9]/50',
+    'bg-[#F5F5F5] text-[#1C1C1C] border-[#E6E6E6]',
+    'bg-[#DDF1EC]/75 text-[#0A6E61] border-[#86CDB9]/40',
+    'bg-[#F5F5F5] text-[#1C1C1C] border-[#E6E6E6]',
+    'bg-[#DDF1EC]/60 text-[#0A6E61] border-[#86CDB9]/35',
+  ];
+
   return (
-    <div className="space-y-6">
-      {/* Section Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        {isSuperAdmin ? (
-          <>
-            <Card>
-              <CardHeader className="pb-2">
-                <div className="flex items-center justify-between gap-2">
-                  <CardDescription>Total Pengguna</CardDescription>
-                  <Badge variant="default" className="gap-1 font-medium text-[11px]">
-                    <TrendingUp className="size-3" />
-                    Aktif
-                  </Badge>
-                </div>
-                <CardTitle className="text-2xl sm:text-3xl font-semibold tabular-nums pt-1 text-[#1C1C1C]">
-                  {usersTotal}
-                </CardTitle>
-              </CardHeader>
-              <CardFooter className="flex-col items-start gap-0.5 text-xs pt-0">
-                <span className="font-medium text-[#3D3D3D] flex items-center gap-1">
-                  Akun pegawai BPS 1903
-                  <Users className="size-3.5 text-[#6B6B6B]" />
-                </span>
-                <span className="text-[#6B6B6B]">Terintegrasi Sanctum SPA</span>
-              </CardFooter>
-            </Card>
+    <div className="space-y-5">
+      {/* Greeting Header Row */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <h1 className="font-display text-2xl sm:text-[26px] font-bold tracking-tight text-[var(--adm-ink)]">
+            {getGreeting()}, {firstName}
+          </h1>
+          <p className="text-[13.5px] text-[var(--adm-muted)] mt-0.5">
+            {isSuperAdmin ? (
+              <>
+                Tercatat{' '}
+                <span className="font-semibold text-[var(--adm-accent)] tabular-nums">
+                  {totalInRange} aktivitas
+                </span>{' '}
+                dalam {daysCount} hari terakhir pada {teams.length} tim kerja aktif.
+              </>
+            ) : (
+              <>
+                Anda mengelola{' '}
+                <span className="font-semibold text-[var(--adm-accent)] tabular-nums">
+                  {manageableTabs.length} modul
+                </span>{' '}
+                untuk {adminTeams.map((t) => t.name).join(', ') || 'Tim Kerja'}.
+              </>
+            )}
+          </p>
+        </div>
 
-            <Card>
-              <CardHeader className="pb-2">
-                <div className="flex items-center justify-between gap-2">
-                  <CardDescription>Tim Kerja Aktif</CardDescription>
-                  <Badge variant="default" className="gap-1 font-medium text-[11px]">
-                    <Layers className="size-3" />
-                    Unit
-                  </Badge>
-                </div>
-                <CardTitle className="text-2xl sm:text-3xl font-semibold tabular-nums pt-1 text-[#1C1C1C]">
-                  {teams.length}
-                </CardTitle>
-              </CardHeader>
-              <CardFooter className="flex-col items-start gap-0.5 text-xs pt-0">
-                <span className="font-medium text-[#3D3D3D]">Struktur fungsi SMOFBAR</span>
-                <span className="text-[#6B6B6B]">Hak akses per ketua tim</span>
-              </CardFooter>
-            </Card>
-
-            <Card>
-              <CardHeader className="pb-2">
-                <div className="flex items-center justify-between gap-2">
-                  <CardDescription>Log Aktivitas</CardDescription>
-                  <Badge variant="default" className="gap-1 font-medium text-[11px]">
-                    <Activity className="size-3" />
-                    Audit
-                  </Badge>
-                </div>
-                <CardTitle className="text-2xl sm:text-3xl font-semibold tabular-nums pt-1 text-[#1C1C1C]">
-                  {logsTotal}
-                </CardTitle>
-              </CardHeader>
-              <CardFooter className="flex-col items-start gap-0.5 text-xs pt-0">
-                <span className="font-medium text-[#3D3D3D]">
-                  {totalInRange} aksi dalam {daysCount} hari
-                </span>
-                <span className="text-[#6B6B6B]">Tercatat otomatis pada sistem</span>
-              </CardFooter>
-            </Card>
-
-            <Card>
-              <CardHeader className="pb-2">
-                <div className="flex items-center justify-between gap-2">
-                  <CardDescription>Hak Akses Sesi</CardDescription>
-                  <Badge variant="default" className="gap-1 font-medium text-[11px]">
-                    <Shield className="size-3" />
-                    Penuh
-                  </Badge>
-                </div>
-                <CardTitle className="text-2xl sm:text-3xl font-semibold pt-1 text-[#1C1C1C]">
-                  Super Admin
-                </CardTitle>
-              </CardHeader>
-              <CardFooter className="flex-col items-start gap-0.5 text-xs pt-0">
-                <span className="font-medium text-[#3D3D3D] truncate max-w-full">{userName}</span>
-                <span className="text-[#6B6B6B] font-mono">{userNip || 'Admin Portal'}</span>
-              </CardFooter>
-            </Card>
-          </>
-        ) : (
-          <>
-            <Card>
-              <CardHeader className="pb-2">
-                <div className="flex items-center justify-between gap-2">
-                  <CardDescription>Tim Dikelola</CardDescription>
-                  <Badge variant="default" className="gap-1 font-medium text-[11px]">
-                    <Layers className="size-3" />
-                    Ketua Tim
-                  </Badge>
-                </div>
-                <CardTitle className="text-2xl sm:text-3xl font-semibold tabular-nums pt-1 text-[#1C1C1C]">
-                  {adminTeams.length}
-                </CardTitle>
-              </CardHeader>
-              <CardFooter className="flex-col items-start gap-0.5 text-xs pt-0">
-                <span className="font-medium text-[#3D3D3D] truncate max-w-full">
-                  {adminTeams.map((t) => t.name).join(', ') || '-'}
-                </span>
-                <span className="text-[#6B6B6B]">Akses kelola konten tim</span>
-              </CardFooter>
-            </Card>
-
-            <Card>
-              <CardHeader className="pb-2">
-                <div className="flex items-center justify-between gap-2">
-                  <CardDescription>Modul CRUD</CardDescription>
-                  <Badge variant="default" className="gap-1 font-medium text-[11px]">
-                    <LayoutGrid className="size-3" />
-                    Siap
-                  </Badge>
-                </div>
-                <CardTitle className="text-2xl sm:text-3xl font-semibold tabular-nums pt-1 text-[#1C1C1C]">
-                  {manageableTabs.length}
-                </CardTitle>
-              </CardHeader>
-              <CardFooter className="flex-col items-start gap-0.5 text-xs pt-0">
-                <span className="font-medium text-[#3D3D3D]">Panel manajemen aktif</span>
-                <span className="text-[#6B6B6B]">Card &amp; modul khusus tim</span>
-              </CardFooter>
-            </Card>
-
-            <Card className="sm:col-span-2">
-              <CardHeader className="pb-2">
-                <div className="flex items-center justify-between gap-2">
-                  <CardDescription>Identitas Pengelola</CardDescription>
-                  <Badge variant="success" className="gap-1 font-medium text-[11px]">
-                    <ShieldCheck className="size-3" />
-                    Terverifikasi
-                  </Badge>
-                </div>
-                <CardTitle className="text-xl sm:text-2xl font-semibold truncate pt-1 text-[#1C1C1C]">
-                  {userName}
-                </CardTitle>
-              </CardHeader>
-              <CardFooter className="flex-col items-start gap-0.5 text-xs pt-0">
-                <span className="font-medium text-[#3D3D3D] font-mono">{userNip || '-'}</span>
-                <span className="text-[#6B6B6B]">
-                  Pilih modul di sidebar atau kartu akses cepat di bawah untuk memperbarui konten.
-                </span>
-              </CardFooter>
-            </Card>
-          </>
-        )}
+        <button
+          type="button"
+          onClick={() => onSelectTab(isSuperAdmin ? 'users' : manageableTabs[0]?.id || 'overview')}
+          className="btn-brand self-start sm:self-auto min-h-10 h-10 px-4 rounded-full text-[13px]"
+        >
+          <Plus className="size-4" />
+          <span>{isSuperAdmin ? 'Kelola Pengguna' : 'Kelola Konten'}</span>
+        </button>
       </div>
 
-      {/* Chart Area Interactive */}
-      {isSuperAdmin && (
-        <Card>
-          <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-[#E6E6E6] pb-4">
-            <div className="space-y-1">
-              <CardTitle className="text-base">Aktivitas Portal Harian</CardTitle>
-              <CardDescription>
-                Ringkasan jumlah perubahan dan log audit dalam {daysCount} hari terakhir.
-              </CardDescription>
-            </div>
-            <div
-              className="inline-flex items-center rounded-full border border-[#E6E6E6] bg-[#F5F5F5] p-1 self-start sm:self-auto"
-              role="group"
-              aria-label="Rentang waktu grafik"
+      {/* Row 1: 4 Quick Action Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+        {quickActions.map((act) => {
+          const Icon = act.icon;
+          return (
+            <button
+              key={act.id}
+              type="button"
+              onClick={() => onSelectTab(act.id)}
+              className="group text-left rounded-2xl border border-[var(--adm-border)] bg-[var(--adm-card)] hover:border-[var(--adm-border-strong)] p-3.5 flex items-center gap-3 transition-colors"
             >
-              {(
-                [
-                  { id: '7d', label: '7 Hari' },
-                  { id: '14d', label: '14 Hari' },
-                  { id: '30d', label: '30 Hari' },
-                ] as const
-              ).map((opt) => (
-                <button
-                  key={opt.id}
-                  type="button"
-                  onClick={() => {
-                    setRange(opt.id);
-                    setHoveredIdx(null);
-                  }}
-                  className={`px-3.5 py-1.5 text-xs rounded-full transition-colors cursor-pointer ${
-                    range === opt.id
-                      ? 'bg-white text-[#0A6E61] font-semibold shadow-sm'
-                      : 'text-[#6B6B6B] font-medium hover:text-[#1C1C1C]'
-                  }`}
-                >
-                  {opt.label}
-                </button>
-              ))}
-            </div>
-          </CardHeader>
-          <CardContent className="pt-4">
-            <div className="relative w-full">
-              {activePoint && (
-                <div className="mb-2 flex items-center justify-between text-xs bg-[#DDF1EC]/60 border border-[#0F9D8A]/20 rounded-xl px-3.5 py-2">
-                  <span className="font-medium text-[#1C1C1C]">{activePoint.label}</span>
-                  <span className="font-semibold tabular-nums text-[#0A6E61]">
-                    {activePoint.count} aktivitas
-                  </span>
-                </div>
-              )}
-              <svg
-                viewBox={`0 0 ${svgWidth} ${svgHeight}`}
-                className="w-full h-[220px] overflow-visible"
-                role="img"
-                aria-label={`Grafik aktivitas portal ${daysCount} hari terakhir`}
-                onMouseLeave={() => setHoveredIdx(null)}
+              <span
+                className={`size-10 rounded-xl flex items-center justify-center shrink-0 ${act.tint}`}
               >
-                <defs>
-                  <linearGradient id="smofbarAreaFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#0F9D8A" stopOpacity="0.24" />
-                    <stop offset="95%" stopColor="#0F9D8A" stopOpacity="0.01" />
-                  </linearGradient>
-                </defs>
+                <Icon aria-hidden="true" className="size-5" />
+              </span>
+              <span className="min-w-0">
+                <span className="block text-[13.5px] font-semibold text-[var(--adm-ink)] truncate group-hover:text-[var(--adm-accent)] transition-colors">
+                  {act.title}
+                </span>
+                <span className="block text-[12px] text-[var(--adm-muted)] truncate">
+                  {act.subtitle}
+                </span>
+              </span>
+            </button>
+          );
+        })}
+      </div>
 
-                {/* Horizontal Gridlines & Y Ticks */}
-                {yTicks.map((tick) => {
-                  const y = padTop + plotH - (tick / maxCount) * plotH;
-                  return (
-                    <g key={tick}>
-                      <line
-                        x1={padLeft}
-                        x2={svgWidth - padRight}
-                        y1={y}
-                        y2={y}
-                        stroke="#E6E6E6"
-                        strokeDasharray="3 3"
-                      />
-                      <text
-                        x={padLeft - 8}
-                        y={y + 4}
-                        textAnchor="end"
-                        className="fill-[#6B6B6B] text-[10px] font-mono"
-                      >
-                        {tick}
-                      </text>
-                    </g>
-                  );
-                })}
-
-                {/* Area & Stroke */}
-                {areaPath && <path d={areaPath} fill="url(#smofbarAreaFill)" />}
-                {linePath && (
-                  <path
-                    d={linePath}
-                    fill="none"
-                    stroke="#0F9D8A"
-                    strokeWidth="2.2"
-                    strokeLinejoin="round"
-                    strokeLinecap="round"
-                  />
-                )}
-
-                {/* Hover Guide & Interactive Points */}
-                {activePoint && (
-                  <line
-                    x1={activePoint.x}
-                    x2={activePoint.x}
-                    y1={padTop}
-                    y2={padTop + plotH}
-                    stroke="#4DB6AC"
-                    strokeDasharray="3 3"
-                  />
-                )}
-
-                {coords.map((pt, idx) => (
-                  <g key={pt.key}>
-                    <circle
-                      cx={pt.x}
-                      cy={pt.y}
-                      r={hoveredIdx === idx ? 5 : 3}
-                      className={
-                        hoveredIdx === idx
-                          ? 'fill-[#0F9D8A] stroke-white stroke-2'
-                          : 'fill-[#0F9D8A]'
-                      }
-                    />
-                    <rect
-                      x={pt.x - 14}
-                      y={padTop}
-                      width={28}
-                      height={plotH + padBottom}
-                      fill="transparent"
-                      className="cursor-pointer"
-                      onMouseEnter={() => setHoveredIdx(idx)}
-                    />
-                    {(idx % labelStride === 0 || idx === coords.length - 1) && (
-                      <text
-                        x={pt.x}
-                        y={svgHeight - 8}
-                        textAnchor="middle"
-                        className="fill-[#6B6B6B] text-[10px]"
-                      >
-                        {pt.label}
-                      </text>
-                    )}
-                  </g>
-                ))}
-              </svg>
+      {/* Row 2: Unified 4-Column KPI Strip */}
+      <div className="rounded-2xl border border-[var(--adm-border)] bg-[var(--adm-card-subtle)] p-1.5 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-1.5">
+        {kpiCards.map((kpi) => {
+          const Icon = kpi.icon;
+          return (
+            <div
+              key={kpi.label}
+              className="rounded-xl border border-[var(--adm-border)] bg-[var(--adm-card)] p-4 flex flex-col justify-between gap-4"
+            >
+              <div className="flex items-center gap-3">
+                <span
+                  className={`size-9 rounded-xl flex items-center justify-center shrink-0 ${kpi.iconBg}`}
+                >
+                  <Icon aria-hidden="true" className="size-4" />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-[11.5px] text-[var(--adm-muted)] truncate">{kpi.eyebrow}</p>
+                  <p className="text-[13.5px] font-semibold text-[var(--adm-ink)] truncate">
+                    {kpi.label}
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-baseline gap-2">
+                <span className="font-display text-2xl font-bold tabular-nums text-[var(--adm-ink)]">
+                  {kpi.value}
+                </span>
+                <span className="text-[12px] font-medium text-[#0A6E61] truncate">
+                  {kpi.meta}
+                </span>
+              </div>
             </div>
-          </CardContent>
-        </Card>
-      )}
+          );
+        })}
+      </div>
 
-      {/* Quick Access + Recent Activity Data Table */}
+      {/* Row 3: 8-col Module/Team Channels + 4-col Activity Composition Gauge */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        {/* Akses Cepat Modul */}
-        <Card className={isSuperAdmin ? 'lg:col-span-5' : 'lg:col-span-12'}>
-          <CardHeader className="pb-3">
-            <CardTitle className="text-base">Akses Cepat Modul</CardTitle>
-            <CardDescription>Buka panel pengelolaan atau pratinjau halaman tim.</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-2">
-            {manageableTabs.slice(0, isSuperAdmin ? 7 : 12).map((item) => {
+        {/* Left: Kanal Modul & Tim Kerja (Timeline-style horizontal bars) */}
+        <div className="lg:col-span-8 rounded-2xl border border-[var(--adm-border)] bg-[var(--adm-card)] p-5 flex flex-col gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-[15px] font-semibold text-[var(--adm-ink)]">
+                Kanal Modul &amp; Tim Kerja
+              </h2>
+              <p className="text-[12px] text-[var(--adm-muted)]">
+                Akses cepat pengelolaan konten halaman tim dan modul khusus
+              </p>
+            </div>
+            <div className="inline-flex items-center rounded-lg bg-[var(--adm-card-subtle)] border border-[var(--adm-border)] p-0.5 text-[12px]">
+              <button
+                type="button"
+                onClick={() => setModuleFilter('all')}
+                className={`px-2.5 py-1 rounded-md font-medium transition-colors ${
+                  moduleFilter === 'all'
+                    ? 'bg-[var(--adm-card)] text-[var(--adm-ink)] shadow-xs'
+                    : 'text-[var(--adm-muted)] hover:text-[var(--adm-ink)]'
+                }`}
+              >
+                Semua
+              </button>
+              <button
+                type="button"
+                onClick={() => setModuleFilter('teams')}
+                className={`px-2.5 py-1 rounded-md font-medium transition-colors ${
+                  moduleFilter === 'teams'
+                    ? 'bg-[var(--adm-card)] text-[var(--adm-ink)] shadow-xs'
+                    : 'text-[var(--adm-muted)] hover:text-[var(--adm-ink)]'
+                }`}
+              >
+                Tim Kerja
+              </button>
+            </div>
+          </div>
+
+          <div className="space-y-3 pt-1">
+            {visibleModules.map((item, idx) => {
               const teamCode = item.id.startsWith('team:') ? item.id.slice(5) : null;
               const pageId = teamCode ? TEAM_CODE_TO_PAGE[teamCode] : null;
+              const barStyle = barColors[idx % barColors.length];
+
               return (
                 <div
                   key={item.id}
-                  className="flex items-center justify-between gap-2 rounded-2xl border border-[#E6E6E6] px-3.5 py-2.5 hover:bg-[#F5F5F5] transition-colors"
+                  className="grid grid-cols-1 sm:grid-cols-12 items-center gap-2 sm:gap-3"
                 >
-                  <div className="min-w-0">
-                    <p className="text-sm font-medium text-[#1C1C1C] truncate">{item.label}</p>
-                    <p className="text-[11px] text-[#6B6B6B]">{item.group}</p>
-                  </div>
-                  <div className="flex items-center gap-1.5 shrink-0">
+                  <span className="sm:col-span-3 text-[12.5px] font-medium text-[var(--adm-muted)] truncate">
+                    {item.group}
+                  </span>
+                  <div className="sm:col-span-9 flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => onSelectTab(item.id)}
+                      className={`flex-1 text-left rounded-full border px-4 py-2 text-[12.5px] font-semibold flex items-center justify-between gap-2 transition-opacity hover:opacity-85 ${barStyle}`}
+                    >
+                      <span className="truncate">
+                        {item.label.replace(/^Card\s+/i, '')}
+                      </span>
+                      <span className="font-mono text-[11px] opacity-80 shrink-0">
+                        Kelola →
+                      </span>
+                    </button>
                     {pageId && (
-                      <Button
-                        size="sm"
-                        variant="ghost"
+                      <button
+                        type="button"
                         title="Lihat halaman publik"
+                        aria-label={`Lihat halaman publik ${item.label}`}
                         onClick={() => onNavigate(pageId)}
+                        className="size-8 rounded-full border border-[var(--adm-border)] bg-[var(--adm-card-subtle)] hover:bg-[var(--adm-hover)] text-[var(--adm-muted)] hover:text-[var(--adm-ink)] flex items-center justify-center shrink-0 transition-colors"
                       >
                         <ArrowUpRight className="size-3.5" />
-                      </Button>
+                      </button>
                     )}
-                    <Button size="sm" variant="outline" onClick={() => onSelectTab(item.id)}>
-                      Kelola
-                    </Button>
                   </div>
                 </div>
               );
             })}
-          </CardContent>
-        </Card>
+          </div>
+        </div>
 
-        {/* Tabel Aktivitas Terbaru (Super Admin) */}
-        {isSuperAdmin && (
-          <Card className="lg:col-span-7">
-            <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3">
-              <div>
-                <CardTitle className="text-base">Aktivitas Terbaru</CardTitle>
-                <CardDescription>Ringkasan aksi terakhir pada panel admin.</CardDescription>
-              </div>
-              <Button size="sm" variant="outline" onClick={() => onSelectTab('logs')}>
-                Lihat Semua
-              </Button>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              <div className="relative">
-                <Search className="size-3.5 text-[#6B6B6B] absolute left-3.5 top-1/2 -translate-y-1/2" />
-                <Input
-                  value={logSearch}
-                  onChange={(e) => setLogSearch(e.target.value)}
-                  placeholder="Filter aksi atau nama pengguna..."
-                  className="pl-9 h-9 text-xs"
+        {/* Right: Semi-Circle Gauge (Komposisi Aktivitas) */}
+        <div className="lg:col-span-4 rounded-2xl border border-[var(--adm-border)] bg-[var(--adm-card)] p-5 flex flex-col justify-between gap-4">
+          <div className="flex items-start justify-between gap-2">
+            <div>
+              <h2 className="text-[15px] font-semibold text-[var(--adm-ink)]">
+                Komposisi Aktivitas
+              </h2>
+              <p className="text-[12px] text-[var(--adm-muted)]">
+                Distribusi {actionBreakdown.total} log terbaru
+              </p>
+            </div>
+            {isSuperAdmin && (
+              <button
+                type="button"
+                onClick={() => onSelectTab('logs')}
+                className="text-[12px] font-medium text-[var(--adm-muted)] hover:text-[var(--adm-ink)] transition-colors"
+              >
+                Detail
+              </button>
+            )}
+          </div>
+
+          <div className="flex flex-col items-center justify-center py-2">
+            <svg viewBox="0 0 200 118" className="w-full max-w-[220px]" role="img" aria-label="Grafik komposisi aktivitas">
+              {/* Background Arc */}
+              <path
+                d="M 24 102 A 76 76 0 0 1 176 102"
+                fill="none"
+                stroke="#E6E6E6"
+                strokeWidth="14"
+                strokeLinecap="round"
+              />
+              {/* Segment 1: Auth */}
+              {seg1Len > 0 && (
+                <path
+                  d="M 24 102 A 76 76 0 0 1 176 102"
+                  fill="none"
+                  stroke="#0A6E61"
+                  strokeWidth="14"
+                  strokeLinecap="round"
+                  strokeDasharray={`${seg1Len} ${halfCircumference}`}
                 />
-              </div>
-              <div className="rounded-2xl border border-[#E6E6E6] overflow-x-auto">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Aksi</TableHead>
-                      <TableHead>Pengguna</TableHead>
-                      <TableHead className="text-right">Waktu</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {filteredLogs.length === 0 ? (
-                      <TableRow>
-                        <TableCell colSpan={3} className="text-center text-xs text-[#6B6B6B] py-6">
-                          Belum ada log aktivitas yang cocok.
-                        </TableCell>
-                      </TableRow>
-                    ) : (
-                      filteredLogs.map((log) => (
-                        <TableRow key={log.id}>
-                          <TableCell className="py-2.5">
-                            <Badge variant="default" className="font-mono text-[11px]">
-                              {log.action}
-                            </Badge>
-                          </TableCell>
-                          <TableCell className="text-xs text-[#3D3D3D] py-2.5">
-                            {log.user?.employee?.name || log.user?.email || 'Sistem'}
-                          </TableCell>
-                          <TableCell className="text-right text-[11px] font-mono text-[#6B6B6B] py-2.5 whitespace-nowrap">
-                            {new Date(log.created_at).toLocaleString('id-ID', {
-                              day: '2-digit',
-                              month: 'short',
-                              hour: '2-digit',
-                              minute: '2-digit',
-                            })}
-                          </TableCell>
-                        </TableRow>
-                      ))
-                    )}
-                  </TableBody>
-                </Table>
-              </div>
-            </CardContent>
-          </Card>
-        )}
+              )}
+              {/* Segment 2: Konten */}
+              {seg2Len > 0 && (
+                <path
+                  d="M 24 102 A 76 76 0 0 1 176 102"
+                  fill="none"
+                  stroke="#4DB6AC"
+                  strokeWidth="14"
+                  strokeLinecap="round"
+                  strokeDasharray={`${seg2Len} ${halfCircumference}`}
+                  strokeDashoffset={-seg1Len}
+                />
+              )}
+              {/* Segment 3: Admin */}
+              {seg3Len > 0 && (
+                <path
+                  d="M 24 102 A 76 76 0 0 1 176 102"
+                  fill="none"
+                  stroke="#86CDB9"
+                  strokeWidth="14"
+                  strokeLinecap="round"
+                  strokeDasharray={`${seg3Len} ${halfCircumference}`}
+                  strokeDashoffset={-(seg1Len + seg2Len)}
+                />
+              )}
+              <text
+                x="100"
+                y="84"
+                textAnchor="middle"
+                className="font-display font-bold text-[26px]"
+                fill="#1C1C1C"
+              >
+                {actionBreakdown.total > 0 ? `${actionBreakdown.primaryPct}%` : '0%'}
+              </text>
+              <text
+                x="100"
+                y="102"
+                textAnchor="middle"
+                className="text-[10.5px]"
+                fill="#6B6B6B"
+              >
+                auth &amp; konten
+              </text>
+            </svg>
+          </div>
+
+          <div className="grid grid-cols-3 gap-2 pt-2 border-t border-[var(--adm-border)] text-[12px]">
+            <div>
+              <span className="flex items-center gap-1.5 text-[var(--adm-muted)]">
+                <span className="size-2 rounded-full bg-[#0A6E61]" aria-hidden="true" />
+                Auth
+              </span>
+              <p className="font-semibold tabular-nums text-[var(--adm-ink)] mt-0.5">
+                {actionBreakdown.authCount} log
+              </p>
+            </div>
+            <div>
+              <span className="flex items-center gap-1.5 text-[var(--adm-muted)]">
+                <span className="size-2 rounded-full bg-[#4DB6AC]" aria-hidden="true" />
+                Konten
+              </span>
+              <p className="font-semibold tabular-nums text-[var(--adm-ink)] mt-0.5">
+                {actionBreakdown.contentCount} log
+              </p>
+            </div>
+            <div>
+              <span className="flex items-center gap-1.5 text-[var(--adm-muted)]">
+                <span className="size-2 rounded-full bg-[#86CDB9]" aria-hidden="true" />
+                Admin
+              </span>
+              <p className="font-semibold tabular-nums text-[var(--adm-ink)] mt-0.5">
+                {actionBreakdown.adminCount} log
+              </p>
+            </div>
+          </div>
+        </div>
       </div>
+
+      {/* Row 4: 8-col Daily Activity Line Chart + 4-col Recent Activity Feed */}
+      {isSuperAdmin && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          {/* Left: Line Chart */}
+          <div className="lg:col-span-8 rounded-2xl border border-[var(--adm-border)] bg-[var(--adm-card)] p-5 flex flex-col gap-4">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h2 className="text-[15px] font-semibold text-[var(--adm-ink)]">
+                  Aktivitas Portal Harian
+                </h2>
+                <p className="text-[12px] text-[var(--adm-muted)]">
+                  Ringkasan harian log sistem dalam {daysCount} hari terakhir
+                </p>
+              </div>
+              <div
+                className="inline-flex items-center rounded-lg bg-[var(--adm-card-subtle)] border border-[var(--adm-border)] p-0.5 text-[12px]"
+                role="group"
+                aria-label="Rentang waktu grafik"
+              >
+                {(
+                  [
+                    { id: '7d', label: '7 Hari' },
+                    { id: '14d', label: '14 Hari' },
+                    { id: '30d', label: '30 Hari' },
+                  ] as const
+                ).map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => {
+                      setRange(opt.id);
+                      setHoveredIdx(null);
+                    }}
+                    className={`px-2.5 py-1 rounded-md font-medium transition-colors ${
+                      range === opt.id
+                        ? 'bg-[var(--adm-card)] text-[var(--adm-ink)] shadow-xs'
+                        : 'text-[var(--adm-muted)] hover:text-[var(--adm-ink)]'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-baseline gap-6">
+              <div>
+                <p className="text-[11.5px] text-[var(--adm-muted)]">Dalam {daysCount} hari</p>
+                <p className="font-display text-xl font-bold tabular-nums text-[var(--adm-ink)]">
+                  {totalInRange} aksi
+                </p>
+              </div>
+              <div>
+                <p className="text-[11.5px] text-[var(--adm-muted)]">Total arsip log</p>
+                <p className="font-display text-xl font-bold tabular-nums text-[var(--adm-ink)]">
+                  {logsTotal} aksi
+                </p>
+              </div>
+              {activePoint && (
+                <div className="ml-auto rounded-lg bg-[var(--adm-accent-soft)] px-3 py-1 text-[12px] font-semibold text-[var(--adm-accent-ink)] tabular-nums">
+                  {activePoint.label}: {activePoint.count} aksi
+                </div>
+              )}
+            </div>
+
+            <svg
+              viewBox={`0 0 ${svgWidth} ${svgHeight}`}
+              className="w-full h-[210px] overflow-visible"
+              role="img"
+              aria-label={`Grafik aktivitas portal ${daysCount} hari terakhir`}
+              onMouseLeave={() => setHoveredIdx(null)}
+            >
+              {yTicks.map((tick) => {
+                const y = padTop + plotH - (tick / maxCount) * plotH;
+                return (
+                  <g key={tick}>
+                    <line
+                      x1={padLeft}
+                      x2={svgWidth - padRight}
+                      y1={y}
+                      y2={y}
+                      stroke="#E6E6E6"
+                      strokeDasharray="3 3"
+                    />
+                    <text
+                      x={padLeft - 8}
+                      y={y + 4}
+                      textAnchor="end"
+                      className="text-[10px] font-mono"
+                      fill="#6B6B6B"
+                    >
+                      {tick}
+                    </text>
+                  </g>
+                );
+              })}
+
+              {activePoint && (
+                <line
+                  x1={activePoint.x}
+                  x2={activePoint.x}
+                  y1={padTop}
+                  y2={padTop + plotH}
+                  stroke="#4DB6AC"
+                  strokeWidth="1"
+                  strokeDasharray="3 3"
+                />
+              )}
+
+              {linePath && (
+                <path
+                  d={linePath}
+                  fill="none"
+                  stroke="#0A6E61"
+                  strokeWidth="2.2"
+                  strokeLinejoin="round"
+                  strokeLinecap="round"
+                />
+              )}
+
+              {coords.map((pt, idx) => (
+                <g key={pt.key}>
+                  <circle
+                    cx={pt.x}
+                    cy={pt.y}
+                    r={hoveredIdx === idx ? 5 : 3}
+                    fill="#0A6E61"
+                    stroke="#FFFFFF"
+                    strokeWidth={hoveredIdx === idx ? 2 : 1.5}
+                  />
+                  <rect
+                    x={pt.x - 14}
+                    y={padTop}
+                    width={28}
+                    height={plotH + padBottom}
+                    fill="transparent"
+                    className="cursor-pointer"
+                    onMouseEnter={() => setHoveredIdx(idx)}
+                  />
+                  {(idx % labelStride === 0 || idx === coords.length - 1) && (
+                    <text
+                      x={pt.x}
+                      y={svgHeight - 6}
+                      textAnchor="middle"
+                      className="text-[10px]"
+                      fill="#6B6B6B"
+                    >
+                      {pt.label}
+                    </text>
+                  )}
+                </g>
+              ))}
+            </svg>
+          </div>
+
+          {/* Right: Aktivitas Terbaru (Team-style vertical feed) */}
+          <div className="lg:col-span-4 rounded-2xl border border-[var(--adm-border)] bg-[var(--adm-card)] p-5 flex flex-col gap-4">
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <h2 className="text-[15px] font-semibold text-[var(--adm-ink)]">
+                  Aktivitas Terbaru
+                </h2>
+                <p className="text-[12px] text-[var(--adm-muted)]">
+                  Aksi terakhir pengguna portal
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => onSelectTab('logs')}
+                className="text-[12px] font-medium text-[var(--adm-muted)] hover:text-[var(--adm-ink)] transition-colors"
+              >
+                Lihat semua
+              </button>
+            </div>
+
+            <div className="divide-y divide-[var(--adm-border)]">
+              {logs.length === 0 ? (
+                <p className="py-8 text-center text-[12.5px] text-[var(--adm-muted)]">
+                  Belum ada log aktivitas tercatat.
+                </p>
+              ) : (
+                logs.slice(0, 5).map((log) => {
+                  const actor = log.user?.employee?.name || log.user?.email || 'Sistem';
+                  return (
+                    <div key={log.id} className="py-2.5 flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div className="relative shrink-0">
+                          <div className="size-9 rounded-full bg-[var(--adm-accent-soft)] text-[var(--adm-accent-ink)] font-semibold text-xs flex items-center justify-center">
+                            {getInitials(actor)}
+                          </div>
+                          <span
+                            aria-hidden="true"
+                            className="absolute -bottom-0.5 -right-0.5 size-2.5 rounded-full bg-emerald-500 ring-2 ring-[var(--adm-card)]"
+                          />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-[13px] font-semibold text-[var(--adm-ink)] truncate">
+                            {actor}
+                          </p>
+                          <p className="text-[11.5px] font-mono text-[var(--adm-muted)] truncate">
+                            {log.action}
+                          </p>
+                        </div>
+                      </div>
+                      <span className="text-[11px] font-mono text-[var(--adm-muted)] shrink-0">
+                        {new Date(log.created_at).toLocaleDateString('id-ID', {
+                          day: '2-digit',
+                          month: 'short',
+                        })}
+                      </span>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

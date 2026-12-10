@@ -1,11 +1,13 @@
 import React, { useMemo, useState } from 'react';
 import {
+  ArrowDownTrayIcon as Download,
   ArrowPathIcon as RefreshCw,
   FunnelIcon as Filter,
   LockClosedIcon as Lock,
   MagnifyingGlassIcon as Search,
   XMarkIcon as X,
 } from '@heroicons/react/24/outline';
+import { API_BASE_URL } from '../../lib/api';
 import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
 import {
@@ -144,7 +146,7 @@ export function ActivityLogsPanel() {
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2">
               <CardTitle>Log Aktivitas Sistem</CardTitle>
-              <span className="inline-flex items-center gap-1 rounded-full bg-[#DDF1EC] px-2.5 py-0.5 text-[11px] font-semibold text-[#0F9D8A]">
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#DDF1EC] px-2.5 py-0.5 text-[11px] font-semibold text-[#0A6E61]">
                 <Lock className="size-3" aria-hidden="true" />
                 Khusus Super Admin
               </span>
@@ -154,17 +156,31 @@ export function ActivityLogsPanel() {
             </CardDescription>
           </div>
 
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={logsRes.refetch}
-            disabled={logsRes.loading}
-            className="gap-1.5 self-start shrink-0"
-          >
-            <RefreshCw className={`size-3.5 ${logsRes.loading ? 'animate-spin' : ''}`} aria-hidden="true" />
-            <span>Muat Ulang</span>
-          </Button>
+          <div className="flex flex-wrap items-center gap-2 self-start shrink-0">
+            <a
+              href={`${API_BASE_URL}/api/admin/exports/activity-logs?${new URLSearchParams({
+                ...(searchQuery ? { q: searchQuery } : {}),
+                ...(actionFilter ? { action: actionFilter } : {}),
+                ...(dateFrom ? { date_from: dateFrom } : {}),
+                ...(dateTo ? { date_to: dateTo } : {}),
+              }).toString()}`}
+              className="inline-flex items-center gap-1.5 min-h-9 px-3 rounded-lg border border-[#E6E6E6] bg-white hover:bg-[#DDF1EC] text-xs font-semibold text-[#1C1C1C] hover:text-[#0A6E61] transition-colors"
+            >
+              <Download className="size-3.5" aria-hidden="true" />
+              <span>Ekspor CSV</span>
+            </a>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={logsRes.refetch}
+              disabled={logsRes.loading}
+              className="gap-1.5"
+            >
+              <RefreshCw className={`size-3.5 ${logsRes.loading ? 'animate-spin' : ''}`} aria-hidden="true" />
+              <span>Muat Ulang</span>
+            </Button>
+          </div>
         </div>
 
         {/* Filter & Search Toolbar */}
