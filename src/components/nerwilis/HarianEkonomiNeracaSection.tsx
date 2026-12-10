@@ -1,7 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ArchiveBoxIcon as ArchiveBox,
   ArrowPathIcon as ResetIcon,
   ArrowUpRightIcon as ArrowUpRight,
+  CalendarDaysIcon as CalendarDays,
   ChevronLeftIcon as ChevronLeft,
   ChevronRightIcon as ChevronRight,
   ClockIcon as Clock,
@@ -35,6 +37,21 @@ const NEWS_REGIONS = [
   { value: 'Jebus', label: 'Jebus' },
   { value: 'Kelapa', label: 'Kelapa' },
   { value: 'Tempilang', label: 'Tempilang' },
+];
+
+const RECENT_TIME_PRESETS = [
+  { value: '', label: '7 Hari Terakhir' },
+  { value: 'days:1', label: 'Hari Ini (24 Jam)' },
+  { value: 'days:3', label: '3 Hari Terakhir' },
+];
+
+const ARCHIVE_TIME_PRESETS = [
+  { value: '', label: 'Semua Arsip' },
+  { value: 'days:30', label: '30 Hari Terakhir' },
+  { value: 'days:90', label: '90 Hari Terakhir' },
+  { value: 'year:2026', label: 'Tahun 2026' },
+  { value: 'year:2025', label: 'Tahun 2025' },
+  { value: 'year:2024', label: 'Tahun 2024' },
 ];
 
 const CRIME_KEYWORDS = [
@@ -117,8 +134,12 @@ export function HarianEkonomiNeracaSection({
   onOpenNerwilis,
 }: HarianEkonomiNeracaSectionProps) {
   const perPage = compact ? 6 : 9;
+  const [viewMode, setViewMode] = useState<'recent' | 'archive'>('recent');
   const [category, setCategory] = useState('');
   const [region, setRegion] = useState('');
+  const [timePreset, setTimePreset] = useState('');
+  const [dateFrom, setDateFrom] = useState('');
+  const [dateTo, setDateTo] = useState('');
   const [searchInput, setSearchInput] = useState('');
   const [query, setQuery] = useState('');
   const [page, setPage] = useState(1);
@@ -157,8 +178,16 @@ export function HarianEkonomiNeracaSection({
     if (category) params.set('category', category);
     if (region) params.set('region', region);
     if (query) params.set('q', query);
-    return `/api/news?${params.toString()}`;
-  }, [perPage, category, region, query, page]);
+    if (timePreset.startsWith('days:')) {
+      params.set('days', timePreset.slice(5));
+    } else if (timePreset.startsWith('year:')) {
+      params.set('year', timePreset.slice(5));
+    }
+    if (dateFrom) params.set('date_from', dateFrom);
+    if (dateTo) params.set('date_to', dateTo);
+    const endpoint = viewMode === 'archive' ? '/api/news/archive' : '/api/news';
+    return `${endpoint}?${params.toString()}`;
+  }, [viewMode, perPage, category, region, query, timePreset, dateFrom, dateTo, page]);
 
   const { data, loading, error, refetch } = useApiQuery<PaginatedResponse<ApiNewsItem>>(apiPath);
 
@@ -170,7 +199,16 @@ export function HarianEkonomiNeracaSection({
   const lastPage = data?.meta?.last_page ?? data?.last_page ?? 1;
   const total = data?.meta?.total ?? data?.total ?? items.length;
 
-  const hasActiveFilter = Boolean(category || region || query);
+  const hasActiveFilter = Boolean(category || region || query || timePreset || dateFrom || dateTo);
+  const timePresets = viewMode === 'archive' ? ARCHIVE_TIME_PRESETS : RECENT_TIME_PRESETS;
+
+  const handleSwitchMode = (mode: 'recent' | 'archive') => {
+    setViewMode(mode);
+    setTimePreset('');
+    setDateFrom('');
+    setDateTo('');
+    setPage(1);
+  };
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -181,6 +219,9 @@ export function HarianEkonomiNeracaSection({
   const handleResetFilters = () => {
     setCategory('');
     setRegion('');
+    setTimePreset('');
+    setDateFrom('');
+    setDateTo('');
     setSearchInput('');
     setQuery('');
     setPage(1);
@@ -209,20 +250,29 @@ export function HarianEkonomiNeracaSection({
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-[#E6E6E6] pb-4">
         <div className="space-y-1">
           <p className="label-kartu flex items-center gap-1.5">
-            <Newspaper aria-hidden="true" className="size-4 text-[#0A6E61]" />
-            <span>Berita Daerah &amp; Ekonomi Bangka Barat ({total} artikel)</span>
+            {viewMode === 'archive' ? (
+              <ArchiveBox aria-hidden="true" className="size-4 text-[#0A6E61]" />
+            ) : (
+              <Newspaper aria-hidden="true" className="size-4 text-[#0A6E61]" />
+            )}
+            <span>
+              {viewMode === 'archive'
+                ? `Arsip Berita (> 7 Hari) · ${total} artikel`
+                : `Berita Terbaru (7 Hari Terakhir) · ${total} artikel`}
+            </span>
           </p>
           <h2 className="font-display font-bold text-[#1C1C1C] text-[22px] sm:text-[24px] tracking-tight">
             Harian Ekonomi &amp; Monitoring Berita Nerwilis
           </h2>
           <p className="text-[13px] text-[#6B6B6B]">
-            Berita ekonomi, pemerintahan, dan sektoral Bangka Barat (non-kriminal).
+            Berita ekonomi, pemerintahan, dan sektoral Bangka Barat (non-kriminal). Berita lewat 7
+            hari otomatis masuk Arsip.
           </p>
         </div>
 
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full lg:w-auto">
           <form onSubmit={handleSearchSubmit} className="flex items-center gap-2 flex-1">
-            <div className="relative flex-1 lg:w-[260px]">
+            <div className="relative flex-1 lg:w-[250px]">
               <Search
                 aria-hidden="true"
                 className="size-4 text-[#6B6B6B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
@@ -254,33 +304,93 @@ export function HarianEkonomiNeracaSection({
         </div>
       </div>
 
-      {/* Filter Bar: Kategori + Wilayah + Reset */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Filter kategori berita">
-          {NEWS_CATEGORIES.map((cat) => {
-            const active = category === cat.slug;
-            return (
-              <button
-                key={cat.slug || 'all'}
-                type="button"
-                aria-pressed={active}
-                onClick={() => {
-                  setCategory(cat.slug);
-                  setPage(1);
-                }}
-                className={`min-h-11 sm:min-h-9 px-3.5 py-1.5 rounded-full text-[12px] font-semibold transition-colors ${
-                  active
-                    ? 'bg-[#0A6E61] text-white'
-                    : 'bg-[#F0F0F0] hover:bg-[#DDF1EC] text-[#3D3D3D] hover:text-[#0A6E61]'
-                }`}
-              >
-                {cat.label}
-              </button>
-            );
-          })}
+      {/* Mode Tabs: Berita Terbaru (<= 7 Hari) vs Arsip Berita (> 7 Hari) */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div
+          className="inline-flex items-center rounded-full bg-[#F0F0F0] p-1 self-start"
+          role="tablist"
+          aria-label="Mode tampilan berita"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={viewMode === 'recent'}
+            onClick={() => handleSwitchMode('recent')}
+            className={`min-h-10 sm:min-h-9 px-4 rounded-full text-[12.5px] font-semibold inline-flex items-center gap-1.5 transition-colors ${
+              viewMode === 'recent'
+                ? 'bg-white text-[#0A6E61] shadow-sm'
+                : 'text-[#3D3D3D] hover:text-[#1C1C1C]'
+            }`}
+          >
+            <Newspaper aria-hidden="true" className="size-3.5" />
+            <span>Berita Terbaru (7 Hari)</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={viewMode === 'archive'}
+            onClick={() => handleSwitchMode('archive')}
+            className={`min-h-10 sm:min-h-9 px-4 rounded-full text-[12.5px] font-semibold inline-flex items-center gap-1.5 transition-colors ${
+              viewMode === 'archive'
+                ? 'bg-white text-[#0A6E61] shadow-sm'
+                : 'text-[#3D3D3D] hover:text-[#1C1C1C]'
+            }`}
+          >
+            <ArchiveBox aria-hidden="true" className="size-3.5" />
+            <span>Arsip Berita (&gt; 7 Hari)</span>
+          </button>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
+        {/* Filter Waktu (Preset + Rentang Tanggal) & Wilayah */}
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="relative">
+            <CalendarDays
+              aria-hidden="true"
+              className="size-4 text-[#6B6B6B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+            />
+            <select
+              aria-label="Filter rentang waktu berita"
+              value={timePreset}
+              onChange={(e) => {
+                setTimePreset(e.target.value);
+                setDateFrom('');
+                setDateTo('');
+                setPage(1);
+              }}
+              className="min-h-11 sm:min-h-9 rounded-xl bg-[#F5F5F5] ring-1 ring-[#E6E6E6] pl-9 pr-8 text-[12.5px] font-medium text-[#1C1C1C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A6E61]"
+            >
+              {timePresets.map((opt) => (
+                <option key={opt.value || 'default-time'} value={opt.value}>
+                  {opt.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <input
+            type="date"
+            aria-label="Tanggal mulai berita"
+            value={dateFrom}
+            onChange={(e) => {
+              setDateFrom(e.target.value);
+              setTimePreset('');
+              setPage(1);
+            }}
+            className="min-h-11 sm:min-h-9 rounded-xl bg-[#F5F5F5] ring-1 ring-[#E6E6E6] px-3 text-[12.5px] text-[#1C1C1C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A6E61]"
+          />
+          <span className="text-[12px] text-[#6B6B6B]">s.d.</span>
+          <input
+            type="date"
+            aria-label="Tanggal akhir berita"
+            value={dateTo}
+            onChange={(e) => {
+              setDateTo(e.target.value);
+              setTimePreset('');
+              setPage(1);
+            }}
+            className="min-h-11 sm:min-h-9 rounded-xl bg-[#F5F5F5] ring-1 ring-[#E6E6E6] px-3 text-[12.5px] text-[#1C1C1C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A6E61]"
+          />
+
           <div className="relative">
             <MapPin
               aria-hidden="true"
@@ -316,26 +426,75 @@ export function HarianEkonomiNeracaSection({
         </div>
       </div>
 
-      {loading && <ApiLoadingCard label="Memuat berita Bangka Barat dari API..." />}
+      {/* Filter Kategori */}
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Filter kategori berita">
+        {NEWS_CATEGORIES.map((cat) => {
+          const active = category === cat.slug;
+          return (
+            <button
+              key={cat.slug || 'all'}
+              type="button"
+              aria-pressed={active}
+              onClick={() => {
+                setCategory(cat.slug);
+                setPage(1);
+              }}
+              className={`min-h-11 sm:min-h-9 px-3.5 py-1.5 rounded-full text-[12px] font-semibold transition-colors ${
+                active
+                  ? 'bg-[#0A6E61] text-white'
+                  : 'bg-[#F0F0F0] hover:bg-[#DDF1EC] text-[#3D3D3D] hover:text-[#0A6E61]'
+              }`}
+            >
+              {cat.label}
+            </button>
+          );
+        })}
+      </div>
+
+      {loading && (
+        <ApiLoadingCard
+          label={
+            viewMode === 'archive'
+              ? 'Memuat arsip berita Bangka Barat dari API...'
+              : 'Memuat berita Bangka Barat dari API...'
+          }
+        />
+      )}
       {error && <ApiErrorCard message={error} onRetry={refetch} />}
 
       {!loading && !error && items.length === 0 && (
         <div className="bg-[#F5F5F5] ring-1 ring-black/5 rounded-[20px] p-8 text-center flex flex-col items-center gap-2">
           <p className="text-[#1C1C1C] font-semibold text-[14px]">
-            Tidak ada berita ditemukan untuk filter saat ini.
+            {viewMode === 'archive'
+              ? 'Belum ada berita di arsip yang cocok dengan filter saat ini.'
+              : 'Tidak ada berita dalam 7 hari terakhir untuk filter saat ini.'}
           </p>
           <p className="text-[#6B6B6B] text-[13px]">
-            Coba ubah kata kunci pencarian, kategori, atau pilih Semua Wilayah.
+            {viewMode === 'recent'
+              ? 'Anda dapat membuka tab Arsip Berita (> 7 Hari) atau mengubah filter pencarian.'
+              : 'Coba ubah rentang tanggal, kategori, wilayah, atau kata kunci.'}
           </p>
-          {hasActiveFilter && (
-            <button
-              type="button"
-              onClick={handleResetFilters}
-              className="btn-white mt-2 min-h-10 px-4 text-[12.5px]"
-            >
-              Tampilkan Semua Berita
-            </button>
-          )}
+          <div className="flex flex-wrap items-center justify-center gap-2 mt-2">
+            {viewMode === 'recent' && (
+              <button
+                type="button"
+                onClick={() => handleSwitchMode('archive')}
+                className="btn-brand min-h-10 px-4 text-[12.5px]"
+              >
+                <ArchiveBox aria-hidden="true" className="size-4" />
+                <span>Lihat Arsip Berita</span>
+              </button>
+            )}
+            {hasActiveFilter && (
+              <button
+                type="button"
+                onClick={handleResetFilters}
+                className="btn-white min-h-10 px-4 text-[12.5px]"
+              >
+                Reset Filter
+              </button>
+            )}
+          </div>
         </div>
       )}
 
@@ -349,9 +508,16 @@ export function HarianEkonomiNeracaSection({
               >
                 <div className="space-y-2">
                   <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
-                    <span className="chip py-0.5 text-[11px]">
-                      {item.category?.name || 'Umum'}
-                    </span>
+                    <div className="flex items-center gap-1.5">
+                      <span className="chip py-0.5 text-[11px]">
+                        {item.category?.name || 'Umum'}
+                      </span>
+                      {viewMode === 'archive' && (
+                        <span className="rounded-full bg-[#E6E6E6] px-2 py-0.5 text-[10.5px] font-semibold text-[#3D3D3D]">
+                          Arsip
+                        </span>
+                      )}
+                    </div>
                     <span className="text-[#6B6B6B] font-mono flex items-center gap-1">
                       <Clock aria-hidden="true" className="size-3" />
                       {formatDateId(item.published_at)}
