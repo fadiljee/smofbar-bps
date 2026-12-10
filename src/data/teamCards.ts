@@ -77,9 +77,12 @@ export const TEAM_CARD_CONFIGS: Record<string, { pageTitle: string; cards: TeamC
   pss: {
     pageTitle: 'Pembinaan Statistik Sektoral',
     cards: [
-      { section: 'portal', title: 'Portal Pembinaan Sektoral', description: 'Tautan utama portal PSS.' },
-      { section: 'berkas_2026', title: 'Berkas Pendukung 2026', description: 'Biodata peserta, identifikasi kegiatan, surat tugas, dan GSBPM.' },
-      { section: 'romantik', title: 'Romantik & Rekomendasi Statistik', description: 'Portal dan materi Romantik BPS.' },
+      { section: 'web_pss', title: 'Web PSS', description: 'Tautan utama portal Web Pembinaan Statistik Sektoral.' },
+      { section: 'kumpulan_link', title: 'Kumpulan Link', description: 'Kumpulan tautan berkas dan pendukung PSS.' },
+      { section: 'romantik_metadata_spesial', title: 'Romantik, Metadata & Spesial', description: 'Romantik (Eksternal & Admin), Metadata (Web INDAH), dan Spesial (Web Spesial).' },
+      { section: 'kegiatan_pembinaan', title: 'Kegiatan Pembinaan', description: 'Spreadsheet rancangan pembinaan statistik sektoral.' },
+      { section: 'aliran_data', title: 'Aliran Data', description: 'Lembar Kerja (LK) aliran data sektoral.' },
+      { section: 'epss', title: 'EPSS (Evaluasi Pembinaan Statistik Sektoral)', description: 'Materi, LK Pengerjaan, SIMBATIK, Folder Kerja, dan Web EPSS Eksternal.' },
     ],
   },
   rb: {
