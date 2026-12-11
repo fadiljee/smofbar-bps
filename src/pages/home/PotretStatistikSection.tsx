@@ -190,7 +190,7 @@ export function PotretStatistikSection() {
                   className="w-full h-full object-cover"
                 />
                 <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/35 to-transparent p-5 sm:p-6 text-white">
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-[#86CDB9]">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-[#1C1C1C]">
                     {currentPotret.code}
                   </p>
                   <h3 className="mt-1 text-lg sm:text-xl font-bold leading-snug">
