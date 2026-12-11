@@ -24,6 +24,8 @@ export interface InovasiItem {
   logoSrc?: string;
   iconKey: InovasiIconKey;
   isFlagship?: boolean;
+  flagshipStyle?: 'dark' | 'mint';
+  highlights?: string[];
 }
 
 export const INOVASI_CATEGORIES: ('Semua' | InovasiCategory)[] = [
@@ -44,10 +46,25 @@ export const INOVASI_ITEMS: InovasiItem[] = [
     href: 'https://bangkabaratkab.bps.go.id/',
     iconKey: 'smile',
     isFlagship: true,
+    flagshipStyle: 'dark',
+    highlights: ['Informasi Statistik', 'Pendampingan Pengguna Data', 'Layanan Terpadu'],
+  },
+  {
+    id: 'sopacak',
+    code: '02',
+    name: 'SOPACAK',
+    category: 'Layanan & Portal',
+    description:
+      'Kanal inovasi pelayanan dan akses cepat informasi statistik resmi daerah BPS Kabupaten Bangka Barat.',
+    href: 'https://bangkabaratkab.bps.go.id/',
+    iconKey: 'compass',
+    isFlagship: true,
+    flagshipStyle: 'mint',
+    highlights: ['Akses Cepat Data', 'Informasi Statistik Resmi', 'Kanal Layanan Daerah'],
   },
   {
     id: 'all-in-1-pst',
-    code: '02',
+    code: '03',
     name: 'All in 1 PST',
     category: 'Layanan & Portal',
     description:
@@ -57,7 +74,7 @@ export const INOVASI_ITEMS: InovasiItem[] = [
   },
   {
     id: 'smofbar',
-    code: '03',
+    code: '04',
     name: 'SMOFBAR',
     category: 'Layanan & Portal',
     description:
@@ -65,16 +82,6 @@ export const INOVASI_ITEMS: InovasiItem[] = [
     href: 'https://bangkabaratkab.bps.go.id/',
     internalPageId: '01',
     iconKey: 'layout',
-  },
-  {
-    id: 'sopacak',
-    code: '04',
-    name: 'SOPACAK',
-    category: 'Layanan & Portal',
-    description:
-      'Kanal inovasi pelayanan dan akses cepat informasi statistik resmi daerah BPS Kabupaten Bangka Barat.',
-    href: 'https://bangkabaratkab.bps.go.id/',
-    iconKey: 'compass',
   },
   {
     id: 'simorat',
