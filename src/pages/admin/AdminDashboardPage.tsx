@@ -17,6 +17,7 @@ import {
   PhotoIcon as PhotoIcon,
   PlusIcon as Plus,
   ShieldCheckIcon as ShieldCheck,
+  SparklesIcon as Sparkles,
   Square3Stack3DIcon as Layers,
   Squares2X2Icon as LayoutGrid,
   UsersIcon as Users,
@@ -55,6 +56,7 @@ import { AdminEvaluationsPanel } from './AdminEvaluationsPanel';
 import { AdminHrPanel } from './AdminHrPanel';
 import { AdminSlidesPanel } from './AdminSlidesPanel';
 import { DashboardOverviewPanel } from './DashboardOverviewPanel';
+import { SuperAdminInnovationsPanel } from './SuperAdminInnovationsPanel';
 import { SuperAdminNewsSyncPanel } from './SuperAdminNewsSyncPanel';
 import { SuperAdminPagesPanel } from './SuperAdminPagesPanel';
 import { SuperAdminTeamsPanel } from './SuperAdminTeamsPanel';
@@ -90,6 +92,7 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
         { id: 'imports', label: 'Impor CSV Pegawai', group: 'Administrasi', icon: <Upload className="size-4 shrink-0" /> },
         { id: 'teams', label: 'Tim Kerja & Anggota', group: 'Administrasi', icon: <Layers className="size-4 shrink-0" /> },
         { id: 'pages', label: 'Halaman Portal', group: 'Administrasi', icon: <DocumentText className="size-4 shrink-0" /> },
+        { id: 'innovations', label: 'Inovasi Digital', group: 'Administrasi', icon: <Sparkles className="size-4 shrink-0" /> },
         { id: 'slides', label: 'Slide Potret & Distribusi', group: 'Administrasi', icon: <PhotoIcon className="size-4 shrink-0" /> },
         { id: 'logs', label: 'Log Aktivitas', group: 'Administrasi', icon: <Activity className="size-4 shrink-0" /> }
       );
@@ -733,6 +736,21 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
           {isSuperAdmin && activeTab === 'pages' && (
             <SuperAdminPagesPanel
               teams={teamsRes.data?.data ?? []}
+              onNotify={(msg) => {
+                setActionErr(null);
+                setFeedback(msg);
+              }}
+              onError={(msg) => {
+                setFeedback(null);
+                setActionErr(msg);
+              }}
+              onRequestConfirm={requestConfirm}
+            />
+          )}
+
+          {/* SUPER ADMIN: MANAJEMEN INOVASI DIGITAL */}
+          {isSuperAdmin && activeTab === 'innovations' && (
+            <SuperAdminInnovationsPanel
               onNotify={(msg) => {
                 setActionErr(null);
                 setFeedback(msg);

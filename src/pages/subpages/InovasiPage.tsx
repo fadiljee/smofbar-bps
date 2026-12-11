@@ -24,7 +24,24 @@ import {
   InovasiIconKey,
   InovasiItem,
 } from '../../data/inovasiData';
-import { PageNavigationProps } from '../../types';
+import { useApiQuery } from '../../hooks';
+import { PageId, PageNavigationProps } from '../../types';
+
+interface ApiInnovationRow {
+  id: number;
+  slug: string;
+  code: string;
+  name: string;
+  category: InovasiCategory;
+  description: string;
+  href: string;
+  internal_page_id: PageId | null;
+  logo_src: string | null;
+  icon_key: InovasiIconKey;
+  is_flagship: boolean;
+  flagship_style: 'dark' | 'mint' | null;
+  highlights: string[] | null;
+}
 
 function renderInovasiIcon(iconKey: InovasiIconKey, className = 'size-5') {
   switch (iconKey) {
@@ -350,15 +367,35 @@ function StandardInovasiCard({
 }
 
 export function InovasiPage(props: PageNavigationProps) {
+  const innovationsRes = useApiQuery<{ data: ApiInnovationRow[] }>('/api/innovations');
   const [selectedCategory, setSelectedCategory] = useState<'Semua' | InovasiCategory>('Semua');
   const [searchQuery, setSearchQuery] = useState('');
   const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  const items: InovasiItem[] = useMemo(() => {
+    const rows = innovationsRes.data?.data;
+    if (!rows || rows.length === 0) return INOVASI_ITEMS;
+    return rows.map((row) => ({
+      id: row.slug,
+      code: row.code,
+      name: row.name,
+      category: row.category,
+      description: row.description,
+      href: row.href,
+      internalPageId: row.internal_page_id ?? undefined,
+      logoSrc: row.logo_src ?? undefined,
+      iconKey: row.icon_key,
+      isFlagship: row.is_flagship,
+      flagshipStyle: row.flagship_style ?? undefined,
+      highlights: row.highlights ?? undefined,
+    }));
+  }, [innovationsRes.data]);
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
   const isDefaultView = selectedCategory === 'Semua' && normalizedQuery === '';
 
   const filteredItems = useMemo(() => {
-    return INOVASI_ITEMS.filter((item) => {
+    return items.filter((item) => {
       const matchesCategory =
         selectedCategory === 'Semua' || item.category === selectedCategory;
       const matchesQuery =
@@ -368,15 +405,15 @@ export function InovasiPage(props: PageNavigationProps) {
         item.category.toLowerCase().includes(normalizedQuery);
       return matchesCategory && matchesQuery;
     });
-  }, [selectedCategory, normalizedQuery]);
+  }, [items, selectedCategory, normalizedQuery]);
 
   const categoryCounts = useMemo(() => {
-    const counts: Record<string, number> = { Semua: INOVASI_ITEMS.length };
-    for (const item of INOVASI_ITEMS) {
+    const counts: Record<string, number> = { Semua: items.length };
+    for (const item of items) {
       counts[item.category] = (counts[item.category] || 0) + 1;
     }
     return counts;
-  }, []);
+  }, [items]);
 
   const handleCopy = (item: InovasiItem) => {
     const targetUrl = item.internalPageId
@@ -389,8 +426,8 @@ export function InovasiPage(props: PageNavigationProps) {
     }, 1800);
   };
 
-  const flagshipItems = INOVASI_ITEMS.filter((item) => item.isFlagship);
-  const nonFlagshipItems = INOVASI_ITEMS.filter((item) => !item.isFlagship);
+  const flagshipItems = items.filter((item) => item.isFlagship);
+  const nonFlagshipItems = items.filter((item) => !item.isFlagship);
   const corePortalItems = nonFlagshipItems.slice(0, 2);
   const operationalItems = nonFlagshipItems.slice(2);
 
@@ -403,7 +440,7 @@ export function InovasiPage(props: PageNavigationProps) {
       headerRight={
         <div className="bg-white rounded-2xl px-4 py-2.5 ring-1 ring-black/5 shadow-xs flex items-center gap-3.5">
           <span className="font-display font-bold text-[26px] text-[#1C1C1C] leading-none tabular-nums">
-            {INOVASI_ITEMS.length}
+            {items.length}
           </span>
           <span aria-hidden="true" className="h-7 w-px bg-[#E6E6E6]" />
           <div className="text-[12px] leading-tight text-[#6B6B6B] tabular-nums">
