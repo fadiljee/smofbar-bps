@@ -22,6 +22,7 @@ import {
 import { useApiQuery } from '../../hooks';
 import { api, extractErrorMessage } from '../../lib/api';
 import { PaginatedResponse } from '../../types';
+import { NewsSourcesCard } from './NewsSourcesCard';
 
 interface NewsSyncLogRow {
   id: number;
@@ -373,6 +374,7 @@ export function SuperAdminNewsSyncPanel({ onNotify, onError }: SuperAdminNewsSyn
           />
         </CardContent>
       </Card>
+      <NewsSourcesCard onNotify={onNotify} onError={onError} />
     </div>
   );
 }

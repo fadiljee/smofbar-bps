@@ -1,0 +1,285 @@
+import React, { useState } from 'react';
+import {
+  GlobeAltIcon as Globe,
+  PencilSquareIcon as Pencil,
+  PlusIcon as Plus,
+  TrashIcon as Trash2,
+} from '@heroicons/react/24/outline';
+import { Badge } from '../../components/ui/badge';
+import { Button } from '../../components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
+import { Dialog } from '../../components/ui/dialog';
+import { Input } from '../../components/ui/input';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '../../components/ui/table';
+import { useApiQuery } from '../../hooks';
+import { api, extractErrorMessage } from '../../lib/api';
+
+type SourceType = 'rss' | 'portal' | 'social';
+
+interface NewsSourceRow {
+  id: number;
+  name: string;
+  url: string;
+  type: SourceType;
+  is_active: boolean;
+  last_fetched_at: string | null;
+  last_status: string | null;
+  last_error: string | null;
+  last_items_count: number;
+}
+
+interface NewsSourcesCardProps {
+  onNotify: (msg: string) => void;
+  onError: (msg: string) => void;
+}
+
+export function NewsSourcesCard({ onNotify, onError }: NewsSourcesCardProps) {
+  const sourcesRes = useApiQuery<{ data: NewsSourceRow[] }>('/api/nerwilis/news-sources');
+  const rows = sourcesRes.data?.data ?? [];
+
+  const [modal, setModal] = useState<{ mode: 'create' } | { mode: 'edit'; item: NewsSourceRow } | null>(null);
+  const [name, setName] = useState('');
+  const [url, setUrl] = useState('');
+  const [type, setType] = useState<SourceType>('portal');
+  const [isActive, setIsActive] = useState(true);
+  const [saving, setSaving] = useState(false);
+
+  const openCreate = () => {
+    setName('');
+    setUrl('');
+    setType('portal');
+    setIsActive(true);
+    setModal({ mode: 'create' });
+  };
+
+  const openEdit = (item: NewsSourceRow) => {
+    setName(item.name);
+    setUrl(item.url);
+    setType(item.type);
+    setIsActive(item.is_active);
+    setModal({ mode: 'edit', item });
+  };
+
+  const handleSave = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!modal) return;
+    setSaving(true);
+    try {
+      const payload = {
+        name: name.trim(),
+        url: url.trim(),
+        type,
+        is_active: isActive,
+      };
+      if (modal.mode === 'create') {
+        await api('/api/nerwilis/news-sources', { method: 'POST', body: JSON.stringify(payload) });
+        onNotify(`Sumber "${payload.name}" ditambahkan ke daftar scraping.`);
+      } else {
+        await api(`/api/nerwilis/news-sources/${modal.item.id}`, {
+          method: 'PUT',
+          body: JSON.stringify(payload),
+        });
+        onNotify(`Sumber "${payload.name}" diperbarui.`);
+      }
+      setModal(null);
+      sourcesRes.refetch();
+    } catch (err) {
+      onError(extractErrorMessage(err));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleToggleActive = async (item: NewsSourceRow) => {
+    try {
+      await api(`/api/nerwilis/news-sources/${item.id}`, {
+        method: 'PUT',
+        body: JSON.stringify({ is_active: !item.is_active }),
+      });
+      onNotify(`Sumber "${item.name}" ${!item.is_active ? 'diaktifkan' : 'dinonaktifkan'}.`);
+      sourcesRes.refetch();
+    } catch (err) {
+      onError(extractErrorMessage(err));
+    }
+  };
+
+  const handleDelete = async (item: NewsSourceRow) => {
+    if (!window.confirm(`Hapus sumber "${item.name}" dari daftar scraping?`)) return;
+    try {
+      await api(`/api/nerwilis/news-sources/${item.id}`, { method: 'DELETE' });
+      onNotify(`Sumber "${item.name}" dihapus.`);
+      sourcesRes.refetch();
+    } catch (err) {
+      onError(extractErrorMessage(err));
+    }
+  };
+
+  return (
+    <Card>
+      <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3">
+        <div>
+          <CardTitle className="flex items-center gap-2">
+            <Globe className="size-4 text-[#0A6E61]" />
+            Sumber Link Scraping Berita
+          </CardTitle>
+          <CardDescription>
+            Tambahkan URL portal berita, RSS feed, atau akun sosmed publik. Semua sumber aktif ikut di-scrape saat sinkronisasi.
+          </CardDescription>
+        </div>
+        <Button size="sm" onClick={openCreate} className="gap-1.5">
+          <Plus className="size-4" />
+          Tambah Link Sumber
+        </Button>
+      </CardHeader>
+
+      <CardContent>
+        <div className="overflow-x-auto">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Nama Sumber</TableHead>
+                <TableHead>Jenis</TableHead>
+                <TableHead>Status Terakhir</TableHead>
+                <TableHead>Aktif</TableHead>
+                <TableHead className="text-right">Aksi</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {rows.map((item) => (
+                <TableRow key={item.id}>
+                  <TableCell>
+                    <div className="font-medium text-[#1C1C1C]">{item.name}</div>
+                    <div className="text-xs text-[#6B6B6B] truncate max-w-md">{item.url}</div>
+                  </TableCell>
+                  <TableCell>
+                    <Badge variant="outline" className="uppercase text-[10px]">
+                      {item.type}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>
+                    {item.last_status ? (
+                      <div className="flex items-center gap-1.5">
+                        <Badge
+                          variant={
+                            item.last_status === 'ok'
+                              ? 'success'
+                              : item.last_status === 'failed'
+                              ? 'destructive'
+                              : 'secondary'
+                          }
+                        >
+                          {item.last_status} ({item.last_items_count})
+                        </Badge>
+                      </div>
+                    ) : (
+                      <span className="text-xs text-[#6B6B6B]">Belum pernah sync</span>
+                    )}
+                  </TableCell>
+                  <TableCell>
+                    <button
+                      type="button"
+                      onClick={() => void handleToggleActive(item)}
+                      className="cursor-pointer"
+                    >
+                      <Badge variant={item.is_active ? 'default' : 'secondary'}>
+                        {item.is_active ? 'Aktif' : 'Nonaktif'}
+                      </Badge>
+                    </button>
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <div className="inline-flex items-center gap-1.5">
+                      <Button variant="outline" size="sm" onClick={() => openEdit(item)}>
+                        <Pencil className="size-3.5" />
+                      </Button>
+                      <Button variant="outline" size="sm" onClick={() => void handleDelete(item)}>
+                        <Trash2 className="size-3.5 text-red-600" />
+                      </Button>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))}
+              {!sourcesRes.loading && rows.length === 0 && (
+                <TableRow>
+                  <TableCell colSpan={5} className="text-center text-sm text-[#6B6B6B] py-6">
+                    Belum ada link sumber scraping.
+                  </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        </div>
+      </CardContent>
+
+      <Dialog
+        open={modal !== null}
+        onClose={() => setModal(null)}
+        title={modal?.mode === 'edit' ? `Edit Sumber: ${modal.item.name}` : 'Tambah Link Sumber Scraping'}
+        description="Tempel URL portal berita, RSS feed, atau profil sosmed publik. Sistem otomatis mendeteksi feed RSS atau indeks berita publiknya."
+      >
+        <form onSubmit={handleSave} className="space-y-4">
+          <div>
+            <label className="block text-xs font-medium mb-1">Nama Sumber</label>
+            <Input
+              required
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="mis. Bangka Pos / Instagram Pemkab Babar"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-medium mb-1">URL Portal / RSS / Sosmed</label>
+            <Input
+              required
+              type="url"
+              value={url}
+              onChange={(e) => setUrl(e.target.value)}
+              placeholder="https://bangka.tribunnews.com atau https://instagram.com/..."
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-medium mb-1">Jenis Sumber</label>
+              <select
+                value={type}
+                onChange={(e) => setType(e.target.value as SourceType)}
+                className="w-full h-9 rounded-md border border-input bg-background px-3 text-sm"
+              >
+                <option value="portal">Portal Berita</option>
+                <option value="rss">RSS / Atom Feed</option>
+                <option value="social">Sosmed Publik (IG/FB/YT/X)</option>
+              </select>
+            </div>
+            <div className="flex items-end pb-2">
+              <label className="inline-flex items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  checked={isActive}
+                  onChange={(e) => setIsActive(e.target.checked)}
+                />
+                Aktif di-scrape
+              </label>
+            </div>
+          </div>
+
+          <div className="flex justify-end gap-2 pt-2">
+            <Button type="button" variant="outline" onClick={() => setModal(null)}>
+              Batal
+            </Button>
+            <Button type="submit" disabled={saving}>
+              {saving ? 'Menyimpan...' : 'Simpan Sumber'}
+            </Button>
+          </div>
+        </form>
+      </Dialog>
+    </Card>
+  );
+}
