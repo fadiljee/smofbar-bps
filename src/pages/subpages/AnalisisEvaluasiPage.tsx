@@ -10,7 +10,7 @@ import {
   SubpageLayout,
 } from '../../components';
 import { formatSectionTitle } from '../../data/teamCards';
-import { useApiQuery } from '../../hooks';
+import { clearApiQueryCache, useApiQuery } from '../../hooks';
 import { api, extractErrorMessage } from '../../lib/api';
 import { ApiEvaluationPeriod, ApiPageDetail, PageNavigationProps } from '../../types';
 
@@ -49,11 +49,15 @@ export function AnalisisEvaluasiPage(props: PageNavigationProps) {
   const [submitMsg, setSubmitMsg] = useState<string | null>(null);
   const [submitErr, setSubmitErr] = useState<string | null>(null);
 
-  const effectivePeriodId = periodId || periods[0]?.id || '';
+  const defaultPeriod = periods.find((p) => p.is_open) ?? periods[0];
+  const effectivePeriodId = periodId || defaultPeriod?.id || '';
+  const selectedPeriod = periods.find((p) => p.id === Number(effectivePeriodId)) ?? null;
+  const isPeriodOpen = selectedPeriod ? selectedPeriod.is_open !== false : false;
+  const hasSubmitted = Boolean(selectedPeriod?.has_submitted);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!effectivePeriodId) return;
+    if (!effectivePeriodId || !isPeriodOpen || hasSubmitted) return;
     setSubmitting(true);
     setSubmitMsg(null);
     setSubmitErr(null);
@@ -70,6 +74,8 @@ export function AnalisisEvaluasiPage(props: PageNavigationProps) {
           comment: comment.trim() || null,
         }),
       });
+      clearApiQueryCache();
+      periodsRes.refetch();
       setSubmitMsg('Terima kasih! Jawaban angket evaluasi Anda telah tersimpan.');
       setComment('');
     } catch (err) {
@@ -150,22 +156,55 @@ export function AnalisisEvaluasiPage(props: PageNavigationProps) {
           ) : (
             <form onSubmit={handleSubmit} className="flex flex-col gap-5">
               <div className="flex flex-col gap-1.5">
-                <label htmlFor="eval-period" className="text-[13px] font-medium text-[#3D3D3D]">
-                  Periode Evaluasi
-                </label>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <label htmlFor="eval-period" className="text-[13px] font-medium text-[#3D3D3D]">
+                    Periode Evaluasi
+                  </label>
+                  {selectedPeriod && (
+                    <span
+                      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                        hasSubmitted
+                          ? 'bg-[#D6F5DC] text-[#2E9E4F]'
+                          : isPeriodOpen
+                          ? 'bg-[#DDF1EC] text-[#0A6E61]'
+                          : 'bg-[#F0F0F0] text-[#6B6B6B]'
+                      }`}
+                    >
+                      {hasSubmitted ? 'Sudah Mengisi' : isPeriodOpen ? 'Sedang Dibuka' : 'Periode Ditutup'}
+                    </span>
+                  )}
+                </div>
                 <select
                   id="eval-period"
                   value={effectivePeriodId}
-                  onChange={(e) => setPeriodId(Number(e.target.value))}
+                  onChange={(e) => {
+                    setPeriodId(Number(e.target.value));
+                    setSubmitErr(null);
+                    setSubmitMsg(null);
+                  }}
                   className="h-11 rounded-xl bg-[#F5F5F5] px-4 text-[14px] text-[#1C1C1C] ring-1 ring-[#E6E6E6] focus:ring-2 focus:ring-[#0F9D8A] focus:bg-white focus:outline-none transition"
                 >
                   {periods.map((p) => (
                     <option key={p.id} value={p.id}>
-                      {p.name} (TA {p.year})
+                      {p.name} (TA {p.year}){p.has_submitted ? ' · Sudah Diisi' : p.is_open === false ? ' · Ditutup' : ''}
                     </option>
                   ))}
                 </select>
               </div>
+
+              {hasSubmitted ? (
+                <div className="rounded-2xl bg-[#D6F5DC]/80 text-[#1E7A3A] px-4 py-4 text-[13.5px] font-medium flex items-center gap-2.5">
+                  <CheckCircle2 aria-hidden="true" className="size-5 shrink-0" />
+                  <span>
+                    Anda sudah mengisi evaluasi untuk periode <strong>{selectedPeriod?.name}</strong>. Terima kasih atas partisipasi Anda!
+                  </span>
+                </div>
+              ) : !isPeriodOpen ? (
+                <div className="rounded-2xl bg-[#F5F5F5] text-[#595959] px-4 py-4 text-[13.5px] font-medium">
+                  Periode evaluasi <strong>{selectedPeriod?.name}</strong> sedang tidak dibuka untuk pengisian.
+                </div>
+              ) : (
+                <>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {DIMENSIONS.map((dim) => (
@@ -216,6 +255,8 @@ export function AnalisisEvaluasiPage(props: PageNavigationProps) {
                 <Send aria-hidden="true" className="size-4" />
                 <span>{submitting ? 'Mengirim...' : 'Kirim Angket Evaluasi'}</span>
               </button>
+                </>
+              )}
             </form>
           )}
         </article>
