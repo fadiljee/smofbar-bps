@@ -86,10 +86,7 @@ export function HomeFooterSection({ onNavigate }: HomeFooterSectionProps) {
 
             <div className="flex flex-col gap-3">
               <div className="relative rounded-[20px] overflow-hidden ring-1 ring-black/5 w-full">
-                <div className="pointer-events-none absolute top-3 left-3 z-10 inline-flex items-center gap-1.5 rounded-full bg-white/95 backdrop-blur-sm px-3 py-1 text-[11px] font-semibold text-[#1C1C1C] shadow-sm ring-1 ring-black/5">
-                  <span className="size-2 rounded-full bg-[#0F9D8A]" aria-hidden="true" />
-                  <span>Kantor BPS · Mentok</span>
-                </div>
+                
                 <iframe
                   key={mapLayer}
                   src={`https://maps.google.com/maps?q=${OFFICE_COORDINATES}&t=${mapLayer}&z=17&ie=UTF8&iwloc=&output=embed`}
@@ -106,7 +103,7 @@ export function HomeFooterSection({ onNavigate }: HomeFooterSectionProps) {
                   role="group"
                   aria-label="Pilih tampilan lapisan peta"
                 >
-                  <Layers className="size-3.5 text-[#9B9B9B] ml-2 mr-1" aria-hidden="true" />
+                  <Layers className="size-3.5 text-[#6B6B6B] ml-2 mr-1" aria-hidden="true" />
                   <button
                     type="button"
                     onClick={() => setMapLayer('h')}
@@ -177,7 +174,7 @@ export function HomeFooterSection({ onNavigate }: HomeFooterSectionProps) {
                   <span className="text-[13px] font-medium text-[#3D3D3D] group-hover:text-[#1C1C1C] truncate">
                     {item.label}
                   </span>
-                  <ArrowUpRight className="size-3.5 text-[#9B9B9B] group-hover:text-[#0F9D8A] shrink-0" aria-hidden="true" />
+                  <ArrowUpRight className="size-3.5 text-[#6B6B6B] group-hover:text-[#0F9D8A] shrink-0" aria-hidden="true" />
                 </a>
               ))}
             </div>
@@ -212,7 +209,7 @@ export function HomeFooterSection({ onNavigate }: HomeFooterSectionProps) {
         </div>
 
         {/* Bottom Legal Row */}
-        <div className="border-t border-[#E6E6E6] pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 w-full text-[13px] text-[#9B9B9B]">
+        <div className="border-t border-[#E6E6E6] pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 w-full text-[13px] text-[#6B6B6B]">
           <p>
             Copyright @ BPS Kabupaten Bangka Barat. Seluruh hak cipta dilindungi.
           </p>

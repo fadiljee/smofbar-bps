@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRightIcon as ArrowRight } from '@heroicons/react/24/outline';
 import {
   HeroVisualArtwork,
   MatrixCardArtwork,

@@ -186,14 +186,14 @@ export function LoginPage() {
                       ? 'text-[#0F9D8A] scale-115'
                       : focusedField === 'id'
                       ? 'text-[#0F9D8A] scale-105'
-                      : 'text-[#9B9B9B]'
+                      : 'text-[#6B6B6B]'
                   }`}
                 />
 
                 {showTypewriter && (
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-y-0 left-11 right-4 flex items-center text-[14px] text-[#9B9B9B] select-none overflow-hidden"
+                    className="pointer-events-none absolute inset-y-0 left-11 right-4 flex items-center text-[14px] text-[#6B6B6B] select-none overflow-hidden"
                   >
                     <span className="truncate">{animatedPlaceholder}</span>
                     <span className="animate-typing-caret ml-0.5 inline-block h-4 w-[1.5px] bg-[#0F9D8A] rounded-full shrink-0" />
@@ -276,7 +276,7 @@ export function LoginPage() {
                       ? 'text-[#0F9D8A] scale-115'
                       : focusedField === 'password'
                       ? 'text-[#0F9D8A] scale-105'
-                      : 'text-[#9B9B9B]'
+                      : 'text-[#6B6B6B]'
                   }`}
                 />
 

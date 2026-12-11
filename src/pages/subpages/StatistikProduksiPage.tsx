@@ -1,20 +1,22 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  ArrowUpRight,
-  ChevronDown,
-  Factory,
-  HardHat,
-  Search,
-  Sprout,
-  X,
-} from 'lucide-react';
+  ArrowUpRightIcon as ArrowUpRight,
+  BuildingOffice2Icon as Factory,
+  ChevronDownIcon as ChevronDown,
+  MagnifyingGlassIcon as Search,
+  SunIcon as Sprout,
+  WrenchScrewdriverIcon as HardHat,
+  XMarkIcon as X,
+} from '@heroicons/react/24/outline';
 import { SubpageLayout } from '../../components';
 import {
   PRODUKSI_CATEGORIES,
+  ProduksiCategory,
   ProduksiCategoryId,
   SurveySubItem,
 } from '../../data/produksiData';
-import { PageNavigationProps } from '../../types';
+import { useApiQuery } from '../../hooks';
+import { ApiPageDetail, ApiProductionPillar, PageNavigationProps } from '../../types';
 
 function CategoryIcon({ id, className }: { id: ProduksiCategoryId; className?: string }) {
   if (id === 'hayati') return <Sprout className={className} />;
@@ -35,7 +37,7 @@ function SurveyDirectoryRow({ item }: { item: SurveySubItem }) {
           <span className="font-fira font-semibold text-[11px] text-[#0F9D8A] tracking-tight">
             {item.code}
           </span>
-          <span className="text-[#9B9B9B]" aria-hidden="true">
+          <span className="text-[#6B6B6B]" aria-hidden="true">
             /
           </span>
           <span className="font-jakarta font-medium text-[11.5px] text-[#3D3D3D]">
@@ -47,7 +49,7 @@ function SurveyDirectoryRow({ item }: { item: SurveySubItem }) {
         </p>
       </div>
       <ArrowUpRight
-        className="size-4 text-[#9B9B9B] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 group-hover:text-[#0F9D8A] shrink-0 mt-1 transition-all duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+        className="size-4 text-[#6B6B6B] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 group-hover:text-[#0F9D8A] shrink-0 mt-1 transition-all duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
         aria-hidden="true"
       />
     </a>
@@ -55,6 +57,38 @@ function SurveyDirectoryRow({ item }: { item: SurveySubItem }) {
 }
 
 export function StatistikProduksiPage(props: PageNavigationProps) {
+  const pageRes = useApiQuery<ApiPageDetail>('/api/pages/statistik-produksi');
+  const pillarsRes = useApiQuery<{ data: ApiProductionPillar[] }>('/api/production/pillars');
+
+  const categories: ProduksiCategory[] = useMemo(() => {
+    const apiPillars = pillarsRes.data?.data ?? [];
+    if (apiPillars.length === 0) return PRODUKSI_CATEGORIES;
+
+    const idOrder: ProduksiCategoryId[] = ['hayati', 'mineral', 'industri'];
+    return apiPillars.map((pillar, idx) => {
+      const base = PRODUKSI_CATEGORIES[idx] ?? PRODUKSI_CATEGORIES[0];
+      const catId = idOrder[idx] ?? base.id;
+      const activeSurveys = (pillar.surveys ?? []).filter((s) => s.is_active !== false);
+      const items: SurveySubItem[] = activeSurveys.map((s) => ({
+        id: `api-survey-${s.id}`,
+        code: s.code || `S-${s.id}`,
+        title: s.name,
+        subGroup: pillar.name,
+        period: 'Aktif',
+        href: s.url || '#',
+      }));
+      return {
+        ...base,
+        id: catId,
+        number: String(idx + 1).padStart(2, '0'),
+        title: pillar.name,
+        shortTitle: pillar.name,
+        subGroups: items.length > 0 ? [pillar.name] : base.subGroups,
+        items,
+      };
+    });
+  }, [pillarsRes.data]);
+
   const [activeCategory, setActiveCategory] = useState<ProduksiCategoryId | null>(null);
   const [renderedCategory, setRenderedCategory] = useState<ProduksiCategoryId>('hayati');
   const [pinnedCategory, setPinnedCategory] = useState<ProduksiCategoryId | null>(null);
@@ -106,8 +140,8 @@ export function StatistikProduksiPage(props: PageNavigationProps) {
 
   const isMegaOpen = activeCategory !== null;
   const currentCategoryObj =
-    PRODUKSI_CATEGORIES.find((cat) => cat.id === (activeCategory ?? renderedCategory)) ??
-    PRODUKSI_CATEGORIES[0];
+    categories.find((cat) => cat.id === (activeCategory ?? renderedCategory)) ??
+    categories[0];
 
   const handleMouseEnterCategory = (id: ProduksiCategoryId) => {
     if (closeTimerRef.current !== null) {
@@ -192,14 +226,17 @@ export function StatistikProduksiPage(props: PageNavigationProps) {
       .filter((group) => group.items.length > 0);
   }, [currentCategoryObj, isGroupedView]);
 
-  const totalSurveys = PRODUKSI_CATEGORIES.reduce((sum, cat) => sum + cat.items.length, 0);
+  const totalSurveys = categories.reduce((sum, cat) => sum + cat.items.length, 0);
 
   return (
     <SubpageLayout
       pageId="05"
       badgeText="BERANDA / STATISTIK PRODUKSI  |  HAYATI, MINERAL & KONSTRUKSI, SERTA INDUSTRI"
-      title="Statistik Produksi"
-      subtitle="Tim Produksi: Haris Zirtana, SST., M.Sc.  |  Aulia Rahman Prayuza, S.ST.  |  Muhammad Ibnu Ma'ruf, S.Tr.Stat."
+      title={pageRes.data?.page.title || 'Statistik Produksi'}
+      subtitle={
+        pageRes.data?.page.subtitle ||
+        "Tim Produksi: Haris Zirtana, SST., M.Sc.  |  Aulia Rahman Prayuza, S.ST.  |  Muhammad Ibnu Ma'ruf, S.Tr.Stat."
+      }
       {...props}
     >
       <section
@@ -226,7 +263,7 @@ export function StatistikProduksiPage(props: PageNavigationProps) {
 
           {/* 3 Editorial Pillar Triggers */}
           <div className="grid grid-cols-1 lg:grid-cols-3 divide-y lg:divide-y-0 lg:divide-x divide-[#E6E6E6]">
-            {PRODUKSI_CATEGORIES.map((category) => {
+            {categories.map((category) => {
               const isOpen = activeCategory === category.id;
               const isPinned = pinnedCategory === category.id;
 

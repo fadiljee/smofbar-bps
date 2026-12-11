@@ -1,23 +1,23 @@
-import React, { useRef, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import {
-  ArrowRight,
-  ArrowUpRight,
-  BookOpen,
-  ClipboardCheck,
-  Database,
-  FileSpreadsheet,
-  FolderKanban,
-  Globe,
-  Headset,
-  Laptop,
-  Map,
-  MapPin,
-  Server,
-  ShieldCheck,
-  Smile,
-  Table2,
-} from 'lucide-react';
-import { SubpageLayout } from '../../components';
+  ArrowRightIcon as ArrowRight,
+  ArrowUpRightIcon as ArrowUpRight,
+  BookOpenIcon as BookOpen,
+  ChatBubbleLeftRightIcon as Headset,
+  CircleStackIcon as Database,
+  ClipboardDocumentCheckIcon as ClipboardCheck,
+  ComputerDesktopIcon as Laptop,
+  DocumentChartBarIcon as FileSpreadsheet,
+  FaceSmileIcon as Smile,
+  GlobeAltIcon as Globe,
+  MapIcon as Map,
+  MapPinIcon as MapPin,
+  ServerStackIcon as Server,
+  ShieldCheckIcon as ShieldCheck,
+  TableCellsIcon as Table2,
+  ViewColumnsIcon as FolderKanban,
+} from '@heroicons/react/24/outline';
+import { ApiLinkButton, SubpageLayout } from '../../components';
 import { PtiSpreadsheetViewer } from '../../components/pti/PtiSpreadsheetViewer';
 import {
   DISEMINASI_UTAMA,
@@ -29,11 +29,24 @@ import {
   PTI_LINKS,
   PtiSpreadsheetId,
 } from '../../data/ptiData';
-import { PageNavigationProps } from '../../types';
+import { TEAM_CARD_CONFIGS, formatSectionTitle } from '../../data/teamCards';
+import { useApiQuery } from '../../hooks';
+import { ApiPageDetail, PageNavigationProps } from '../../types';
 
 export function PtiPage(props: PageNavigationProps) {
+  const pageRes = useApiQuery<ApiPageDetail>('/api/pages/pti');
   const [activeSheetId, setActiveSheetId] = useState<PtiSpreadsheetId>('perangkat-it');
   const viewerRef = useRef<HTMLDivElement>(null);
+
+  const dynamicEntries = useMemo(
+    () => Object.entries(pageRes.data?.links ?? {}).filter(([, list]) => list.length > 0),
+    [pageRes.data]
+  );
+  const cardMetaMap = useMemo(
+    () =>
+      Object.fromEntries((TEAM_CARD_CONFIGS.pti?.cards ?? []).map((c) => [c.section, c])),
+    []
+  );
 
   const handleOpenSpreadsheet = (sheetId: PtiSpreadsheetId) => {
     setActiveSheetId(sheetId);
@@ -44,8 +57,11 @@ export function PtiPage(props: PageNavigationProps) {
     <SubpageLayout
       pageId="08"
       badgeText="BERANDA / MORE / PTI  |  LAYANAN IT, DISEMINASI, PENGOLAHAN SURVEI, PETA & TIM SIS"
-      title="PTI (Pengolahan Teknologi Informasi)"
-      subtitle="Tim PTI: Ridho Juniar, S.ST  |  Muhammad Raqi Tama, S.Tr.Stat  |  Layanan IT & Digitalisasi, Diseminasi & Pelayanan, Pengolahan Survei & Sensus, serta Pengolahan Peta."
+      title={pageRes.data?.page.title || 'PTI (Pengolahan Teknologi Informasi)'}
+      subtitle={
+        pageRes.data?.page.subtitle ||
+        'Tim PTI: Ridho Juniar, S.ST  |  Muhammad Raqi Tama, S.Tr.Stat  |  Layanan IT & Digitalisasi, Diseminasi & Pelayanan, Pengolahan Survei & Sensus, serta Pengolahan Peta.'
+      }
       {...props}
     >
       {/* SECTION 01 / PILAR 1: Layanan IT & Digitalisasi (Grounded White Unified Panel) */}
@@ -156,7 +172,7 @@ export function PtiPage(props: PageNavigationProps) {
                       {item.badge}
                     </span>
                     <ArrowUpRight
-                      className="size-3.5 text-[#9B9B9B] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 group-hover:text-[#4DB6AC] transition-all duration-150"
+                      className="size-3.5 text-[#6B6B6B] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 group-hover:text-[#4DB6AC] transition-all duration-150"
                       aria-hidden="true"
                     />
                   </div>
@@ -254,7 +270,7 @@ export function PtiPage(props: PageNavigationProps) {
                     {item.badge}
                   </span>
                   <ArrowUpRight
-                    className="size-4 text-[#9B9B9B] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 group-hover:text-[#0F9D8A] transition-all duration-150"
+                    className="size-4 text-[#6B6B6B] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 group-hover:text-[#0F9D8A] transition-all duration-150"
                     aria-hidden="true"
                   />
                 </div>
@@ -310,7 +326,7 @@ export function PtiPage(props: PageNavigationProps) {
                     </p>
                   </div>
                   <ArrowUpRight
-                    className="size-4 text-[#9B9B9B] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 group-hover:text-[#0F9D8A] shrink-0 transition-all duration-150"
+                    className="size-4 text-[#6B6B6B] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 group-hover:text-[#0F9D8A] shrink-0 transition-all duration-150"
                     aria-hidden="true"
                   />
                 </a>
@@ -355,7 +371,7 @@ export function PtiPage(props: PageNavigationProps) {
                     </p>
                   </div>
                   <ArrowUpRight
-                    className="size-4 text-[#9B9B9B] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 group-hover:text-[#0F9D8A] shrink-0 transition-all duration-150"
+                    className="size-4 text-[#6B6B6B] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 group-hover:text-[#0F9D8A] shrink-0 transition-all duration-150"
                     aria-hidden="true"
                   />
                 </a>
@@ -500,7 +516,7 @@ export function PtiPage(props: PageNavigationProps) {
                     {item.badge}
                   </span>
                   <ArrowUpRight
-                    className="size-4 text-[#9B9B9B] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 group-hover:text-[#0F9D8A] transition-all duration-150"
+                    className="size-4 text-[#6B6B6B] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 group-hover:text-[#0F9D8A] transition-all duration-150"
                     aria-hidden="true"
                   />
                 </div>
@@ -621,7 +637,7 @@ export function PtiPage(props: PageNavigationProps) {
 
           {/* 5th Item: Pengolahan Peta (Link Site) Full-Width Bottom Bar */}
           <a
-            href="https://sites.google.com/"
+            href="https://bangkabaratkab.bps.go.id/"
             target="_blank"
             rel="noreferrer"
             className="group bg-[#1C1C1C] hover:bg-[#0F9D8A] border-t border-[#3D3D3D] px-5 py-3.5 flex items-center justify-between gap-3 text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#4DB6AC]"
@@ -709,6 +725,39 @@ export function PtiPage(props: PageNavigationProps) {
           </a>
         </div>
       </div>
+
+      {/* Tautan & Card Dinamis dari Database (CRUD Ketua Tim PTI) */}
+      {dynamicEntries.length > 0 && (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 w-full">
+          {dynamicEntries.map(([sectionKey, items]) => {
+            const meta = cardMetaMap[sectionKey];
+            return (
+              <article
+                key={sectionKey}
+                className="card flex flex-col gap-4 h-full min-w-0 hover:shadow-[0_12px_32px_-8px_rgba(20,20,20,0.10),0_2px_6px_rgba(20,20,20,0.04)] transition-shadow"
+              >
+                <div className="flex items-center justify-between gap-3">
+                  <p className="label-kartu">{sectionKey.replace(/_/g, ' ')}</p>
+                  <span className="chip tabular-nums shrink-0">{items.length} tautan</span>
+                </div>
+                <div className="space-y-1">
+                  <h2 className="text-[20px] font-semibold tracking-tight text-[#1C1C1C] leading-snug">
+                    {meta?.title || formatSectionTitle(sectionKey)}
+                  </h2>
+                  {meta?.description && (
+                    <p className="text-[13px] text-[#6B6B6B]">{meta.description}</p>
+                  )}
+                </div>
+                <div className="mt-auto pt-2 flex flex-wrap gap-2.5">
+                  {items.map((link) => (
+                    <ApiLinkButton key={link.id} link={link} variant="sunken" />
+                  ))}
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      )}
     </SubpageLayout>
   );
 }

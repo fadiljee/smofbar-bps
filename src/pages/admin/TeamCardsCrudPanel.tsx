@@ -8,6 +8,7 @@ import {
   PlusIcon as Plus,
   TrashIcon as Trash2,
 } from '@heroicons/react/24/outline';
+import { CardGridSkeleton } from '../../components/common/PageSkeletons';
 import { Alert, AlertDescription } from '../../components/ui/alert';
 import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
@@ -15,14 +16,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../..
 import { Input } from '../../components/ui/input';
 import { Label } from '../../components/ui/label';
 import { Sheet } from '../../components/ui/sheet';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '../../components/ui/table';
 import { TEAM_CARD_CONFIGS, formatSectionTitle } from '../../data/teamCards';
 import { useApiQuery } from '../../hooks';
 import { api, extractErrorMessage } from '../../lib/api';
@@ -58,6 +51,7 @@ export function TeamCardsCrudPanel({
   const linksRes = useApiQuery<PaginatedResponse<ApiLink>>(queryPath);
 
   const [search, setSearch] = useState('');
+  const [selectedSection, setSelectedSection] = useState<string>('');
   const [drawer, setDrawer] = useState<DrawerMode>({ kind: 'closed' });
 
   // Form fields inside Sheet drawer
@@ -68,17 +62,16 @@ export function TeamCardsCrudPanel({
   const [badge, setBadge] = useState('');
   const [saving, setSaving] = useState(false);
 
-  const items = linksRes.data?.data ?? [];
+  const items = useMemo(
+    () => (linksRes.data?.data ?? []).filter((item) => item.section !== 'home_matriks'),
+    [linksRes.data]
+  );
   const teamConfig = TEAM_CARD_CONFIGS[team.code];
 
-  const grouped = useMemo(() => {
-    const map: Record<string, ApiLink[]> = {};
-    for (const item of items) {
-      if (!map[item.section]) map[item.section] = [];
-      map[item.section].push(item);
-    }
-    return map;
-  }, [items]);
+  const grouped = useMemo(
+    () => Object.groupBy(items, (item) => item.section),
+    [items]
+  );
 
   const cardDefs = useMemo(() => {
     const base = teamConfig?.cards ?? [];
@@ -197,7 +190,7 @@ export function TeamCardsCrudPanel({
   };
 
   if (linksRes.loading) {
-    return <p className="text-sm text-slate-500">Memuat data card {team.name}...</p>;
+    return <CardGridSkeleton count={4} cols={1} pills={3} />;
   }
 
   if (linksRes.error) {
@@ -213,131 +206,221 @@ export function TeamCardsCrudPanel({
     );
   }
 
+  const activeCard =
+    cardDefs.find((c) => c.section === selectedSection) ?? cardDefs[0] ?? null;
+  const activeCardItems = activeCard ? grouped[activeCard.section] ?? [] : [];
+
   return (
     <div className="space-y-5">
       {/* Toolbar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="relative w-full sm:w-[300px]">
+        <div className="relative w-full sm:w-[320px]">
           <Search
             aria-hidden="true"
-            className="size-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"
+            className="size-4 text-[#9B9B9B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
           />
           <Input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder={`Cari card atau item di ${team.name}...`}
+            placeholder={`Cari card atau tautan di ${team.name}...`}
             className="pl-9"
           />
         </div>
-        <Button onClick={openNewCard}>
-          <FolderPlus className="size-4" />
-          <span>Tambah Card Baru</span>
-        </Button>
+        <div className="flex items-center gap-2.5">
+          <span className="text-xs font-medium text-[#6B6B6B] tabular-nums hidden sm:inline">
+            {cardDefs.length} card · {items.length} tautan
+          </span>
+          <Button onClick={openNewCard}>
+            <FolderPlus className="size-4" />
+            <span>Tambah Card Baru</span>
+          </Button>
+        </div>
       </div>
 
-      {/* Daftar Card */}
-      <div className="space-y-4">
-        {cardDefs.map((card) => {
-          const cardItems = grouped[card.section] ?? [];
-          return (
-            <Card key={card.section}>
-              <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3">
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2">
-                    <CardTitle className="text-base">{card.title}</CardTitle>
-                    <Badge variant="secondary">{cardItems.length} item</Badge>
+      {/* Master-Detail Layout */}
+      {cardDefs.length === 0 ? (
+        <Card>
+          <CardContent className="py-12 text-center space-y-3">
+            <p className="text-sm font-medium text-[#1C1C1C]">
+              Tidak ada card yang cocok dengan &quot;{search}&quot;
+            </p>
+            <Button size="sm" variant="outline" onClick={() => setSearch('')}>
+              Reset Pencarian
+            </Button>
+          </CardContent>
+        </Card>
+      ) : (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          {/* Master: Daftar Card */}
+          <div className="lg:col-span-4 rounded-[24px] bg-white p-2.5 shadow-sm ring-1 ring-black/5 space-y-1">
+            <div className="px-3 py-2 flex items-center justify-between">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#6B6B6B]">
+                Daftar Card ({cardDefs.length})
+              </p>
+            </div>
+            <div className="space-y-1 max-h-[540px] overflow-y-auto pr-0.5">
+              {cardDefs.map((card) => {
+                const count = (grouped[card.section] ?? []).length;
+                const isSelected = activeCard?.section === card.section;
+                return (
+                  <button
+                    key={card.section}
+                    type="button"
+                    onClick={() => setSelectedSection(card.section)}
+                    className={`w-full text-left rounded-2xl px-3.5 py-3 transition-all duration-150 flex items-start justify-between gap-2.5 cursor-pointer ${
+                      isSelected
+                        ? 'bg-[#DDF1EC] text-[#0A6E61] ring-1 ring-[#0A6E61]/25'
+                        : 'bg-transparent text-[#1C1C1C] hover:bg-[#F5F5F5]'
+                    }`}
+                  >
+                    <div className="min-w-0 space-y-0.5">
+                      <p className="text-[13.5px] font-semibold leading-snug truncate">
+                        {card.title}
+                      </p>
+                      <p
+                        className={`text-[11.5px] line-clamp-1 ${
+                          isSelected ? 'text-[#0A6E61]/80' : 'text-[#6B6B6B]'
+                        }`}
+                      >
+                        {card.description}
+                      </p>
+                    </div>
+                    <span
+                      className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold tabular-nums ${
+                        isSelected
+                          ? 'bg-[#0A6E61] text-white'
+                          : 'bg-[#F0F0F0] text-[#3D3D3D]'
+                      }`}
+                    >
+                      {count}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Detail: Isi Card Terpilih */}
+          {activeCard && (
+            <Card key={activeCard.section} className="lg:col-span-8 tab-enter">
+              <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3 border-b border-[#E6E6E6] pb-4">
+                <div className="space-y-1 min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <CardTitle className="text-[18px]">{activeCard.title}</CardTitle>
+                    <Badge variant="secondary" className="tabular-nums">
+                      {activeCardItems.length} item
+                    </Badge>
                   </div>
-                  <CardDescription>{card.description}</CardDescription>
+                  <CardDescription>{activeCard.description}</CardDescription>
                 </div>
-                <Button size="sm" variant="outline" onClick={() => openAddItem(card.section, card.title)}>
+                <Button
+                  size="sm"
+                  onClick={() => openAddItem(activeCard.section, activeCard.title)}
+                  className="shrink-0"
+                >
                   <Plus className="size-3.5" />
                   <span>Tambah Data</span>
                 </Button>
               </CardHeader>
 
-              <CardContent>
-                {cardItems.length === 0 ? (
-                  <p className="text-sm text-slate-500 py-2">
-                    Belum ada item. Klik <strong>Tambah Data</strong> untuk mengisi card ini.
-                  </p>
+              <CardContent className="pt-4">
+                {activeCardItems.length === 0 ? (
+                  <div className="rounded-2xl bg-[#F5F5F5] py-10 px-4 text-center space-y-3">
+                    <p className="text-sm font-medium text-[#1C1C1C]">
+                      Belum ada tautan di card ini
+                    </p>
+                    <p className="text-xs text-[#6B6B6B] max-w-sm mx-auto">
+                      Tambahkan tautan dokumen, spreadsheet, atau aplikasi kerja untuk ditampilkan pada halaman {team.name}.
+                    </p>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => openAddItem(activeCard.section, activeCard.title)}
+                    >
+                      <Plus className="size-3.5" />
+                      <span>Tambah Data Pertama</span>
+                    </Button>
+                  </div>
                 ) : (
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>Nama Item</TableHead>
-                        <TableHead>URL</TableHead>
-                        <TableHead>Badge</TableHead>
-                        <TableHead className="text-right">Aksi</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {cardItems.map((item) => (
-                        <TableRow key={item.id}>
-                          <TableCell>
-                            <p className="font-medium text-slate-900">{item.title}</p>
-                            {item.description && (
-                              <p className="text-xs text-slate-500 mt-0.5">{item.description}</p>
+                  <div className="divide-y divide-[#E6E6E6] rounded-2xl border border-[#E6E6E6] overflow-hidden">
+                    {activeCardItems.map((item) => (
+                      <div
+                        key={item.id}
+                        className="group flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3.5 bg-white hover:bg-[#F5F9F8] transition-colors"
+                      >
+                        <div className="min-w-0 space-y-1 flex-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <p className="font-semibold text-[13.5px] text-[#1C1C1C] leading-snug">
+                              {item.title}
+                            </p>
+                            {item.badge && (
+                              <Badge variant="outline" className="text-[10.5px]">
+                                {item.badge}
+                              </Badge>
                             )}
-                          </TableCell>
-                          <TableCell className="font-mono text-xs max-w-[260px] truncate">
+                          </div>
+                          {item.description && (
+                            <p className="text-xs text-[#6B6B6B] line-clamp-1">
+                              {item.description}
+                            </p>
+                          )}
+                          <div className="font-mono text-[11.5px] truncate">
                             {/^https?:\/\//i.test(item.url) ? (
                               <a
                                 href={item.url}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="inline-flex items-center gap-1 text-slate-700 hover:underline"
+                                className="inline-flex items-center gap-1 text-[#0A6E61] hover:underline max-w-full"
                               >
-                                <span className="truncate max-w-[220px]">{item.url}</span>
+                                <span className="truncate">{item.url}</span>
                                 <ExternalLink className="size-3 shrink-0" />
                               </a>
                             ) : (
-                              <span className="text-slate-400">{item.url}</span>
+                              <span className="text-[#9B9B9B]">{item.url}</span>
                             )}
-                          </TableCell>
-                          <TableCell>
-                            {item.badge ? <Badge variant="outline">{item.badge}</Badge> : '-'}
-                          </TableCell>
-                          <TableCell className="text-right">
-                            <div className="inline-flex items-center gap-1">
-                              <Button
-                                size="icon"
-                                variant="ghost"
-                                aria-label={`Edit ${item.title}`}
-                                onClick={() => openEditItem(item, card.title)}
-                              >
-                                <Pencil className="size-4 text-slate-600" />
-                              </Button>
-                              <Button
-                                size="icon"
-                                variant="ghost"
-                                aria-label={`Hapus ${item.title}`}
-                                onClick={() =>
-                                  onRequestConfirm({
-                                    title: `Hapus Item dari ${card.title}?`,
-                                    description: `Item "${item.title}" akan dihapus permanen dari card ini.`,
-                                    confirmLabel: 'Ya, Hapus',
-                                    onConfirm: async () => {
-                                      await api(`/api/links/${item.id}`, { method: 'DELETE' });
-                                      linksRes.refetch();
-                                      onNotify(`"${item.title}" berhasil dihapus.`);
-                                    },
-                                  })
-                                }
-                              >
-                                <Trash2 className="size-4 text-red-600" />
-                              </Button>
-                            </div>
-                          </TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
+                          </div>
+                        </div>
+
+                        <div className="inline-flex items-center gap-1 shrink-0 self-end sm:self-center">
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            aria-label={`Edit ${item.title}`}
+                            title="Edit"
+                            onClick={() => openEditItem(item, activeCard.title)}
+                          >
+                            <Pencil className="size-4 text-[#3D3D3D]" />
+                          </Button>
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            aria-label={`Hapus ${item.title}`}
+                            title="Hapus"
+                            onClick={() =>
+                              onRequestConfirm({
+                                title: `Hapus Item dari ${activeCard.title}?`,
+                                description: `Item "${item.title}" akan dihapus permanen dari card ini.`,
+                                confirmLabel: 'Ya, Hapus',
+                                onConfirm: async () => {
+                                  await api(`/api/links/${item.id}`, { method: 'DELETE' });
+                                  linksRes.refetch();
+                                  onNotify(`"${item.title}" berhasil dihapus.`);
+                                },
+                              })
+                            }
+                          >
+                            <Trash2 className="size-4 text-red-600" />
+                          </Button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
                 )}
               </CardContent>
             </Card>
-          );
-        })}
-      </div>
+          )}
+        </div>
+      )}
 
       {/* Slide-over Sheet Form (shadcn/ui) */}
       <Sheet

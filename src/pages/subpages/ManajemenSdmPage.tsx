@@ -1,6 +1,13 @@
 import React, { useState } from 'react';
 import { MagnifyingGlassIcon as Search } from '@heroicons/react/24/outline';
-import { ApiErrorCard, ApiLinkButton, ApiLoadingCard, SubpageLayout } from '../../components';
+import {
+  ApiErrorCard,
+  ApiLinkButton,
+  AwardCardsSkeleton,
+  CardGridSkeleton,
+  SubpageLayout,
+  TableSkeleton,
+} from '../../components';
 import { useAuth } from '../../context/AuthContext';
 import { formatSectionTitle } from '../../data/teamCards';
 import { useApiQuery } from '../../hooks';
@@ -65,7 +72,7 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
       }
       {...props}
     >
-      {pageRes.loading && <ApiLoadingCard label="Memuat layanan Manajemen SDM..." />}
+      {pageRes.loading && <CardGridSkeleton count={4} cols={2} pills={2} />}
       {pageRes.error && <ApiErrorCard message={pageRes.error} onRetry={pageRes.refetch} />}
 
       {!pageRes.loading && !pageRes.error && (
@@ -111,7 +118,7 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
         </div>
 
         {awardsRes.loading ? (
-          <ApiLoadingCard label="Memuat daftar pegawai teladan..." />
+          <AwardCardsSkeleton count={3} />
         ) : awards.length === 0 ? (
           <p className="text-[14px] text-[#3D3D3D]">
             Belum ada data pegawai teladan tercatat di database.
@@ -149,20 +156,20 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
           <div className="relative w-full sm:w-[280px]">
             <Search
               aria-hidden="true"
-              className="size-4 text-[#9B9B9B] absolute left-3.5 top-1/2 -translate-y-1/2"
+              className="size-4 text-[#6B6B6B] absolute left-3.5 top-1/2 -translate-y-1/2"
             />
             <input
               type="text"
               value={empQuery}
               onChange={(e) => setEmpQuery(e.target.value)}
               placeholder="Cari nama pegawai..."
-              className="w-full h-11 bg-[#F5F5F5] ring-1 ring-[#E6E6E6] focus:ring-2 focus:ring-[#0F9D8A] focus:bg-white focus:outline-none rounded-xl pl-10 pr-4 text-[14px] text-[#1C1C1C] placeholder:text-[#9B9B9B] transition"
+              className="w-full h-11 bg-[#F5F5F5] ring-1 ring-[#E6E6E6] focus:ring-2 focus:ring-[#0F9D8A] focus:bg-white focus:outline-none rounded-xl pl-10 pr-4 text-[14px] text-[#1C1C1C] placeholder:text-[#6B6B6B] transition"
             />
           </div>
         </div>
 
         {employeesRes.loading ? (
-          <ApiLoadingCard label="Memuat direktori pegawai..." />
+          <TableSkeleton rows={5} cols={4} />
         ) : employees.length === 0 ? (
           <p className="text-[14px] text-[#3D3D3D]">
             Belum ada data pegawai. Super Admin dapat mengimpor data pegawai melalui menu Admin (CSV).
@@ -170,7 +177,7 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
         ) : (
           <div className="overflow-x-auto rounded-[20px] ring-1 ring-[#E6E6E6]">
             <table className="w-full text-left border-collapse text-[14px]">
-              <thead className="border-b border-[#E6E6E6] text-[#9B9B9B] font-semibold text-[12px] uppercase tracking-wide">
+              <thead className="border-b border-[#E6E6E6] text-[#6B6B6B] font-semibold text-[12px] uppercase tracking-wide">
                 <tr>
                   <th className="px-4 py-3.5">Nama</th>
                   <th className="px-4 py-3.5">Jabatan</th>

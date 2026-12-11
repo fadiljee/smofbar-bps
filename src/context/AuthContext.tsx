@@ -1,4 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { clearApiQueryCache } from '../hooks/useApiQuery';
 import { api, resetCsrfState } from '../lib/api';
 import { AuthTeam, AuthUser } from '../types/api';
 
@@ -67,6 +68,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       writeCachedUser(res.data);
       setStatus(res.data.must_change_password ? 'password_required' : 'authenticated');
     } catch {
+      clearApiQueryCache();
       setUser(null);
       writeCachedUser(null);
       setStatus('unauthenticated');
@@ -79,6 +81,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     const onUnauth = () => {
+      clearApiQueryCache();
       setUser(null);
       writeCachedUser(null);
       setStatus('unauthenticated');
@@ -100,6 +103,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       method: 'POST',
       body: JSON.stringify({ login: loginId, password }),
     });
+    clearApiQueryCache();
     setUser(res.data);
     writeCachedUser(res.data);
     setStatus(res.data.must_change_password ? 'password_required' : 'authenticated');
@@ -111,6 +115,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       await api<void>('/api/logout', { method: 'POST' });
     } finally {
       resetCsrfState();
+      clearApiQueryCache();
       setUser(null);
       writeCachedUser(null);
       setStatus('unauthenticated');
@@ -134,14 +139,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const isSuperAdmin = Boolean(user?.is_super_admin);
 
+  // Pemisahan tegas 3 role: Super Admin fokus administrasi & Home, Ketua Tim fokus konten tim kerjanya
   const adminTeams = useMemo(
-    () => (user?.teams ?? []).filter((t) => t.role === 'admin'),
-    [user]
+    () => (isSuperAdmin ? [] : (user?.teams ?? []).filter((t) => t.role === 'admin')),
+    [user, isSuperAdmin]
   );
 
   const isTeamLeader = adminTeams.length > 0;
 
-  // Pemisahan tegas 3 role: hanya Ketua Tim (role === 'admin') yang mengelola konten timnya
   const isTeamAdmin = useCallback(
     (teamCode: string) => adminTeams.some((t) => t.code === teamCode),
     [adminTeams]

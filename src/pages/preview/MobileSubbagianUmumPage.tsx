@@ -1,5 +1,8 @@
 import React from 'react';
-import { ArrowRight, ChevronLeft } from 'lucide-react';
+import {
+  ArrowRightIcon as ArrowRight,
+  ChevronLeftIcon as ChevronLeft,
+} from '@heroicons/react/24/outline';
 import { PageNavigationProps } from '../../types';
 import { MobilePreviewShell } from './MobilePreviewShell';
 

@@ -39,7 +39,7 @@ export const DISEMINASI_UTAMA: PtiLinkItem[] = [
     title: 'All in 1 PST',
     badge: 'LINK SITE',
     desc: 'Portal terpadu layanan Pelayanan Statistik Terpadu (PST) BPS Kab. Bangka Barat.',
-    href: 'https://sites.google.com/',
+    href: 'https://bangkabaratkab.bps.go.id/',
   },
   {
     title: 'Pestara',

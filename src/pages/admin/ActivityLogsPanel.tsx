@@ -1,12 +1,14 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowDownTrayIcon as Download,
   ArrowPathIcon as RefreshCw,
+  CalendarDaysIcon as Calendar,
   FunnelIcon as Filter,
   LockClosedIcon as Lock,
   MagnifyingGlassIcon as Search,
   XMarkIcon as X,
 } from '@heroicons/react/24/outline';
+import { TableSkeleton } from '../../components/common/PageSkeletons';
 import { API_BASE_URL } from '../../lib/api';
 import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
@@ -77,26 +79,69 @@ function getActionBadgeVariant(action: string): 'default' | 'secondary' | 'succe
   return 'secondary';
 }
 
+type DatePreset = 'today' | '7d' | '30d' | 'all' | 'custom';
+
+const DATE_PRESETS: { id: DatePreset; label: string }[] = [
+  { id: 'today', label: 'Hari Ini' },
+  { id: '7d', label: '7 Hari' },
+  { id: '30d', label: '30 Hari' },
+  { id: 'all', label: 'Semua' },
+  { id: 'custom', label: 'Kustom' },
+];
+
+const PER_PAGE_OPTIONS = [10, 20, 50] as const;
+
+function toLocalIsoDate(date: Date): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+function getPresetRange(preset: Exclude<DatePreset, 'custom'>): { from: string; to: string } {
+  if (preset === 'all') return { from: '', to: '' };
+  const today = new Date();
+  const to = toLocalIsoDate(today);
+  if (preset === 'today') return { from: to, to };
+  const start = new Date(today);
+  start.setDate(today.getDate() - (preset === '7d' ? 6 : 29));
+  return { from: toLocalIsoDate(start), to };
+}
+
 export function ActivityLogsPanel() {
   const { isSuperAdmin } = useAuth();
+  const defaultRange = useMemo(() => getPresetRange('7d'), []);
   const [page, setPage] = useState(1);
+  const [perPage, setPerPage] = useState<number>(10);
+  const [datePreset, setDatePreset] = useState<DatePreset>('7d');
   const [searchInput, setSearchInput] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [actionFilter, setActionFilter] = useState('');
-  const [dateFrom, setDateFrom] = useState('');
-  const [dateTo, setDateTo] = useState('');
+  const [dateFrom, setDateFrom] = useState(defaultRange.from);
+  const [dateTo, setDateTo] = useState(defaultRange.to);
+
+  // Live search dengan debounce 300ms agar tidak perlu selalu klik tombol Cari
+  useEffect(() => {
+    const trimmed = searchInput.trim();
+    if (trimmed === searchQuery) return;
+    const timer = window.setTimeout(() => {
+      setPage(1);
+      setSearchQuery(trimmed);
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, [searchInput, searchQuery]);
 
   const queryPath = useMemo(() => {
     if (!isSuperAdmin) return null;
     const params = new URLSearchParams();
-    params.set('per_page', '20');
+    params.set('per_page', String(perPage));
     params.set('page', String(page));
     if (searchQuery.trim()) params.set('q', searchQuery.trim());
     if (actionFilter) params.set('action', actionFilter);
     if (dateFrom) params.set('date_from', dateFrom);
     if (dateTo) params.set('date_to', dateTo);
     return `/api/admin/activity-logs?${params.toString()}`;
-  }, [isSuperAdmin, page, searchQuery, actionFilter, dateFrom, dateTo]);
+  }, [isSuperAdmin, perPage, page, searchQuery, actionFilter, dateFrom, dateTo]);
 
   const logsRes = useApiQuery<ActivityLogsResponse>(queryPath);
 
@@ -122,7 +167,18 @@ export function ActivityLogsPanel() {
   const lastPage = logsRes.data?.meta?.last_page ?? logsRes.data?.last_page ?? 1;
   const total = logsRes.data?.meta?.total ?? logsRes.data?.total ?? logs.length;
 
-  const hasActiveFilter = Boolean(searchQuery || actionFilter || dateFrom || dateTo);
+  const hasActiveFilter = Boolean(
+    searchQuery || actionFilter || datePreset !== '7d' || perPage !== 10
+  );
+
+  const handleSelectPreset = (preset: DatePreset) => {
+    setDatePreset(preset);
+    setPage(1);
+    if (preset === 'custom') return;
+    const range = getPresetRange(preset);
+    setDateFrom(range.from);
+    setDateTo(range.to);
+  };
 
   const handleApplySearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -131,11 +187,14 @@ export function ActivityLogsPanel() {
   };
 
   const handleReset = () => {
+    const range = getPresetRange('7d');
     setSearchInput('');
     setSearchQuery('');
     setActionFilter('');
-    setDateFrom('');
-    setDateTo('');
+    setDatePreset('7d');
+    setDateFrom(range.from);
+    setDateTo(range.to);
+    setPerPage(10);
     setPage(1);
   };
 
@@ -183,15 +242,63 @@ export function ActivityLogsPanel() {
           </div>
         </div>
 
+        {/* Preset Rentang Waktu & Jumlah Baris */}
+        <div className="flex flex-wrap items-center justify-between gap-2.5 pt-2 border-t border-[#E6E6E6]">
+          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Rentang waktu log">
+            <span className="inline-flex items-center gap-1 text-[12px] font-medium text-[#6B6B6B] mr-1">
+              <Calendar className="size-3.5" aria-hidden="true" />
+              Periode:
+            </span>
+            {DATE_PRESETS.map((preset) => {
+              const active = datePreset === preset.id;
+              return (
+                <button
+                  key={preset.id}
+                  type="button"
+                  onClick={() => handleSelectPreset(preset.id)}
+                  className={`h-8 px-3 rounded-lg text-[12px] font-semibold transition-colors ${
+                    active
+                      ? 'bg-[#0A6E61] text-white'
+                      : 'bg-[#F5F5F5] text-[#3D3D3D] hover:bg-[#DDF1EC] hover:text-[#0A6E61]'
+                  }`}
+                >
+                  {preset.label}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex items-center gap-2">
+            <label htmlFor="activity-logs-per-page" className="text-[12px] font-medium text-[#6B6B6B]">
+              Tampilkan
+            </label>
+            <select
+              id="activity-logs-per-page"
+              value={perPage}
+              onChange={(e) => {
+                setPerPage(Number(e.target.value));
+                setPage(1);
+              }}
+              className="h-8 rounded-lg bg-[#F5F5F5] px-2.5 text-[12px] font-semibold text-[#1C1C1C] ring-1 ring-[#E6E6E6] focus:ring-2 focus:ring-[#0F9D8A] focus:bg-white focus:outline-none"
+            >
+              {PER_PAGE_OPTIONS.map((size) => (
+                <option key={size} value={size}>
+                  {size} baris
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
         {/* Filter & Search Toolbar */}
         <form
           onSubmit={handleApplySearch}
-          className="grid grid-cols-1 md:grid-cols-12 gap-2.5 pt-2 border-t border-[#E6E6E6]"
+          className="grid grid-cols-1 md:grid-cols-12 gap-2.5"
         >
-          <div className="relative md:col-span-4">
+          <div className={`relative ${datePreset === 'custom' ? 'md:col-span-3' : 'md:col-span-6'}`}>
             <Search
               aria-hidden="true"
-              className="size-4 text-[#9B9B9B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+              className="size-4 text-[#6B6B6B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
             />
             <Input
               value={searchInput}
@@ -201,10 +308,10 @@ export function ActivityLogsPanel() {
             />
           </div>
 
-          <div className="relative md:col-span-3">
+          <div className={`relative ${datePreset === 'custom' ? 'md:col-span-3' : 'md:col-span-4'}`}>
             <Filter
               aria-hidden="true"
-              className="size-3.5 text-[#9B9B9B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+              className="size-3.5 text-[#6B6B6B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
             />
             <select
               aria-label="Filter jenis aksi"
@@ -224,33 +331,37 @@ export function ActivityLogsPanel() {
             </select>
           </div>
 
-          <div className="md:col-span-2">
-            <Input
-              type="date"
-              aria-label="Tanggal mulai"
-              value={dateFrom}
-              onChange={(e) => {
-                setDateFrom(e.target.value);
-                setPage(1);
-              }}
-              className="h-10 text-[12.5px]"
-            />
-          </div>
+          {datePreset === 'custom' && (
+            <>
+              <div className="md:col-span-2">
+                <Input
+                  type="date"
+                  aria-label="Tanggal mulai"
+                  value={dateFrom}
+                  onChange={(e) => {
+                    setDateFrom(e.target.value);
+                    setPage(1);
+                  }}
+                  className="h-10 text-[12.5px]"
+                />
+              </div>
 
-          <div className="md:col-span-2">
-            <Input
-              type="date"
-              aria-label="Tanggal akhir"
-              value={dateTo}
-              onChange={(e) => {
-                setDateTo(e.target.value);
-                setPage(1);
-              }}
-              className="h-10 text-[12.5px]"
-            />
-          </div>
+              <div className="md:col-span-2">
+                <Input
+                  type="date"
+                  aria-label="Tanggal akhir"
+                  value={dateTo}
+                  onChange={(e) => {
+                    setDateTo(e.target.value);
+                    setPage(1);
+                  }}
+                  className="h-10 text-[12.5px]"
+                />
+              </div>
+            </>
+          )}
 
-          <div className="md:col-span-1 flex items-center gap-1.5">
+          <div className="md:col-span-2 flex items-center gap-1.5">
             <Button type="submit" size="sm" className="h-10 flex-1">
               Cari
             </Button>
@@ -279,11 +390,9 @@ export function ActivityLogsPanel() {
             {logsRes.error}
           </div>
         ) : logsRes.loading && logs.length === 0 ? (
-          <div className="py-10 text-center text-sm text-[#9B9B9B]">
-            Memuat log aktivitas sistem...
-          </div>
+          <TableSkeleton rows={6} cols={5} />
         ) : logs.length === 0 ? (
-          <div className="py-10 text-center text-sm text-[#9B9B9B]">
+          <div className="py-10 text-center text-sm text-[#6B6B6B]">
             Tidak ada catatan aktivitas yang cocok dengan filter saat ini.
           </div>
         ) : (
@@ -317,7 +426,7 @@ export function ActivityLogsPanel() {
                             {log.user?.employee?.name || log.user?.email || 'Sistem'}
                           </span>
                           {(log.user?.employee?.nip || log.user?.email) && (
-                            <span className="text-[11px] text-[#9B9B9B] tabular-nums">
+                            <span className="text-[11px] text-[#6B6B6B] tabular-nums">
                               {log.user?.employee?.nip || log.user?.email}
                             </span>
                           )}
@@ -328,7 +437,7 @@ export function ActivityLogsPanel() {
                           {formatSubject(log.subject_type, log.subject_id)}
                         </p>
                         {detailText && (
-                          <p className="text-[11px] text-[#9B9B9B] truncate" title={detailText}>
+                          <p className="text-[11px] text-[#6B6B6B] truncate" title={detailText}>
                             {detailText}
                           </p>
                         )}

@@ -5,6 +5,7 @@ import {
   PlusIcon as Plus,
   TrashIcon as Trash2,
 } from '@heroicons/react/24/outline';
+import { TableRowsSkeleton } from '../../components/common/PageSkeletons';
 import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
@@ -222,7 +223,9 @@ export function AdminEvaluationsPanel({
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {periods.length === 0 ? (
+                {periodsRes.loading && !periodsRes.data ? (
+                  <TableRowsSkeleton rows={4} cols={5} />
+                ) : periods.length === 0 ? (
                   <TableRow>
                     <TableCell colSpan={6} className="text-center text-xs text-[#6B6B6B] py-6">
                       Belum ada periode evaluasi.
@@ -275,7 +278,9 @@ export function AdminEvaluationsPanel({
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {responses.length === 0 ? (
+                {responsesRes.loading && !responsesRes.data ? (
+                  <TableRowsSkeleton rows={5} cols={4} />
+                ) : responses.length === 0 ? (
                   <TableRow>
                     <TableCell colSpan={4} className="text-center text-xs text-[#6B6B6B] py-6">
                       Belum ada jawaban evaluasi untuk filter ini.

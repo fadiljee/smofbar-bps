@@ -10,7 +10,15 @@ export function Table({ className, ...props }: React.HTMLAttributes<HTMLTableEle
 }
 
 export function TableHeader({ className, ...props }: React.HTMLAttributes<HTMLTableSectionElement>) {
-  return <thead className={cn('[&_tr]:border-b border-[#E6E6E6] bg-transparent', className)} {...props} />;
+  return (
+    <thead
+      className={cn(
+        'sticky top-0 z-10 [&_tr]:border-b border-[#E6E6E6] bg-[#F7F7F7]/95 backdrop-blur-xs [&_tr]:hover:bg-transparent',
+        className
+      )}
+      {...props}
+    />
+  );
 }
 
 export function TableBody({ className, ...props }: React.HTMLAttributes<HTMLTableSectionElement>) {
@@ -20,7 +28,7 @@ export function TableBody({ className, ...props }: React.HTMLAttributes<HTMLTabl
 export function TableRow({ className, ...props }: React.HTMLAttributes<HTMLTableRowElement>) {
   return (
     <tr
-      className={cn('border-b border-[#E6E6E6] transition-colors hover:bg-[#F5F5F5]', className)}
+      className={cn('border-b border-[#E6E6E6] transition-colors hover:bg-[#F5F9F8]', className)}
       {...props}
     />
   );

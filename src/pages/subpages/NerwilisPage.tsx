@@ -1,5 +1,5 @@
 import React from 'react';
-import { ApiErrorCard, ApiLinkButton, ApiLoadingCard, SubpageLayout } from '../../components';
+import { ApiErrorCard, ApiLinkButton, CardGridSkeleton, SubpageLayout } from '../../components';
 import { HarianEkonomiNeracaSection } from '../../components/nerwilis/HarianEkonomiNeracaSection';
 import { formatSectionTitle } from '../../data/teamCards';
 import { useApiQuery } from '../../hooks';
@@ -25,7 +25,7 @@ export function NerwilisPage(props: PageNavigationProps) {
       }
       {...props}
     >
-      {loading && <ApiLoadingCard label="Memuat tautan Nerwilis..." />}
+      {loading && <CardGridSkeleton count={2} cols={2} pills={3} />}
       {error && <ApiErrorCard message={error} onRetry={refetch} />}
 
       {!loading && !error && (kanalUtama.length > 0 || operasional.length > 0) && (

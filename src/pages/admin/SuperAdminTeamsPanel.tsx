@@ -7,6 +7,7 @@ import {
   UserMinusIcon as UserMinus,
   UserPlusIcon as UserPlus,
 } from '@heroicons/react/24/outline';
+import { CardGridSkeleton, ListItemsSkeleton } from '../../components/common/PageSkeletons';
 import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
@@ -85,7 +86,7 @@ export function SuperAdminTeamsPanel({
 
   const sortedUsers = useMemo(
     () =>
-      [...allUsers].sort((a, b) =>
+      allUsers.toSorted((a, b) =>
         (a.employee?.name || a.email || '').localeCompare(b.employee?.name || b.email || '')
       ),
     [allUsers]
@@ -238,9 +239,7 @@ export function SuperAdminTeamsPanel({
           </Button>
         </CardHeader>
         <CardContent>
-          {teamsRes.loading && (
-            <p className="text-sm text-[#6B6B6B] py-6 text-center">Memuat daftar tim kerja...</p>
-          )}
+          {teamsRes.loading && <CardGridSkeleton count={6} cols={2} pills={2} />}
           {!teamsRes.loading && (
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
               {teams.map((tm) => (
@@ -425,7 +424,7 @@ export function SuperAdminTeamsPanel({
           </form>
 
           {membersRes.loading ? (
-            <p className="text-xs text-[#6B6B6B] text-center py-4">Memuat anggota tim...</p>
+            <ListItemsSkeleton count={4} />
           ) : members.length === 0 ? (
             <p className="text-xs text-[#6B6B6B] text-center py-6">
               Belum ada anggota pada tim ini.

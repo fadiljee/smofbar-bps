@@ -1,17 +1,33 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   MagnifyingGlassPlusIcon as ZoomIn,
   PhotoIcon as ImageIcon,
   XMarkIcon as X,
 } from '@heroicons/react/24/outline';
+import { useApiQuery } from '../../hooks';
+import { ApiSlide } from '../../types';
 
-const STRUKTUR_IMAGE_SRC = '/images/struktur-tim-kerja.png';
+const FALLBACK_STRUKTUR_IMAGE_SRC = '/images/struktur-tim-kerja.png';
 
 export function StrukturTimSection() {
+  const slidesRes = useApiQuery<{ data: ApiSlide[] }>('/api/slides?context=struktur_tim');
+  const activeSlide = useMemo(() => {
+    const list = (slidesRes.data?.data ?? []).filter((s) => s.is_active !== false);
+    return list[0] ?? null;
+  }, [slidesRes.data]);
+
+  const imageSrc = activeSlide?.image_url || FALLBACK_STRUKTUR_IMAGE_SRC;
+  const imageTitle = activeSlide?.title || 'Struktur Tim Kerja BPS Kabupaten Bangka Barat';
+  const imageCaption = activeSlide?.caption || '';
+
   const [imageError, setImageError] = useState(false);
   const [isZoomOpen, setIsZoomOpen] = useState(false);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const pressedOutsideRef = useRef(false);
+
+  useEffect(() => {
+    setImageError(false);
+  }, [imageSrc]);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -81,8 +97,8 @@ export function StrukturTimSection() {
               className="w-full flex items-center justify-center cursor-zoom-in rounded-[20px] overflow-hidden"
             >
               <img
-                src={STRUKTUR_IMAGE_SRC}
-                alt="Bagan Struktur Tim Kerja BPS Kabupaten Bangka Barat"
+                src={imageSrc}
+                alt={imageTitle}
                 width={1600}
                 height={900}
                 loading="lazy"
@@ -104,6 +120,11 @@ export function StrukturTimSection() {
                 </p>
               </div>
             </div>
+          )}
+          {!imageError && imageCaption && (
+            <p className="mt-3 text-center text-xs sm:text-[13px] text-[#6B6B6B]">
+              {imageCaption}
+            </p>
           )}
         </div>
       </div>
@@ -133,7 +154,7 @@ export function StrukturTimSection() {
         <div className="flex flex-col max-h-[90vh] w-full">
           <div className="px-6 py-4 border-b border-[#E6E6E6] flex items-center justify-between bg-[#F5F5F5]">
             <p className="label-kartu text-[#1C1C1C]">
-              Struktur Tim Kerja BPS Kabupaten Bangka Barat
+              {imageTitle}
             </p>
             <button
               type="button"
@@ -146,8 +167,8 @@ export function StrukturTimSection() {
           </div>
           <div className="p-4 overflow-auto flex items-center justify-center bg-white">
             <img
-              src={STRUKTUR_IMAGE_SRC}
-              alt="Bagan Struktur Tim Kerja BPS Kabupaten Bangka Barat"
+              src={imageSrc}
+              alt={imageTitle}
               width={1600}
               height={900}
               className="max-w-full max-h-[78vh] object-contain"

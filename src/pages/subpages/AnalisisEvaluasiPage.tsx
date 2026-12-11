@@ -3,7 +3,12 @@ import {
   CheckCircleIcon as CheckCircle2,
   PaperAirplaneIcon as Send,
 } from '@heroicons/react/24/outline';
-import { ApiErrorCard, ApiLinkButton, ApiLoadingCard, SubpageLayout } from '../../components';
+import {
+  ApiErrorCard,
+  ApiLinkButton,
+  EvaluationFormSkeleton,
+  SubpageLayout,
+} from '../../components';
 import { formatSectionTitle } from '../../data/teamCards';
 import { useApiQuery } from '../../hooks';
 import { api, extractErrorMessage } from '../../lib/api';
@@ -119,7 +124,7 @@ export function AnalisisEvaluasiPage(props: PageNavigationProps) {
         </div>
       )}
 
-      {periodsRes.loading && <ApiLoadingCard label="Memuat periode evaluasi..." />}
+      {periodsRes.loading && <EvaluationFormSkeleton />}
       {periodsRes.error && <ApiErrorCard message={periodsRes.error} onRetry={periodsRes.refetch} />}
 
       {!periodsRes.loading && !periodsRes.error && (
@@ -199,7 +204,7 @@ export function AnalisisEvaluasiPage(props: PageNavigationProps) {
                   value={comment}
                   onChange={(e) => setComment(e.target.value)}
                   placeholder="Tuliskan masukan pengembangan portal SMOFBAR..."
-                  className="rounded-xl bg-[#F5F5F5] p-3.5 text-[14px] text-[#1C1C1C] placeholder:text-[#9B9B9B] ring-1 ring-[#E6E6E6] focus:ring-2 focus:ring-[#0F9D8A] focus:bg-white focus:outline-none transition"
+                  className="rounded-xl bg-[#F5F5F5] p-3.5 text-[14px] text-[#1C1C1C] placeholder:text-[#6B6B6B] ring-1 ring-[#E6E6E6] focus:ring-2 focus:ring-[#0F9D8A] focus:bg-white focus:outline-none transition"
                 />
               </div>
 

@@ -24,7 +24,24 @@ import {
   InovasiIconKey,
   InovasiItem,
 } from '../../data/inovasiData';
-import { PageNavigationProps } from '../../types';
+import { useApiQuery } from '../../hooks';
+import { PageId, PageNavigationProps } from '../../types';
+
+interface ApiInnovationRow {
+  id: number;
+  slug: string;
+  code: string;
+  name: string;
+  category: InovasiCategory;
+  description: string;
+  href: string;
+  internal_page_id: PageId | null;
+  logo_src: string | null;
+  icon_key: InovasiIconKey;
+  is_flagship: boolean;
+  flagship_style: 'dark' | 'mint' | null;
+  highlights: string[] | null;
+}
 
 function renderInovasiIcon(iconKey: InovasiIconKey, className = 'size-5') {
   switch (iconKey) {
@@ -203,8 +220,8 @@ function FlagshipCard({
     <article
       className={
         isDark
-          ? 'relative overflow-hidden rounded-[32px] bg-[#1C1C1C] text-white p-6 sm:p-8 ring-4 ring-white shadow-card border border-[#262626] flex flex-col justify-between gap-6 h-full min-w-0'
-          : 'relative overflow-hidden rounded-[32px] bg-gradient-to-br from-[#DDF1EC] via-[#EEF8F5] to-[#FFFFFF] text-[#1C1C1C] p-6 sm:p-8 ring-4 ring-white shadow-card border border-[#86CDB9]/55 flex flex-col justify-between gap-6 h-full min-w-0'
+          ? 'relative overflow-hidden rounded-[32px] bg-[#1C1C1C] text-white p-7 sm:p-9 ring-4 ring-white shadow-card border border-[#262626] flex flex-col justify-between gap-6 h-full min-w-0'
+          : 'relative overflow-hidden rounded-[32px] bg-gradient-to-br from-[#DDF1EC] via-[#EEF8F5] to-[#FFFFFF] text-[#1C1C1C] p-7 sm:p-9 ring-4 ring-white shadow-card border border-[#86CDB9]/55 flex flex-col justify-between gap-6 h-full min-w-0'
       }
     >
       {/* Aksen garis arsitektural halus untuk membedakan kartu unggulan tanpa glow */}
@@ -313,7 +330,7 @@ function StandardInovasiCard({
   showFlagshipTag?: boolean;
 }) {
   return (
-    <article className="rounded-[28px] bg-white p-6 shadow-xs ring-1 ring-black/5 hover:shadow-card transition-shadow duration-200 flex flex-col justify-between gap-5 h-full min-w-0">
+    <article className="rounded-[28px] bg-white p-7 sm:p-8 shadow-xs ring-1 ring-black/5 hover:shadow-card transition-shadow duration-200 flex flex-col justify-between gap-5 h-full min-w-0">
       <div className="flex flex-col gap-4">
         <div className="flex items-start justify-between gap-3">
           <InovasiEmblem item={item} tone="soft" size="md" />
@@ -350,15 +367,35 @@ function StandardInovasiCard({
 }
 
 export function InovasiPage(props: PageNavigationProps) {
+  const innovationsRes = useApiQuery<{ data: ApiInnovationRow[] }>('/api/innovations');
   const [selectedCategory, setSelectedCategory] = useState<'Semua' | InovasiCategory>('Semua');
   const [searchQuery, setSearchQuery] = useState('');
   const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  const items: InovasiItem[] = useMemo(() => {
+    const rows = innovationsRes.data?.data;
+    if (!Array.isArray(rows) || rows.length === 0) return INOVASI_ITEMS;
+    return rows.map((row) => ({
+      id: row.slug,
+      code: row.code,
+      name: row.name,
+      category: row.category,
+      description: row.description,
+      href: row.href,
+      internalPageId: row.internal_page_id ?? undefined,
+      logoSrc: row.logo_src ?? undefined,
+      iconKey: row.icon_key,
+      isFlagship: row.is_flagship,
+      flagshipStyle: row.flagship_style ?? undefined,
+      highlights: row.highlights ?? undefined,
+    }));
+  }, [innovationsRes.data]);
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
   const isDefaultView = selectedCategory === 'Semua' && normalizedQuery === '';
 
   const filteredItems = useMemo(() => {
-    return INOVASI_ITEMS.filter((item) => {
+    return items.filter((item) => {
       const matchesCategory =
         selectedCategory === 'Semua' || item.category === selectedCategory;
       const matchesQuery =
@@ -368,15 +405,15 @@ export function InovasiPage(props: PageNavigationProps) {
         item.category.toLowerCase().includes(normalizedQuery);
       return matchesCategory && matchesQuery;
     });
-  }, [selectedCategory, normalizedQuery]);
+  }, [items, selectedCategory, normalizedQuery]);
 
   const categoryCounts = useMemo(() => {
-    const counts: Record<string, number> = { Semua: INOVASI_ITEMS.length };
-    for (const item of INOVASI_ITEMS) {
+    const counts: Record<string, number> = { Semua: items.length };
+    for (const item of items) {
       counts[item.category] = (counts[item.category] || 0) + 1;
     }
     return counts;
-  }, []);
+  }, [items]);
 
   const handleCopy = (item: InovasiItem) => {
     const targetUrl = item.internalPageId
@@ -389,8 +426,8 @@ export function InovasiPage(props: PageNavigationProps) {
     }, 1800);
   };
 
-  const flagshipItems = INOVASI_ITEMS.filter((item) => item.isFlagship);
-  const nonFlagshipItems = INOVASI_ITEMS.filter((item) => !item.isFlagship);
+  const flagshipItems = items.filter((item) => item.isFlagship);
+  const nonFlagshipItems = items.filter((item) => !item.isFlagship);
   const corePortalItems = nonFlagshipItems.slice(0, 2);
   const operationalItems = nonFlagshipItems.slice(2);
 
@@ -403,7 +440,7 @@ export function InovasiPage(props: PageNavigationProps) {
       headerRight={
         <div className="bg-white rounded-2xl px-4 py-2.5 ring-1 ring-black/5 shadow-xs flex items-center gap-3.5">
           <span className="font-display font-bold text-[26px] text-[#1C1C1C] leading-none tabular-nums">
-            {INOVASI_ITEMS.length}
+            {items.length}
           </span>
           <span aria-hidden="true" className="h-7 w-px bg-[#E6E6E6]" />
           <div className="text-[12px] leading-tight text-[#6B6B6B] tabular-nums">
@@ -483,9 +520,9 @@ export function InovasiPage(props: PageNavigationProps) {
       </section>
 
       {isDefaultView ? (
-        <>
+        <div className="flex flex-col gap-10 sm:gap-12">
           {/* Lapisan 1: Dua Layanan Unggulan Teratas (ISTIMEWA & SOPACAK) */}
-          <section className="flex flex-col gap-4">
+          <section className="flex flex-col gap-5">
             <div className="flex items-center justify-between gap-3">
               <p className="label-kartu">Layanan Unggulan</p>
               <span className="text-[12px] font-medium text-[#6B6B6B] tabular-nums">
@@ -507,7 +544,7 @@ export function InovasiPage(props: PageNavigationProps) {
           </section>
 
           {/* Lapisan 2: Portal & Navigasi Inti (03 - 04) */}
-          <section className="flex flex-col gap-4">
+          <section className="flex flex-col gap-5">
             <div className="flex items-center justify-between gap-3">
               <p className="label-kartu">Portal &amp; Navigasi Inti</p>
               <span className="text-[12px] font-medium text-[#6B6B6B] tabular-nums">
@@ -529,7 +566,7 @@ export function InovasiPage(props: PageNavigationProps) {
           </section>
 
           {/* Lapisan 3: Direktori Operasional & Survei (05 - 09) */}
-          <section className="flex flex-col gap-4">
+          <section className="flex flex-col gap-5">
             <div className="flex items-center justify-between gap-3">
               <p className="label-kartu">Direktori Operasional &amp; Survei</p>
               <span className="text-[12px] font-medium text-[#6B6B6B] tabular-nums">
@@ -541,7 +578,7 @@ export function InovasiPage(props: PageNavigationProps) {
               {operationalItems.map((item) => (
                 <div
                   key={item.id}
-                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 px-5 sm:px-6 py-4 sm:py-5 hover:bg-[#F5F5F5]/70 transition-colors"
+                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 px-6 sm:px-7 py-5 sm:py-6 hover:bg-[#F5F5F5]/70 transition-colors"
                 >
                   <div className="flex items-start sm:items-center gap-3.5 min-w-0">
                     <span className="text-[12px] font-semibold text-[#6B6B6B] tabular-nums w-6 shrink-0 pt-1 sm:pt-0">
@@ -580,7 +617,7 @@ export function InovasiPage(props: PageNavigationProps) {
               ))}
             </div>
           </section>
-        </>
+        </div>
       ) : filteredItems.length > 0 ? (
         <section className="flex flex-col gap-4">
           <div className="flex flex-wrap items-center justify-between gap-2">

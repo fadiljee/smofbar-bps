@@ -1,5 +1,12 @@
 import React, { useMemo, useState } from 'react';
-import { FileSpreadsheet, Maximize2, Minimize2, Search, Table2, X } from 'lucide-react';
+import {
+  ArrowsPointingInIcon as Minimize2,
+  ArrowsPointingOutIcon as Maximize2,
+  DocumentChartBarIcon as FileSpreadsheet,
+  MagnifyingGlassIcon as Search,
+  TableCellsIcon as Table2,
+  XMarkIcon as X,
+} from '@heroicons/react/24/outline';
 import { PTI_SPREADSHEETS, PtiSpreadsheetId } from '../../data/ptiData';
 
 interface PtiSpreadsheetViewerProps {

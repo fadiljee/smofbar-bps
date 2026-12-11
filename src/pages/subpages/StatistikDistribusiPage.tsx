@@ -1,22 +1,23 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import {
-  ArrowUpRight,
-  Building2,
-  CalendarClock,
-  ChevronLeft,
-  ChevronRight,
-  Database,
-  FileSpreadsheet,
-  Layers,
-  TrendingUp,
-  Wallet,
-} from 'lucide-react';
-import { SubpageLayout } from '../../components';
+  ArrowTrendingUpIcon as TrendingUp,
+  ArrowUpRightIcon as ArrowUpRight,
+  BuildingOffice2Icon as Building2,
+  CalendarDaysIcon as CalendarClock,
+  ChevronLeftIcon as ChevronLeft,
+  ChevronRightIcon as ChevronRight,
+  CircleStackIcon as Database,
+  DocumentChartBarIcon as FileSpreadsheet,
+  Square3Stack3DIcon as Layers,
+  WalletIcon as Wallet,
+} from '@heroicons/react/24/outline';
+import { ApiLinkButton, SubpageLayout } from '../../components';
 import { DokumentasiSlideArtwork } from '../../components/distribusi/DokumentasiSlideArtwork';
 import { InflasiSlideArtwork } from '../../components/distribusi/InflasiSlideArtwork';
 import { DOKUMENTASI_SLIDES, INFLASI_SLIDES } from '../../data/distribusiData';
-import { useAutoSlide } from '../../hooks';
-import { PageNavigationProps } from '../../types';
+import { TEAM_CARD_CONFIGS, formatSectionTitle } from '../../data/teamCards';
+import { useApiQuery, useAutoSlide } from '../../hooks';
+import { ApiPageDetail, ApiSlide, PageNavigationProps } from '../../types';
 
 const HARGA_SURVEYS = [
   {
@@ -46,25 +47,56 @@ const HARGA_SURVEYS = [
 ];
 
 export function StatistikDistribusiPage(props: PageNavigationProps) {
+  const pageRes = useApiQuery<ApiPageDetail>('/api/pages/statistik-distribusi');
+  const docSlidesRes = useApiQuery<{ data: ApiSlide[] }>('/api/slides?context=distribusi_dokumentasi');
+  const inflasiSlidesRes = useApiQuery<{ data: ApiSlide[] }>('/api/slides?context=distribusi_inflasi');
+
+  const apiDocSlides = useMemo(
+    () => (docSlidesRes.data?.data ?? []).filter((s) => s.is_active !== false),
+    [docSlidesRes.data]
+  );
+  const apiInflasiSlides = useMemo(
+    () => (inflasiSlidesRes.data?.data ?? []).filter((s) => s.is_active !== false),
+    [inflasiSlidesRes.data]
+  );
+
+  const docCount = apiDocSlides.length > 0 ? apiDocSlides.length : DOKUMENTASI_SLIDES.length;
+  const inflasiCount = apiInflasiSlides.length > 0 ? apiInflasiSlides.length : INFLASI_SLIDES.length;
+
   const docSlider = useAutoSlide({
-    total: DOKUMENTASI_SLIDES.length,
+    total: docCount,
     intervalMs: 4500,
   });
 
   const inflasiSlider = useAutoSlide({
-    total: INFLASI_SLIDES.length,
+    total: inflasiCount,
     intervalMs: 5200,
   });
 
-  const currentDoc = DOKUMENTASI_SLIDES[docSlider.index] || DOKUMENTASI_SLIDES[0];
-  const currentInflasi = INFLASI_SLIDES[inflasiSlider.index] || INFLASI_SLIDES[0];
+  const safeDocIndex = docSlider.index < docCount ? docSlider.index : 0;
+  const safeInflasiIndex = inflasiSlider.index < inflasiCount ? inflasiSlider.index : 0;
+
+  const currentApiDoc = apiDocSlides[safeDocIndex] ?? null;
+  const currentApiInflasi = apiInflasiSlides[safeInflasiIndex] ?? null;
+  const currentDoc = DOKUMENTASI_SLIDES[safeDocIndex] || DOKUMENTASI_SLIDES[0];
+  const currentInflasi = INFLASI_SLIDES[safeInflasiIndex] || INFLASI_SLIDES[0];
+
+  const linksBySection = pageRes.data?.links ?? {};
+  const dynamicEntries = Object.entries(linksBySection).filter(([, list]) => list.length > 0);
+  const cardMetaMap = useMemo(
+    () => new Map((TEAM_CARD_CONFIGS.distribusi?.cards ?? []).map((c) => [c.section, c])),
+    []
+  );
 
   return (
     <SubpageLayout
       pageId="06"
       badgeText="BERANDA / MORE / STATISTIK DISTRIBUSI  |  BRS, 3 SUBFUNGSI, SAMPEL, ANGGARAN, DOKUMENTASI & INFLASI"
-      title="Statistik Distribusi"
-      subtitle="Tim Statistik Distribusi: Diah Novita Sari, S.Tr.Stat  |  Muhammad Sefta Aquinaldo Muslimin, A.Md.  |  Aldi Rochman Nulkarim, S.Tr.Stat."
+      title={pageRes.data?.page.title || 'Statistik Distribusi'}
+      subtitle={
+        pageRes.data?.page.subtitle ||
+        'Tim Statistik Distribusi: Diah Novita Sari, S.Tr.Stat  |  Muhammad Sefta Aquinaldo Muslimin, A.Md.  |  Aldi Rochman Nulkarim, S.Tr.Stat.'
+      }
       {...props}
     >
       {/* SECTION 01: Berita Rilis Statistik (BRS) - Grounded Sage Strip */}
@@ -341,6 +373,39 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
         </div>
       </div>
 
+      {/* SECTION 03B: Tautan & Card Dinamis dari Database (CRUD Ketua Tim Distribusi) */}
+      {dynamicEntries.length > 0 && (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 w-full">
+          {dynamicEntries.map(([sectionKey, items]) => {
+            const meta = cardMetaMap.get(sectionKey);
+            return (
+              <article
+                key={sectionKey}
+                className="card flex flex-col gap-4 h-full min-w-0 hover:shadow-[0_12px_32px_-8px_rgba(20,20,20,0.10),0_2px_6px_rgba(20,20,20,0.04)] transition-shadow"
+              >
+                <div className="flex items-center justify-between gap-3">
+                  <p className="label-kartu">{sectionKey.replace(/_/g, ' ')}</p>
+                  <span className="chip tabular-nums shrink-0">{items.length} tautan</span>
+                </div>
+                <div className="space-y-1">
+                  <h2 className="text-[20px] font-semibold tracking-tight text-[#1C1C1C] leading-snug">
+                    {meta?.title || formatSectionTitle(sectionKey)}
+                  </h2>
+                  {meta?.description && (
+                    <p className="text-[13px] text-[#6B6B6B]">{meta.description}</p>
+                  )}
+                </div>
+                <div className="mt-auto pt-2 flex flex-wrap gap-2.5">
+                  {items.map((link) => (
+                    <ApiLinkButton key={link.id} link={link} variant="sunken" />
+                  ))}
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      )}
+
       {/* SECTION 04: 2 Auto-Sliding Showcases (Dokumentasi Lapangan & Inflasi Bangka Barat) */}
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-[20px] w-full" data-node-id="1:770-carousels">
         {/* Carousel 1: Dokumentasi Kegiatan */}
@@ -369,7 +434,23 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
           </div>
 
           <div className="border border-[#E6E6E6] h-[290px] sm:h-[310px] rounded-[20px] w-full overflow-hidden relative">
-            <DokumentasiSlideArtwork slide={currentDoc} />
+            {currentApiDoc && currentApiDoc.image_url ? (
+              <div className="relative w-full h-full">
+                <img
+                  src={currentApiDoc.image_url}
+                  alt={currentApiDoc.title}
+                  className="w-full h-full object-cover"
+                />
+                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/35 to-transparent p-4 text-white">
+                  <p className="text-sm font-bold leading-snug">{currentApiDoc.title}</p>
+                  {currentApiDoc.caption && (
+                    <p className="mt-0.5 text-xs text-white/85 line-clamp-2">{currentApiDoc.caption}</p>
+                  )}
+                </div>
+              </div>
+            ) : (
+              <DokumentasiSlideArtwork slide={currentDoc} />
+            )}
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
@@ -378,8 +459,11 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
               role="tablist"
               aria-label="Pilih slide dokumentasi kegiatan"
             >
-              {DOKUMENTASI_SLIDES.map((s, idx) => {
-                const active = idx === docSlider.index;
+              {(apiDocSlides.length > 0
+                ? apiDocSlides.map((s, idx) => ({ id: idx + 1, title: s.title }))
+                : DOKUMENTASI_SLIDES.map((s) => ({ id: s.id, title: s.title }))
+              ).map((s, idx) => {
+                const active = idx === safeDocIndex;
                 return (
                   <button
                     key={s.id}
@@ -450,7 +534,23 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
           </div>
 
           <div className="border border-[#4DB6AC] h-[290px] sm:h-[310px] rounded-[20px] w-full overflow-hidden relative">
-            <InflasiSlideArtwork slide={currentInflasi} />
+            {currentApiInflasi && currentApiInflasi.image_url ? (
+              <div className="relative w-full h-full">
+                <img
+                  src={currentApiInflasi.image_url}
+                  alt={currentApiInflasi.title}
+                  className="w-full h-full object-cover"
+                />
+                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/35 to-transparent p-4 text-white">
+                  <p className="text-sm font-bold leading-snug">{currentApiInflasi.title}</p>
+                  {currentApiInflasi.caption && (
+                    <p className="mt-0.5 text-xs text-white/85 line-clamp-2">{currentApiInflasi.caption}</p>
+                  )}
+                </div>
+              </div>
+            ) : (
+              <InflasiSlideArtwork slide={currentInflasi} />
+            )}
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
@@ -459,8 +559,11 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
               role="tablist"
               aria-label="Pilih slide indikator inflasi"
             >
-              {INFLASI_SLIDES.map((s, idx) => {
-                const active = idx === inflasiSlider.index;
+              {(apiInflasiSlides.length > 0
+                ? apiInflasiSlides.map((s, idx) => ({ id: idx + 1, title: s.title }))
+                : INFLASI_SLIDES.map((s) => ({ id: s.id, title: s.title }))
+              ).map((s, idx) => {
+                const active = idx === safeInflasiIndex;
                 return (
                   <button
                     key={s.id}

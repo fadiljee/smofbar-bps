@@ -1,5 +1,5 @@
 import React from 'react';
-import { ApiErrorCard, ApiLinkButton, ApiLoadingCard, SubpageLayout } from '../../components';
+import { ApiErrorCard, ApiLinkButton, CardGridSkeleton, SubpageLayout } from '../../components';
 import { formatSectionTitle } from '../../data/teamCards';
 import { useApiQuery } from '../../hooks';
 import { ApiPageDetail, PageNavigationProps } from '../../types';
@@ -28,7 +28,7 @@ export function StatistikSosialPage(props: PageNavigationProps) {
       subtitle={data?.page.subtitle || 'Monitoring survei, dokumentasi, dan administrasi Statistik Sosial.'}
       {...props}
     >
-      {loading && <ApiLoadingCard label="Memuat tautan Statistik Sosial..." />}
+      {loading && <CardGridSkeleton count={2} cols={2} pills={4} />}
       {error && <ApiErrorCard message={error} onRetry={refetch} />}
 
       {!loading && !error && entries.length > 0 && (

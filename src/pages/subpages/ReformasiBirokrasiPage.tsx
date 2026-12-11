@@ -7,7 +7,7 @@ import {
   ShieldCheckIcon as ShieldCheck,
   TableCellsIcon as TableCells,
 } from '@heroicons/react/24/outline';
-import { ApiErrorCard, ApiLinkButton, ApiLoadingCard, SubpageLayout } from '../../components';
+import { ApiErrorCard, ApiLinkButton, CardGridSkeleton, SubpageLayout } from '../../components';
 import { useApiQuery } from '../../hooks';
 import { ApiLink, ApiPageDetail, ApiZiPillar, PageNavigationProps } from '../../types';
 
@@ -146,7 +146,7 @@ export function ReformasiBirokrasiPage(props: PageNavigationProps) {
       {...props}
     >
       {(pageRes.loading || pillarsRes.loading) && (
-        <ApiLoadingCard label="Memuat data Reformasi Birokrasi & ZI dari API..." />
+        <CardGridSkeleton count={4} cols={2} pills={3} />
       )}
       {pageRes.error && <ApiErrorCard message={pageRes.error} onRetry={pageRes.refetch} />}
       {pillarsRes.error && <ApiErrorCard message={pillarsRes.error} onRetry={pillarsRes.refetch} />}

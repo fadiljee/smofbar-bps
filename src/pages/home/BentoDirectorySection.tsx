@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import {
   AcademicCapIcon,
   ArrowRightIcon,
@@ -15,6 +15,8 @@ import {
   UserGroupIcon,
   UsersIcon,
 } from '@heroicons/react/24/outline';
+import { usePortalPages } from '../../context/PortalContext';
+import { prefetchPageData } from '../../hooks';
 import { PageId } from '../../types';
 
 interface BentoDirectorySectionProps {
@@ -124,6 +126,24 @@ const ALL_UNITS: UnitCardItem[] = [
 ];
 
 export function BentoDirectorySection({ onNavigate }: BentoDirectorySectionProps) {
+  const { pages } = usePortalPages();
+
+  const units = useMemo(() => {
+    if (pages.length === 0) return ALL_UNITS;
+    const byCode = new Map(pages.map((p) => [p.code, p]));
+    return ALL_UNITS.filter((unit) => byCode.has(unit.code))
+      .map((unit) => {
+        const live = byCode.get(unit.code)!;
+        return {
+          ...unit,
+          title: live.title || unit.title,
+          desc: live.subtitle || unit.desc,
+          sortOrder: live.sort_order ?? 99,
+        };
+      })
+      .sort((a, b) => a.sortOrder - b.sortOrder);
+  }, [pages]);
+
   return (
     <section
       id="section-direktori"
@@ -139,7 +159,7 @@ export function BentoDirectorySection({ onNavigate }: BentoDirectorySectionProps
               className="font-display font-bold text-[#1C1C1C] leading-[1.15]"
               style={{ fontSize: 'var(--fs-section)' }}
             >
-              Seluruh 13 Fungsi &amp; Tim Kerja
+              Seluruh {units.length} Fungsi &amp; Tim Kerja
             </h2>
           </div>
           <p className="text-[14px] sm:text-[15px] text-[#3D3D3D] max-w-md leading-relaxed">
@@ -151,14 +171,16 @@ export function BentoDirectorySection({ onNavigate }: BentoDirectorySectionProps
           className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
           data-node-id="1:59"
         >
-          {ALL_UNITS.map((unit) => {
+          {units.map((unit) => {
             const Icon = unit.icon;
             return (
               <button
                 key={unit.id}
                 type="button"
                 onClick={() => onNavigate(unit.id)}
-                className="card group flex h-full min-w-0 flex-col text-left transition-shadow duration-200 hover:shadow-[0_12px_32px_-8px_rgba(20,20,20,0.10),0_2px_6px_rgba(20,20,20,0.04)]"
+                onMouseEnter={() => prefetchPageData(unit.id)}
+                onFocus={() => prefetchPageData(unit.id)}
+                className="card group flex h-full min-w-0 flex-col text-left transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_34px_-8px_rgba(20,20,20,0.12),0_2px_6px_rgba(20,20,20,0.05)] active:scale-[0.99]"
               >
                 <div className="flex items-center justify-between w-full">
                   <span className="grid size-11 place-items-center rounded-2xl bg-[#DDF1EC] text-[#0F9D8A]">
