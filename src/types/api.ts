@@ -109,6 +109,19 @@ export interface ApiSlide {
   is_active: boolean;
 }
 
+export interface ApiMacroIndicator {
+  id: number;
+  code: string;
+  value: string;
+  label: string;
+  note: string;
+  period: string | null;
+  source_url: string | null;
+  tone: 'success' | 'brand';
+  sort_order: number;
+  is_active: boolean;
+}
+
 export interface ApiProductionSurvey {
   id: number;
   production_pillar_id: number;
