@@ -520,9 +520,9 @@ export function InovasiPage(props: PageNavigationProps) {
       </section>
 
       {isDefaultView ? (
-        <>
+        <div className="flex flex-col gap-10 sm:gap-12">
           {/* Lapisan 1: Dua Layanan Unggulan Teratas (ISTIMEWA & SOPACAK) */}
-          <section className="flex flex-col gap-4">
+          <section className="flex flex-col gap-5">
             <div className="flex items-center justify-between gap-3">
               <p className="label-kartu">Layanan Unggulan</p>
               <span className="text-[12px] font-medium text-[#6B6B6B] tabular-nums">
@@ -544,7 +544,7 @@ export function InovasiPage(props: PageNavigationProps) {
           </section>
 
           {/* Lapisan 2: Portal & Navigasi Inti (03 - 04) */}
-          <section className="flex flex-col gap-4">
+          <section className="flex flex-col gap-5">
             <div className="flex items-center justify-between gap-3">
               <p className="label-kartu">Portal &amp; Navigasi Inti</p>
               <span className="text-[12px] font-medium text-[#6B6B6B] tabular-nums">
@@ -566,7 +566,7 @@ export function InovasiPage(props: PageNavigationProps) {
           </section>
 
           {/* Lapisan 3: Direktori Operasional & Survei (05 - 09) */}
-          <section className="flex flex-col gap-4">
+          <section className="flex flex-col gap-5">
             <div className="flex items-center justify-between gap-3">
               <p className="label-kartu">Direktori Operasional &amp; Survei</p>
               <span className="text-[12px] font-medium text-[#6B6B6B] tabular-nums">
@@ -617,7 +617,7 @@ export function InovasiPage(props: PageNavigationProps) {
               ))}
             </div>
           </section>
-        </>
+        </div>
       ) : filteredItems.length > 0 ? (
         <section className="flex flex-col gap-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
