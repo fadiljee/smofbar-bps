@@ -13,7 +13,7 @@ import {
   TableCellsIcon as TableCells,
   VideoCameraIcon as Video,
 } from '@heroicons/react/24/outline';
-import { ApiErrorCard, ApiLinkButton, ApiLoadingCard, SubpageLayout } from '../../components';
+import { ApiErrorCard, ApiLinkButton, CardGridSkeleton, SubpageLayout } from '../../components';
 import { useApiQuery } from '../../hooks';
 import { ApiLink, ApiPageDetail, ApiSektoralResponse, PageNavigationProps } from '../../types';
 
@@ -211,7 +211,7 @@ export function PembinaanSektoralPage(props: PageNavigationProps) {
       {...props}
     >
       {(pageRes.loading || sektoralRes.loading) && (
-        <ApiLoadingCard label="Memuat data Pembinaan Statistik Sektoral dari API..." />
+        <CardGridSkeleton count={4} cols={2} pills={3} />
       )}
       {pageRes.error && <ApiErrorCard message={pageRes.error} onRetry={pageRes.refetch} />}
       {sektoralRes.error && (

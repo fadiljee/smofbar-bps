@@ -22,6 +22,7 @@ import {
   Squares2X2Icon as LayoutGrid,
   UsersIcon as Users,
 } from '@heroicons/react/24/outline';
+import { BatchPreviewSkeleton } from '../../components/common/PageSkeletons';
 import { BpsLogoBadge } from '../../components/common/VisualAssets';
 import { Alert, AlertDescription } from '../../components/ui/alert';
 import { Badge } from '../../components/ui/badge';
@@ -959,7 +960,7 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
         description="Pratinjau ringkasan baris, daftar error validasi, dan pegawai yang tidak tercantum di CSV."
       >
         {previewBatchRes.loading ? (
-          <p className="text-xs text-[#6B6B6B] py-6 text-center">Memuat rincian batch...</p>
+          <BatchPreviewSkeleton />
         ) : previewBatchRes.data?.data ? (
           <div className="space-y-4">
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">

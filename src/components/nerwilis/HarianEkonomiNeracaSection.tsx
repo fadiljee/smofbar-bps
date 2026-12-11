@@ -15,7 +15,8 @@ import {
 import { useApiQuery } from '../../hooks';
 import { api } from '../../lib/api';
 import { ApiNewsItem, PaginatedResponse } from '../../types';
-import { ApiErrorCard, ApiLoadingCard } from '../common/ApiStateFeedback';
+import { ApiErrorCard } from '../common/ApiStateFeedback';
+import { NewsGridSkeleton } from '../common/PageSkeletons';
 
 const NEWS_CATEGORIES = [
   { slug: '', label: 'Semua' },
@@ -451,15 +452,7 @@ export function HarianEkonomiNeracaSection({
         })}
       </div>
 
-      {loading && (
-        <ApiLoadingCard
-          label={
-            viewMode === 'archive'
-              ? 'Memuat arsip berita Bangka Barat dari API...'
-              : 'Memuat berita Bangka Barat dari API...'
-          }
-        />
-      )}
+      {loading && <NewsGridSkeleton compact={compact} />}
       {error && <ApiErrorCard message={error} onRetry={refetch} />}
 
       {!loading && !error && items.length === 0 && (

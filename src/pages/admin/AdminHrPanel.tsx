@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { PlusIcon as Plus, TrashIcon as Trash2 } from '@heroicons/react/24/outline';
+import { TableRowsSkeleton } from '../../components/common/PageSkeletons';
 import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
@@ -228,7 +229,9 @@ export function AdminHrPanel({ onNotify, onError, onRequestConfirm }: AdminHrPan
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {(disciplineRes.data?.data ?? []).length === 0 ? (
+                {disciplineRes.loading && !disciplineRes.data ? (
+                  <TableRowsSkeleton rows={4} cols={6} />
+                ) : (disciplineRes.data?.data ?? []).length === 0 ? (
                   <TableRow>
                     <TableCell colSpan={6} className="text-center text-xs text-[#6B6B6B] py-6">
                       Belum ada catatan disiplin pegawai.
@@ -284,7 +287,9 @@ export function AdminHrPanel({ onNotify, onError, onRequestConfirm }: AdminHrPan
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {(awardsRes.data?.data ?? []).length === 0 ? (
+                {awardsRes.loading && !awardsRes.data ? (
+                  <TableRowsSkeleton rows={4} cols={5} />
+                ) : (awardsRes.data?.data ?? []).length === 0 ? (
                   <TableRow>
                     <TableCell colSpan={5} className="text-center text-xs text-[#6B6B6B] py-6">
                       Belum ada data penghargaan Pegawai Terbaik.
@@ -337,7 +342,9 @@ export function AdminHrPanel({ onNotify, onError, onRequestConfirm }: AdminHrPan
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {(ppnpnRes.data?.data ?? []).length === 0 ? (
+                {ppnpnRes.loading && !ppnpnRes.data ? (
+                  <TableRowsSkeleton rows={4} cols={5} />
+                ) : (ppnpnRes.data?.data ?? []).length === 0 ? (
                   <TableRow>
                     <TableCell colSpan={5} className="text-center text-xs text-[#6B6B6B] py-6">
                       Belum ada data evaluasi PPNPN.

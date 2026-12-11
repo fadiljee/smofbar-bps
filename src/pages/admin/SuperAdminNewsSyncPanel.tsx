@@ -6,6 +6,7 @@ import {
   NewspaperIcon as Newspaper,
   XMarkIcon as X,
 } from '@heroicons/react/24/outline';
+import { TableRowsSkeleton } from '../../components/common/PageSkeletons';
 import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
@@ -319,11 +320,7 @@ export function SuperAdminNewsSyncPanel({ onNotify, onError, onRequestConfirm }:
               </TableHeader>
               <TableBody>
                 {res.loading ? (
-                  <TableRow>
-                    <TableCell colSpan={5} className="text-center text-xs text-[#6B6B6B] py-6">
-                      Memuat riwayat sinkronisasi berita...
-                    </TableCell>
-                  </TableRow>
+                  <TableRowsSkeleton rows={5} cols={5} />
                 ) : logs.length === 0 ? (
                   <TableRow>
                     <TableCell colSpan={5} className="text-center text-xs text-[#6B6B6B] py-6">
