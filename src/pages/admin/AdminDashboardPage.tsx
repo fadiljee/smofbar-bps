@@ -61,6 +61,7 @@ import { SuperAdminHomeMatriksPanel } from './SuperAdminHomeMatriksPanel';
 import { SuperAdminInnovationsPanel } from './SuperAdminInnovationsPanel';
 import { SuperAdminNewsSyncPanel } from './SuperAdminNewsSyncPanel';
 import { SuperAdminPagesPanel } from './SuperAdminPagesPanel';
+import { SuperAdminPotretHomePanel } from './SuperAdminPotretHomePanel';
 import { SuperAdminTeamsPanel } from './SuperAdminTeamsPanel';
 import { SuperAdminUsersPanel } from './SuperAdminUsersPanel';
 import { TeamCardsCrudPanel } from './TeamCardsCrudPanel';
@@ -97,7 +98,7 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
         { id: 'home-matriks', label: 'Matriks Kegiatan (Home)', group: 'Administrasi', icon: <ClipboardCheck className="size-4 shrink-0" /> },
         { id: 'home-struktur', label: 'Struktur Tim (Home)', group: 'Administrasi', icon: <PhotoIcon className="size-4 shrink-0" /> },
         { id: 'innovations', label: 'Inovasi Digital', group: 'Administrasi', icon: <LightBulb className="size-4 shrink-0" /> },
-        { id: 'slides', label: 'Slide Potret Statistik', group: 'Administrasi', icon: <PhotoIcon className="size-4 shrink-0" /> },
+        { id: 'slides', label: 'Potret Statistik (Home)', group: 'Administrasi', icon: <PhotoIcon className="size-4 shrink-0" /> },
         { id: 'logs', label: 'Log Aktivitas', group: 'Administrasi', icon: <Activity className="size-4 shrink-0" /> }
       );
     }
@@ -785,13 +786,9 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
             />
           )}
 
-          {/* SUPER ADMIN: SLIDE POTRET STATISTIK (HOME) */}
+          {/* SUPER ADMIN: POTRET STATISTIK (HOME - INDIKATOR & SLIDE) */}
           {isSuperAdmin && activeTab === 'slides' && (
-            <AdminSlidesPanel
-              key="slides-home-potret"
-              allowedContexts={['potret']}
-              title="Slide Potret Statistik (Home)"
-              description="Kelola foto slide untuk carousel Potret Statistik pada halaman Beranda."
+            <SuperAdminPotretHomePanel
               onNotify={(msg) => {
                 setActionErr(null);
                 setFeedback(msg);

@@ -1,22 +1,54 @@
 import React, { useMemo } from 'react';
 import {
+  ArrowUpRightIcon,
   ChevronLeftIcon as ChevronLeft,
   ChevronRightIcon as ChevronRight,
 } from '@heroicons/react/24/outline';
 import { PotretSlideVisual } from '../../components';
+import { sanitizeHref } from '../../components/common/ApiStateFeedback';
 import { POTRET_SLIDES } from '../../data/portalData';
 import { useApiQuery, useAutoSlide } from '../../hooks';
-import { ApiSlide } from '../../types';
+import { ApiMacroIndicator, ApiSlide } from '../../types';
 
-const MACRO_INDICATORS = [
-  { code: 'IPM', value: '69,60', label: 'Indeks Pembangunan Manusia', note: 'Kualitas Hidup', positive: true },
-  { code: 'DEM', value: '206.786', label: 'Jumlah Penduduk (Jiwa)', note: 'Demografi Daerah', positive: false },
-  { code: 'KEM', value: '2,75%', label: 'Kemiskinan Terendah se-Babel', note: 'Kesejahteraan', positive: true },
-  { code: 'TKR', value: '41,59%', label: 'Pekerja Sektor Pertanian', note: 'Lapangan Usaha', positive: false },
+export interface MacroIndicatorView {
+  id: string | number;
+  code: string;
+  value: string;
+  label: string;
+  note: string;
+  period: string | null;
+  sourceUrl: string | null;
+  tone: 'success' | 'brand';
+}
+
+export const DEFAULT_MACRO_INDICATORS: MacroIndicatorView[] = [
+  { id: 'def-1', code: 'IPM', value: '69,60', label: 'Indeks Pembangunan Manusia', note: 'Kualitas Hidup', period: null, sourceUrl: null, tone: 'success' },
+  { id: 'def-2', code: 'DEM', value: '206.786', label: 'Jumlah Penduduk (Jiwa)', note: 'Demografi Daerah', period: null, sourceUrl: null, tone: 'brand' },
+  { id: 'def-3', code: 'KEM', value: '2,75%', label: 'Kemiskinan Terendah se-Babel', note: 'Kesejahteraan', period: null, sourceUrl: null, tone: 'success' },
+  { id: 'def-4', code: 'TKR', value: '41,59%', label: 'Pekerja Sektor Pertanian', note: 'Lapangan Usaha', period: null, sourceUrl: null, tone: 'brand' },
 ];
 
 export function PotretStatistikSection() {
+  const indicatorsRes = useApiQuery<{ data: ApiMacroIndicator[] }>('/api/macro-indicators');
   const slidesRes = useApiQuery<{ data: ApiSlide[] }>('/api/slides?context=potret');
+
+  const indicators = useMemo<MacroIndicatorView[]>(() => {
+    const rows = indicatorsRes.data?.data;
+    if (!Array.isArray(rows)) return DEFAULT_MACRO_INDICATORS;
+    const active = rows.filter((item) => item.is_active !== false);
+    if (active.length === 0) return DEFAULT_MACRO_INDICATORS;
+    return active.map((item) => ({
+      id: item.id,
+      code: item.code,
+      value: item.value,
+      label: item.label,
+      note: item.note,
+      period: item.period,
+      sourceUrl: item.source_url,
+      tone: item.tone === 'success' ? 'success' : 'brand',
+    }));
+  }, [indicatorsRes.data]);
+
   const apiSlides = useMemo(
     () => (slidesRes.data?.data ?? []).filter((s) => s.is_active !== false),
     [slidesRes.data]
@@ -78,31 +110,67 @@ export function PotretStatistikSection() {
 
         {/* 4 Metric Cards (§6.7) */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {MACRO_INDICATORS.map((item) => (
-            <div
-              key={item.label}
-              className="rounded-[24px] bg-white p-5 shadow-sm ring-1 ring-black/5 flex flex-col justify-between h-full"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <p className="text-[13px] font-medium text-[#6B6B6B]">{item.note}</p>
-                <span className="rounded-full bg-[#F0F0F0] px-2 py-0.5 text-[11px] font-semibold text-[#3D3D3D] tabular-nums">
-                  {item.code}
-                </span>
-              </div>
-              <p className="mt-3 text-[32px] font-bold leading-none tracking-tight text-[#1C1C1C] tabular-nums">
-                {item.value}
-              </p>
-              <span
-                className={`mt-4 inline-flex self-start rounded-full px-2.5 py-0.5 text-[12px] font-medium ${
-                  item.positive
-                    ? 'bg-[#D6F5DC] text-[#2E9E4F]'
-                    : 'bg-[#DDF1EC] text-[#0F9D8A]'
-                }`}
+          {indicators.map((item) => {
+            const safeUrl = item.sourceUrl ? sanitizeHref(item.sourceUrl) : null;
+            const hasLink = Boolean(safeUrl && safeUrl !== '#');
+            const cardBody = (
+              <>
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-[13px] font-medium text-[#6B6B6B] truncate">
+                    {item.note}
+                    {item.period ? ` · ${item.period}` : ''}
+                  </p>
+                  <span className="rounded-full bg-[#F0F0F0] px-2 py-0.5 text-[11px] font-semibold text-[#3D3D3D] tabular-nums shrink-0">
+                    {item.code}
+                  </span>
+                </div>
+                <p className="mt-3 text-[32px] font-bold leading-none tracking-tight text-[#1C1C1C] tabular-nums">
+                  {item.value}
+                </p>
+                <div className="mt-4 flex items-center justify-between gap-2">
+                  <span
+                    className={`inline-flex rounded-full px-2.5 py-0.5 text-[12px] font-medium ${
+                      item.tone === 'success'
+                        ? 'bg-[#D6F5DC] text-[#2E9E4F]'
+                        : 'bg-[#DDF1EC] text-[#0F9D8A]'
+                    }`}
+                  >
+                    {item.label}
+                  </span>
+                  {hasLink && (
+                    <ArrowUpRightIcon
+                      aria-hidden="true"
+                      className="size-4 text-[#0A6E61] opacity-65 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0"
+                    />
+                  )}
+                </div>
+              </>
+            );
+
+            if (hasLink && safeUrl) {
+              return (
+                <a
+                  key={item.id}
+                  href={safeUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title={`Lihat sumber data ${item.label}`}
+                  className="group rounded-[24px] bg-white p-5 shadow-sm ring-1 ring-black/5 hover:ring-[#4DB6AC] hover:shadow-card transition-all flex flex-col justify-between h-full"
+                >
+                  {cardBody}
+                </a>
+              );
+            }
+
+            return (
+              <div
+                key={item.id}
+                className="rounded-[24px] bg-white p-5 shadow-sm ring-1 ring-black/5 flex flex-col justify-between h-full"
               >
-                {item.label}
-              </span>
-            </div>
-          ))}
+                {cardBody}
+              </div>
+            );
+          })}
         </div>
 
         {/* Slider Card (§7: rounded-[28px] with white ring + soft shadow) */}
