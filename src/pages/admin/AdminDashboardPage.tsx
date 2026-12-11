@@ -99,7 +99,6 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
         { id: 'home-struktur', label: 'Struktur Tim (Home)', group: 'Administrasi', icon: <PhotoIcon className="size-4 shrink-0" /> },
         { id: 'innovations', label: 'Inovasi Digital', group: 'Administrasi', icon: <LightBulb className="size-4 shrink-0" /> },
         { id: 'slides', label: 'Potret Statistik (Home)', group: 'Administrasi', icon: <PhotoIcon className="size-4 shrink-0" /> },
-        { id: 'evaluations', label: 'Evaluasi SMOFBAR', group: 'Administrasi', icon: <ClipboardCheck className="size-4 shrink-0" /> },
         { id: 'logs', label: 'Log Aktivitas', group: 'Administrasi', icon: <Activity className="size-4 shrink-0" /> }
       );
     }
@@ -790,21 +789,6 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
           {/* SUPER ADMIN: POTRET STATISTIK (HOME - INDIKATOR & SLIDE) */}
           {isSuperAdmin && activeTab === 'slides' && (
             <SuperAdminPotretHomePanel
-              onNotify={(msg) => {
-                setActionErr(null);
-                setFeedback(msg);
-              }}
-              onError={(msg) => {
-                setFeedback(null);
-                setActionErr(msg);
-              }}
-              onRequestConfirm={requestConfirm}
-            />
-          )}
-
-          {/* SUPER ADMIN: EVALUASI SMOFBAR */}
-          {isSuperAdmin && activeTab === 'evaluations' && (
-            <AdminEvaluationsPanel
               onNotify={(msg) => {
                 setActionErr(null);
                 setFeedback(msg);
