@@ -1,16 +1,24 @@
 import React from 'react';
 import {
-  ArrowPathIcon as RefreshCw,
   ArrowUpRightIcon as ArrowUpRight,
   ExclamationCircleIcon as AlertCircle,
 } from '@heroicons/react/24/outline';
 import { ApiLink } from '../../types/api';
+import { Skeleton } from '../ui/skeleton';
 
 export function ApiLoadingCard({ label = 'Memuat data dari server...' }: { label?: string }) {
   return (
-    <div className="card flex items-center gap-3 text-[#3D3D3D]">
-      <RefreshCw aria-hidden="true" className="size-4 animate-spin text-[#0F9D8A]" />
-      <span className="text-[14px] font-medium">{label}</span>
+    <div className="card space-y-3" role="status" aria-label={label}>
+      <div className="flex items-center justify-between gap-3">
+        <Skeleton className="h-3.5 w-36" />
+        <Skeleton className="h-5 w-20 rounded-full" />
+      </div>
+      <Skeleton className="h-5 w-2/3" />
+      <div className="flex flex-wrap gap-2 pt-1">
+        <Skeleton className="h-9 w-28 rounded-xl" />
+        <Skeleton className="h-9 w-36 rounded-xl" />
+        <Skeleton className="h-9 w-24 rounded-xl" />
+      </div>
     </div>
   );
 }

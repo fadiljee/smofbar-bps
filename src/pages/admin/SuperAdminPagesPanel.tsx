@@ -4,6 +4,7 @@ import {
   PlusIcon as Plus,
   TrashIcon as Trash2,
 } from '@heroicons/react/24/outline';
+import { TableSkeleton } from '../../components/common/PageSkeletons';
 import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
@@ -160,7 +161,7 @@ export function SuperAdminPagesPanel({
       </CardHeader>
       <CardContent>
         {pagesRes.loading ? (
-          <p className="text-sm text-[#6B6B6B] py-6 text-center">Memuat daftar halaman...</p>
+          <TableSkeleton rows={6} cols={5} />
         ) : (
           <div className="rounded-2xl border border-[#E6E6E6] overflow-hidden">
             <Table>

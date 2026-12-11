@@ -1,5 +1,5 @@
 import React from 'react';
-import { ApiErrorCard, ApiLinkButton, ApiLoadingCard, SubpageLayout } from '../../components';
+import { ApiErrorCard, ApiLinkButton, CardGridSkeleton, SubpageLayout } from '../../components';
 import { formatSectionTitle } from '../../data/teamCards';
 import { useApiQuery } from '../../hooks';
 import { ApiPageDetail, PageNavigationProps } from '../../types';
@@ -59,7 +59,7 @@ export function SubbagianUmumPage(props: PageNavigationProps) {
       subtitle={data?.page.subtitle || 'Layanan administrasi, persuratan, CKP, anggaran, dan perbendaharaan.'}
       {...props}
     >
-      {loading && <ApiLoadingCard label="Memuat tautan Subbagian Umum..." />}
+      {loading && <CardGridSkeleton count={6} cols={2} pills={3} />}
       {error && <ApiErrorCard message={error} onRetry={refetch} />}
 
       {!loading && !error && sectionKeys.length === 0 && (

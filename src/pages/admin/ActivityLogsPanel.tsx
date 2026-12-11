@@ -8,6 +8,7 @@ import {
   MagnifyingGlassIcon as Search,
   XMarkIcon as X,
 } from '@heroicons/react/24/outline';
+import { TableSkeleton } from '../../components/common/PageSkeletons';
 import { API_BASE_URL } from '../../lib/api';
 import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
@@ -378,9 +379,7 @@ export function ActivityLogsPanel() {
             {logsRes.error}
           </div>
         ) : logsRes.loading && logs.length === 0 ? (
-          <div className="py-10 text-center text-sm text-[#6B6B6B]">
-            Memuat log aktivitas sistem...
-          </div>
+          <TableSkeleton rows={6} cols={5} />
         ) : logs.length === 0 ? (
           <div className="py-10 text-center text-sm text-[#6B6B6B]">
             Tidak ada catatan aktivitas yang cocok dengan filter saat ini.

@@ -8,6 +8,7 @@ import {
   PlusIcon as Plus,
   TrashIcon as Trash2,
 } from '@heroicons/react/24/outline';
+import { CardGridSkeleton } from '../../components/common/PageSkeletons';
 import { Alert, AlertDescription } from '../../components/ui/alert';
 import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
@@ -193,7 +194,7 @@ export function TeamCardsCrudPanel({
   };
 
   if (linksRes.loading) {
-    return <p className="text-sm text-slate-500">Memuat data card {team.name}...</p>;
+    return <CardGridSkeleton count={4} cols={1} pills={3} />;
   }
 
   if (linksRes.error) {

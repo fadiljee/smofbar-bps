@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { PlusIcon as Plus, TrashIcon as Trash2 } from '@heroicons/react/24/outline';
+import { TableRowsSkeleton } from '../../components/common/PageSkeletons';
 import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
@@ -109,7 +110,9 @@ export function NerwilisNewsCrudCard({ onNotify, onError, onRequestConfirm }: Mo
             </TableRow>
           </TableHeader>
           <TableBody>
-            {(res.data?.data ?? []).map((n) => (
+            {res.loading && !res.data ? (
+              <TableRowsSkeleton rows={5} cols={3} />
+            ) : (res.data?.data ?? []).map((n) => (
               <TableRow key={n.id}>
                 <TableCell className="font-medium max-w-md truncate">{n.title}</TableCell>
                 <TableCell className="text-xs text-slate-600">{n.source}</TableCell>
@@ -214,7 +217,9 @@ export function SektoralCrudCard({ onNotify, onError, onRequestConfirm }: Module
               </TableRow>
             </TableHeader>
             <TableBody>
-              {(res.data?.agendas ?? []).map((a) => (
+              {res.loading && !res.data ? (
+                <TableRowsSkeleton rows={4} cols={3} />
+              ) : (res.data?.agendas ?? []).map((a) => (
                 <TableRow key={a.id}>
                   <TableCell className="font-mono text-xs">TA {a.year} • S{a.series}</TableCell>
                   <TableCell className="font-medium">{a.title}</TableCell>
@@ -266,7 +271,9 @@ export function SektoralCrudCard({ onNotify, onError, onRequestConfirm }: Module
               </TableRow>
             </TableHeader>
             <TableBody>
-              {(res.data?.modules ?? []).map((m) => (
+              {res.loading && !res.data ? (
+                <TableRowsSkeleton rows={4} cols={2} />
+              ) : (res.data?.modules ?? []).map((m) => (
                 <TableRow key={m.id}>
                   <TableCell className="font-medium">{m.title}</TableCell>
                   <TableCell className="text-right">
@@ -368,7 +375,9 @@ export function ZiEvidencesCrudCard({ onNotify, onError, onRequestConfirm }: Mod
             </TableRow>
           </TableHeader>
           <TableBody>
-            {pillars.flatMap((p) =>
+            {res.loading && !res.data ? (
+              <TableRowsSkeleton rows={5} cols={4} />
+            ) : pillars.flatMap((p) =>
               p.evidences.map((ev) => (
                 <TableRow key={ev.id}>
                   <TableCell>
@@ -479,7 +488,9 @@ export function ProductionSurveysCrudCard({ onNotify, onError, onRequestConfirm 
             </TableRow>
           </TableHeader>
           <TableBody>
-            {pillars.flatMap((p) =>
+            {res.loading && !res.data ? (
+              <TableRowsSkeleton rows={5} cols={4} />
+            ) : pillars.flatMap((p) =>
               p.surveys.map((s) => (
                 <TableRow key={s.id}>
                   <TableCell className="text-xs text-slate-600">{p.name}</TableCell>
@@ -578,7 +589,9 @@ export function PartnersCrudCard({ onNotify, onError, onRequestConfirm }: Module
             </TableRow>
           </TableHeader>
           <TableBody>
-            {(res.data?.data ?? []).map((p) => (
+            {res.loading && !res.data ? (
+              <TableRowsSkeleton rows={5} cols={4} />
+            ) : (res.data?.data ?? []).map((p) => (
               <TableRow key={p.id}>
                 <TableCell className="font-mono text-xs">{p.sobat_id}</TableCell>
                 <TableCell className="font-medium">{p.name}</TableCell>

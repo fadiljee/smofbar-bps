@@ -4,7 +4,7 @@ import {
   MagnifyingGlassIcon as Search,
   UsersIcon as Users,
 } from '@heroicons/react/24/outline';
-import { ApiLinkButton, SubpageLayout } from '../../components';
+import { ApiLinkButton, SubpageLayout, TableSkeleton } from '../../components';
 import { TEAM_CARD_CONFIGS, formatSectionTitle } from '../../data/teamCards';
 import { useApiQuery } from '../../hooks';
 import { ApiPageDetail, ApiPartner, PageNavigationProps, PaginatedResponse } from '../../types';
@@ -139,6 +139,11 @@ export function LapanganMitraPage(props: PageNavigationProps) {
       )}
 
       {/* Direktori Mitra Statistik Dinamis dari /api/partners */}
+      {partnersRes.loading && !partnersRes.data && (
+        <article className="card w-full">
+          <TableSkeleton rows={4} cols={4} />
+        </article>
+      )}
       {(partnersRes.data?.data?.length ?? 0) > 0 && (
         <article className="card w-full flex flex-col gap-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">

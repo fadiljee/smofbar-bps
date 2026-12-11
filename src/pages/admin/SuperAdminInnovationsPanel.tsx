@@ -4,6 +4,7 @@ import {
   PlusIcon as Plus,
   TrashIcon as Trash2,
 } from '@heroicons/react/24/outline';
+import { TableRowsSkeleton } from '../../components/common/PageSkeletons';
 import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
@@ -258,13 +259,7 @@ export function SuperAdminInnovationsPanel({
                   </TableCell>
                 </TableRow>
               ))}
-              {innovationsRes.loading && (
-                <TableRow>
-                  <TableCell colSpan={6} className="text-center text-sm text-[#6B6B6B] py-8">
-                    Memuat data inovasi...
-                  </TableCell>
-                </TableRow>
-              )}
+              {innovationsRes.loading && <TableRowsSkeleton rows={5} cols={6} />}
               {!innovationsRes.loading && innovationsRes.error && (
                 <TableRow>
                   <TableCell colSpan={6} className="text-center text-sm text-red-700 py-8">

@@ -3,7 +3,12 @@ import {
   CheckCircleIcon as CheckCircle2,
   PaperAirplaneIcon as Send,
 } from '@heroicons/react/24/outline';
-import { ApiErrorCard, ApiLinkButton, ApiLoadingCard, SubpageLayout } from '../../components';
+import {
+  ApiErrorCard,
+  ApiLinkButton,
+  EvaluationFormSkeleton,
+  SubpageLayout,
+} from '../../components';
 import { formatSectionTitle } from '../../data/teamCards';
 import { useApiQuery } from '../../hooks';
 import { api, extractErrorMessage } from '../../lib/api';
@@ -119,7 +124,7 @@ export function AnalisisEvaluasiPage(props: PageNavigationProps) {
         </div>
       )}
 
-      {periodsRes.loading && <ApiLoadingCard label="Memuat periode evaluasi..." />}
+      {periodsRes.loading && <EvaluationFormSkeleton />}
       {periodsRes.error && <ApiErrorCard message={periodsRes.error} onRetry={periodsRes.refetch} />}
 
       {!periodsRes.loading && !periodsRes.error && (

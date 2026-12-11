@@ -5,6 +5,7 @@ import {
   PlusIcon as Plus,
   TrashIcon as Trash2,
 } from '@heroicons/react/24/outline';
+import { TableRowsSkeleton } from '../../components/common/PageSkeletons';
 import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
@@ -223,13 +224,7 @@ export function NewsSourcesCard({ onNotify, onError, onRequestConfirm }: NewsSou
                   </TableCell>
                 </TableRow>
               ))}
-              {sourcesRes.loading && (
-                <TableRow>
-                  <TableCell colSpan={5} className="text-center text-sm text-[#6B6B6B] py-6">
-                    Memuat daftar sumber scraping...
-                  </TableCell>
-                </TableRow>
-              )}
+              {sourcesRes.loading && <TableRowsSkeleton rows={4} cols={5} />}
               {!sourcesRes.loading && sourcesRes.error && (
                 <TableRow>
                   <TableCell colSpan={5} className="text-center text-sm text-red-700 py-6">

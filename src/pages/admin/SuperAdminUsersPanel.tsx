@@ -9,6 +9,7 @@ import {
   UserPlusIcon as UserPlus,
 } from '@heroicons/react/24/outline';
 import { Alert, AlertDescription, AlertTitle } from '../../components/ui/alert';
+import { TableSkeleton } from '../../components/common/PageSkeletons';
 import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
@@ -263,7 +264,7 @@ export function SuperAdminUsersPanel({
 
         <CardContent>
           {usersRes.loading ? (
-            <p className="text-sm text-slate-500">Memuat daftar akun...</p>
+            <TableSkeleton rows={6} cols={5} />
           ) : (
             <Table>
               <TableHeader>

@@ -1,6 +1,13 @@
 import React, { useState } from 'react';
 import { MagnifyingGlassIcon as Search } from '@heroicons/react/24/outline';
-import { ApiErrorCard, ApiLinkButton, ApiLoadingCard, SubpageLayout } from '../../components';
+import {
+  ApiErrorCard,
+  ApiLinkButton,
+  AwardCardsSkeleton,
+  CardGridSkeleton,
+  SubpageLayout,
+  TableSkeleton,
+} from '../../components';
 import { useAuth } from '../../context/AuthContext';
 import { formatSectionTitle } from '../../data/teamCards';
 import { useApiQuery } from '../../hooks';
@@ -65,7 +72,7 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
       }
       {...props}
     >
-      {pageRes.loading && <ApiLoadingCard label="Memuat layanan Manajemen SDM..." />}
+      {pageRes.loading && <CardGridSkeleton count={4} cols={2} pills={2} />}
       {pageRes.error && <ApiErrorCard message={pageRes.error} onRetry={pageRes.refetch} />}
 
       {!pageRes.loading && !pageRes.error && (
@@ -111,7 +118,7 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
         </div>
 
         {awardsRes.loading ? (
-          <ApiLoadingCard label="Memuat daftar pegawai teladan..." />
+          <AwardCardsSkeleton count={3} />
         ) : awards.length === 0 ? (
           <p className="text-[14px] text-[#3D3D3D]">
             Belum ada data pegawai teladan tercatat di database.
@@ -162,7 +169,7 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
         </div>
 
         {employeesRes.loading ? (
-          <ApiLoadingCard label="Memuat direktori pegawai..." />
+          <TableSkeleton rows={5} cols={4} />
         ) : employees.length === 0 ? (
           <p className="text-[14px] text-[#3D3D3D]">
             Belum ada data pegawai. Super Admin dapat mengimpor data pegawai melalui menu Admin (CSV).

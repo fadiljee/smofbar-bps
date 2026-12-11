@@ -5,6 +5,7 @@ import {
   PlusIcon as Plus,
   TrashIcon as Trash2,
 } from '@heroicons/react/24/outline';
+import { SlideGridSkeleton } from '../../components/common/PageSkeletons';
 import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
@@ -194,7 +195,7 @@ export function AdminSlidesPanel({
         )}
 
         {slidesRes.loading ? (
-          <p className="text-sm text-[#6B6B6B] py-6 text-center">Memuat daftar slide...</p>
+          <SlideGridSkeleton count={3} />
         ) : slides.length === 0 ? (
           <div className="rounded-2xl bg-[#F5F5F5] p-8 text-center text-sm text-[#6B6B6B]">
             Belum ada slide untuk konteks ini.

@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
-import { ArrowPathIcon as RefreshCw } from '@heroicons/react/24/outline';
 import {
+  AppShellSkeleton,
   MobileMenuPopover,
   MoreMenuOverlay,
   Navbar,
@@ -158,12 +158,7 @@ function AuthGate() {
   }, [status]);
 
   if (status === 'loading') {
-    return (
-      <div className="min-h-screen bg-[#EBEBEB] flex flex-col items-center justify-center gap-3 text-[#3D3D3D]">
-        <RefreshCw aria-hidden="true" className="size-6 animate-spin text-[#0F9D8A]" />
-        <p className="font-jakarta text-sm">Memeriksa sesi SMOFBAR...</p>
-      </div>
-    );
+    return <AppShellSkeleton />;
   }
 
   if (status === 'unauthenticated') {
