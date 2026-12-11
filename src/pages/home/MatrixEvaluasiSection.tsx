@@ -18,7 +18,7 @@ export interface HomeMatriksCard {
 export const DEFAULT_HOME_MATRIKS: HomeMatriksCard[] = [
   {
     id: 'default-1',
-    kicker: 'Spreadsheet utama · seluruh tim',
+    kicker: 'Spreadsheet utama · semua tim',
     title: '2024 - Matriks Seluruh Kegiatan BPS Kabupaten Bangka Barat',
     description:
       'Jadwal induk kegiatan sensus, survei, pengolahan, dan diseminasi lintas fungsi sepanjang tahun anggaran berjalan.',
@@ -28,7 +28,7 @@ export const DEFAULT_HOME_MATRIKS: HomeMatriksCard[] = [
   },
   {
     id: 'default-2',
-    kicker: 'Distribusi tugas · pegawai & mitra',
+    kicker: 'Distribusi · pegawai & mitra',
     title: 'Matriks Beban Kerja dan Honor',
     description:
       'Alokasi pekerjaan dan honor seluruh pegawai organik maupun mitra non-organik secara transparan dan terukur.',
@@ -52,7 +52,7 @@ export function MatrixEvaluasiSection() {
 
     return rows.map((item, idx) => ({
       id: item.id,
-      kicker: item.badge || (idx % 2 === 0 ? 'Spreadsheet utama · seluruh tim' : 'Distribusi tugas · pegawai & mitra'),
+      kicker: item.badge || (idx % 2 === 0 ? 'Spreadsheet utama · semua tim' : 'Distribusi · pegawai & mitra'),
       title: item.title,
       description:
         item.description ||
