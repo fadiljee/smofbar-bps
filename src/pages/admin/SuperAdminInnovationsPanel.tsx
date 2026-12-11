@@ -266,15 +266,15 @@ export function SuperAdminInnovationsPanel({
               </Button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
               {rows.map((item) => (
                 <div
                   key={item.id}
-                  className="rounded-[20px] bg-[#F5F5F5]/70 hover:bg-white p-4 ring-1 ring-black/6 hover:shadow-sm transition-all flex flex-col gap-3"
+                  className="rounded-[24px] bg-[#F5F5F5]/70 hover:bg-white p-5 sm:p-6 ring-1 ring-black/6 hover:shadow-sm transition-all flex flex-col gap-4 min-w-0"
                 >
-                  <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-1.5 flex-wrap">
-                      <span className="font-mono text-[11px] font-bold px-2 py-0.5 rounded-full bg-white text-[#0A6E61] ring-1 ring-black/5">
+                      <span className="font-mono text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white text-[#0A6E61] ring-1 ring-black/5">
                         {item.code}
                       </span>
                       <Badge variant="outline" className="text-[10.5px]">
@@ -284,17 +284,19 @@ export function SuperAdminInnovationsPanel({
                         <Badge className="text-[10.5px]">Unggulan</Badge>
                       )}
                     </div>
-                    <Badge variant={item.is_active ? 'success' : 'secondary'} className="text-[10.5px]">
+                    <Badge variant={item.is_active ? 'success' : 'secondary'} className="text-[10.5px] shrink-0">
                       {item.is_active ? 'Aktif' : 'Nonaktif'}
                     </Badge>
                   </div>
 
-                  <div className="space-y-1 flex-1">
-                    <h3 className="font-semibold text-[15px] text-[#1C1C1C] leading-snug">
+                  <div className="space-y-2 flex-1 min-w-0">
+                    <h3 className="font-semibold text-[15.5px] text-[#1C1C1C] leading-snug break-words">
                       {item.name}
                     </h3>
                     {item.description && (
-                      <p className="text-xs text-[#6B6B6B] line-clamp-2">{item.description}</p>
+                      <p className="text-xs text-[#6B6B6B] leading-relaxed break-words">
+                        {item.description}
+                      </p>
                     )}
                     <a
                       href={item.href}
