@@ -66,7 +66,7 @@ export function SuperAdminHomeMatriksPanel({
 
   const openCreate = () => {
     setTitle('');
-    setBadge('Spreadsheet utama · seluruh tim');
+    setBadge('Spreadsheet utama · semua tim');
     setDescription('');
     setUrl('');
     setSortOrder(String(items.length + 1));
@@ -289,7 +289,7 @@ export function SuperAdminHomeMatriksPanel({
               maxLength={80}
               value={badge}
               onChange={(e) => setBadge(e.target.value)}
-              placeholder="Spreadsheet utama · seluruh tim"
+              placeholder="Spreadsheet utama · semua tim"
             />
           </div>
 
@@ -300,7 +300,7 @@ export function SuperAdminHomeMatriksPanel({
             <Input
               id="hm-title"
               required
-              maxLength={180}
+              maxLength={150}
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="2026 - Matriks Seluruh Kegiatan BPS Kabupaten Bangka Barat"
@@ -329,7 +329,7 @@ export function SuperAdminHomeMatriksPanel({
             <textarea
               id="hm-desc"
               rows={3}
-              maxLength={500}
+              maxLength={255}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Jadwal induk kegiatan sensus, survei, pengolahan, dan diseminasi lintas fungsi..."
