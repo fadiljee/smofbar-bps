@@ -220,8 +220,8 @@ function FlagshipCard({
     <article
       className={
         isDark
-          ? 'relative overflow-hidden rounded-[32px] bg-[#1C1C1C] text-white p-6 sm:p-8 ring-4 ring-white shadow-card border border-[#262626] flex flex-col justify-between gap-6 h-full min-w-0'
-          : 'relative overflow-hidden rounded-[32px] bg-gradient-to-br from-[#DDF1EC] via-[#EEF8F5] to-[#FFFFFF] text-[#1C1C1C] p-6 sm:p-8 ring-4 ring-white shadow-card border border-[#86CDB9]/55 flex flex-col justify-between gap-6 h-full min-w-0'
+          ? 'relative overflow-hidden rounded-[32px] bg-[#1C1C1C] text-white p-7 sm:p-9 ring-4 ring-white shadow-card border border-[#262626] flex flex-col justify-between gap-6 h-full min-w-0'
+          : 'relative overflow-hidden rounded-[32px] bg-gradient-to-br from-[#DDF1EC] via-[#EEF8F5] to-[#FFFFFF] text-[#1C1C1C] p-7 sm:p-9 ring-4 ring-white shadow-card border border-[#86CDB9]/55 flex flex-col justify-between gap-6 h-full min-w-0'
       }
     >
       {/* Aksen garis arsitektural halus untuk membedakan kartu unggulan tanpa glow */}
@@ -330,7 +330,7 @@ function StandardInovasiCard({
   showFlagshipTag?: boolean;
 }) {
   return (
-    <article className="rounded-[28px] bg-white p-6 shadow-xs ring-1 ring-black/5 hover:shadow-card transition-shadow duration-200 flex flex-col justify-between gap-5 h-full min-w-0">
+    <article className="rounded-[28px] bg-white p-7 sm:p-8 shadow-xs ring-1 ring-black/5 hover:shadow-card transition-shadow duration-200 flex flex-col justify-between gap-5 h-full min-w-0">
       <div className="flex flex-col gap-4">
         <div className="flex items-start justify-between gap-3">
           <InovasiEmblem item={item} tone="soft" size="md" />
@@ -578,7 +578,7 @@ export function InovasiPage(props: PageNavigationProps) {
               {operationalItems.map((item) => (
                 <div
                   key={item.id}
-                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 px-5 sm:px-6 py-4 sm:py-5 hover:bg-[#F5F5F5]/70 transition-colors"
+                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 px-6 sm:px-7 py-5 sm:py-6 hover:bg-[#F5F5F5]/70 transition-colors"
                 >
                   <div className="flex items-start sm:items-center gap-3.5 min-w-0">
                     <span className="text-[12px] font-semibold text-[#6B6B6B] tabular-nums w-6 shrink-0 pt-1 sm:pt-0">
