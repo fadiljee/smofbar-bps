@@ -401,11 +401,6 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
                         {teamCode}
                       </span>
                     )}
-                    {!collapsed && item.id === 'logs' && (
-                      <span className="size-5 rounded-full bg-[var(--adm-accent)] text-white text-[10px] font-semibold flex items-center justify-center tabular-nums shrink-0">
-                        {Math.min(99, getPageMeta(logsRes.data, 1).total)}
-                      </span>
-                    )}
                   </button>
                 );
               })}
