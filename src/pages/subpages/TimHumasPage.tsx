@@ -1,12 +1,14 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   ArrowUpRightIcon as ArrowUpRight,
   CheckIcon as Check,
   DocumentDuplicateIcon as Copy,
   MegaphoneIcon as Megaphone,
 } from '@heroicons/react/24/outline';
-import { SocialIconBadge, SubpageLayout } from '../../components';
-import { PageNavigationProps } from '../../types';
+import { ApiLinkButton, SocialIconBadge, SubpageLayout } from '../../components';
+import { TEAM_CARD_CONFIGS, formatSectionTitle } from '../../data/teamCards';
+import { useApiQuery } from '../../hooks';
+import { ApiPageDetail, PageNavigationProps } from '../../types';
 
 const SIPALINK_HUMAS_URL = 'https://s.bps.go.id/Sipalink-Humas1903';
 
@@ -37,11 +39,23 @@ const HUMAS_SOCIAL_CHANNELS: {
 ];
 
 export function TimHumasPage(props: PageNavigationProps) {
+  const pageRes = useApiQuery<ApiPageDetail>('/api/pages/tim-humas');
   const [copied, setCopied] = useState(false);
+
+  const linksBySection = pageRes.data?.links ?? {};
+  const dynamicEntries = useMemo(
+    () => Object.entries(linksBySection).filter(([, list]) => list.length > 0),
+    [linksBySection]
+  );
+  const cardMetaMap = useMemo(
+    () => new Map((TEAM_CARD_CONFIGS.humas?.cards ?? []).map((c) => [c.section, c])),
+    []
+  );
+  const primaryPortalUrl = linksBySection.portal?.[0]?.url || SIPALINK_HUMAS_URL;
 
   const handleCopyUrl = async () => {
     try {
-      await navigator.clipboard.writeText(SIPALINK_HUMAS_URL);
+      await navigator.clipboard.writeText(primaryPortalUrl);
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2000);
     } catch {
@@ -53,8 +67,11 @@ export function TimHumasPage(props: PageNavigationProps) {
     <SubpageLayout
       pageId="12"
       badgeText="Humas · Portal Kehumasan & Kanal Resmi"
-      title="Humas"
-      subtitle="Pusat tautan kehumasan, dokumentasi publikasi, dan kanal informasi resmi BPS Kabupaten Bangka Barat."
+      title={pageRes.data?.page.title || 'Humas'}
+      subtitle={
+        pageRes.data?.page.subtitle ||
+        'Pusat tautan kehumasan, dokumentasi publikasi, dan kanal informasi resmi BPS Kabupaten Bangka Barat.'
+      }
       {...props}
     >
       <div className="rounded-[28px] bg-white shadow-sm ring-1 ring-black/5 w-full overflow-hidden grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-[#E6E6E6]">
@@ -81,7 +98,7 @@ export function TimHumasPage(props: PageNavigationProps) {
               <div className="min-w-0">
                 <span className="block label-kartu">Alamat Tautan Resmi</span>
                 <span className="font-semibold text-[13.5px] text-[#1C1C1C] break-all">
-                  {SIPALINK_HUMAS_URL}
+                  {primaryPortalUrl}
                 </span>
               </div>
               <button
@@ -105,7 +122,7 @@ export function TimHumasPage(props: PageNavigationProps) {
             </div>
 
             <a
-              href={SIPALINK_HUMAS_URL}
+              href={primaryPortalUrl}
               target="_blank"
               rel="noreferrer"
               className="btn-brand h-12 px-6"
@@ -155,6 +172,39 @@ export function TimHumasPage(props: PageNavigationProps) {
           </div>
         </div>
       </div>
+
+      {/* Tautan & Card Dinamis dari Database (CRUD Ketua Tim Humas) */}
+      {dynamicEntries.length > 0 && (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 w-full">
+          {dynamicEntries.map(([sectionKey, items]) => {
+            const meta = cardMetaMap.get(sectionKey);
+            return (
+              <article
+                key={sectionKey}
+                className="card flex flex-col gap-4 h-full min-w-0 hover:shadow-[0_12px_32px_-8px_rgba(20,20,20,0.10),0_2px_6px_rgba(20,20,20,0.04)] transition-shadow"
+              >
+                <div className="flex items-center justify-between gap-3">
+                  <p className="label-kartu">{sectionKey.replace(/_/g, ' ')}</p>
+                  <span className="chip tabular-nums shrink-0">{items.length} tautan</span>
+                </div>
+                <div className="space-y-1">
+                  <h2 className="text-[20px] font-semibold tracking-tight text-[#1C1C1C] leading-snug">
+                    {meta?.title || formatSectionTitle(sectionKey)}
+                  </h2>
+                  {meta?.description && (
+                    <p className="text-[13px] text-[#6B6B6B]">{meta.description}</p>
+                  )}
+                </div>
+                <div className="mt-auto pt-2 flex flex-wrap gap-2.5">
+                  {items.map((link) => (
+                    <ApiLinkButton key={link.id} link={link} variant="sunken" />
+                  ))}
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      )}
     </SubpageLayout>
   );
 }

@@ -32,6 +32,9 @@ const CONTEXT_LABELS: Record<SlideContext, string> = {
 };
 
 interface AdminSlidesPanelProps {
+  allowedContexts?: SlideContext[];
+  title?: string;
+  description?: string;
   onNotify: (msg: string) => void;
   onError: (msg: string) => void;
   onRequestConfirm: (opts: {
@@ -42,12 +45,19 @@ interface AdminSlidesPanelProps {
   }) => void;
 }
 
+const ALL_CONTEXTS: SlideContext[] = ['potret', 'distribusi_dokumentasi', 'distribusi_inflasi'];
+
 export function AdminSlidesPanel({
+  allowedContexts,
+  title: panelTitle,
+  description: panelDescription,
   onNotify,
   onError,
   onRequestConfirm,
 }: AdminSlidesPanelProps) {
-  const [filterContext, setFilterContext] = useState<string>('');
+  const contexts = allowedContexts && allowedContexts.length > 0 ? allowedContexts : ALL_CONTEXTS;
+  const isSingleContext = contexts.length === 1;
+  const [filterContext, setFilterContext] = useState<string>(isSingleContext ? contexts[0] : '');
   const queryPath = filterContext
     ? `/api/slides?all=1&context=${encodeURIComponent(filterContext)}`
     : '/api/slides?all=1';
@@ -56,7 +66,7 @@ export function AdminSlidesPanel({
   const [drawer, setDrawer] = useState<
     { mode: 'create' } | { mode: 'edit'; slide: ApiSlideRow } | null
   >(null);
-  const [context, setContext] = useState<SlideContext>('potret');
+  const [context, setContext] = useState<SlideContext>(contexts[0]);
   const [title, setTitle] = useState('');
   const [caption, setCaption] = useState('');
   const [imageUrl, setImageUrl] = useState('');
@@ -64,10 +74,14 @@ export function AdminSlidesPanel({
   const [isActive, setIsActive] = useState(true);
   const [saving, setSaving] = useState(false);
 
-  const slides = slidesRes.data?.data ?? [];
+  const slides = (slidesRes.data?.data ?? []).filter((s) => contexts.includes(s.context));
 
   const openCreate = () => {
-    setContext((filterContext as SlideContext) || 'potret');
+    const preferred =
+      filterContext && contexts.includes(filterContext as SlideContext)
+        ? (filterContext as SlideContext)
+        : contexts[0];
+    setContext(preferred);
     setTitle('');
     setCaption('');
     setImageUrl('');
@@ -145,9 +159,10 @@ export function AdminSlidesPanel({
     <Card>
       <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <CardTitle>Slide Potret Statistik &amp; Distribusi</CardTitle>
+          <CardTitle>{panelTitle || 'Slide Potret Statistik & Distribusi'}</CardTitle>
           <CardDescription>
-            Kelola foto slide untuk carousel Potret Statistik Home Page dan halaman Distribusi.
+            {panelDescription ||
+              'Kelola foto slide untuk carousel Potret Statistik Home Page dan halaman Distribusi.'}
           </CardDescription>
         </div>
         <Button onClick={openCreate}>
@@ -156,27 +171,27 @@ export function AdminSlidesPanel({
         </Button>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div className="flex flex-wrap gap-2">
-          {[
-            { value: '', label: 'Semua Konteks' },
-            { value: 'potret', label: 'Potret Statistik' },
-            { value: 'distribusi_dokumentasi', label: 'Distribusi: Dokumentasi' },
-            { value: 'distribusi_inflasi', label: 'Distribusi: Inflasi' },
-          ].map((opt) => (
-            <button
-              key={opt.value || 'all'}
-              type="button"
-              onClick={() => setFilterContext(opt.value)}
-              className={`min-h-9 px-3.5 rounded-full text-xs font-semibold transition-colors ${
-                filterContext === opt.value
-                  ? 'bg-[#0A6E61] text-white'
-                  : 'bg-[#F0F0F0] hover:bg-[#DDF1EC] text-[#3D3D3D]'
-              }`}
-            >
-              {opt.label}
-            </button>
-          ))}
-        </div>
+        {!isSingleContext && (
+          <div className="flex flex-wrap gap-2">
+            {[
+              { value: '', label: 'Semua Konteks' },
+              ...contexts.map((c) => ({ value: c, label: CONTEXT_LABELS[c] })),
+            ].map((opt) => (
+              <button
+                key={opt.value || 'all'}
+                type="button"
+                onClick={() => setFilterContext(opt.value)}
+                className={`min-h-9 px-3.5 rounded-full text-xs font-semibold transition-colors ${
+                  filterContext === opt.value
+                    ? 'bg-[#0A6E61] text-white'
+                    : 'bg-[#F0F0F0] hover:bg-[#DDF1EC] text-[#3D3D3D]'
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+        )}
 
         {slidesRes.loading ? (
           <p className="text-sm text-[#6B6B6B] py-6 text-center">Memuat daftar slide...</p>
@@ -261,9 +276,11 @@ export function AdminSlidesPanel({
                 onChange={(e) => setContext(e.target.value as SlideContext)}
                 className="w-full h-11 rounded-xl border border-[#E6E6E6] bg-[#F5F5F5] px-3 text-sm text-[#1C1C1C]"
               >
-                <option value="potret">Potret Statistik (Home)</option>
-                <option value="distribusi_dokumentasi">Distribusi: Dokumentasi</option>
-                <option value="distribusi_inflasi">Distribusi: Inflasi</option>
+                {contexts.map((c) => (
+                  <option key={c} value={c}>
+                    {CONTEXT_LABELS[c]}
+                  </option>
+                ))}
               </select>
             </div>
           )}
