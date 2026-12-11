@@ -57,6 +57,7 @@ import { AdminEvaluationsPanel } from './AdminEvaluationsPanel';
 import { AdminHrPanel } from './AdminHrPanel';
 import { AdminSlidesPanel } from './AdminSlidesPanel';
 import { DashboardOverviewPanel } from './DashboardOverviewPanel';
+import { SuperAdminHomeMatriksPanel } from './SuperAdminHomeMatriksPanel';
 import { SuperAdminInnovationsPanel } from './SuperAdminInnovationsPanel';
 import { SuperAdminNewsSyncPanel } from './SuperAdminNewsSyncPanel';
 import { SuperAdminPagesPanel } from './SuperAdminPagesPanel';
@@ -93,6 +94,7 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
         { id: 'imports', label: 'Impor CSV Pegawai', group: 'Administrasi', icon: <Upload className="size-4 shrink-0" /> },
         { id: 'teams', label: 'Tim Kerja & Anggota', group: 'Administrasi', icon: <Layers className="size-4 shrink-0" /> },
         { id: 'pages', label: 'Halaman Portal', group: 'Administrasi', icon: <DocumentText className="size-4 shrink-0" /> },
+        { id: 'home-matriks', label: 'Matriks Kegiatan (Home)', group: 'Administrasi', icon: <ClipboardCheck className="size-4 shrink-0" /> },
         { id: 'innovations', label: 'Inovasi Digital', group: 'Administrasi', icon: <LightBulb className="size-4 shrink-0" /> },
         { id: 'slides', label: 'Slide Potret Statistik', group: 'Administrasi', icon: <PhotoIcon className="size-4 shrink-0" /> },
         { id: 'logs', label: 'Log Aktivitas', group: 'Administrasi', icon: <Activity className="size-4 shrink-0" /> }
@@ -735,6 +737,22 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
           {/* SUPER ADMIN: MANAJEMEN INOVASI DIGITAL */}
           {isSuperAdmin && activeTab === 'innovations' && (
             <SuperAdminInnovationsPanel
+              onNotify={(msg) => {
+                setActionErr(null);
+                setFeedback(msg);
+              }}
+              onError={(msg) => {
+                setFeedback(null);
+                setActionErr(msg);
+              }}
+              onRequestConfirm={requestConfirm}
+            />
+          )}
+
+          {/* SUPER ADMIN: MATRIKS KEGIATAN & BEBAN KERJA (HOME) */}
+          {isSuperAdmin && activeTab === 'home-matriks' && (
+            <SuperAdminHomeMatriksPanel
+              teams={teamsRes.data?.data ?? []}
               onNotify={(msg) => {
                 setActionErr(null);
                 setFeedback(msg);

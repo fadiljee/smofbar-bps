@@ -48,7 +48,7 @@ export function SubbagianUmumPage(props: PageNavigationProps) {
   const { data, loading, error, refetch } = useApiQuery<ApiPageDetail>('/api/pages/subbagian-umum');
 
   const linksBySection = data?.links ?? {};
-  const sectionKeys = Object.keys(linksBySection);
+  const sectionKeys = Object.keys(linksBySection).filter((k) => k !== 'home_matriks');
   const totalLinks = sectionKeys.reduce((acc, k) => acc + (linksBySection[k]?.length ?? 0), 0);
 
   return (
