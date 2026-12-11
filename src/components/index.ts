@@ -1,3 +1,4 @@
+export { BackToTopButton } from './common/BackToTopButton';
 export { ApiErrorCard, ApiLinkButton, ApiLoadingCard } from './common/ApiStateFeedback';
 export {
   AppShellSkeleton,

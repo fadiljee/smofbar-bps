@@ -44,6 +44,48 @@ export function clearApiQueryCache(): void {
   inFlightRequests.clear();
 }
 
+export function prefetchApiQuery(path: string | null, staleTimeMs = DEFAULT_STALE_TIME_MS): void {
+  if (!path) return;
+  const cached = queryCache.get(path);
+  if (cached && Date.now() - cached.timestamp < staleTimeMs) return;
+  if (inFlightRequests.has(path)) return;
+
+  const req = api<unknown>(path);
+  inFlightRequests.set(path, req);
+  req
+    .then((res) => {
+      setCacheEntry(path, res);
+    })
+    .catch(() => {
+      // Abaikan error prefetch di background
+    })
+    .finally(() => {
+      if (inFlightRequests.get(path) === req) {
+        inFlightRequests.delete(path);
+      }
+    });
+}
+
+const PAGE_ID_PREFETCH_PATH: Record<string, string> = {
+  '02': '/api/pages/subbagian-umum',
+  '03': '/api/pages/manajemen-sdm',
+  '04': '/api/pages/statistik-sosial',
+  '05': '/api/production/pillars',
+  '06': '/api/pages/statistik-distribusi',
+  '07': '/api/pages/nerwilis',
+  '08': '/api/pages/pti',
+  '09': '/api/pages/lapangan-mitra',
+  '10': '/api/pages/pembinaan-sektoral',
+  '11': '/api/pages/reformasi-birokrasi',
+  '12': '/api/pages/tim-humas',
+  '13': '/api/innovations',
+  '14': '/api/evaluations/periods',
+};
+
+export function prefetchPageData(pageId: string): void {
+  prefetchApiQuery(PAGE_ID_PREFETCH_PATH[pageId] ?? null);
+}
+
 export function useApiQuery<T>(
   path: string | null,
   options?: UseApiQueryOptions

@@ -5,6 +5,7 @@ import {
   XMarkIcon as X,
 } from '@heroicons/react/24/outline';
 import { SEARCH_ENTRIES_20 } from '../../data/portalData';
+import { prefetchPageData } from '../../hooks';
 import { PageId, SearchEntryItem } from '../../types';
 
 interface SearchModalOverlayProps {
@@ -19,6 +20,7 @@ export function SearchModalOverlay({
   onNavigate,
 }: SearchModalOverlayProps) {
   const [query, setQuery] = useState('');
+  const [activeIndex, setActiveIndex] = useState(0);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const pressedOutsideRef = useRef(false);
@@ -29,6 +31,7 @@ export function SearchModalOverlay({
 
     if (isOpen) {
       setQuery('');
+      setActiveIndex(0);
       if (!dialog.open) {
         dialog.showModal();
       }
@@ -62,9 +65,25 @@ export function SearchModalOverlay({
   const midpoint = Math.ceil(filtered.length / 2);
   const columns = [filtered.slice(0, midpoint), filtered.slice(midpoint)];
 
+  const safeActiveIndex = filtered.length > 0 ? Math.min(activeIndex, filtered.length - 1) : -1;
+
   const handleSelect = (item: SearchEntryItem) => {
     onNavigate(item.pageId, item.sectionAnchor);
     onClose();
+  };
+
+  const handleInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (filtered.length === 0) return;
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setActiveIndex((prev) => (prev + 1) % filtered.length);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setActiveIndex((prev) => (prev - 1 + filtered.length) % filtered.length);
+    } else if (e.key === 'Enter' && safeActiveIndex >= 0) {
+      e.preventDefault();
+      handleSelect(filtered[safeActiveIndex]);
+    }
   };
 
   return (
@@ -105,7 +124,11 @@ export function SearchModalOverlay({
             type="search"
             autoFocus
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setActiveIndex(0);
+            }}
+            onKeyDown={handleInputKeyDown}
             aria-label="Kata kunci pencarian SMOFBAR"
             placeholder="Cari layanan, matriks, struktur, evaluasi, atau survei..."
             className="bg-transparent font-jakarta text-[#1C1C1C] placeholder:text-[#6B6B6B] text-[14px] w-full rounded-full px-1.5 py-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A6E61]"
@@ -124,7 +147,7 @@ export function SearchModalOverlay({
         </div>
 
         <p className="font-fira font-medium text-[#3D3D3D] text-[10.5px]">
-          INDEKS PENCARIAN ({SEARCH_ENTRIES_20.length} ENTRI) • KLIK UNTUK NAVIGASI
+          INDEKS PENCARIAN ({filtered.length} ENTRI) • ↑↓ PILIH • ENTER BUKA • ESC TUTUP
         </p>
 
         {filtered.length === 0 ? (
@@ -140,26 +163,40 @@ export function SearchModalOverlay({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-[8px] w-full max-h-[60vh] overflow-y-auto" data-node-id="1:264">
             {columns.map((items, colIdx) => (
               <div key={colIdx} className="flex flex-col gap-[6px]">
-                {items.map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => handleSelect(item)}
-                    className={`${
-                      item.isHighlightSage
-                        ? 'bg-[#E6E6E6]/45 border-[#4DB6AC] text-[#1C1C1C] hover:bg-[#E6E6E6]/70'
-                        : 'bg-[#F5F5F5] border-[#E6E6E6] text-[#1C1C1C] hover:bg-[#DDF1EC]'
-                    } group border rounded-[10px] w-full px-[12px] py-[9px] flex items-center justify-between text-left cursor-pointer transition-colors`}
-                  >
-                    <span className="font-jakarta font-medium text-[12.5px] truncate">
-                      {item.label}
-                    </span>
-                    <ArrowRight
-                      className="size-3.5 opacity-0 group-hover:opacity-100 text-[#3D3D3D] transition-opacity shrink-0"
-                      aria-hidden="true"
-                    />
-                  </button>
-                ))}
+                {items.map((item, idxInCol) => {
+                  const flatIdx = colIdx === 0 ? idxInCol : midpoint + idxInCol;
+                  const isActive = flatIdx === safeActiveIndex;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => handleSelect(item)}
+                      onMouseEnter={() => {
+                        setActiveIndex(flatIdx);
+                        prefetchPageData(item.pageId);
+                      }}
+                      className={`${
+                        isActive
+                          ? 'bg-[#DDF1EC] border-[#0A6E61] text-[#0A6E61] ring-1 ring-[#0A6E61]/30'
+                          : item.isHighlightSage
+                          ? 'bg-[#E6E6E6]/45 border-[#4DB6AC] text-[#1C1C1C] hover:bg-[#E6E6E6]/70'
+                          : 'bg-[#F5F5F5] border-[#E6E6E6] text-[#1C1C1C] hover:bg-[#DDF1EC]'
+                      } group border rounded-[10px] w-full px-[12px] py-[9px] flex items-center justify-between text-left cursor-pointer transition-colors`}
+                    >
+                      <span className="font-jakarta font-medium text-[12.5px] truncate">
+                        {item.label}
+                      </span>
+                      <ArrowRight
+                        className={`size-3.5 transition-opacity shrink-0 ${
+                          isActive
+                            ? 'opacity-100 text-[#0A6E61]'
+                            : 'opacity-0 group-hover:opacity-100 text-[#3D3D3D]'
+                        }`}
+                        aria-hidden="true"
+                      />
+                    </button>
+                  );
+                })}
               </div>
             ))}
           </div>

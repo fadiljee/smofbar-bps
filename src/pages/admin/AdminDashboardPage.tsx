@@ -24,7 +24,6 @@ import {
 } from '@heroicons/react/24/outline';
 import { BatchPreviewSkeleton } from '../../components/common/PageSkeletons';
 import { BpsLogoBadge } from '../../components/common/VisualAssets';
-import { Alert, AlertDescription } from '../../components/ui/alert';
 import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
@@ -32,6 +31,7 @@ import { ConfirmDialog } from '../../components/ui/confirm-dialog';
 import { Input } from '../../components/ui/input';
 import { PaginationBar } from '../../components/ui/pagination';
 import { Sheet } from '../../components/ui/sheet';
+import { FloatingToast } from '../../components/ui/toast';
 import {
   Table,
   TableBody,
@@ -567,18 +567,7 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
             </div>
           </header>
 
-          <main className="p-5 sm:p-6 lg:p-8 w-full space-y-6">
-            {feedback && (
-              <Alert variant="success">
-                <AlertDescription>{feedback}</AlertDescription>
-              </Alert>
-            )}
-            {actionErr && (
-              <Alert variant="destructive">
-                <AlertDescription>{actionErr}</AlertDescription>
-              </Alert>
-            )}
-
+          <main key={activeTab} className="tab-enter p-5 sm:p-6 lg:p-8 w-full space-y-6">
             {activeTab === 'overview' && (
               <DashboardOverviewPanel
                 userName={user?.name || 'Pengguna'}
@@ -1064,6 +1053,15 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
           <p className="text-xs text-[#6B6B6B] py-4">Data batch tidak ditemukan.</p>
         )}
       </Sheet>
+
+      <FloatingToast
+        message={actionErr ?? feedback}
+        variant={actionErr ? 'destructive' : 'success'}
+        onClose={() => {
+          setActionErr(null);
+          setFeedback(null);
+        }}
+      />
 
       <ConfirmDialog
         open={Boolean(confirmState?.open)}
