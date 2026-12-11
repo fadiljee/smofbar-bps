@@ -283,11 +283,36 @@ export function SuperAdminUsersPanel({
                   const displayPos = u.position || u.employee?.position;
                   const userTeams = u.teams ?? [];
 
+                  const initials = displayName
+                    .split(/\s+/)
+                    .filter(Boolean)
+                    .slice(0, 2)
+                    .map((w) => w[0]?.toUpperCase() || '')
+                    .join('');
+
                   return (
                     <TableRow key={u.id}>
                       <TableCell>
-                        <p className="font-medium text-slate-900">{displayName}</p>
-                        {displayPos && <p className="text-xs text-slate-500">{displayPos}</p>}
+                        <div className="flex items-center gap-3 min-w-0">
+                          <span
+                            aria-hidden="true"
+                            className={`size-9 rounded-full shrink-0 flex items-center justify-center text-xs font-bold tracking-tight ${
+                              u.is_super_admin
+                                ? 'bg-[#0A6E61] text-white'
+                                : 'bg-[#DDF1EC] text-[#0A6E61]'
+                            }`}
+                          >
+                            {initials || 'U'}
+                          </span>
+                          <div className="min-w-0">
+                            <p className="font-semibold text-[13.5px] text-[#1C1C1C] truncate">
+                              {displayName}
+                            </p>
+                            {displayPos && (
+                              <p className="text-xs text-[#6B6B6B] truncate">{displayPos}</p>
+                            )}
+                          </div>
+                        </div>
                       </TableCell>
                       <TableCell>
                         <p className="font-mono text-xs text-slate-900">{displayNip}</p>
