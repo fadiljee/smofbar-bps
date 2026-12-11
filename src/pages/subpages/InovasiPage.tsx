@@ -1,20 +1,20 @@
 import React, { useMemo, useState } from 'react';
 import {
-  ArrowRightIcon as ArrowRight,
-  ArrowUpRightIcon as ArrowUpRight,
-  BookOpenIcon as BookOpen,
-  BuildingOffice2Icon as Building2,
-  ChartBarIcon as Activity,
-  CheckIcon as Check,
-  DevicePhoneMobileIcon as Smartphone,
-  DocumentDuplicateIcon as Copy,
-  DocumentTextIcon as FileText,
-  FaceSmileIcon as Smile,
-  GlobeAltIcon as Globe,
-  MagnifyingGlassIcon as Search,
-  MapIcon as Compass,
-  Squares2X2Icon as LayoutGrid,
-  XMarkIcon as X,
+  ArrowRightIcon,
+  ArrowUpRightIcon,
+  BookOpenIcon,
+  BuildingOffice2Icon,
+  CheckIcon,
+  CursorArrowRaysIcon,
+  DevicePhoneMobileIcon,
+  DocumentDuplicateIcon,
+  DocumentTextIcon,
+  FaceSmileIcon,
+  GlobeAltIcon,
+  MagnifyingGlassIcon,
+  PresentationChartLineIcon,
+  Squares2X2Icon,
+  XMarkIcon,
 } from '@heroicons/react/24/outline';
 import { SubpageLayout } from '../../components';
 import {
@@ -29,64 +29,323 @@ import { PageNavigationProps } from '../../types';
 function renderInovasiIcon(iconKey: InovasiIconKey, className = 'size-5') {
   switch (iconKey) {
     case 'smile':
-      return <Smile className={className} aria-hidden="true" />;
+      return <FaceSmileIcon className={className} aria-hidden="true" />;
     case 'globe':
-      return <Globe className={className} aria-hidden="true" />;
+      return <GlobeAltIcon className={className} aria-hidden="true" />;
     case 'layout':
-      return <LayoutGrid className={className} aria-hidden="true" />;
+      return <Squares2X2Icon className={className} aria-hidden="true" />;
     case 'compass':
-      return <Compass className={className} aria-hidden="true" />;
+      return <CursorArrowRaysIcon className={className} aria-hidden="true" />;
     case 'file-text':
-      return <FileText className={className} aria-hidden="true" />;
+      return <DocumentTextIcon className={className} aria-hidden="true" />;
     case 'building':
-      return <Building2 className={className} aria-hidden="true" />;
+      return <BuildingOffice2Icon className={className} aria-hidden="true" />;
     case 'smartphone':
-      return <Smartphone className={className} aria-hidden="true" />;
+      return <DevicePhoneMobileIcon className={className} aria-hidden="true" />;
     case 'book-open':
-      return <BookOpen className={className} aria-hidden="true" />;
+      return <BookOpenIcon className={className} aria-hidden="true" />;
     case 'activity':
-      return <Activity className={className} aria-hidden="true" />;
+      return <PresentationChartLineIcon className={className} aria-hidden="true" />;
   }
 }
 
 function InovasiEmblem({
   item,
+  tone = 'soft',
   size = 'md',
-  darkSurface = false,
 }: {
   item: InovasiItem;
-  size?: 'lg' | 'md';
-  darkSurface?: boolean;
+  tone?: 'dark' | 'mint' | 'soft' | 'neutral';
+  size?: 'lg' | 'md' | 'sm';
 }) {
-  const dimensionClass = size === 'lg' ? 'size-16' : 'size-12';
-  const iconClass = size === 'lg' ? 'size-8 text-[#1C1C1C]' : 'size-5 text-[#0F9D8A]';
-  const surfaceClass = darkSurface
-    ? 'bg-[#4DB6AC] border-[#86CDB9]'
-    : 'bg-[#DDF1EC] border-[#4DB6AC]';
+  const sizeClass =
+    size === 'lg'
+      ? 'size-14 rounded-2xl'
+      : size === 'sm'
+      ? 'size-11 rounded-xl'
+      : 'size-12 rounded-2xl';
+
+  const iconSizeClass = size === 'lg' ? 'size-7' : 'size-5';
+
+  const toneClass =
+    tone === 'dark'
+      ? 'bg-[#DDF1EC]/12 border border-[#4DB6AC]/30 text-[#86CDB9]'
+      : tone === 'mint'
+      ? 'bg-[#0A6E61] border border-[#0A6E61] text-white shadow-xs'
+      : tone === 'neutral'
+      ? 'bg-[#F5F5F5] border border-[#E6E6E6] text-[#0A6E61]'
+      : 'bg-[#DDF1EC] border border-[#86CDB9]/50 text-[#0A6E61]';
 
   if (item.logoSrc) {
     return (
-      <div
-        className={`${dimensionClass} rounded-full border ${surfaceClass} overflow-hidden shrink-0 flex items-center justify-center p-1`}
-      >
+      <div className={`${sizeClass} ${toneClass} overflow-hidden shrink-0 flex items-center justify-center p-1.5`}>
         <img
           src={item.logoSrc}
           alt={`Logo ${item.name}`}
-          width={64}
-          height={64}
+          width={56}
+          height={56}
           loading="lazy"
-          className="size-full object-contain rounded-full"
+          className="size-full object-contain rounded-xl"
         />
       </div>
     );
   }
 
   return (
-    <div
-      className={`${dimensionClass} rounded-full border ${surfaceClass} shrink-0 flex items-center justify-center`}
-    >
-      {renderInovasiIcon(item.iconKey, iconClass)}
+    <div className={`${sizeClass} ${toneClass} shrink-0 flex items-center justify-center`}>
+      {renderInovasiIcon(item.iconKey, iconSizeClass)}
     </div>
+  );
+}
+
+function CopyLinkButton({
+  item,
+  copied,
+  onCopy,
+  variant = 'light',
+  compact = false,
+}: {
+  item: InovasiItem;
+  copied: boolean;
+  onCopy: (item: InovasiItem) => void;
+  variant?: 'dark' | 'light' | 'subtle';
+  compact?: boolean;
+}) {
+  const variantClass =
+    variant === 'dark'
+      ? 'bg-white/8 hover:bg-white/14 border border-white/12 text-white min-h-11 rounded-xl px-4'
+      : variant === 'subtle'
+      ? 'bg-[#F5F5F5] hover:bg-[#EBEBEB] border border-[#E6E6E6] text-[#3D3D3D] min-h-10 rounded-xl px-3'
+      : 'btn-white px-4';
+
+  return (
+    <button
+      type="button"
+      onClick={() => onCopy(item)}
+      aria-label={`Salin tautan ${item.name}`}
+      className={`${variantClass} text-[13px] font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors shrink-0`}
+    >
+      {copied ? (
+        <>
+          <CheckIcon
+            className={`size-4 ${variant === 'dark' ? 'text-[#86CDB9]' : 'text-[#0A6E61]'}`}
+            aria-hidden="true"
+          />
+          <span>Tersalin</span>
+        </>
+      ) : (
+        <>
+          <DocumentDuplicateIcon className="size-4 opacity-80" aria-hidden="true" />
+          <span>{compact ? 'Salin' : 'Salin Tautan'}</span>
+        </>
+      )}
+    </button>
+  );
+}
+
+function PrimaryInovasiAction({
+  item,
+  onNavigate,
+  label,
+  styleClass,
+}: {
+  item: InovasiItem;
+  onNavigate: PageNavigationProps['onNavigate'];
+  label: string;
+  styleClass: string;
+}) {
+  if (item.internalPageId) {
+    return (
+      <button
+        type="button"
+        onClick={() => onNavigate(item.internalPageId!)}
+        className={`${styleClass} group cursor-pointer`}
+      >
+        <span>{label}</span>
+        <ArrowRightIcon
+          className="size-4 transition-transform duration-150 group-hover:translate-x-0.5"
+          aria-hidden="true"
+        />
+      </button>
+    );
+  }
+
+  return (
+    <a
+      href={item.href}
+      target="_blank"
+      rel="noreferrer"
+      className={`${styleClass} group`}
+    >
+      <span>{label}</span>
+      <ArrowUpRightIcon
+        className="size-4 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+        aria-hidden="true"
+      />
+    </a>
+  );
+}
+
+function FlagshipCard({
+  item,
+  copied,
+  onCopy,
+  onNavigate,
+}: {
+  item: InovasiItem;
+  copied: boolean;
+  onCopy: (item: InovasiItem) => void;
+  onNavigate: PageNavigationProps['onNavigate'];
+}) {
+  const isDark = item.flagshipStyle !== 'mint';
+
+  return (
+    <article
+      className={
+        isDark
+          ? 'relative overflow-hidden rounded-[32px] bg-[#1C1C1C] text-white p-6 sm:p-8 ring-4 ring-white shadow-card border border-[#262626] flex flex-col justify-between gap-6 h-full min-w-0'
+          : 'relative overflow-hidden rounded-[32px] bg-gradient-to-br from-[#DDF1EC] via-[#EEF8F5] to-[#FFFFFF] text-[#1C1C1C] p-6 sm:p-8 ring-4 ring-white shadow-card border border-[#86CDB9]/55 flex flex-col justify-between gap-6 h-full min-w-0'
+      }
+    >
+      {/* Aksen garis arsitektural halus untuk membedakan kartu unggulan tanpa glow */}
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none absolute -top-16 -right-16 size-56 rounded-full border ${
+          isDark ? 'border-[#4DB6AC]/15' : 'border-[#0A6E61]/10'
+        }`}
+      />
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none absolute -top-6 -right-6 size-32 rounded-full border ${
+          isDark ? 'border-[#4DB6AC]/10' : 'border-[#0A6E61]/10'
+        }`}
+      />
+
+      <div className="relative z-10 flex flex-col gap-5">
+        <div className="flex items-start justify-between gap-3">
+          <InovasiEmblem item={item} tone={isDark ? 'dark' : 'mint'} size="lg" />
+          <span
+            className={`inline-flex items-center rounded-full px-3 py-1 text-[11px] font-semibold tabular-nums ${
+              isDark
+                ? 'bg-white/10 border border-white/10 text-[#DDF1EC]'
+                : 'bg-white/90 border border-[#86CDB9]/60 text-[#0A6E61]'
+            }`}
+          >
+            {item.code} · Layanan Unggulan
+          </span>
+        </div>
+
+        <div className="space-y-2.5">
+          <p
+            className={`text-[12px] font-semibold uppercase tracking-wide ${
+              isDark ? 'text-[#86CDB9]' : 'text-[#0A6E61]'
+            }`}
+          >
+            {item.category}
+          </p>
+          <h2
+            className={`font-display font-bold text-[28px] sm:text-[32px] tracking-[-0.03em] leading-[1.1] ${
+              isDark ? 'text-white' : 'text-[#1C1C1C]'
+            }`}
+          >
+            {item.name}
+          </h2>
+          <p
+            className={`text-[14.5px] leading-[1.6] max-w-[52ch] ${
+              isDark ? 'text-[#DDF1EC]/90' : 'text-[#3D3D3D]'
+            }`}
+          >
+            {item.description}
+          </p>
+        </div>
+
+        {item.highlights && item.highlights.length > 0 && (
+          <ul className="flex flex-wrap gap-2" aria-label={`Fokus layanan ${item.name}`}>
+            {item.highlights.map((highlight) => (
+              <li
+                key={highlight}
+                className={`rounded-lg px-2.5 py-1 text-[12px] font-medium ${
+                  isDark
+                    ? 'bg-white/[0.06] border border-white/10 text-[#DDF1EC]'
+                    : 'bg-white/85 border border-[#86CDB9]/50 text-[#1C1C1C]'
+                }`}
+              >
+                {highlight}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      <div
+        className={`relative z-10 pt-5 mt-auto border-t flex flex-wrap items-center gap-2.5 ${
+          isDark ? 'border-white/10' : 'border-[#86CDB9]/40'
+        }`}
+      >
+        <PrimaryInovasiAction
+          item={item}
+          onNavigate={onNavigate}
+          label={`Buka ${item.name}`}
+          styleClass={isDark ? 'btn-mint px-5' : 'btn-brand px-5'}
+        />
+        <CopyLinkButton
+          item={item}
+          copied={copied}
+          onCopy={onCopy}
+          variant={isDark ? 'dark' : 'light'}
+        />
+      </div>
+    </article>
+  );
+}
+
+function StandardInovasiCard({
+  item,
+  copied,
+  onCopy,
+  onNavigate,
+  showFlagshipTag = false,
+}: {
+  item: InovasiItem;
+  copied: boolean;
+  onCopy: (item: InovasiItem) => void;
+  onNavigate: PageNavigationProps['onNavigate'];
+  showFlagshipTag?: boolean;
+}) {
+  return (
+    <article className="rounded-[28px] bg-white p-6 shadow-xs ring-1 ring-black/5 hover:shadow-card transition-shadow duration-200 flex flex-col justify-between gap-5 h-full min-w-0">
+      <div className="flex flex-col gap-4">
+        <div className="flex items-start justify-between gap-3">
+          <InovasiEmblem item={item} tone="soft" size="md" />
+          <div className="flex items-center gap-2">
+            {showFlagshipTag && item.isFlagship && (
+              <span className="chip">Unggulan</span>
+            )}
+            <span className="rounded-lg bg-[#F5F5F5] border border-[#E6E6E6] px-2.5 py-1 text-[11px] font-semibold text-[#6B6B6B] tabular-nums">
+              {item.code}
+            </span>
+          </div>
+        </div>
+
+        <div className="space-y-1.5">
+          <p className="label-kartu">{item.category}</p>
+          <h3 className="text-[20px] font-semibold tracking-tight text-[#1C1C1C] leading-snug">
+            {item.name}
+          </h3>
+          <p className="text-[14px] text-[#3D3D3D] leading-[1.6]">{item.description}</p>
+        </div>
+      </div>
+
+      <div className="pt-4 mt-auto border-t border-[#E6E6E6] flex flex-wrap items-center gap-2">
+        <PrimaryInovasiAction
+          item={item}
+          onNavigate={onNavigate}
+          label={item.internalPageId ? `Buka ${item.name}` : 'Buka Tautan'}
+          styleClass="btn-brand flex-1 px-4"
+        />
+        <CopyLinkButton item={item} copied={copied} onCopy={onCopy} compact />
+      </div>
+    </article>
   );
 }
 
@@ -130,86 +389,38 @@ export function InovasiPage(props: PageNavigationProps) {
     }, 1800);
   };
 
-  const flagshipItem = INOVASI_ITEMS[0];
-  const topStackItems = INOVASI_ITEMS.slice(1, 3);
-  const gridItems = INOVASI_ITEMS.slice(3);
-
-  const renderPrimaryAction = (item: InovasiItem, variant: 'flagship' | 'compact' | 'card') => {
-    if (item.internalPageId) {
-      return (
-        <button
-          type="button"
-          onClick={() => props.onNavigate(item.internalPageId!)}
-          className={`${
-            variant === 'compact' ? 'min-h-[44px] px-[14px]' : 'flex-1 min-h-[44px] px-[16px]'
-          } group bg-[#0F9D8A] hover:bg-[#1C1C1C] rounded-xl py-[10px] font-jakarta font-bold text-[13px] text-[#FFFFFF] inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#0F9D8A]`}
-        >
-          <span>Buka {item.name}</span>
-          <ArrowRight
-            className="size-3.5 text-[#4DB6AC] transition-transform duration-150 group-hover:translate-x-0.5"
-            aria-hidden="true"
-          />
-        </button>
-      );
-    }
-
-    if (variant === 'flagship') {
-      return (
-        <a
-          href={item.href}
-          target="_blank"
-          rel="noreferrer"
-          className="group bg-[#4DB6AC] hover:bg-[#86CDB9] min-h-[46px] rounded-xl px-[20px] py-[12px] inline-flex items-center gap-2 font-jakarta font-bold text-[14px] text-[#1C1C1C] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[#1C1C1C] focus-visible:ring-[#4DB6AC]"
-        >
-          <span>Buka {item.name}</span>
-          <ArrowUpRight
-            className="size-4 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-            aria-hidden="true"
-          />
-        </a>
-      );
-    }
-
-    return (
-      <a
-        href={item.href}
-        target="_blank"
-        rel="noreferrer"
-        className={`${
-          variant === 'compact' ? 'min-h-[44px] px-[14px]' : 'flex-1 min-h-[44px] px-[16px]'
-        } group bg-[#0F9D8A] hover:bg-[#1C1C1C] rounded-xl py-[10px] font-jakarta font-bold text-[13px] text-[#FFFFFF] inline-flex items-center justify-center gap-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#0F9D8A]`}
-      >
-        <span>Buka Tautan</span>
-        <ArrowUpRight
-          className="size-3.5 text-[#4DB6AC] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-          aria-hidden="true"
-        />
-      </a>
-    );
-  };
+  const flagshipItems = INOVASI_ITEMS.filter((item) => item.isFlagship);
+  const nonFlagshipItems = INOVASI_ITEMS.filter((item) => !item.isFlagship);
+  const corePortalItems = nonFlagshipItems.slice(0, 2);
+  const operationalItems = nonFlagshipItems.slice(2);
 
   return (
     <SubpageLayout
       pageId="13"
-      badgeText="13 / INOVASI DIGITAL BPS KABUPATEN BANGKA BARAT"
+      badgeText="Inovasi Digital · BPS Kabupaten Bangka Barat"
       title="Inovasi"
       subtitle="Kumpulan tautan aplikasi dan inovasi layanan digital BPS Kabupaten Bangka Barat."
       headerRight={
-        <div className="bg-[#0F9D8A] border border-[#3D3D3D] rounded-[10px] px-4 py-2.5 flex items-center gap-3">
-          <span className="font-jakarta font-extrabold text-[22px] text-[#4DB6AC] tabular-nums">
+        <div className="bg-white rounded-2xl px-4 py-2.5 ring-1 ring-black/5 shadow-xs flex items-center gap-3.5">
+          <span className="font-display font-bold text-[26px] text-[#1C1C1C] leading-none tabular-nums">
             {INOVASI_ITEMS.length}
           </span>
-          <span className="font-fira font-medium text-[11px] text-[#DDF1EC] leading-tight">
-            INOVASI &amp; APLIKASI
-            <br />
-            TERHUBUNG
-          </span>
+          <span aria-hidden="true" className="h-7 w-px bg-[#E6E6E6]" />
+          <div className="text-[12px] leading-tight text-[#6B6B6B] tabular-nums">
+            <p className="font-semibold text-[#1C1C1C]">
+              {flagshipItems.length} Layanan Unggulan
+            </p>
+            <p>{nonFlagshipItems.length} Direktori Lainnya</p>
+          </div>
         </div>
       }
       {...props}
     >
-      {/* Interactive Category Filter & Search Toolbar */}
-      <section className="bg-white border border-[#E6E6E6] rounded-[28px] shadow-sm ring-1 ring-black/5 p-4 sm:p-[18px] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      {/* Toolbar Filter Kategori & Pencarian */}
+      <section
+        aria-label="Filter dan pencarian inovasi"
+        className="rounded-[24px] bg-white p-3 sm:p-4 shadow-xs ring-1 ring-black/5 flex flex-col lg:flex-row lg:items-center justify-between gap-3"
+      >
         <div
           className="flex flex-wrap items-center gap-2"
           role="tablist"
@@ -226,15 +437,17 @@ export function InovasiPage(props: PageNavigationProps) {
                 onClick={() => setSelectedCategory(category)}
                 className={`${
                   active
-                    ? 'bg-[#1C1C1C] text-[#FFFFFF] border-[#1C1C1C] font-bold'
-                    : 'bg-[#F5F5F5] hover:bg-[#F0F0F0] text-[#1C1C1C] border-[#E6E6E6] font-semibold'
-                } border min-h-[44px] rounded-xl px-3.5 py-2 font-jakarta text-[12.5px] inline-flex items-center gap-2 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F9D8A]`}
+                    ? 'bg-[#1C1C1C] text-white font-semibold'
+                    : 'bg-[#F5F5F5] hover:bg-[#EBEBEB] text-[#3D3D3D] font-medium'
+                } min-h-[42px] rounded-xl px-3.5 py-2 text-[13px] inline-flex items-center gap-2 cursor-pointer transition-colors`}
               >
                 <span>{category}</span>
                 <span
                   className={`${
-                    active ? 'bg-[#0F9D8A] text-[#4DB6AC]' : 'bg-white text-[#3D3D3D]'
-                  } font-fira text-[11px] px-1.5 py-0.5 rounded-[5px] tabular-nums`}
+                    active
+                      ? 'bg-white/15 text-white'
+                      : 'bg-white text-[#6B6B6B] ring-1 ring-black/5'
+                  } text-[11px] font-semibold px-1.5 py-0.5 rounded-md tabular-nums`}
                 >
                   {categoryCounts[category] ?? 0}
                 </span>
@@ -244,8 +457,8 @@ export function InovasiPage(props: PageNavigationProps) {
         </div>
 
         <div className="relative w-full lg:w-[290px] shrink-0">
-          <Search
-            className="size-4 text-[#3D3D3D] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+          <MagnifyingGlassIcon
+            className="size-4 text-[#6B6B6B] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
             aria-hidden="true"
           />
           <input
@@ -254,16 +467,16 @@ export function InovasiPage(props: PageNavigationProps) {
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Cari nama inovasi..."
             aria-label="Cari nama inovasi"
-            className="w-full min-h-[44px] bg-[#F5F5F5] focus:bg-white border border-[#E6E6E6] focus:border-[#0F9D8A] rounded-xl pl-10 pr-10 py-2 font-jakarta text-[13px] text-[#1C1C1C] placeholder:text-[#3D3D3D] focus:outline-none focus:ring-2 focus:ring-[#0F9D8A]/20"
+            className="w-full min-h-[42px] bg-[#F5F5F5] focus:bg-white border border-[#E6E6E6] focus:border-[#0A6E61] rounded-xl pl-10 pr-10 py-2 text-[13.5px] text-[#1C1C1C] placeholder:text-[#6B6B6B] transition-colors"
           />
           {searchQuery && (
             <button
               type="button"
               onClick={() => setSearchQuery('')}
               aria-label="Hapus kata kunci pencarian"
-              className="absolute right-1.5 top-1/2 -translate-y-1/2 min-h-[36px] min-w-[36px] rounded-[6px] flex items-center justify-center text-[#3D3D3D] hover:text-[#1C1C1C] hover:bg-[#E6E6E6] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F9D8A]"
+              className="absolute right-1.5 top-1/2 -translate-y-1/2 size-8 rounded-lg flex items-center justify-center text-[#6B6B6B] hover:text-[#1C1C1C] hover:bg-[#E6E6E6] cursor-pointer transition-colors"
             >
-              <X className="size-4" aria-hidden="true" />
+              <XMarkIcon className="size-4" aria-hidden="true" />
             </button>
           )}
         </div>
@@ -271,156 +484,97 @@ export function InovasiPage(props: PageNavigationProps) {
 
       {isDefaultView ? (
         <>
-          {/* Asymmetric Top Bento: Flagship Spotlight (7 cols) + Hairline 2-Row Stack (5 cols) */}
-          <section className="grid grid-cols-1 lg:grid-cols-12 gap-[20px] items-stretch w-full">
-            {/* Left (7 cols): Flagship Spotlight - ISTIMEWA */}
-            <div className="lg:col-span-7 bg-[#1C1C1C] border border-[#262626] rounded-[28px] shadow-sm ring-1 ring-black/5 p-[24px] sm:p-[28px] flex flex-col justify-between gap-6">
-              <div className="flex flex-col gap-5">
-                <div className="flex items-start justify-between gap-4">
-                  <InovasiEmblem item={flagshipItem} size="lg" darkSurface />
-                  <span className="font-fira font-bold text-[11px] text-[#4DB6AC] bg-[#0F9D8A] border border-[#3D3D3D] rounded-[6px] px-2.5 py-1 tabular-nums">
-                    {flagshipItem.code} / INOVASI UNGGULAN
-                  </span>
-                </div>
-
-                <div className="space-y-2">
-                  <p className="font-fira font-medium text-[11px] text-[#DDF1EC] tracking-[0.6px]">
-                    {flagshipItem.category.toUpperCase()}
-                  </p>
-                  <h2 className="font-jakarta font-extrabold text-[26px] sm:text-[30px] text-[#FFFFFF] tracking-[-0.6px]">
-                    {flagshipItem.name}
-                  </h2>
-                  <p className="font-jakarta font-normal text-[14.5px] leading-[23px] text-[#DDF1EC] max-w-[540px]">
-                    {flagshipItem.description}
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2.5 pt-2 border-t border-[#262626]">
-                {renderPrimaryAction(flagshipItem, 'flagship')}
-                <button
-                  type="button"
-                  onClick={() => handleCopy(flagshipItem)}
-                  className="bg-[#0F9D8A] hover:bg-[#0F9D8A] border border-[#3D3D3D] min-h-[46px] rounded-xl px-[16px] py-[12px] font-jakarta font-semibold text-[13px] text-[#FFFFFF] inline-flex items-center gap-2 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4DB6AC]"
-                >
-                  {copiedId === flagshipItem.id ? (
-                    <>
-                      <Check className="size-4 text-[#4DB6AC]" aria-hidden="true" />
-                      <span>Tersalin</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="size-4 text-[#DDF1EC]" aria-hidden="true" />
-                      <span>Salin Tautan</span>
-                    </>
-                  )}
-                </button>
-              </div>
+          {/* Lapisan 1: Dua Layanan Unggulan Teratas (ISTIMEWA & SOPACAK) */}
+          <section className="flex flex-col gap-4">
+            <div className="flex items-center justify-between gap-3">
+              <p className="label-kartu">Layanan Unggulan</p>
+              <span className="text-[12px] font-medium text-[#6B6B6B] tabular-nums">
+                {flagshipItems.length} inovasi prioritas
+              </span>
             </div>
 
-            {/* Right (5 cols): Unified Hairline-Divided 2-Row Stack (All in 1 PST & SMOFBAR) */}
-            <div className="lg:col-span-5 bg-white border border-[#E6E6E6] rounded-[28px] shadow-sm ring-1 ring-black/5 overflow-hidden flex flex-col divide-y divide-[#E6E6E6]">
-              {topStackItems.map((item) => (
-                <div
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+              {flagshipItems.map((item) => (
+                <FlagshipCard
                   key={item.id}
-                  className="flex-1 p-[22px] flex flex-col justify-between gap-4 hover:bg-[#F5F5F5]/70 transition-colors"
-                >
-                  <div className="flex items-start gap-4">
-                    <InovasiEmblem item={item} size="md" />
-                    <div className="flex flex-col gap-1 min-w-0">
-                      <span className="font-fira font-bold text-[10.5px] text-[#0F9D8A] tabular-nums">
-                        {item.code} / {item.category.toUpperCase()}
-                      </span>
-                      <h3 className="font-jakarta font-bold text-[19px] text-[#1C1C1C] leading-snug">
-                        {item.name}
-                      </h3>
-                      <p className="font-jakarta font-normal text-[13px] leading-[20px] text-[#3D3D3D]">
-                        {item.description}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-2">
-                    {renderPrimaryAction(item, 'compact')}
-                    <button
-                      type="button"
-                      onClick={() => handleCopy(item)}
-                      aria-label={`Salin tautan ${item.name}`}
-                      className="bg-white hover:bg-[#F0F0F0] border border-[#9B9B9B] min-h-[44px] rounded-xl px-3 py-2 font-jakarta font-semibold text-[12.5px] text-[#0F9D8A] inline-flex items-center gap-1.5 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F9D8A]"
-                    >
-                      {copiedId === item.id ? (
-                        <>
-                          <Check className="size-3.5 text-[#0F9D8A]" aria-hidden="true" />
-                          <span>Tersalin</span>
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="size-3.5" aria-hidden="true" />
-                          <span>Salin</span>
-                        </>
-                      )}
-                    </button>
-                  </div>
-                </div>
+                  item={item}
+                  copied={copiedId === item.id}
+                  onCopy={handleCopy}
+                  onNavigate={props.onNavigate}
+                />
               ))}
             </div>
           </section>
 
-          {/* Structured 6-Item Grid (2 Balanced Rows of 3) */}
+          {/* Lapisan 2: Portal & Navigasi Inti (03 - 04) */}
           <section className="flex flex-col gap-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="font-fira font-bold text-[11px] text-[#0F9D8A] tracking-[0.8px]">
-                DIREKTORI INOVASI LAINNYA (04 - 09)
-              </p>
-              <span className="font-fira text-[11px] text-[#3D3D3D] tabular-nums">
-                {gridItems.length} APLIKASI &amp; LAYANAN
+            <div className="flex items-center justify-between gap-3">
+              <p className="label-kartu">Portal &amp; Navigasi Inti</p>
+              <span className="text-[12px] font-medium text-[#6B6B6B] tabular-nums">
+                03 – 04
               </span>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-[18px]">
-              {gridItems.map((item) => (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5 items-stretch">
+              {corePortalItems.map((item) => (
+                <StandardInovasiCard
+                  key={item.id}
+                  item={item}
+                  copied={copiedId === item.id}
+                  onCopy={handleCopy}
+                  onNavigate={props.onNavigate}
+                />
+              ))}
+            </div>
+          </section>
+
+          {/* Lapisan 3: Direktori Operasional & Survei (05 - 09) */}
+          <section className="flex flex-col gap-4">
+            <div className="flex items-center justify-between gap-3">
+              <p className="label-kartu">Direktori Operasional &amp; Survei</p>
+              <span className="text-[12px] font-medium text-[#6B6B6B] tabular-nums">
+                {operationalItems.length} aplikasi
+              </span>
+            </div>
+
+            <div className="rounded-[28px] bg-white shadow-xs ring-1 ring-black/5 overflow-hidden divide-y divide-[#E6E6E6]">
+              {operationalItems.map((item) => (
                 <div
                   key={item.id}
-                  className="bg-white border border-[#E6E6E6] hover:border-[#9B9B9B] rounded-[28px] shadow-sm ring-1 ring-black/5 p-[22px] flex flex-col justify-between gap-5 transition-colors"
+                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 px-5 sm:px-6 py-4 sm:py-5 hover:bg-[#F5F5F5]/70 transition-colors"
                 >
-                  <div className="flex flex-col gap-4">
-                    <div className="flex items-center justify-between gap-3">
-                      <InovasiEmblem item={item} size="md" />
-                      <span className="font-fira font-bold text-[10.5px] text-[#0F9D8A] bg-[#F0F0F0] border border-[#E6E6E6] rounded-[6px] px-2.5 py-1 tabular-nums">
-                        {item.code} / {item.category.toUpperCase()}
-                      </span>
-                    </div>
-
-                    <div className="space-y-1.5">
-                      <h3 className="font-jakarta font-bold text-[18px] text-[#1C1C1C] leading-snug">
-                        {item.name}
-                      </h3>
-                      <p className="font-jakarta font-normal text-[13.5px] leading-[21px] text-[#3D3D3D]">
+                  <div className="flex items-start sm:items-center gap-3.5 min-w-0">
+                    <span className="text-[12px] font-semibold text-[#6B6B6B] tabular-nums w-6 shrink-0 pt-1 sm:pt-0">
+                      {item.code}
+                    </span>
+                    <InovasiEmblem item={item} tone="neutral" size="sm" />
+                    <div className="min-w-0 space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="text-[16px] font-semibold text-[#1C1C1C] leading-snug">
+                          {item.name}
+                        </h3>
+                        <span className="chip">{item.category}</span>
+                      </div>
+                      <p className="text-[13.5px] text-[#3D3D3D] leading-relaxed">
                         {item.description}
                       </p>
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2 pt-3 border-t border-[#E6E6E6]">
-                    {renderPrimaryAction(item, 'card')}
-                    <button
-                      type="button"
-                      onClick={() => handleCopy(item)}
-                      aria-label={`Salin tautan ${item.name}`}
-                      className="bg-white hover:bg-[#F0F0F0] border border-[#9B9B9B] min-h-[44px] rounded-xl px-3 py-2 font-jakarta font-semibold text-[12.5px] text-[#0F9D8A] inline-flex items-center gap-1.5 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F9D8A]"
-                    >
-                      {copiedId === item.id ? (
-                        <>
-                          <Check className="size-3.5 text-[#0F9D8A]" aria-hidden="true" />
-                          <span>Tersalin</span>
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="size-3.5" aria-hidden="true" />
-                          <span>Salin</span>
-                        </>
-                      )}
-                    </button>
+                  <div className="flex items-center gap-2 shrink-0 pl-9 sm:pl-0">
+                    <PrimaryInovasiAction
+                      item={item}
+                      onNavigate={props.onNavigate}
+                      label={item.internalPageId ? `Buka ${item.name}` : 'Buka Tautan'}
+                      styleClass="btn-white min-h-10 px-4"
+                    />
+                    <CopyLinkButton
+                      item={item}
+                      copied={copiedId === item.id}
+                      onCopy={handleCopy}
+                      variant="subtle"
+                      compact
+                    />
                   </div>
                 </div>
               ))}
@@ -428,60 +582,42 @@ export function InovasiPage(props: PageNavigationProps) {
           </section>
         </>
       ) : filteredItems.length > 0 ? (
-        <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-[18px]">
-          {filteredItems.map((item) => (
-            <div
-              key={item.id}
-              className="bg-white border border-[#E6E6E6] hover:border-[#9B9B9B] rounded-[28px] shadow-sm ring-1 ring-black/5 p-[22px] flex flex-col justify-between gap-5 transition-colors"
+        <section className="flex flex-col gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-[13px] font-medium text-[#3D3D3D] tabular-nums">
+              Menampilkan <span className="font-semibold text-[#1C1C1C]">{filteredItems.length}</span> inovasi
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedCategory('Semua');
+                setSearchQuery('');
+              }}
+              className="text-[13px] font-semibold text-[#0A6E61] hover:text-[#1C1C1C] cursor-pointer transition-colors"
             >
-              <div className="flex flex-col gap-4">
-                <div className="flex items-center justify-between gap-3">
-                  <InovasiEmblem item={item} size="md" />
-                  <span className="font-fira font-bold text-[10.5px] text-[#0F9D8A] bg-[#F0F0F0] border border-[#E6E6E6] rounded-[6px] px-2.5 py-1 tabular-nums">
-                    {item.code} / {item.category.toUpperCase()}
-                  </span>
-                </div>
+              Reset filter
+            </button>
+          </div>
 
-                <div className="space-y-1.5">
-                  <h3 className="font-jakarta font-bold text-[18px] text-[#1C1C1C] leading-snug">
-                    {item.name}
-                  </h3>
-                  <p className="font-jakarta font-normal text-[13.5px] leading-[21px] text-[#3D3D3D]">
-                    {item.description}
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2 pt-3 border-t border-[#E6E6E6]">
-                {renderPrimaryAction(item, 'card')}
-                <button
-                  type="button"
-                  onClick={() => handleCopy(item)}
-                  aria-label={`Salin tautan ${item.name}`}
-                  className="bg-white hover:bg-[#F0F0F0] border border-[#9B9B9B] min-h-[44px] rounded-xl px-3 py-2 font-jakarta font-semibold text-[12.5px] text-[#0F9D8A] inline-flex items-center gap-1.5 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F9D8A]"
-                >
-                  {copiedId === item.id ? (
-                    <>
-                      <Check className="size-3.5 text-[#0F9D8A]" aria-hidden="true" />
-                      <span>Tersalin</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="size-3.5" aria-hidden="true" />
-                      <span>Salin</span>
-                    </>
-                  )}
-                </button>
-              </div>
-            </div>
-          ))}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 items-stretch">
+            {filteredItems.map((item) => (
+              <StandardInovasiCard
+                key={item.id}
+                item={item}
+                copied={copiedId === item.id}
+                onCopy={handleCopy}
+                onNavigate={props.onNavigate}
+                showFlagshipTag
+              />
+            ))}
+          </div>
         </section>
       ) : (
-        <section className="bg-white border border-[#E6E6E6] rounded-[28px] shadow-sm ring-1 ring-black/5 p-10 flex flex-col items-center justify-center text-center gap-3">
-          <p className="font-jakarta font-bold text-[17px] text-[#1C1C1C]">
+        <section className="rounded-[28px] bg-white shadow-xs ring-1 ring-black/5 p-10 flex flex-col items-center justify-center text-center gap-3">
+          <p className="text-[18px] font-semibold text-[#1C1C1C]">
             Inovasi Tidak Ditemukan
           </p>
-          <p className="font-jakarta text-[13.5px] text-[#3D3D3D] max-w-[420px]">
+          <p className="text-[14px] text-[#3D3D3D] max-w-[420px] leading-relaxed">
             Tidak ada inovasi yang cocok dengan kata kunci atau kategori yang dipilih.
           </p>
           <button
@@ -490,7 +626,7 @@ export function InovasiPage(props: PageNavigationProps) {
               setSelectedCategory('Semua');
               setSearchQuery('');
             }}
-            className="bg-[#0F9D8A] hover:bg-[#1C1C1C] min-h-[44px] rounded-xl px-4 py-2 font-jakarta font-bold text-[13px] text-white cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F9D8A]"
+            className="btn-brand mt-1"
           >
             Reset Filter
           </button>
