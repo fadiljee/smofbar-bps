@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import {
   AppShellSkeleton,
+  BackToTopButton,
   MobileMenuPopover,
   MoreMenuOverlay,
   Navbar,
@@ -103,6 +104,8 @@ function AuthenticatedPortal({ intendedPath }: { intendedPath?: string | null })
           <div key={effectivePage} className="page-enter relative z-10 w-full flex-1 flex flex-col">
             <ActivePage {...navigationProps} />
           </div>
+
+          <BackToTopButton />
         </div>
       ) : (
         <div key={effectivePage} className="page-enter w-full">

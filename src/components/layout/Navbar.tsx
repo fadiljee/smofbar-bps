@@ -7,6 +7,7 @@ import {
   ShieldCheckIcon as Shield,
 } from '@heroicons/react/24/outline';
 import { useAuth } from '../../context/AuthContext';
+import { prefetchPageData } from '../../hooks';
 import { MORE_PAGE_IDS, PAGES_META, PRIMARY_NAV_ITEMS } from '../../data/portalData';
 import { PageId } from '../../types';
 import { BpsLogoBadge } from '../common/VisualAssets';
@@ -74,6 +75,8 @@ export function Navbar({
                 key={nav.id}
                 aria-current={active ? 'page' : undefined}
                 onClick={() => onNavigate(nav.id)}
+                onMouseEnter={() => prefetchPageData(nav.id)}
+                onFocus={() => prefetchPageData(nav.id)}
                 className={`h-9 rounded-full px-3.5 text-[13px] whitespace-nowrap cursor-pointer transition-colors duration-150 flex items-center ${
                   active
                     ? 'font-semibold text-[#1C1C1C]'

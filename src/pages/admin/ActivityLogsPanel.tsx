@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowDownTrayIcon as Download,
   ArrowPathIcon as RefreshCw,
@@ -119,6 +119,17 @@ export function ActivityLogsPanel() {
   const [actionFilter, setActionFilter] = useState('');
   const [dateFrom, setDateFrom] = useState(defaultRange.from);
   const [dateTo, setDateTo] = useState(defaultRange.to);
+
+  // Live search dengan debounce 300ms agar tidak perlu selalu klik tombol Cari
+  useEffect(() => {
+    const trimmed = searchInput.trim();
+    if (trimmed === searchQuery) return;
+    const timer = window.setTimeout(() => {
+      setPage(1);
+      setSearchQuery(trimmed);
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, [searchInput, searchQuery]);
 
   const queryPath = useMemo(() => {
     if (!isSuperAdmin) return null;

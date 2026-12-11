@@ -16,6 +16,7 @@ import {
   UsersIcon,
 } from '@heroicons/react/24/outline';
 import { usePortalPages } from '../../context/PortalContext';
+import { prefetchPageData } from '../../hooks';
 import { PageId } from '../../types';
 
 interface BentoDirectorySectionProps {
@@ -177,7 +178,9 @@ export function BentoDirectorySection({ onNavigate }: BentoDirectorySectionProps
                 key={unit.id}
                 type="button"
                 onClick={() => onNavigate(unit.id)}
-                className="card group flex h-full min-w-0 flex-col text-left transition-shadow duration-200 hover:shadow-[0_12px_32px_-8px_rgba(20,20,20,0.10),0_2px_6px_rgba(20,20,20,0.04)]"
+                onMouseEnter={() => prefetchPageData(unit.id)}
+                onFocus={() => prefetchPageData(unit.id)}
+                className="card group flex h-full min-w-0 flex-col text-left transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_34px_-8px_rgba(20,20,20,0.12),0_2px_6px_rgba(20,20,20,0.05)] active:scale-[0.99]"
               >
                 <div className="flex items-center justify-between w-full">
                   <span className="grid size-11 place-items-center rounded-2xl bg-[#DDF1EC] text-[#0F9D8A]">
