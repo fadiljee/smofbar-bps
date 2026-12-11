@@ -19,7 +19,7 @@ import {
   TableHeader,
   TableRow,
 } from '../../components/ui/table';
-import { useApiQuery } from '../../hooks';
+import { clearApiQueryCache, useApiQuery } from '../../hooks';
 import { API_BASE_URL, api, extractErrorMessage } from '../../lib/api';
 import { PaginatedResponse } from '../../types';
 
@@ -29,7 +29,13 @@ interface EvaluationPeriodRow {
   year: number;
   opened_at: string;
   closed_at: string | null;
+  is_open?: boolean;
   responses_count?: number;
+  avg_access?: number | null;
+  avg_display?: number | null;
+  avg_ease?: number | null;
+  avg_editing?: number | null;
+  avg_features?: number | null;
 }
 
 interface EvaluationResponseRow {
@@ -37,8 +43,12 @@ interface EvaluationResponseRow {
   evaluation_period_id: number;
   period?: { id: number; name: string; year: number };
   user?: { id: number; email: string; employee?: { id: number; name: string } | null };
-  answers?: Record<string, unknown>;
-  suggestion?: string | null;
+  access?: number;
+  display?: number;
+  ease?: number;
+  editing?: number;
+  features?: number;
+  comment?: string | null;
   created_at: string;
 }
 
@@ -117,6 +127,7 @@ export function AdminEvaluationsPanel({
         });
         onNotify(`Periode evaluasi "${payload.name}" berhasil diperbarui.`);
       }
+      clearApiQueryCache();
       setDrawer(null);
       periodsRes.refetch();
     } catch (err) {
@@ -134,6 +145,7 @@ export function AdminEvaluationsPanel({
       onConfirm: async () => {
         try {
           await api(`/api/evaluations/periods/${p.id}`, { method: 'DELETE' });
+          clearApiQueryCache();
           onNotify(`Periode "${p.name}" berhasil dihapus.`);
           periodsRes.refetch();
         } catch (err) {
@@ -267,13 +279,60 @@ export function AdminEvaluationsPanel({
         )}
 
         {subTab === 'responses' && (
+          <div className="space-y-4">
+            {(() => {
+              const targetPeriod = filterPeriodId
+                ? periods.find((p) => String(p.id) === filterPeriodId)
+                : periods.find((p) => (p.responses_count ?? 0) > 0) ?? periods[0];
+              if (!targetPeriod) return null;
+              const dims = [
+                { label: 'Akses', val: targetPeriod.avg_access },
+                { label: 'Tampilan', val: targetPeriod.avg_display },
+                { label: 'Kemudahan', val: targetPeriod.avg_ease },
+                { label: 'Pemutakhiran', val: targetPeriod.avg_editing },
+                { label: 'Fitur', val: targetPeriod.avg_features },
+              ];
+              const validNums = dims.map((d) => d.val).filter((v): v is number => v !== null && v !== undefined);
+              const overall =
+                validNums.length > 0
+                  ? (validNums.reduce((a, b) => a + b, 0) / validNums.length).toFixed(2)
+                  : '-';
+              return (
+                <div className="rounded-2xl bg-[#F5F5F5] p-4 space-y-3 ring-1 ring-black/5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-xs font-semibold text-[#1C1C1C]">
+                      Ringkasan Skor Rata-rata · {targetPeriod.name} ({targetPeriod.year})
+                    </p>
+                    <div className="flex items-center gap-2">
+                      <Badge variant="secondary" className="tabular-nums">
+                        {targetPeriod.responses_count ?? 0} responden
+                      </Badge>
+                      <Badge variant="success" className="tabular-nums">
+                        Rata-rata: {overall} / 5
+                      </Badge>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+                    {dims.map((d) => (
+                      <div key={d.label} className="rounded-xl bg-white px-3 py-2.5 ring-1 ring-black/5">
+                        <p className="text-[11px] text-[#6B6B6B]">{d.label}</p>
+                        <p className="mt-1 text-lg font-bold text-[#1C1C1C] tabular-nums">
+                          {d.val !== null && d.val !== undefined ? d.val.toFixed(2) : '-'}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              );
+            })()}
+
           <div className="rounded-2xl border border-[#E6E6E6] overflow-hidden">
             <Table>
               <TableHeader>
                 <TableRow>
                   <TableHead>Responden</TableHead>
                   <TableHead>Periode</TableHead>
-                  <TableHead>Ringkasan / Saran</TableHead>
+                  <TableHead>Skor 5 Dimensi &amp; Saran</TableHead>
                   <TableHead className="text-right">Waktu</TableHead>
                 </TableRow>
               </TableHeader>
@@ -287,31 +346,49 @@ export function AdminEvaluationsPanel({
                     </TableCell>
                   </TableRow>
                 ) : (
-                  responses.map((r) => (
-                    <TableRow key={r.id}>
-                      <TableCell className="font-medium text-xs">
-                        {r.user?.employee?.name || r.user?.email || 'Pegawai'}
-                      </TableCell>
-                      <TableCell className="text-xs">
-                        <Badge variant="secondary">
-                          {r.period ? `${r.period.name} (${r.period.year})` : `#${r.evaluation_period_id}`}
-                        </Badge>
-                      </TableCell>
-                      <TableCell className="text-xs text-[#3D3D3D] max-w-[360px] truncate">
-                        {r.suggestion || (r.answers ? JSON.stringify(r.answers) : '-')}
-                      </TableCell>
-                      <TableCell className="text-right font-mono text-[11px] text-[#6B6B6B] whitespace-nowrap">
-                        {new Date(r.created_at).toLocaleString('id-ID', {
-                          day: '2-digit',
-                          month: 'short',
-                          year: 'numeric',
-                        })}
-                      </TableCell>
-                    </TableRow>
-                  ))
+                  responses.map((r) => {
+                    const scores = [
+                      r.access !== undefined ? `Akses ${r.access}` : null,
+                      r.display !== undefined ? `Tampilan ${r.display}` : null,
+                      r.ease !== undefined ? `Kemudahan ${r.ease}` : null,
+                      r.editing !== undefined ? `Editing ${r.editing}` : null,
+                      r.features !== undefined ? `Fitur ${r.features}` : null,
+                    ].filter(Boolean);
+                    return (
+                      <TableRow key={r.id}>
+                        <TableCell className="font-medium text-xs">
+                          {r.user?.employee?.name || r.user?.email || 'Pegawai'}
+                        </TableCell>
+                        <TableCell className="text-xs">
+                          <Badge variant="secondary">
+                            {r.period ? `${r.period.name} (${r.period.year})` : `#${r.evaluation_period_id}`}
+                          </Badge>
+                        </TableCell>
+                        <TableCell className="text-xs text-[#3D3D3D] max-w-[380px] space-y-1">
+                          {scores.length > 0 && (
+                            <p className="font-mono text-[11px] text-[#0A6E61] tabular-nums">
+                              {scores.join(' · ')}
+                            </p>
+                          )}
+                          {r.comment && (
+                            <p className="text-xs text-[#3D3D3D] line-clamp-2">{r.comment}</p>
+                          )}
+                          {scores.length === 0 && !r.comment && <span>-</span>}
+                        </TableCell>
+                        <TableCell className="text-right font-mono text-[11px] text-[#6B6B6B] whitespace-nowrap">
+                          {new Date(r.created_at).toLocaleString('id-ID', {
+                            day: '2-digit',
+                            month: 'short',
+                            year: 'numeric',
+                          })}
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })
                 )}
               </TableBody>
             </Table>
+          </div>
           </div>
         )}
       </CardContent>

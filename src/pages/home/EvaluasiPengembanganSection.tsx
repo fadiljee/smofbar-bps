@@ -30,22 +30,13 @@ export function EvaluasiPengembanganSection({ onNavigate }: EvaluasiPengembangan
               </p>
 
               <div className="flex flex-wrap gap-3 pt-2">
-                <a
-                  href="http://s.bps.go.id/evalsmofbar"
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <button
+                  type="button"
+                  onClick={() => onNavigate('14')}
                   className="btn-brand h-11 px-6"
                 >
                   <span>Isi Form Evaluasi</span>
                   <ArrowRightIcon aria-hidden="true" className="size-4" />
-                </a>
-
-                <button
-                  type="button"
-                  onClick={() => onNavigate('14')}
-                  className="btn bg-white/10 text-white hover:bg-white/15 h-11 px-5"
-                >
-                  Lihat Analisis Evaluasi (14)
                 </button>
               </div>
             </div>

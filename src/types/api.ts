@@ -234,6 +234,14 @@ export interface ApiEvaluationPeriod {
   year: number;
   opened_at: string;
   closed_at: string | null;
+  is_open?: boolean;
+  has_submitted?: boolean;
+  responses_count?: number;
+  avg_access?: number | null;
+  avg_display?: number | null;
+  avg_ease?: number | null;
+  avg_editing?: number | null;
+  avg_features?: number | null;
 }
 
 export interface ApiAdminUser {
