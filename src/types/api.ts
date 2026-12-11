@@ -101,7 +101,7 @@ export interface ApiEmployee {
 
 export interface ApiSlide {
   id: number;
-  context: 'potret' | 'distribusi_dokumentasi' | 'distribusi_inflasi';
+  context: 'potret' | 'distribusi_dokumentasi' | 'distribusi_inflasi' | 'struktur_tim';
   title: string;
   caption: string | null;
   image_url: string;

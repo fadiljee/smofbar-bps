@@ -95,6 +95,7 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
         { id: 'teams', label: 'Tim Kerja & Anggota', group: 'Administrasi', icon: <Layers className="size-4 shrink-0" /> },
         { id: 'pages', label: 'Halaman Portal', group: 'Administrasi', icon: <DocumentText className="size-4 shrink-0" /> },
         { id: 'home-matriks', label: 'Matriks Kegiatan (Home)', group: 'Administrasi', icon: <ClipboardCheck className="size-4 shrink-0" /> },
+        { id: 'home-struktur', label: 'Struktur Tim (Home)', group: 'Administrasi', icon: <PhotoIcon className="size-4 shrink-0" /> },
         { id: 'innovations', label: 'Inovasi Digital', group: 'Administrasi', icon: <LightBulb className="size-4 shrink-0" /> },
         { id: 'slides', label: 'Slide Potret Statistik', group: 'Administrasi', icon: <PhotoIcon className="size-4 shrink-0" /> },
         { id: 'logs', label: 'Log Aktivitas', group: 'Administrasi', icon: <Activity className="size-4 shrink-0" /> }
@@ -753,6 +754,25 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
           {isSuperAdmin && activeTab === 'home-matriks' && (
             <SuperAdminHomeMatriksPanel
               teams={teamsRes.data?.data ?? []}
+              onNotify={(msg) => {
+                setActionErr(null);
+                setFeedback(msg);
+              }}
+              onError={(msg) => {
+                setFeedback(null);
+                setActionErr(msg);
+              }}
+              onRequestConfirm={requestConfirm}
+            />
+          )}
+
+          {/* SUPER ADMIN: STRUKTUR TIM KERJA (HOME - GAMBAR) */}
+          {isSuperAdmin && activeTab === 'home-struktur' && (
+            <AdminSlidesPanel
+              key="slides-home-struktur"
+              allowedContexts={['struktur_tim']}
+              title="Bagan Struktur Tim Kerja (Home)"
+              description="Unggah atau perbarui gambar bagan Struktur Tim Kerja BPS Kabupaten Bangka Barat yang tampil di halaman Beranda."
               onNotify={(msg) => {
                 setActionErr(null);
                 setFeedback(msg);

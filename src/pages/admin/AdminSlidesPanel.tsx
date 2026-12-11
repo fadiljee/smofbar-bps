@@ -14,10 +14,10 @@ import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
 import { Input } from '../../components/ui/input';
 import { Sheet } from '../../components/ui/sheet';
-import { useApiQuery } from '../../hooks';
+import { clearApiQueryCache, useApiQuery } from '../../hooks';
 import { api, extractErrorMessage } from '../../lib/api';
 
-type SlideContext = 'potret' | 'distribusi_dokumentasi' | 'distribusi_inflasi';
+type SlideContext = 'potret' | 'distribusi_dokumentasi' | 'distribusi_inflasi' | 'struktur_tim';
 
 interface ApiSlideRow {
   id: number;
@@ -31,6 +31,7 @@ interface ApiSlideRow {
 
 const CONTEXT_LABELS: Record<SlideContext, string> = {
   potret: 'Potret Statistik (Home)',
+  struktur_tim: 'Struktur Tim Kerja (Home)',
   distribusi_dokumentasi: 'Distribusi: Dokumentasi',
   distribusi_inflasi: 'Distribusi: Inflasi',
 };
@@ -45,6 +46,13 @@ const SLIDE_SIZE_GUIDE: Record<
     minHeight: 720,
     ratio: '16:9 (Landscape)',
     maxMb: 2,
+  },
+  struktur_tim: {
+    recommended: '1920 × 1080 px',
+    minWidth: 1280,
+    minHeight: 720,
+    ratio: '16:9 (Landscape / Bagan)',
+    maxMb: 3,
   },
   distribusi_dokumentasi: {
     recommended: '1200 × 675 px',
@@ -249,6 +257,7 @@ export function AdminSlidesPanel({
           onNotify(`Slide "${payload.title}" berhasil diperbarui.`);
         }
       }
+      clearApiQueryCache();
       resetFileSelection();
       setDrawer(null);
       slidesRes.refetch();
@@ -267,6 +276,7 @@ export function AdminSlidesPanel({
       onConfirm: async () => {
         try {
           await api(`/api/slides/${s.id}`, { method: 'DELETE' });
+          clearApiQueryCache();
           onNotify(`Slide "${s.title}" berhasil dihapus.`);
           slidesRes.refetch();
         } catch (err) {
