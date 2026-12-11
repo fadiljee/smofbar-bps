@@ -374,7 +374,7 @@ export function InovasiPage(props: PageNavigationProps) {
 
   const items: InovasiItem[] = useMemo(() => {
     const rows = innovationsRes.data?.data;
-    if (!rows || rows.length === 0) return INOVASI_ITEMS;
+    if (!Array.isArray(rows) || rows.length === 0) return INOVASI_ITEMS;
     return rows.map((row) => ({
       id: row.slug,
       code: row.code,
