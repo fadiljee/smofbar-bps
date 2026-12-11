@@ -258,7 +258,21 @@ export function SuperAdminInnovationsPanel({
                   </TableCell>
                 </TableRow>
               ))}
-              {!innovationsRes.loading && rows.length === 0 && (
+              {innovationsRes.loading && (
+                <TableRow>
+                  <TableCell colSpan={6} className="text-center text-sm text-[#6B6B6B] py-8">
+                    Memuat data inovasi...
+                  </TableCell>
+                </TableRow>
+              )}
+              {!innovationsRes.loading && innovationsRes.error && (
+                <TableRow>
+                  <TableCell colSpan={6} className="text-center text-sm text-red-700 py-8">
+                    Gagal memuat inovasi: {innovationsRes.error}
+                  </TableCell>
+                </TableRow>
+              )}
+              {!innovationsRes.loading && !innovationsRes.error && rows.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={6} className="text-center text-sm text-[#6B6B6B] py-8">
                     Belum ada data inovasi.
@@ -304,7 +318,7 @@ export function SuperAdminInnovationsPanel({
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value as InovasiCategory)}
-                className="w-full h-9 rounded-md border border-input bg-background px-3 text-sm"
+                className="w-full h-9 rounded-md border border-input bg-background px-3 text-sm cursor-pointer"
               >
                 {CATEGORIES.map((c) => (
                   <option key={c} value={c}>
@@ -318,7 +332,7 @@ export function SuperAdminInnovationsPanel({
               <select
                 value={iconKey}
                 onChange={(e) => setIconKey(e.target.value as InovasiIconKey)}
-                className="w-full h-9 rounded-md border border-input bg-background px-3 text-sm"
+                className="w-full h-9 rounded-md border border-input bg-background px-3 text-sm cursor-pointer"
               >
                 {ICON_KEYS.map((k) => (
                   <option key={k} value={k}>
@@ -367,19 +381,21 @@ export function SuperAdminInnovationsPanel({
           </div>
 
           <div className="flex flex-wrap items-center gap-4 pt-1">
-            <label className="inline-flex items-center gap-2 text-sm">
+            <label className="inline-flex items-center gap-2 text-sm cursor-pointer">
               <input
                 type="checkbox"
                 checked={isFlagship}
                 onChange={(e) => setIsFlagship(e.target.checked)}
+                className="cursor-pointer"
               />
               Layanan Unggulan (Flagship)
             </label>
-            <label className="inline-flex items-center gap-2 text-sm">
+            <label className="inline-flex items-center gap-2 text-sm cursor-pointer">
               <input
                 type="checkbox"
                 checked={isActive}
                 onChange={(e) => setIsActive(e.target.checked)}
+                className="cursor-pointer"
               />
               Aktif
             </label>
@@ -392,7 +408,7 @@ export function SuperAdminInnovationsPanel({
                 <select
                   value={flagshipStyle || 'dark'}
                   onChange={(e) => setFlagshipStyle(e.target.value as 'dark' | 'mint')}
-                  className="w-full h-9 rounded-md border border-input bg-background px-3 text-sm"
+                  className="w-full h-9 rounded-md border border-input bg-background px-3 text-sm cursor-pointer"
                 >
                   <option value="dark">Dark (Gelap)</option>
                   <option value="mint">Mint (Hijau Muda)</option>

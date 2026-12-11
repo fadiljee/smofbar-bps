@@ -155,7 +155,7 @@ export function LapanganMitraPage(props: PageNavigationProps) {
             <div className="relative w-full sm:w-72">
               <Search
                 aria-hidden="true"
-                className="size-4 text-[#9B9B9B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                className="size-4 text-[#6B6B6B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
               />
               <input
                 type="search"
@@ -192,7 +192,7 @@ export function LapanganMitraPage(props: PageNavigationProps) {
                 ))}
                 {partners.length === 0 && (
                   <tr>
-                    <td colSpan={4} className="px-4 py-6 text-center text-[#9B9B9B]">
+                    <td colSpan={4} className="px-4 py-6 text-center text-[#6B6B6B]">
                       Tidak ada mitra yang cocok dengan pencarian.
                     </td>
                   </tr>

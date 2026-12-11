@@ -13,11 +13,11 @@ import {
   DocumentTextIcon as DocumentText,
   EyeIcon as Eye,
   HomeIcon as LayoutDashboard,
+  LightBulbIcon as LightBulb,
   NewspaperIcon as Newspaper,
   PhotoIcon as PhotoIcon,
   PlusIcon as Plus,
   ShieldCheckIcon as ShieldCheck,
-  SparklesIcon as Sparkles,
   Square3Stack3DIcon as Layers,
   Squares2X2Icon as LayoutGrid,
   UsersIcon as Users,
@@ -92,7 +92,7 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
         { id: 'imports', label: 'Impor CSV Pegawai', group: 'Administrasi', icon: <Upload className="size-4 shrink-0" /> },
         { id: 'teams', label: 'Tim Kerja & Anggota', group: 'Administrasi', icon: <Layers className="size-4 shrink-0" /> },
         { id: 'pages', label: 'Halaman Portal', group: 'Administrasi', icon: <DocumentText className="size-4 shrink-0" /> },
-        { id: 'innovations', label: 'Inovasi Digital', group: 'Administrasi', icon: <Sparkles className="size-4 shrink-0" /> },
+        { id: 'innovations', label: 'Inovasi Digital', group: 'Administrasi', icon: <LightBulb className="size-4 shrink-0" /> },
         { id: 'slides', label: 'Slide Potret Statistik', group: 'Administrasi', icon: <PhotoIcon className="size-4 shrink-0" /> },
         { id: 'logs', label: 'Log Aktivitas', group: 'Administrasi', icon: <Activity className="size-4 shrink-0" /> }
       );
@@ -331,14 +331,13 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
     ? adminTeams.find((t) => t.code === activeTab.slice(5))
     : undefined;
 
-  const groupedNav = useMemo(() => {
-    const groups: Record<string, typeof navItems> = {};
-    for (const item of navItems) {
-      if (!groups[item.group]) groups[item.group] = [];
-      groups[item.group].push(item);
-    }
-    return Object.entries(groups);
-  }, [navItems]);
+  const groupedNav = useMemo(
+    () =>
+      Object.entries(Object.groupBy(navItems, (item) => item.group)).filter(
+        (entry): entry is [string, typeof navItems] => Array.isArray(entry[1])
+      ),
+    [navItems]
+  );
 
   const userInitials = (user?.name || 'AD')
     .split(/\s+/)
@@ -791,6 +790,7 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
                 setFeedback(null);
                 setActionErr(msg);
               }}
+              onRequestConfirm={requestConfirm}
             />
           )}
 

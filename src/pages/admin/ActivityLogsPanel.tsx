@@ -286,7 +286,7 @@ export function ActivityLogsPanel() {
           <div className={`relative ${datePreset === 'custom' ? 'md:col-span-3' : 'md:col-span-6'}`}>
             <Search
               aria-hidden="true"
-              className="size-4 text-[#9B9B9B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+              className="size-4 text-[#6B6B6B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
             />
             <Input
               value={searchInput}
@@ -299,7 +299,7 @@ export function ActivityLogsPanel() {
           <div className={`relative ${datePreset === 'custom' ? 'md:col-span-3' : 'md:col-span-4'}`}>
             <Filter
               aria-hidden="true"
-              className="size-3.5 text-[#9B9B9B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+              className="size-3.5 text-[#6B6B6B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
             />
             <select
               aria-label="Filter jenis aksi"
@@ -378,11 +378,11 @@ export function ActivityLogsPanel() {
             {logsRes.error}
           </div>
         ) : logsRes.loading && logs.length === 0 ? (
-          <div className="py-10 text-center text-sm text-[#9B9B9B]">
+          <div className="py-10 text-center text-sm text-[#6B6B6B]">
             Memuat log aktivitas sistem...
           </div>
         ) : logs.length === 0 ? (
-          <div className="py-10 text-center text-sm text-[#9B9B9B]">
+          <div className="py-10 text-center text-sm text-[#6B6B6B]">
             Tidak ada catatan aktivitas yang cocok dengan filter saat ini.
           </div>
         ) : (
@@ -416,7 +416,7 @@ export function ActivityLogsPanel() {
                             {log.user?.employee?.name || log.user?.email || 'Sistem'}
                           </span>
                           {(log.user?.employee?.nip || log.user?.email) && (
-                            <span className="text-[11px] text-[#9B9B9B] tabular-nums">
+                            <span className="text-[11px] text-[#6B6B6B] tabular-nums">
                               {log.user?.employee?.nip || log.user?.email}
                             </span>
                           )}
@@ -427,7 +427,7 @@ export function ActivityLogsPanel() {
                           {formatSubject(log.subject_type, log.subject_id)}
                         </p>
                         {detailText && (
-                          <p className="text-[11px] text-[#9B9B9B] truncate" title={detailText}>
+                          <p className="text-[11px] text-[#6B6B6B] truncate" title={detailText}>
                             {detailText}
                           </p>
                         )}

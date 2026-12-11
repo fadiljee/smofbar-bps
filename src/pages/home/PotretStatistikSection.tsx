@@ -84,7 +84,7 @@ export function PotretStatistikSection() {
               className="rounded-[24px] bg-white p-5 shadow-sm ring-1 ring-black/5 flex flex-col justify-between h-full"
             >
               <div className="flex items-center justify-between gap-2">
-                <p className="text-[13px] font-medium text-[#9B9B9B]">{item.note}</p>
+                <p className="text-[13px] font-medium text-[#6B6B6B]">{item.note}</p>
                 <span className="rounded-full bg-[#F0F0F0] px-2 py-0.5 text-[11px] font-semibold text-[#3D3D3D] tabular-nums">
                   {item.code}
                 </span>
@@ -144,7 +144,7 @@ export function PotretStatistikSection() {
             className="flex flex-wrap items-center justify-between gap-3 w-full"
             data-node-id="1:1777"
           >
-            <p className="text-[12px] font-semibold text-[#9B9B9B] tabular-nums">
+            <p className="text-[12px] font-semibold text-[#6B6B6B] tabular-nums">
               {currentPotret.code}
             </p>
 

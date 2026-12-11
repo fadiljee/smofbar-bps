@@ -85,7 +85,7 @@ export function SuperAdminTeamsPanel({
 
   const sortedUsers = useMemo(
     () =>
-      [...allUsers].sort((a, b) =>
+      allUsers.toSorted((a, b) =>
         (a.employee?.name || a.email || '').localeCompare(b.employee?.name || b.email || '')
       ),
     [allUsers]

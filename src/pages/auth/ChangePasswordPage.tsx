@@ -133,7 +133,7 @@ export function ChangePasswordPage() {
         </div>
       </main>
 
-      <footer className="relative z-10 py-5 text-center text-[12px] text-[#9B9B9B]">
+      <footer className="relative z-10 py-5 text-center text-[12px] text-[#6B6B6B]">
         BPS Kabupaten Bangka Barat · Smart Office (SMOFBAR)
       </footer>
     </div>

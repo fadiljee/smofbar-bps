@@ -199,7 +199,7 @@ export function AnalisisEvaluasiPage(props: PageNavigationProps) {
                   value={comment}
                   onChange={(e) => setComment(e.target.value)}
                   placeholder="Tuliskan masukan pengembangan portal SMOFBAR..."
-                  className="rounded-xl bg-[#F5F5F5] p-3.5 text-[14px] text-[#1C1C1C] placeholder:text-[#9B9B9B] ring-1 ring-[#E6E6E6] focus:ring-2 focus:ring-[#0F9D8A] focus:bg-white focus:outline-none transition"
+                  className="rounded-xl bg-[#F5F5F5] p-3.5 text-[14px] text-[#1C1C1C] placeholder:text-[#6B6B6B] ring-1 ring-[#E6E6E6] focus:ring-2 focus:ring-[#0F9D8A] focus:bg-white focus:outline-none transition"
                 />
               </div>
 

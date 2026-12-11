@@ -71,14 +71,10 @@ export function TeamCardsCrudPanel({
   const items = linksRes.data?.data ?? [];
   const teamConfig = TEAM_CARD_CONFIGS[team.code];
 
-  const grouped = useMemo(() => {
-    const map: Record<string, ApiLink[]> = {};
-    for (const item of items) {
-      if (!map[item.section]) map[item.section] = [];
-      map[item.section].push(item);
-    }
-    return map;
-  }, [items]);
+  const grouped = useMemo(
+    () => Object.groupBy(items, (item) => item.section),
+    [items]
+  );
 
   const cardDefs = useMemo(() => {
     const base = teamConfig?.cards ?? [];

@@ -299,3 +299,15 @@
   --adm-accent-soft: #ddf1ec;
   --adm-accent-ink: #0a6e61;
 }
+
+/* Native modal <dialog> scroll containment & backdrop (Modern Web Guidance) */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background-color: rgb(2 6 23 / 0.5);
+  backdrop-filter: blur(2px);
+}

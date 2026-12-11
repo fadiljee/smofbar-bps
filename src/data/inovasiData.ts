@@ -69,7 +69,7 @@ export const INOVASI_ITEMS: InovasiItem[] = [
     category: 'Layanan & Portal',
     description:
       'Portal satu pintu Pelayanan Statistik Terpadu (PST) untuk konsultasi, permintaan data, dan rujukan layanan.',
-    href: 'https://sites.google.com/',
+    href: 'https://bangkabaratkab.bps.go.id/',
     iconKey: 'globe',
   },
   {
@@ -90,7 +90,7 @@ export const INOVASI_ITEMS: InovasiItem[] = [
     category: 'Administrasi & Data',
     description:
       'Sistem monitoring persuratan dan tata kelola administrasi internal Subbagian Umum.',
-    href: 'https://sites.google.com/',
+    href: 'https://bangkabaratkab.bps.go.id/',
     iconKey: 'file-text',
   },
   {

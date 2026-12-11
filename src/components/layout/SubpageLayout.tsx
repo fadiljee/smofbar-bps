@@ -40,7 +40,7 @@ export function SubpageLayout({
       <div>
         <section className="border-b border-[#E6E6E6] w-full">
           <div className="container-smofbar py-8 sm:py-11 flex flex-col gap-3">
-            <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-[13px] font-medium text-[#9B9B9B]">
+            <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-[13px] font-medium text-[#6B6B6B]">
               <button
                 type="button"
                 onClick={() => onNavigate('01')}
@@ -105,7 +105,7 @@ export function SubpageLayout({
               </span>{' '}
               {currentMeta?.shortTitle || title}
             </p>
-            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2.5 text-[12px] font-medium text-[#9B9B9B]">
+            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2.5 text-[12px] font-medium text-[#6B6B6B]">
               <button
                 type="button"
                 onClick={() => onNavigate('privacy')}
@@ -147,7 +147,7 @@ export function SubpageLayout({
               onClick={() => onNavigate(prevId)}
               className="btn-white px-3.5"
             >
-              <ChevronLeft className="size-4 text-[#9B9B9B]" aria-hidden="true" />
+              <ChevronLeft className="size-4 text-[#6B6B6B]" aria-hidden="true" />
               <span>
                 {prevMeta?.code} {prevMeta?.shortTitle}
               </span>

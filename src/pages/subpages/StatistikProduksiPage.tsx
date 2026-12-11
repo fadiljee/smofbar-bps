@@ -37,7 +37,7 @@ function SurveyDirectoryRow({ item }: { item: SurveySubItem }) {
           <span className="font-fira font-semibold text-[11px] text-[#0F9D8A] tracking-tight">
             {item.code}
           </span>
-          <span className="text-[#9B9B9B]" aria-hidden="true">
+          <span className="text-[#6B6B6B]" aria-hidden="true">
             /
           </span>
           <span className="font-jakarta font-medium text-[11.5px] text-[#3D3D3D]">
@@ -49,7 +49,7 @@ function SurveyDirectoryRow({ item }: { item: SurveySubItem }) {
         </p>
       </div>
       <ArrowUpRight
-        className="size-4 text-[#9B9B9B] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 group-hover:text-[#0F9D8A] shrink-0 mt-1 transition-all duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+        className="size-4 text-[#6B6B6B] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 group-hover:text-[#0F9D8A] shrink-0 mt-1 transition-all duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
         aria-hidden="true"
       />
     </a>

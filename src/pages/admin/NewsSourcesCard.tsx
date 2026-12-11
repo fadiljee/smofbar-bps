@@ -38,9 +38,15 @@ interface NewsSourceRow {
 interface NewsSourcesCardProps {
   onNotify: (msg: string) => void;
   onError: (msg: string) => void;
+  onRequestConfirm?: (opts: {
+    title: string;
+    description: string;
+    confirmLabel?: string;
+    onConfirm: () => Promise<void> | void;
+  }) => void;
 }
 
-export function NewsSourcesCard({ onNotify, onError }: NewsSourcesCardProps) {
+export function NewsSourcesCard({ onNotify, onError, onRequestConfirm }: NewsSourcesCardProps) {
   const sourcesRes = useApiQuery<{ data: NewsSourceRow[] }>('/api/nerwilis/news-sources');
   const rows = sourcesRes.data?.data ?? [];
 
@@ -110,14 +116,26 @@ export function NewsSourcesCard({ onNotify, onError }: NewsSourcesCardProps) {
     }
   };
 
-  const handleDelete = async (item: NewsSourceRow) => {
-    if (!window.confirm(`Hapus sumber "${item.name}" dari daftar scraping?`)) return;
-    try {
-      await api(`/api/nerwilis/news-sources/${item.id}`, { method: 'DELETE' });
-      onNotify(`Sumber "${item.name}" dihapus.`);
-      sourcesRes.refetch();
-    } catch (err) {
-      onError(extractErrorMessage(err));
+  const handleDelete = (item: NewsSourceRow) => {
+    const runDelete = async () => {
+      try {
+        await api(`/api/nerwilis/news-sources/${item.id}`, { method: 'DELETE' });
+        onNotify(`Sumber "${item.name}" dihapus.`);
+        sourcesRes.refetch();
+      } catch (err) {
+        onError(extractErrorMessage(err));
+      }
+    };
+
+    if (onRequestConfirm) {
+      onRequestConfirm({
+        title: `Hapus sumber "${item.name}"?`,
+        description: 'Link ini akan dihapus dari daftar scraping berita Nerwilis.',
+        confirmLabel: 'Hapus',
+        onConfirm: runDelete,
+      });
+    } else {
+      void runDelete();
     }
   };
 
@@ -205,7 +223,21 @@ export function NewsSourcesCard({ onNotify, onError }: NewsSourcesCardProps) {
                   </TableCell>
                 </TableRow>
               ))}
-              {!sourcesRes.loading && rows.length === 0 && (
+              {sourcesRes.loading && (
+                <TableRow>
+                  <TableCell colSpan={5} className="text-center text-sm text-[#6B6B6B] py-6">
+                    Memuat daftar sumber scraping...
+                  </TableCell>
+                </TableRow>
+              )}
+              {!sourcesRes.loading && sourcesRes.error && (
+                <TableRow>
+                  <TableCell colSpan={5} className="text-center text-sm text-red-700 py-6">
+                    Gagal memuat sumber: {sourcesRes.error}
+                  </TableCell>
+                </TableRow>
+              )}
+              {!sourcesRes.loading && !sourcesRes.error && rows.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={5} className="text-center text-sm text-[#6B6B6B] py-6">
                     Belum ada link sumber scraping.
@@ -251,7 +283,7 @@ export function NewsSourcesCard({ onNotify, onError }: NewsSourcesCardProps) {
               <select
                 value={type}
                 onChange={(e) => setType(e.target.value as SourceType)}
-                className="w-full h-9 rounded-md border border-input bg-background px-3 text-sm"
+                className="w-full h-9 rounded-md border border-input bg-background px-3 text-sm cursor-pointer"
               >
                 <option value="portal">Portal Berita</option>
                 <option value="rss">RSS / Atom Feed</option>
@@ -259,11 +291,12 @@ export function NewsSourcesCard({ onNotify, onError }: NewsSourcesCardProps) {
               </select>
             </div>
             <div className="flex items-end pb-2">
-              <label className="inline-flex items-center gap-2 text-sm">
+              <label className="inline-flex items-center gap-2 text-sm cursor-pointer">
                 <input
                   type="checkbox"
                   checked={isActive}
                   onChange={(e) => setIsActive(e.target.checked)}
+                  className="cursor-pointer"
                 />
                 Aktif di-scrape
               </label>

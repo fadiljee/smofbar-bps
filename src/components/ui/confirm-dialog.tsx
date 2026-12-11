@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useId, useRef } from 'react';
 import { ExclamationTriangleIcon as AlertTriangle } from '@heroicons/react/24/outline';
 import { Button } from './button';
 
@@ -25,32 +25,37 @@ export function ConfirmDialog({
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
-  useEffect(() => {
-    if (!open) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !loading) onCancel();
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [open, loading, onCancel]);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
+  const descId = useId();
 
-  if (!open) return null;
+  useEffect(() => {
+    const el = dialogRef.current;
+    if (!el) return;
+
+    if (open) {
+      if (!el.open) el.showModal();
+    } else if (el.open) {
+      el.close();
+    }
+  }, [open]);
 
   return (
-    <div
-      className="fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-[2px] flex items-center justify-center p-4"
-      onClick={() => {
+    <dialog
+      ref={dialogRef}
+      {...({ closedby: loading ? 'none' : 'closerequest' } as Record<string, string>)}
+      aria-labelledby={titleId}
+      aria-describedby={descId}
+      onCancel={(e) => {
+        if (loading) e.preventDefault();
+      }}
+      onClose={() => {
+        if (dialogRef.current) dialogRef.current.returnValue = '';
         if (!loading) onCancel();
       }}
+      className="m-auto w-[calc(100%-2rem)] max-w-[420px] rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl overflow-hidden"
     >
-      <div
-        role="alertdialog"
-        aria-modal="true"
-        aria-labelledby="confirm-dialog-title"
-        aria-describedby="confirm-dialog-desc"
-        className="w-full max-w-[420px] rounded-xl border border-slate-200 bg-white p-6 shadow-2xl space-y-5"
-        onClick={(e) => e.stopPropagation()}
-      >
+      <div className="space-y-5">
         <div className="flex items-start gap-3.5">
           <div
             className={`size-10 rounded-lg flex items-center justify-center shrink-0 ${
@@ -62,20 +67,17 @@ export function ConfirmDialog({
             <AlertTriangle aria-hidden="true" className="size-5" />
           </div>
           <div className="space-y-1.5">
-            <h2
-              id="confirm-dialog-title"
-              className="text-base font-semibold text-slate-950 leading-snug"
-            >
+            <h1 id={titleId} className="text-base font-semibold text-slate-950 leading-snug">
               {title}
-            </h2>
-            <p id="confirm-dialog-desc" className="text-sm text-slate-600 leading-relaxed">
+            </h1>
+            <p id={descId} className="text-sm text-slate-600 leading-relaxed">
               {description}
             </p>
           </div>
         </div>
 
         <div className="flex items-center justify-end gap-2 pt-2">
-          <Button variant="outline" disabled={loading} onClick={onCancel}>
+          <Button variant="outline" autoFocus disabled={loading} onClick={onCancel}>
             {cancelLabel}
           </Button>
           <Button variant={variant} disabled={loading} onClick={onConfirm}>
@@ -83,6 +85,6 @@ export function ConfirmDialog({
           </Button>
         </div>
       </div>
-    </div>
+    </dialog>
   );
 }

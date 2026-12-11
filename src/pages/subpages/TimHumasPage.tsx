@@ -114,7 +114,7 @@ export function TimHumasPage(props: PageNavigationProps) {
                   </>
                 ) : (
                   <>
-                    <Copy className="size-3.5 text-[#9B9B9B]" aria-hidden="true" />
+                    <Copy className="size-3.5 text-[#6B6B6B]" aria-hidden="true" />
                     <span>Salin</span>
                   </>
                 )}
@@ -160,11 +160,11 @@ export function TimHumasPage(props: PageNavigationProps) {
                     <p className="font-semibold text-[14px] text-[#1C1C1C] group-hover:text-[#0F9D8A] transition-colors">
                       {channel.platform}
                     </p>
-                    <p className="text-[12px] text-[#9B9B9B] truncate">{channel.handle}</p>
+                    <p className="text-[12px] text-[#6B6B6B] truncate">{channel.handle}</p>
                   </div>
                 </div>
                 <ArrowUpRight
-                  className="size-4 text-[#9B9B9B] group-hover:text-[#0F9D8A] shrink-0 transition-colors"
+                  className="size-4 text-[#6B6B6B] group-hover:text-[#0F9D8A] shrink-0 transition-colors"
                   aria-hidden="true"
                 />
               </a>

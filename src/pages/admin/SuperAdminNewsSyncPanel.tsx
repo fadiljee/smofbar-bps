@@ -48,9 +48,15 @@ interface NewsSyncResponse {
 interface SuperAdminNewsSyncPanelProps {
   onNotify: (msg: string) => void;
   onError: (msg: string) => void;
+  onRequestConfirm?: (opts: {
+    title: string;
+    description: string;
+    confirmLabel?: string;
+    onConfirm: () => Promise<void> | void;
+  }) => void;
 }
 
-export function SuperAdminNewsSyncPanel({ onNotify, onError }: SuperAdminNewsSyncPanelProps) {
+export function SuperAdminNewsSyncPanel({ onNotify, onError, onRequestConfirm }: SuperAdminNewsSyncPanelProps) {
   const [page, setPage] = useState(1);
   const [syncing, setSyncing] = useState(false);
   const [archiving, setArchiving] = useState(false);
@@ -374,7 +380,7 @@ export function SuperAdminNewsSyncPanel({ onNotify, onError }: SuperAdminNewsSyn
           />
         </CardContent>
       </Card>
-      <NewsSourcesCard onNotify={onNotify} onError={onError} />
+      <NewsSourcesCard onNotify={onNotify} onError={onError} onRequestConfirm={onRequestConfirm} />
     </div>
   );
 }

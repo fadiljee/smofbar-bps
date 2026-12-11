@@ -149,14 +149,14 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
           <div className="relative w-full sm:w-[280px]">
             <Search
               aria-hidden="true"
-              className="size-4 text-[#9B9B9B] absolute left-3.5 top-1/2 -translate-y-1/2"
+              className="size-4 text-[#6B6B6B] absolute left-3.5 top-1/2 -translate-y-1/2"
             />
             <input
               type="text"
               value={empQuery}
               onChange={(e) => setEmpQuery(e.target.value)}
               placeholder="Cari nama pegawai..."
-              className="w-full h-11 bg-[#F5F5F5] ring-1 ring-[#E6E6E6] focus:ring-2 focus:ring-[#0F9D8A] focus:bg-white focus:outline-none rounded-xl pl-10 pr-4 text-[14px] text-[#1C1C1C] placeholder:text-[#9B9B9B] transition"
+              className="w-full h-11 bg-[#F5F5F5] ring-1 ring-[#E6E6E6] focus:ring-2 focus:ring-[#0F9D8A] focus:bg-white focus:outline-none rounded-xl pl-10 pr-4 text-[14px] text-[#1C1C1C] placeholder:text-[#6B6B6B] transition"
             />
           </div>
         </div>
@@ -170,7 +170,7 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
         ) : (
           <div className="overflow-x-auto rounded-[20px] ring-1 ring-[#E6E6E6]">
             <table className="w-full text-left border-collapse text-[14px]">
-              <thead className="border-b border-[#E6E6E6] text-[#9B9B9B] font-semibold text-[12px] uppercase tracking-wide">
+              <thead className="border-b border-[#E6E6E6] text-[#6B6B6B] font-semibold text-[12px] uppercase tracking-wide">
                 <tr>
                   <th className="px-4 py-3.5">Nama</th>
                   <th className="px-4 py-3.5">Jabatan</th>

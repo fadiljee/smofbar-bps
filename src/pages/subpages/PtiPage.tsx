@@ -172,7 +172,7 @@ export function PtiPage(props: PageNavigationProps) {
                       {item.badge}
                     </span>
                     <ArrowUpRight
-                      className="size-3.5 text-[#9B9B9B] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 group-hover:text-[#4DB6AC] transition-all duration-150"
+                      className="size-3.5 text-[#6B6B6B] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 group-hover:text-[#4DB6AC] transition-all duration-150"
                       aria-hidden="true"
                     />
                   </div>
@@ -270,7 +270,7 @@ export function PtiPage(props: PageNavigationProps) {
                     {item.badge}
                   </span>
                   <ArrowUpRight
-                    className="size-4 text-[#9B9B9B] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 group-hover:text-[#0F9D8A] transition-all duration-150"
+                    className="size-4 text-[#6B6B6B] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 group-hover:text-[#0F9D8A] transition-all duration-150"
                     aria-hidden="true"
                   />
                 </div>
@@ -326,7 +326,7 @@ export function PtiPage(props: PageNavigationProps) {
                     </p>
                   </div>
                   <ArrowUpRight
-                    className="size-4 text-[#9B9B9B] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 group-hover:text-[#0F9D8A] shrink-0 transition-all duration-150"
+                    className="size-4 text-[#6B6B6B] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 group-hover:text-[#0F9D8A] shrink-0 transition-all duration-150"
                     aria-hidden="true"
                   />
                 </a>
@@ -371,7 +371,7 @@ export function PtiPage(props: PageNavigationProps) {
                     </p>
                   </div>
                   <ArrowUpRight
-                    className="size-4 text-[#9B9B9B] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 group-hover:text-[#0F9D8A] shrink-0 transition-all duration-150"
+                    className="size-4 text-[#6B6B6B] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 group-hover:text-[#0F9D8A] shrink-0 transition-all duration-150"
                     aria-hidden="true"
                   />
                 </a>
@@ -516,7 +516,7 @@ export function PtiPage(props: PageNavigationProps) {
                     {item.badge}
                   </span>
                   <ArrowUpRight
-                    className="size-4 text-[#9B9B9B] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 group-hover:text-[#0F9D8A] transition-all duration-150"
+                    className="size-4 text-[#6B6B6B] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 group-hover:text-[#0F9D8A] transition-all duration-150"
                     aria-hidden="true"
                   />
                 </div>
@@ -637,7 +637,7 @@ export function PtiPage(props: PageNavigationProps) {
 
           {/* 5th Item: Pengolahan Peta (Link Site) Full-Width Bottom Bar */}
           <a
-            href="https://sites.google.com/"
+            href="https://bangkabaratkab.bps.go.id/"
             target="_blank"
             rel="noreferrer"
             className="group bg-[#1C1C1C] hover:bg-[#0F9D8A] border-t border-[#3D3D3D] px-5 py-3.5 flex items-center justify-between gap-3 text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#4DB6AC]"
