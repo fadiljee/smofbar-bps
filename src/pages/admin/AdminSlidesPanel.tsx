@@ -1,9 +1,12 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
+  ArrowUpTrayIcon as Upload,
+  LinkIcon,
   PencilSquareIcon as Pencil,
   PhotoIcon as PhotoIcon,
   PlusIcon as Plus,
   TrashIcon as Trash2,
+  XMarkIcon as X,
 } from '@heroicons/react/24/outline';
 import { SlideGridSkeleton } from '../../components/common/PageSkeletons';
 import { Badge } from '../../components/ui/badge';
@@ -31,6 +34,41 @@ const CONTEXT_LABELS: Record<SlideContext, string> = {
   distribusi_dokumentasi: 'Distribusi: Dokumentasi',
   distribusi_inflasi: 'Distribusi: Inflasi',
 };
+
+const SLIDE_SIZE_GUIDE: Record<
+  SlideContext,
+  { recommended: string; minWidth: number; minHeight: number; ratio: string; maxMb: number }
+> = {
+  potret: {
+    recommended: '1600 × 900 px',
+    minWidth: 1280,
+    minHeight: 720,
+    ratio: '16:9 (Landscape)',
+    maxMb: 2,
+  },
+  distribusi_dokumentasi: {
+    recommended: '1200 × 675 px',
+    minWidth: 960,
+    minHeight: 540,
+    ratio: '16:9 (Landscape)',
+    maxMb: 2,
+  },
+  distribusi_inflasi: {
+    recommended: '1200 × 675 px',
+    minWidth: 960,
+    minHeight: 540,
+    ratio: '16:9 (Landscape)',
+    maxMb: 2,
+  },
+};
+
+const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+
+function formatFileSize(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+}
 
 interface AdminSlidesPanelProps {
   allowedContexts?: SlideContext[];
@@ -70,10 +108,54 @@ export function AdminSlidesPanel({
   const [context, setContext] = useState<SlideContext>(contexts[0]);
   const [title, setTitle] = useState('');
   const [caption, setCaption] = useState('');
+  const [imageSource, setImageSource] = useState<'upload' | 'url'>('upload');
   const [imageUrl, setImageUrl] = useState('');
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [filePreviewUrl, setFilePreviewUrl] = useState<string>('');
+  const [imageDims, setImageDims] = useState<{ width: number; height: number } | null>(null);
+  const [fileError, setFileError] = useState<string | null>(null);
   const [sortOrder, setSortOrder] = useState('0');
   const [isActive, setIsActive] = useState(true);
   const [saving, setSaving] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    return () => {
+      if (filePreviewUrl) URL.revokeObjectURL(filePreviewUrl);
+    };
+  }, [filePreviewUrl]);
+
+  const resetFileSelection = () => {
+    if (filePreviewUrl) URL.revokeObjectURL(filePreviewUrl);
+    setImageFile(null);
+    setFilePreviewUrl('');
+    setImageDims(null);
+    setFileError(null);
+    if (fileInputRef.current) fileInputRef.current.value = '';
+  };
+
+  const handleFileChange = (file: File | null) => {
+    resetFileSelection();
+    if (!file) return;
+    const guide = SLIDE_SIZE_GUIDE[context];
+    if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+      setFileError('Format file harus JPG, PNG, atau WebP.');
+      return;
+    }
+    if (file.size > guide.maxMb * 1024 * 1024) {
+      setFileError(`Ukuran file melebihi batas maksimal ${guide.maxMb} MB (${formatFileSize(file.size)}).`);
+      return;
+    }
+    const objUrl = URL.createObjectURL(file);
+    setImageFile(file);
+    setFilePreviewUrl(objUrl);
+
+    const img = new Image();
+    img.onload = () => {
+      setImageDims({ width: img.naturalWidth, height: img.naturalHeight });
+    };
+    img.src = objUrl;
+  };
 
   const slides = (slidesRes.data?.data ?? []).filter((s) => contexts.includes(s.context));
 
@@ -85,7 +167,9 @@ export function AdminSlidesPanel({
     setContext(preferred);
     setTitle('');
     setCaption('');
+    setImageSource('upload');
     setImageUrl('');
+    resetFileSelection();
     setSortOrder(String(slides.length + 1));
     setIsActive(true);
     setDrawer({ mode: 'create' });
@@ -95,7 +179,9 @@ export function AdminSlidesPanel({
     setContext(s.context);
     setTitle(s.title);
     setCaption(s.caption || '');
+    setImageSource('url');
     setImageUrl(s.image_url);
+    resetFileSelection();
     setSortOrder(String(s.sort_order ?? 0));
     setIsActive(Boolean(s.is_active));
     setDrawer({ mode: 'edit', slide: s });
@@ -104,32 +190,66 @@ export function AdminSlidesPanel({
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!drawer) return;
+
+    if (imageSource === 'upload' && !imageFile && drawer.mode === 'create') {
+      setFileError('Silakan pilih file foto terlebih dahulu.');
+      return;
+    }
+    if (imageSource === 'url' && !imageUrl.trim()) {
+      onError('Silakan masukkan URL gambar terlebih dahulu.');
+      return;
+    }
+
     setSaving(true);
     try {
-      const payload = {
-        context,
-        title: title.trim(),
-        caption: caption.trim() || null,
-        image_url: imageUrl.trim(),
-        sort_order: Number(sortOrder) || 0,
-        is_active: isActive,
-      };
-      if (drawer.mode === 'create') {
-        await api('/api/slides', { method: 'POST', body: JSON.stringify(payload) });
-        onNotify(`Slide "${payload.title}" berhasil ditambahkan.`);
+      const cleanTitle = title.trim();
+      const cleanCaption = caption.trim();
+      const orderNum = Number(sortOrder) || 0;
+
+      if (imageSource === 'upload' && imageFile) {
+        const form = new FormData();
+        form.append('context', context);
+        form.append('title', cleanTitle);
+        if (cleanCaption) form.append('caption', cleanCaption);
+        form.append('image', imageFile);
+        form.append('sort_order', String(orderNum));
+        form.append('is_active', isActive ? '1' : '0');
+
+        if (drawer.mode === 'create') {
+          await api('/api/slides', { method: 'POST', body: form });
+          onNotify(`Slide "${cleanTitle}" berhasil diunggah.`);
+        } else {
+          form.append('_method', 'PUT');
+          await api(`/api/slides/${drawer.slide.id}`, { method: 'POST', body: form });
+          onNotify(`Slide "${cleanTitle}" berhasil diperbarui.`);
+        }
       } else {
-        await api(`/api/slides/${drawer.slide.id}`, {
-          method: 'PUT',
-          body: JSON.stringify({
-            title: payload.title,
-            caption: payload.caption,
-            image_url: payload.image_url,
-            sort_order: payload.sort_order,
-            is_active: payload.is_active,
-          }),
-        });
-        onNotify(`Slide "${payload.title}" berhasil diperbarui.`);
+        const payload = {
+          context,
+          title: cleanTitle,
+          caption: cleanCaption || null,
+          image_url: imageUrl.trim(),
+          sort_order: orderNum,
+          is_active: isActive,
+        };
+        if (drawer.mode === 'create') {
+          await api('/api/slides', { method: 'POST', body: JSON.stringify(payload) });
+          onNotify(`Slide "${payload.title}" berhasil ditambahkan.`);
+        } else {
+          await api(`/api/slides/${drawer.slide.id}`, {
+            method: 'PUT',
+            body: JSON.stringify({
+              title: payload.title,
+              caption: payload.caption,
+              image_url: payload.image_url,
+              sort_order: payload.sort_order,
+              is_active: payload.is_active,
+            }),
+          });
+          onNotify(`Slide "${payload.title}" berhasil diperbarui.`);
+        }
       }
+      resetFileSelection();
       setDrawer(null);
       slidesRes.refetch();
     } catch (err) {
@@ -261,9 +381,12 @@ export function AdminSlidesPanel({
 
       <Sheet
         open={Boolean(drawer)}
-        onClose={() => setDrawer(null)}
+        onClose={() => {
+          resetFileSelection();
+          setDrawer(null);
+        }}
         title={drawer?.mode === 'edit' ? 'Edit Slide Foto' : 'Tambah Slide Foto'}
-        description="Masukkan URL gambar HTTPS yang dapat diakses publik."
+        description="Unggah foto langsung dari perangkat atau masukkan URL gambar HTTPS."
       >
         <form onSubmit={handleSave} className="space-y-4">
           {drawer?.mode === 'create' && (
@@ -297,19 +420,141 @@ export function AdminSlidesPanel({
               onChange={(e) => setTitle(e.target.value)}
             />
           </div>
-          <div className="space-y-1.5">
-            <label htmlFor="sl-url" className="text-xs font-semibold text-[#1C1C1C]">
-              URL Gambar (http/https)
-            </label>
-            <Input
-              id="sl-url"
-              type="url"
-              required
-              maxLength={1000}
-              value={imageUrl}
-              onChange={(e) => setImageUrl(e.target.value)}
-              placeholder="https://..."
-            />
+          {/* Sumber Gambar: Upload Foto atau Link URL */}
+          <div className="space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-semibold text-[#1C1C1C]">Sumber Gambar</span>
+              <div
+                className="inline-flex rounded-xl bg-[#F0F0F0] p-0.5"
+                role="group"
+                aria-label="Pilih sumber gambar"
+              >
+                <button
+                  type="button"
+                  onClick={() => {
+                    setImageSource('upload');
+                    setFileError(null);
+                  }}
+                  className={`inline-flex items-center gap-1.5 h-7 px-2.5 rounded-lg text-[11.5px] font-semibold transition-colors ${
+                    imageSource === 'upload'
+                      ? 'bg-white text-[#0A6E61] shadow-xs'
+                      : 'text-[#6B6B6B] hover:text-[#1C1C1C]'
+                  }`}
+                >
+                  <Upload className="size-3.5" aria-hidden="true" />
+                  <span>Upload Foto</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setImageSource('url');
+                    setFileError(null);
+                  }}
+                  className={`inline-flex items-center gap-1.5 h-7 px-2.5 rounded-lg text-[11.5px] font-semibold transition-colors ${
+                    imageSource === 'url'
+                      ? 'bg-white text-[#0A6E61] shadow-xs'
+                      : 'text-[#6B6B6B] hover:text-[#1C1C1C]'
+                  }`}
+                >
+                  <LinkIcon className="size-3.5" aria-hidden="true" />
+                  <span>Link URL</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Panduan Ukuran & Resolusi */}
+            <div className="rounded-xl bg-[#DDF1EC]/65 border border-[#7FD1C3]/60 px-3.5 py-2.5 text-[11.5px] text-[#0A6E61] space-y-0.5">
+              <p className="font-semibold">
+                Panduan Ukuran ({CONTEXT_LABELS[context]}):
+              </p>
+              <p className="text-[#1C1C1C]/85">
+                Resolusi disarankan <strong>{SLIDE_SIZE_GUIDE[context].recommended}</strong> (min.{' '}
+                {SLIDE_SIZE_GUIDE[context].minWidth} × {SLIDE_SIZE_GUIDE[context].minHeight} px) · Rasio{' '}
+                <strong>{SLIDE_SIZE_GUIDE[context].ratio}</strong> · Format JPG/PNG/WebP · Maks.{' '}
+                <strong>{SLIDE_SIZE_GUIDE[context].maxMb} MB</strong>.
+              </p>
+            </div>
+
+            {imageSource === 'upload' ? (
+              <div className="space-y-2">
+                <input
+                  ref={fileInputRef}
+                  id="sl-file"
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={(e) => handleFileChange(e.target.files?.[0] ?? null)}
+                  className="sr-only"
+                />
+                <label
+                  htmlFor="sl-file"
+                  onDragOver={(e) => e.preventDefault()}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    handleFileChange(e.dataTransfer.files?.[0] ?? null);
+                  }}
+                  className="flex flex-col items-center justify-center gap-1.5 rounded-2xl border-2 border-dashed border-[#D4D4D4] hover:border-[#0A6E61] bg-[#F5F5F5] hover:bg-[#DDF1EC]/35 px-4 py-5 text-center cursor-pointer transition-colors"
+                >
+                  <Upload className="size-5 text-[#0A6E61]" aria-hidden="true" />
+                  <p className="text-xs font-semibold text-[#1C1C1C]">
+                    {imageFile ? imageFile.name : 'Klik untuk pilih foto atau seret file ke sini'}
+                  </p>
+                  <p className="text-[11px] text-[#6B6B6B]">
+                    {imageFile
+                      ? `${formatFileSize(imageFile.size)}${
+                          imageDims ? ` · ${imageDims.width} × ${imageDims.height} px` : ''
+                        }`
+                      : `JPG, PNG, atau WebP (maks. ${SLIDE_SIZE_GUIDE[context].maxMb} MB)`}
+                  </p>
+                </label>
+
+                {imageFile && (
+                  <div className="flex items-center justify-between gap-2 text-[11.5px]">
+                    {imageDims &&
+                    (imageDims.width < SLIDE_SIZE_GUIDE[context].minWidth ||
+                      imageDims.height > imageDims.width) ? (
+                      <span className="text-amber-700 font-medium">
+                        {imageDims.height > imageDims.width
+                          ? 'Orientasi portrait terdeteksi — disarankan landscape 16:9 agar tidak terpotong.'
+                          : `Resolusi (${imageDims.width}×${imageDims.height} px) di bawah saran (${SLIDE_SIZE_GUIDE[context].recommended}).`}
+                      </span>
+                    ) : (
+                      <span className="text-[#0A6E61] font-medium">
+                        Siap diunggah{imageDims ? ` (${imageDims.width} × ${imageDims.height} px)` : ''}.
+                      </span>
+                    )}
+                    <button
+                      type="button"
+                      onClick={resetFileSelection}
+                      className="inline-flex items-center gap-1 text-[#6B6B6B] hover:text-red-600 font-semibold shrink-0"
+                    >
+                      <X className="size-3.5" aria-hidden="true" />
+                      <span>Hapus file</span>
+                    </button>
+                  </div>
+                )}
+
+                {fileError && (
+                  <p role="alert" className="text-xs font-medium text-red-600">
+                    {fileError}
+                  </p>
+                )}
+              </div>
+            ) : (
+              <div className="space-y-1.5">
+                <label htmlFor="sl-url" className="text-xs font-semibold text-[#1C1C1C]">
+                  URL Gambar (http/https)
+                </label>
+                <Input
+                  id="sl-url"
+                  type="url"
+                  required={imageSource === 'url'}
+                  maxLength={1000}
+                  value={imageUrl}
+                  onChange={(e) => setImageUrl(e.target.value)}
+                  placeholder="https://..."
+                />
+              </div>
+            )}
           </div>
           <div className="space-y-1.5">
             <label htmlFor="sl-cap" className="text-xs font-semibold text-[#1C1C1C]">
@@ -346,10 +591,10 @@ export function AdminSlidesPanel({
               <span>Tampilkan (Aktif)</span>
             </label>
           </div>
-          {imageUrl && (
+          {(filePreviewUrl || imageUrl) && (
             <div className="rounded-xl overflow-hidden border border-[#E6E6E6] aspect-[16/9] bg-[#F5F5F5] flex items-center justify-center">
               <img
-                src={imageUrl}
+                src={imageSource === 'upload' && filePreviewUrl ? filePreviewUrl : imageUrl}
                 alt="Pratinjau slide"
                 className="size-full object-cover"
                 onError={(e) => {
