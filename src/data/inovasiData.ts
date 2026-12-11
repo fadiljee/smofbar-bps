@@ -55,12 +55,12 @@ export const INOVASI_ITEMS: InovasiItem[] = [
     name: 'SOPACAK',
     category: 'Layanan & Portal',
     description:
-      'Kanal inovasi pelayanan dan akses cepat informasi statistik resmi daerah BPS Kabupaten Bangka Barat.',
+      'Portal penyusunan, standarisasi, dan pengelolaan Standar Operasional Prosedur (SOP) kerja di lingkungan BPS Kabupaten Bangka Barat.',
     href: 'https://bangkabaratkab.bps.go.id/',
-    iconKey: 'compass',
+    iconKey: 'file-text',
     isFlagship: true,
     flagshipStyle: 'mint',
-    highlights: ['Akses Cepat Data', 'Informasi Statistik Resmi', 'Kanal Layanan Daerah'],
+    highlights: ['Penyusunan SOP Kerja', 'Standarisasi Alur Kerja', 'Dokumentasi Prosedur'],
   },
   {
     id: 'all-in-1-pst',
