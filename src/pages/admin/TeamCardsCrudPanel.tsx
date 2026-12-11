@@ -62,7 +62,10 @@ export function TeamCardsCrudPanel({
   const [badge, setBadge] = useState('');
   const [saving, setSaving] = useState(false);
 
-  const items = linksRes.data?.data ?? [];
+  const items = useMemo(
+    () => (linksRes.data?.data ?? []).filter((item) => item.section !== 'home_matriks'),
+    [linksRes.data]
+  );
   const teamConfig = TEAM_CARD_CONFIGS[team.code];
 
   const grouped = useMemo(

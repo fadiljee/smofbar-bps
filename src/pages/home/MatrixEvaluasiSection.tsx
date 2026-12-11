@@ -1,8 +1,68 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { ArrowUpRightIcon } from '@heroicons/react/24/outline';
 import { MatrixCardArtwork } from '../../components';
+import { sanitizeHref } from '../../components/common/ApiStateFeedback';
+import { useApiQuery } from '../../hooks';
+import { ApiLink, PaginatedResponse } from '../../types';
+
+export interface HomeMatriksCard {
+  id: string | number;
+  kicker: string;
+  title: string;
+  description: string;
+  url: string;
+  buttonLabel: string;
+  variant: 1 | 2;
+}
+
+export const DEFAULT_HOME_MATRIKS: HomeMatriksCard[] = [
+  {
+    id: 'default-1',
+    kicker: 'Spreadsheet utama · seluruh tim',
+    title: '2024 - Matriks Seluruh Kegiatan BPS Kabupaten Bangka Barat',
+    description:
+      'Jadwal induk kegiatan sensus, survei, pengolahan, dan diseminasi lintas fungsi sepanjang tahun anggaran berjalan.',
+    url: 'https://docs.google.com/spreadsheets/d/10-wd-haQVD0eNC7fGLeZn9FlkASmUpQS/edit?usp=sharing',
+    buttonLabel: 'Buka Matriks Kegiatan',
+    variant: 1,
+  },
+  {
+    id: 'default-2',
+    kicker: 'Distribusi tugas · pegawai & mitra',
+    title: 'Matriks Beban Kerja dan Honor',
+    description:
+      'Alokasi pekerjaan dan honor seluruh pegawai organik maupun mitra non-organik secara transparan dan terukur.',
+    url: 'https://docs.google.com/spreadsheets/d/1vGGNUW0auQOJxX_YzSFYIaGaZtG9VOC1/edit?usp=sharing',
+    buttonLabel: 'Buka Matriks Beban Kerja & Honor',
+    variant: 2,
+  },
+];
 
 export function MatrixEvaluasiSection() {
+  const linksRes = useApiQuery<PaginatedResponse<ApiLink>>(
+    '/api/links?section=home_matriks&per_page=20'
+  );
+
+  const cards = useMemo<HomeMatriksCard[]>(() => {
+    const rows = (linksRes.data?.data ?? [])
+      .filter((item) => item.section === 'home_matriks' && item.is_active !== false)
+      .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
+
+    if (rows.length === 0) return DEFAULT_HOME_MATRIKS;
+
+    return rows.map((item, idx) => ({
+      id: item.id,
+      kicker: item.badge || (idx % 2 === 0 ? 'Spreadsheet utama · seluruh tim' : 'Distribusi tugas · pegawai & mitra'),
+      title: item.title,
+      description:
+        item.description ||
+        'Dokumen kendali operasional dan jadwal kegiatan BPS Kabupaten Bangka Barat.',
+      url: sanitizeHref(item.url),
+      buttonLabel: `Buka ${item.title.length > 34 ? 'Dokumen Matriks' : item.title}`,
+      variant: idx % 2 === 0 ? 1 : 2,
+    }));
+  }, [linksRes.data]);
+
   return (
     <section
       id="section-matriks"
@@ -30,70 +90,41 @@ export function MatrixEvaluasiSection() {
           className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch w-full"
           data-node-id="1:113"
         >
-          <article
-            className="card flex h-full min-w-0 flex-col justify-between gap-5"
-            data-node-id="1:114"
-          >
-            <div className="flex flex-col gap-5">
-              <div className="rounded-[20px] border border-[#E6E6E6] h-[200px] w-full overflow-hidden bg-[#F5F5F5]">
-                <MatrixCardArtwork variant={1} />
+          {cards.map((card, idx) => (
+            <article
+              key={card.id}
+              className="card flex h-full min-w-0 flex-col justify-between gap-5"
+            >
+              <div className="flex flex-col gap-5">
+                <div className="rounded-[20px] border border-[#E6E6E6] h-[200px] w-full overflow-hidden bg-[#F5F5F5]">
+                  <MatrixCardArtwork variant={card.variant} />
+                </div>
+                <div className="space-y-2">
+                  <p className="label-kartu">{card.kicker}</p>
+                  <h3 className="text-[20px] font-semibold text-[#1C1C1C] leading-[1.3]">
+                    {card.title}
+                  </h3>
+                  <p className="text-[14px] leading-relaxed text-[#3D3D3D]">
+                    {card.description}
+                  </p>
+                </div>
               </div>
-              <div className="space-y-2">
-                <p className="label-kartu">Spreadsheet utama · seluruh tim</p>
-                <h3 className="text-[20px] font-semibold text-[#1C1C1C] leading-[1.3]">
-                  2024 - Matriks Seluruh Kegiatan BPS Kabupaten Bangka Barat
-                </h3>
-                <p className="text-[14px] leading-relaxed text-[#3D3D3D]">
-                  Jadwal induk kegiatan sensus, survei, pengolahan, dan diseminasi lintas fungsi
-                  sepanjang tahun anggaran berjalan.
-                </p>
+              <div className="mt-auto pt-2">
+                <a
+                  href={card.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`${idx % 2 === 0 ? 'btn-brand' : 'btn-white'} w-full sm:w-auto`}
+                >
+                  <span>{card.buttonLabel}</span>
+                  <ArrowUpRightIcon
+                    aria-hidden="true"
+                    className={`size-4 ${idx % 2 === 0 ? '' : 'text-[#0F9D8A]'}`}
+                  />
+                </a>
               </div>
-            </div>
-            <div className="mt-auto pt-2">
-              <a
-                href="https://docs.google.com/spreadsheets/d/10-wd-haQVD0eNC7fGLeZn9FlkASmUpQS/edit?usp=sharing"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-brand w-full sm:w-auto"
-                data-node-id="1:119"
-              >
-                <span>Buka Matriks Kegiatan</span>
-                <ArrowUpRightIcon aria-hidden="true" className="size-4" />
-              </a>
-            </div>
-          </article>
-
-          <article
-            className="card flex h-full min-w-0 flex-col justify-between gap-5"
-            data-node-id="1:121"
-          >
-            <div className="flex flex-col gap-5">
-              <div className="rounded-[20px] border border-[#E6E6E6] h-[200px] w-full overflow-hidden bg-[#F5F5F5]">
-                <MatrixCardArtwork variant={2} />
-              </div>
-              <div className="space-y-2">
-                <p className="label-kartu">Distribusi tugas · pegawai &amp; mitra</p>
-                <h3 className="text-[20px] font-semibold text-[#1C1C1C] leading-[1.3]">
-                  Matriks Beban Kerja dan Honor
-                </h3>
-                <p className="text-[14px] leading-relaxed text-[#3D3D3D]">
-                  Alokasi pekerjaan dan honor seluruh pegawai organik maupun mitra non-organik
-                  secara transparan dan terukur.
-                </p>
-              </div>
-            </div>
-            <div className="mt-auto pt-2">
-              <a
-                href="https://docs.google.com/spreadsheets/d/1vGGNUW0auQOJxX_YzSFYIaGaZtG9VOC1/edit?usp=sharing"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-white w-full sm:w-auto"
-              >
-                <span>Buka Matriks Beban Kerja &amp; Honor</span>
-                <ArrowUpRightIcon aria-hidden="true" className="size-4 text-[#0F9D8A]" />
-              </a>
-            </div>
-          </article>
+            </article>
+          ))}
         </div>
 
         <blockquote
