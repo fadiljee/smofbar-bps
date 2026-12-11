@@ -1,10 +1,13 @@
 import React, { useState } from 'react';
 import {
+  ArrowTopRightOnSquareIcon as ExternalLink,
+  ListBulletIcon as ListIcon,
   PencilSquareIcon as Pencil,
   PlusIcon as Plus,
+  Squares2X2Icon as GridIcon,
   TrashIcon as Trash2,
 } from '@heroicons/react/24/outline';
-import { TableRowsSkeleton } from '../../components/common/PageSkeletons';
+import { CardGridSkeleton, TableRowsSkeleton } from '../../components/common/PageSkeletons';
 import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
@@ -75,6 +78,7 @@ export function SuperAdminInnovationsPanel({
   onRequestConfirm,
 }: SuperAdminInnovationsPanelProps) {
   const innovationsRes = useApiQuery<{ data: ApiAdminInnovationRow[] }>('/api/admin/innovations');
+  const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid');
   const [drawer, setDrawer] = useState<
     { mode: 'create' } | { mode: 'edit'; item: ApiAdminInnovationRow } | null
   >(null);
@@ -205,13 +209,129 @@ export function SuperAdminInnovationsPanel({
             Kelola daftar aplikasi & inovasi layanan pada halaman Inovasi (khusus Super Admin).
           </CardDescription>
         </div>
-        <Button onClick={openCreate} size="sm" className="gap-1.5">
-          <Plus className="size-4" />
-          Tambah Inovasi
-        </Button>
+        <div className="flex items-center gap-2">
+          <div
+            className="inline-flex rounded-xl bg-[#F0F0F0] p-1"
+            role="group"
+            aria-label="Mode tampilan inovasi"
+          >
+            <button
+              type="button"
+              onClick={() => setViewMode('grid')}
+              aria-pressed={viewMode === 'grid'}
+              className={`inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg text-xs font-semibold transition-colors ${
+                viewMode === 'grid'
+                  ? 'bg-white text-[#1C1C1C] shadow-xs'
+                  : 'text-[#6B6B6B] hover:text-[#1C1C1C]'
+              }`}
+            >
+              <GridIcon className="size-3.5" aria-hidden="true" />
+              <span>Grid</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('table')}
+              aria-pressed={viewMode === 'table'}
+              className={`inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg text-xs font-semibold transition-colors ${
+                viewMode === 'table'
+                  ? 'bg-white text-[#1C1C1C] shadow-xs'
+                  : 'text-[#6B6B6B] hover:text-[#1C1C1C]'
+              }`}
+            >
+              <ListIcon className="size-3.5" aria-hidden="true" />
+              <span>Tabel</span>
+            </button>
+          </div>
+          <Button onClick={openCreate} size="sm" className="gap-1.5">
+            <Plus className="size-4" />
+            Tambah Inovasi
+          </Button>
+        </div>
       </CardHeader>
 
       <CardContent>
+        {viewMode === 'grid' ? (
+          innovationsRes.loading ? (
+            <CardGridSkeleton count={6} cols={3} pills={2} />
+          ) : innovationsRes.error ? (
+            <p className="text-center text-sm text-red-700 py-8">
+              Gagal memuat inovasi: {innovationsRes.error}
+            </p>
+          ) : rows.length === 0 ? (
+            <div className="rounded-2xl bg-[#F5F5F5] py-10 text-center space-y-3">
+              <p className="text-sm font-medium text-[#1C1C1C]">Belum ada data inovasi.</p>
+              <Button size="sm" variant="outline" onClick={openCreate}>
+                <Plus className="size-3.5" />
+                <span>Tambah Inovasi Pertama</span>
+              </Button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+              {rows.map((item) => (
+                <div
+                  key={item.id}
+                  className="rounded-[20px] bg-[#F5F5F5]/70 hover:bg-white p-4 ring-1 ring-black/6 hover:shadow-sm transition-all flex flex-col gap-3"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <span className="font-mono text-[11px] font-bold px-2 py-0.5 rounded-full bg-white text-[#0A6E61] ring-1 ring-black/5">
+                        {item.code}
+                      </span>
+                      <Badge variant="outline" className="text-[10.5px]">
+                        {item.category}
+                      </Badge>
+                      {item.is_flagship && (
+                        <Badge className="text-[10.5px]">Unggulan</Badge>
+                      )}
+                    </div>
+                    <Badge variant={item.is_active ? 'success' : 'secondary'} className="text-[10.5px]">
+                      {item.is_active ? 'Aktif' : 'Nonaktif'}
+                    </Badge>
+                  </div>
+
+                  <div className="space-y-1 flex-1">
+                    <h3 className="font-semibold text-[15px] text-[#1C1C1C] leading-snug">
+                      {item.name}
+                    </h3>
+                    {item.description && (
+                      <p className="text-xs text-[#6B6B6B] line-clamp-2">{item.description}</p>
+                    )}
+                    <a
+                      href={item.href}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 font-mono text-[11px] text-[#0A6E61] hover:underline truncate max-w-full pt-0.5"
+                    >
+                      <span className="truncate">{item.href}</span>
+                      <ExternalLink className="size-3 shrink-0" />
+                    </a>
+                  </div>
+
+                  <div className="flex items-center justify-end gap-1 pt-2 border-t border-[#E6E6E6]">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => openEdit(item)}
+                      className="h-8 px-2.5 text-xs gap-1"
+                    >
+                      <Pencil className="size-3.5" />
+                      <span>Edit</span>
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      aria-label={`Hapus ${item.name}`}
+                      onClick={() => handleDelete(item)}
+                      className="size-8 text-red-600 hover:bg-red-50"
+                    >
+                      <Trash2 className="size-3.5" />
+                    </Button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )
+        ) : (
         <div className="overflow-x-auto">
           <Table>
             <TableHeader>
@@ -277,6 +397,7 @@ export function SuperAdminInnovationsPanel({
             </TableBody>
           </Table>
         </div>
+        )}
       </CardContent>
 
       <Dialog
