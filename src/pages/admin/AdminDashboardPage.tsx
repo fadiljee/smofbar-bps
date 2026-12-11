@@ -93,7 +93,7 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
         { id: 'teams', label: 'Tim Kerja & Anggota', group: 'Administrasi', icon: <Layers className="size-4 shrink-0" /> },
         { id: 'pages', label: 'Halaman Portal', group: 'Administrasi', icon: <DocumentText className="size-4 shrink-0" /> },
         { id: 'innovations', label: 'Inovasi Digital', group: 'Administrasi', icon: <Sparkles className="size-4 shrink-0" /> },
-        { id: 'slides', label: 'Slide Potret & Distribusi', group: 'Administrasi', icon: <PhotoIcon className="size-4 shrink-0" /> },
+        { id: 'slides', label: 'Slide Potret Statistik', group: 'Administrasi', icon: <PhotoIcon className="size-4 shrink-0" /> },
         { id: 'logs', label: 'Log Aktivitas', group: 'Administrasi', icon: <Activity className="size-4 shrink-0" /> }
       );
     }
@@ -763,9 +763,13 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
             />
           )}
 
-          {/* SUPER ADMIN: SLIDE POTRET & DISTRIBUSI */}
+          {/* SUPER ADMIN: SLIDE POTRET STATISTIK (HOME) */}
           {isSuperAdmin && activeTab === 'slides' && (
             <AdminSlidesPanel
+              key="slides-home-potret"
+              allowedContexts={['potret']}
+              title="Slide Potret Statistik (Home)"
+              description="Kelola foto slide untuk carousel Potret Statistik pada halaman Beranda."
               onNotify={(msg) => {
                 setActionErr(null);
                 setFeedback(msg);
