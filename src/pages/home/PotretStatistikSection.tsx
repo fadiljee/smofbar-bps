@@ -1,11 +1,12 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import {
   ChevronLeftIcon as ChevronLeft,
   ChevronRightIcon as ChevronRight,
 } from '@heroicons/react/24/outline';
 import { PotretSlideVisual } from '../../components';
 import { POTRET_SLIDES } from '../../data/portalData';
-import { useAutoSlide } from '../../hooks';
+import { useApiQuery, useAutoSlide } from '../../hooks';
+import { ApiSlide } from '../../types';
 
 const MACRO_INDICATORS = [
   { code: 'IPM', value: '69,60', label: 'Indeks Pembangunan Manusia', note: 'Kualitas Hidup', positive: true },
@@ -15,13 +16,41 @@ const MACRO_INDICATORS = [
 ];
 
 export function PotretStatistikSection() {
+  const slidesRes = useApiQuery<{ data: ApiSlide[] }>('/api/slides?context=potret');
+  const apiSlides = useMemo(
+    () => (slidesRes.data?.data ?? []).filter((s) => s.is_active !== false),
+    [slidesRes.data]
+  );
+
+  const slides = useMemo(() => {
+    if (apiSlides.length > 0) {
+      return apiSlides.map((s, idx) => ({
+        slide: idx + 1,
+        code: `SLIDE ${String(idx + 1).padStart(2, '0')} / ${String(apiSlides.length).padStart(2, '0')}`,
+        title: s.title,
+        caption: s.caption ?? '',
+        imageUrl: s.image_url,
+        fromApi: true,
+      }));
+    }
+    return POTRET_SLIDES.map((s) => ({
+      slide: s.slide,
+      code: s.code,
+      title: s.title,
+      caption: '',
+      imageUrl: '',
+      fromApi: false,
+    }));
+  }, [apiSlides]);
+
   const { index, setIndex, next, prev } = useAutoSlide({
-    total: POTRET_SLIDES.length,
+    total: slides.length,
     intervalMs: 5500,
   });
 
-  const potretSlide = index + 1;
-  const currentPotret = POTRET_SLIDES[index] || POTRET_SLIDES[0];
+  const safeIndex = index < slides.length ? index : 0;
+  const potretSlide = safeIndex + 1;
+  const currentPotret = slides[safeIndex] || slides[0];
 
   return (
     <section
@@ -85,7 +114,30 @@ export function PotretStatistikSection() {
             className="border border-[#E6E6E6] min-h-[340px] sm:h-[420px] relative rounded-[20px] shrink-0 w-full overflow-hidden bg-[#F5F5F5]"
             data-node-id="1:1776"
           >
-            <PotretSlideVisual slideNumber={potretSlide} />
+            {currentPotret.fromApi && currentPotret.imageUrl ? (
+              <div className="relative w-full h-full min-h-[340px] sm:h-[420px]">
+                <img
+                  src={currentPotret.imageUrl}
+                  alt={currentPotret.title}
+                  className="w-full h-full object-cover"
+                />
+                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/35 to-transparent p-5 sm:p-6 text-white">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-[#86CDB9]">
+                    {currentPotret.code}
+                  </p>
+                  <h3 className="mt-1 text-lg sm:text-xl font-bold leading-snug">
+                    {currentPotret.title}
+                  </h3>
+                  {currentPotret.caption && (
+                    <p className="mt-1 text-xs sm:text-sm text-white/85 line-clamp-2 max-w-2xl">
+                      {currentPotret.caption}
+                    </p>
+                  )}
+                </div>
+              </div>
+            ) : (
+              <PotretSlideVisual slideNumber={potretSlide} />
+            )}
           </div>
 
           <div
@@ -102,8 +154,8 @@ export function PotretStatistikSection() {
               role="tablist"
               aria-label="Pilih slide potret statistik"
             >
-              {POTRET_SLIDES.map((slideItem, idx) => {
-                const active = index === idx;
+              {slides.map((slideItem, idx) => {
+                const active = safeIndex === idx;
                 return (
                   <button
                     key={slideItem.slide}

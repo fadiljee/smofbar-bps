@@ -168,23 +168,22 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
           icon: <Users className="size-4 shrink-0" />,
         });
       }
-    }
-
-    if (isSuperAdmin && !items.some((i) => i.id === 'mod:hr')) {
-      items.push({
-        id: 'mod:hr',
-        label: 'SDM: Disiplin & PPNPN',
-        group: 'Konten Tim Kerja',
-        icon: <Users className="size-4 shrink-0" />,
-      });
-    }
-    if (isSuperAdmin && !items.some((i) => i.id === 'mod:evaluations')) {
-      items.push({
-        id: 'mod:evaluations',
-        label: 'Evaluasi SMOFBAR',
-        group: 'Konten Tim Kerja',
-        icon: <ClipboardCheck className="size-4 shrink-0" />,
-      });
+      if (team.code === 'distribusi') {
+        items.push({
+          id: 'mod:slides-distribusi',
+          label: 'Slide Distribusi & Inflasi',
+          group: 'Konten Tim Kerja',
+          icon: <PhotoIcon className="size-4 shrink-0" />,
+        });
+      }
+      if (team.code === 'humas') {
+        items.push({
+          id: 'mod:slides-potret',
+          label: 'Slide Potret Statistik',
+          group: 'Konten Tim Kerja',
+          icon: <PhotoIcon className="size-4 shrink-0" />,
+        });
+      }
     }
 
     return items;
@@ -778,8 +777,8 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
             />
           )}
 
-          {/* MODUL SDM (DISIPLIN, PENGHARGAAN, PPNPN) */}
-          {(isSuperAdmin || isTeamAdmin('sdm')) && activeTab === 'mod:hr' && (
+          {/* MODUL SDM (DISIPLIN, PENGHARGAAN, PPNPN) — KHUSUS KETUA TIM SDM */}
+          {isTeamAdmin('sdm') && activeTab === 'mod:hr' && (
             <AdminHrPanel
               onNotify={(msg) => {
                 setActionErr(null);
@@ -793,9 +792,47 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
             />
           )}
 
-          {/* MODUL EVALUASI SMOFBAR (PERIODE & RESPONDEN) */}
-          {(isSuperAdmin || isTeamAdmin('evaluasi')) && activeTab === 'mod:evaluations' && (
+          {/* MODUL EVALUASI SMOFBAR (PERIODE & RESPONDEN) — KHUSUS KETUA TIM EVALUASI */}
+          {isTeamAdmin('evaluasi') && activeTab === 'mod:evaluations' && (
             <AdminEvaluationsPanel
+              onNotify={(msg) => {
+                setActionErr(null);
+                setFeedback(msg);
+              }}
+              onError={(msg) => {
+                setFeedback(null);
+                setActionErr(msg);
+              }}
+              onRequestConfirm={requestConfirm}
+            />
+          )}
+
+          {/* KETUA TIM DISTRIBUSI: SLIDE DOKUMENTASI & INFLASI */}
+          {isTeamAdmin('distribusi') && activeTab === 'mod:slides-distribusi' && (
+            <AdminSlidesPanel
+              key="slides-distribusi"
+              allowedContexts={['distribusi_dokumentasi', 'distribusi_inflasi']}
+              title="Slide Dokumentasi & Inflasi Distribusi"
+              description="Kelola slide foto Dokumentasi Kegiatan Distribusi dan Indikator Inflasi."
+              onNotify={(msg) => {
+                setActionErr(null);
+                setFeedback(msg);
+              }}
+              onError={(msg) => {
+                setFeedback(null);
+                setActionErr(msg);
+              }}
+              onRequestConfirm={requestConfirm}
+            />
+          )}
+
+          {/* KETUA TIM HUMAS: SLIDE POTRET STATISTIK */}
+          {isTeamAdmin('humas') && activeTab === 'mod:slides-potret' && (
+            <AdminSlidesPanel
+              key="slides-potret"
+              allowedContexts={['potret']}
+              title="Slide Potret Statistik (Home)"
+              description="Kelola foto slide untuk carousel Potret Statistik pada halaman Beranda."
               onNotify={(msg) => {
                 setActionErr(null);
                 setFeedback(msg);

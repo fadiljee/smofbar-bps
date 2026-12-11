@@ -1,15 +1,49 @@
-import React from 'react';
-import { ArrowRightIcon as ArrowRight } from '@heroicons/react/24/outline';
-import { SubpageLayout } from '../../components';
-import { PageNavigationProps } from '../../types';
+import React, { useMemo, useState } from 'react';
+import {
+  ArrowRightIcon as ArrowRight,
+  MagnifyingGlassIcon as Search,
+  UsersIcon as Users,
+} from '@heroicons/react/24/outline';
+import { ApiLinkButton, SubpageLayout } from '../../components';
+import { TEAM_CARD_CONFIGS, formatSectionTitle } from '../../data/teamCards';
+import { useApiQuery } from '../../hooks';
+import { ApiPageDetail, ApiPartner, PageNavigationProps, PaginatedResponse } from '../../types';
 
 export function LapanganMitraPage(props: PageNavigationProps) {
+  const pageRes = useApiQuery<ApiPageDetail>('/api/pages/lapangan-mitra');
+  const partnersRes = useApiQuery<PaginatedResponse<ApiPartner>>('/api/partners?per_page=100');
+  const [partnerSearch, setPartnerSearch] = useState('');
+
+  const dynamicEntries = useMemo(
+    () => Object.entries(pageRes.data?.links ?? {}).filter(([, list]) => list.length > 0),
+    [pageRes.data]
+  );
+  const cardMetaMap = useMemo(
+    () => new Map((TEAM_CARD_CONFIGS.lapangan?.cards ?? []).map((c) => [c.section, c])),
+    []
+  );
+
+  const partners = useMemo(() => {
+    const all = (partnersRes.data?.data ?? []).filter((p) => p.is_active !== false);
+    const q = partnerSearch.trim().toLowerCase();
+    if (!q) return all;
+    return all.filter(
+      (p) =>
+        p.name.toLowerCase().includes(q) ||
+        p.sobat_id.toLowerCase().includes(q) ||
+        (p.district || '').toLowerCase().includes(q)
+    );
+  }, [partnersRes.data, partnerSearch]);
+
   return (
     <SubpageLayout
       pageId="09"
       badgeText="Manajemen Lapangan dan Mitra · MITBAR 2026 & KEPKA Mitra"
-      title="Manajemen Lapangan dan Mitra"
-      subtitle="Monitoring MITBAR 2026, Database Mitra KEPKA 2026, dan Penilaian Kinerja Mitra Statistik Kabupaten Bangka Barat."
+      title={pageRes.data?.page.title || 'Manajemen Lapangan dan Mitra'}
+      subtitle={
+        pageRes.data?.page.subtitle ||
+        'Monitoring MITBAR 2026, Database Mitra KEPKA 2026, dan Penilaian Kinerja Mitra Statistik Kabupaten Bangka Barat.'
+      }
       {...props}
     >
       {/* Single Dark Banner: MITBAR 2026 */}
@@ -70,6 +104,104 @@ export function LapanganMitraPage(props: PageNavigationProps) {
           </a>
         </div>
       </article>
+
+      {/* Tautan & Card Dinamis dari Database (CRUD Ketua Tim Lapangan) */}
+      {dynamicEntries.length > 0 && (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 w-full">
+          {dynamicEntries.map(([sectionKey, items]) => {
+            const meta = cardMetaMap.get(sectionKey);
+            return (
+              <article
+                key={sectionKey}
+                className="card flex flex-col gap-4 h-full min-w-0 hover:shadow-[0_12px_32px_-8px_rgba(20,20,20,0.10),0_2px_6px_rgba(20,20,20,0.04)] transition-shadow"
+              >
+                <div className="flex items-center justify-between gap-3">
+                  <p className="label-kartu">{sectionKey.replace(/_/g, ' ')}</p>
+                  <span className="chip tabular-nums shrink-0">{items.length} tautan</span>
+                </div>
+                <div className="space-y-1">
+                  <h2 className="text-[20px] font-semibold tracking-tight text-[#1C1C1C] leading-snug">
+                    {meta?.title || formatSectionTitle(sectionKey)}
+                  </h2>
+                  {meta?.description && (
+                    <p className="text-[13px] text-[#6B6B6B]">{meta.description}</p>
+                  )}
+                </div>
+                <div className="mt-auto pt-2 flex flex-wrap gap-2.5">
+                  {items.map((link) => (
+                    <ApiLinkButton key={link.id} link={link} variant="sunken" />
+                  ))}
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Direktori Mitra Statistik Dinamis dari /api/partners */}
+      {(partnersRes.data?.data?.length ?? 0) > 0 && (
+        <article className="card w-full flex flex-col gap-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="space-y-1">
+              <div className="flex items-center gap-2 text-[#0F9D8A]">
+                <Users className="size-4" aria-hidden="true" />
+                <p className="label-kartu text-[#0F9D8A]">Direktori Mitra Statistik Aktif</p>
+              </div>
+              <h2 className="text-[20px] font-semibold tracking-tight text-[#1C1C1C]">
+                Daftar Mitra Lapangan ({partners.length})
+              </h2>
+            </div>
+
+            <div className="relative w-full sm:w-72">
+              <Search
+                aria-hidden="true"
+                className="size-4 text-[#9B9B9B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+              />
+              <input
+                type="search"
+                value={partnerSearch}
+                onChange={(e) => setPartnerSearch(e.target.value)}
+                placeholder="Cari nama, ID SOBAT, kecamatan..."
+                className="w-full h-10 rounded-xl bg-[#F5F5F5] pl-9 pr-3 text-[13px] text-[#1C1C1C] ring-1 ring-[#E6E6E6] focus:ring-2 focus:ring-[#0F9D8A] focus:bg-white focus:outline-none"
+              />
+            </div>
+          </div>
+
+          <div className="overflow-x-auto rounded-2xl border border-[#E6E6E6]">
+            <table className="w-full text-left text-[13px]">
+              <thead className="bg-[#F5F5F5] text-[11px] font-semibold uppercase tracking-wide text-[#6B6B6B]">
+                <tr>
+                  <th className="px-4 py-3">ID SOBAT</th>
+                  <th className="px-4 py-3">Nama Mitra</th>
+                  <th className="px-4 py-3">Kecamatan</th>
+                  <th className="px-4 py-3">Kontak</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#E6E6E6] bg-white">
+                {partners.map((p) => (
+                  <tr key={p.id} className="hover:bg-[#F9FAFB]">
+                    <td className="px-4 py-2.5 font-mono text-xs text-[#0A6E61] whitespace-nowrap">
+                      {p.sobat_id}
+                    </td>
+                    <td className="px-4 py-2.5 font-medium text-[#1C1C1C]">{p.name}</td>
+                    <td className="px-4 py-2.5 text-[#3D3D3D]">{p.district || '-'}</td>
+                    <td className="px-4 py-2.5 font-mono text-xs text-[#6B6B6B] whitespace-nowrap">
+                      {p.phone || '-'}
+                    </td>
+                  </tr>
+                ))}
+                {partners.length === 0 && (
+                  <tr>
+                    <td colSpan={4} className="px-4 py-6 text-center text-[#9B9B9B]">
+                      Tidak ada mitra yang cocok dengan pencarian.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </article>
+      )}
     </SubpageLayout>
   );
 }
