@@ -212,7 +212,7 @@ export function PotretStatistikSection() {
             className="flex flex-wrap items-center justify-between gap-3 w-full"
             data-node-id="1:1777"
           >
-            <p className="text-[12px] font-semibold text-[#6B6B6B] tabular-nums">
+            <p className="text-[12px] font-semibold text-[#1C1C1C] tabular-nums">
               {currentPotret.code}
             </p>
 
