@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { XMarkIcon as X } from '@heroicons/react/24/outline';
 import { cn } from '../../lib/utils';
+import { Dialog } from './dialog';
 
 interface SheetProps {
   open: boolean;
@@ -22,13 +23,27 @@ export function Sheet({
   className,
 }: SheetProps) {
   useEffect(() => {
-    if (!open) return;
+    if (!open || side !== 'left') return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [open, onClose]);
+  }, [open, side, onClose]);
+
+  if (side !== 'left') {
+    return (
+      <Dialog
+        open={open}
+        onClose={onClose}
+        title={title}
+        description={description}
+        className={className}
+      >
+        {children}
+      </Dialog>
+    );
+  }
 
   if (!open) return null;
 
@@ -41,8 +56,7 @@ export function Sheet({
         role="dialog"
         aria-modal="true"
         className={cn(
-          'relative bg-white h-full w-full max-w-[440px] shadow-2xl border-slate-200 flex flex-col overflow-hidden',
-          side === 'right' ? 'ml-auto border-l' : 'mr-auto border-r max-w-[290px]',
+          'relative bg-white h-full w-full max-w-[290px] mr-auto shadow-2xl border-r border-slate-200 flex flex-col overflow-hidden',
           className
         )}
         onClick={(e) => e.stopPropagation()}

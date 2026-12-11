@@ -7,8 +7,8 @@ import {
 import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
+import { Dialog } from '../../components/ui/dialog';
 import { Input } from '../../components/ui/input';
-import { Sheet } from '../../components/ui/sheet';
 import {
   Table,
   TableBody,
@@ -270,10 +270,11 @@ export function SuperAdminInnovationsPanel({
         </div>
       </CardContent>
 
-      <Sheet
+      <Dialog
         open={drawer !== null}
         onClose={() => setDrawer(null)}
         title={drawer?.mode === 'edit' ? `Edit Inovasi: ${drawer.item.name}` : 'Tambah Inovasi'}
+        description="Isi detail aplikasi atau tautan inovasi digital BPS Kabupaten Bangka Barat."
       >
         <form onSubmit={handleSave} className="space-y-4">
           <div className="grid grid-cols-2 gap-3">
@@ -417,7 +418,7 @@ export function SuperAdminInnovationsPanel({
             </Button>
           </div>
         </form>
-      </Sheet>
+      </Dialog>
     </Card>
   );
 }
