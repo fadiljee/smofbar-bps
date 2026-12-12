@@ -139,10 +139,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const isSuperAdmin = Boolean(user?.is_super_admin);
 
-  // Mengikuti peran aktual dari database: Super Admin tetap bisa merangkap Ketua Tim jika sengaja di-assign
+  // Pemisahan tegas role: Super Admin fokus administrasi & Beranda, tidak dapat merangkap role tim kerja
   const adminTeams = useMemo(
-    () => (user?.teams ?? []).filter((t) => t.role === 'admin'),
-    [user]
+    () => (isSuperAdmin ? [] : (user?.teams ?? []).filter((t) => t.role === 'admin')),
+    [user, isSuperAdmin]
   );
 
   const isTeamLeader = adminTeams.length > 0;
