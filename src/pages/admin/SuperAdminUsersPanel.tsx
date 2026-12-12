@@ -25,6 +25,7 @@ import {
   TableHeader,
   TableRow,
 } from '../../components/ui/table';
+import { useAuth } from '../../context/AuthContext';
 import { useApiQuery } from '../../hooks';
 import { API_BASE_URL, api, extractErrorMessage } from '../../lib/api';
 import { ApiAdminTeam, ApiAdminUser, PaginatedResponse } from '../../types';
@@ -49,6 +50,7 @@ export function SuperAdminUsersPanel({
   onError,
   onRequestConfirm,
 }: SuperAdminUsersPanelProps) {
+  const { user: currentUser, refreshMe } = useAuth();
   const [search, setSearch] = useState('');
   const [teamFilter, setTeamFilter] = useState('');
   const [page, setPage] = useState(1);
@@ -141,6 +143,10 @@ export function SuperAdminUsersPanel({
             method: 'PUT',
             body: JSON.stringify({ is_super_admin: isSuper }),
           });
+        }
+
+        if (currentUser && editingUser.id === currentUser.id) {
+          await refreshMe();
         }
 
         onNotify(`Akun "${name.trim()}" & peran tim berhasil diperbarui.`);
