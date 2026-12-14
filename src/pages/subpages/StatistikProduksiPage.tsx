@@ -13,6 +13,7 @@ import {
   PRODUKSI_CATEGORIES,
   ProduksiCategory,
   ProduksiCategoryId,
+  ProduksiPillarPhoto,
   SurveySubItem,
 } from '../../data/produksiData';
 import { useApiQuery } from '../../hooks';
@@ -94,11 +95,30 @@ export function StatistikProduksiPage(props: PageNavigationProps) {
   const [pinnedCategory, setPinnedCategory] = useState<ProduksiCategoryId | null>(null);
   const [selectedSubGroup, setSelectedSubGroup] = useState<string>('ALL');
   const [searchQuery, setSearchQuery] = useState<string>('');
-  const [photoIndexByPillar, setPhotoIndexByPillar] = useState<Record<ProduksiCategoryId, number>>({
-    hayati: 0,
-    mineral: 0,
-    industri: 0,
-  });
+  const [docFilter, setDocFilter] = useState<'ALL' | ProduksiCategoryId>('ALL');
+  const [lightboxItem, setLightboxItem] = useState<{
+    category: ProduksiCategory;
+    photo: ProduksiPillarPhoto;
+  } | null>(null);
+
+  useEffect(() => {
+    if (!lightboxItem) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setLightboxItem(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [lightboxItem]);
+
+  const documentationItems = useMemo(() => {
+    const all = categories.flatMap((category) =>
+      (category.photos ?? []).map((photo) => ({ category, photo }))
+    );
+    if (docFilter === 'ALL') return all;
+    return all.filter((entry) => entry.category.id === docFilter);
+  }, [categories, docFilter]);
 
   const closeTimerRef = useRef<number | null>(null);
   const switchTimerRef = useRef<number | null>(null);
@@ -266,114 +286,73 @@ export function StatistikProduksiPage(props: PageNavigationProps) {
             </p>
           </div>
 
-          {/* 3 Framed Editorial Pillar Cards */}
-          <div className="p-4 sm:p-6 bg-[#F5F5F5]/60 grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-5">
+          {/* 3 Editorial Pillar Triggers */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 divide-y lg:divide-y-0 lg:divide-x divide-[#E6E6E6]">
             {categories.map((category) => {
               const isOpen = activeCategory === category.id;
               const isPinned = pinnedCategory === category.id;
-              const photos = category.photos ?? [];
-              const activePhotoIdx = Math.min(
-                photoIndexByPillar[category.id] ?? 0,
-                Math.max(0, photos.length - 1)
-              );
-              const currentPhoto = photos[activePhotoIdx];
 
               return (
-                <div
+                <button
                   key={category.id}
+                  type="button"
                   onMouseEnter={() => handleMouseEnterCategory(category.id)}
-                  className={`group relative rounded-[24px] p-2.5 flex flex-col transition-all duration-200 ${
-                    isOpen
-                      ? 'bg-[#DDF1EC]/40 ring-2 ring-[#0A6E61] shadow-card'
-                      : 'bg-white ring-1 ring-black/6 shadow-xs hover:shadow-card'
+                  onClick={() => handleClickCategory(category.id)}
+                  aria-expanded={isOpen}
+                  className={`group relative text-left p-5 sm:p-6 min-h-[140px] flex flex-col justify-between gap-4 cursor-pointer transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#0F9D8A] ${
+                    isOpen ? 'bg-[#F5F5F5]' : 'bg-white hover:bg-[#F5F5F5]'
                   }`}
                 >
-                  {/* Bingkai Foto (concentric: 24px - 10px = 14px) */}
-                  <div className="relative aspect-[16/10] w-full rounded-[14px] overflow-hidden bg-[#EBEBEB] ring-1 ring-inset ring-black/8">
-                    {currentPhoto && (
-                      <img
-                        src={currentPhoto.src}
-                        alt={currentPhoto.alt}
-                        loading="lazy"
-                        className="size-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
-                      />
-                    )}
-
-                    <div className="pointer-events-none absolute top-2.5 left-2.5">
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-white/92 backdrop-blur-xs text-[#1C1C1C] ring-1 ring-black/8 px-2.5 py-1 text-[11px] font-semibold">
-                        <CategoryIcon id={category.id} className="size-3.5 text-[#0A6E61] shrink-0" />
-                        <span className="tabular-nums">PILAR {category.number}</span>
-                      </span>
-                    </div>
-
-                    <div className="pointer-events-none absolute bottom-2.5 right-2.5">
-                      <span className="inline-flex items-center rounded-full bg-[#1C1C1C]/82 backdrop-blur-xs text-white px-2.5 py-1 text-[11px] font-semibold tabular-nums">
-                        {String(category.items.length).padStart(2, '0')} Survei
-                      </span>
-                    </div>
-
-                    {photos.length > 1 && (
-                      <div
-                        className="absolute bottom-2.5 left-2.5 z-10 flex items-center gap-1.5 rounded-full bg-[#1C1C1C]/65 backdrop-blur-xs px-2 py-1"
-                        role="group"
-                        aria-label={`Pilih foto ${category.title}`}
-                      >
-                        {photos.map((photo, idx) => (
-                          <button
-                            key={photo.src}
-                            type="button"
-                            onClick={() =>
-                              setPhotoIndexByPillar((prev) => ({
-                                ...prev,
-                                [category.id]: idx,
-                              }))
-                            }
-                            aria-label={`Foto ${idx + 1} untuk ${category.title}`}
-                            aria-pressed={idx === activePhotoIdx}
-                            className={`size-2 rounded-full transition-all cursor-pointer ${
-                              idx === activePhotoIdx
-                                ? 'bg-white w-4'
-                                : 'bg-white/55 hover:bg-white/85'
-                            }`}
-                          />
-                        ))}
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Konten Teks & Trigger Pilar */}
-                  <button
-                    type="button"
-                    onClick={() => handleClickCategory(category.id)}
-                    aria-expanded={isOpen}
-                    className="text-left px-2.5 pt-3.5 pb-1.5 flex flex-col flex-1 justify-between gap-3 cursor-pointer rounded-b-[14px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A6E61]"
-                  >
+                  <div className="flex items-start justify-between gap-4 w-full">
                     <div className="space-y-1.5 min-w-0">
-                      <h3 className="font-display font-bold text-[18px] sm:text-[19px] text-[#1C1C1C] leading-snug">
+                      <div className="flex items-center gap-2 text-[#0F9D8A]">
+                        <CategoryIcon id={category.id} className="size-4 shrink-0" />
+                        <span className="font-fira font-bold text-[10.5px] tracking-wide uppercase">
+                          PILAR {category.number}
+                        </span>
+                      </div>
+                      <h3 className="font-jakarta font-extrabold text-[17px] sm:text-[18px] text-[#1C1C1C] leading-snug">
                         {category.title}
                       </h3>
-                      <p className="text-[13px] text-[#3D3D3D] leading-relaxed line-clamp-2">
+                      <p className="font-jakarta text-[12.5px] text-[#3D3D3D] leading-relaxed line-clamp-2">
                         {category.description}
                       </p>
                     </div>
 
-                    <div className="flex items-center justify-between w-full pt-2.5 border-t border-[#E6E6E6] text-[12.5px] font-semibold text-[#0A6E61]">
-                      <span>
-                        {isOpen
-                          ? isPinned
-                            ? 'Panel terkunci (klik untuk tutup)'
-                            : 'Menampilkan daftar survei'
-                          : 'Buka daftar survei'}
+                    <div className="text-right shrink-0">
+                      <span className="font-jakarta font-extrabold text-[28px] leading-none text-[#1C1C1C] tabular-nums">
+                        {String(category.items.length).padStart(2, '0')}
                       </span>
-                      <ChevronDown
-                        className={`size-4 transition-transform duration-300 ${
-                          isOpen ? 'rotate-180 text-[#1C1C1C]' : 'text-[#3D3D3D]'
-                        }`}
-                        aria-hidden="true"
-                      />
+                      <span className="block font-fira text-[10px] text-[#3D3D3D] mt-1">
+                        SURVEI
+                      </span>
                     </div>
-                  </button>
-                </div>
+                  </div>
+
+                  <div className="flex items-center justify-between w-full pt-2 text-[12.5px] font-jakarta font-bold text-[#0F9D8A]">
+                    <span>
+                      {isOpen
+                        ? isPinned
+                          ? 'Panel Terkunci (Klik untuk tutup)'
+                          : 'Menampilkan daftar survei'
+                        : 'Buka daftar survei'}
+                    </span>
+                    <ChevronDown
+                      className={`size-4 transition-transform duration-300 ${
+                        isOpen ? 'rotate-180 text-[#1C1C1C]' : 'text-[#3D3D3D]'
+                      }`}
+                      aria-hidden="true"
+                    />
+                  </div>
+
+                  {/* Active bottom state indicator */}
+                  <span
+                    aria-hidden="true"
+                    className={`absolute bottom-0 left-0 right-0 h-[3px] transition-opacity duration-200 ${
+                      isOpen ? 'bg-[#0F9D8A] opacity-100' : 'opacity-0'
+                    }`}
+                  />
+                </button>
               );
             })}
           </div>
@@ -600,6 +579,165 @@ export function StatistikProduksiPage(props: PageNavigationProps) {
           </div>
         </div>
       </section>
+
+      {/* SECTION 02 / DOKUMENTASI KEGIATAN PER PILAR */}
+      <section className="w-full" aria-label="Dokumentasi kegiatan Statistik Produksi per pilar">
+        <div className="rounded-[28px] bg-white shadow-sm ring-1 ring-black/5 overflow-hidden">
+          <div className="px-5 sm:px-7 py-5 border-b border-[#E6E6E6] flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+            <div className="space-y-1">
+              <p className="label-kartu text-[#0A6E61]">DOKUMENTASI KEGIATAN TIM PRODUKSI</p>
+              <h2 className="font-display font-bold text-[22px] sm:text-[24px] text-[#1C1C1C] leading-tight">
+                Dokumentasi Kegiatan per Pilar
+              </h2>
+            </div>
+
+            <div
+              className="flex flex-wrap items-center gap-2"
+              role="tablist"
+              aria-label="Filter dokumentasi berdasarkan pilar"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={docFilter === 'ALL'}
+                onClick={() => setDocFilter('ALL')}
+                className={`min-h-[38px] rounded-xl px-3.5 py-1.5 text-[12.5px] font-semibold inline-flex items-center gap-2 cursor-pointer transition-colors ${
+                  docFilter === 'ALL'
+                    ? 'bg-[#1C1C1C] text-white'
+                    : 'bg-[#F5F5F5] hover:bg-[#EBEBEB] text-[#3D3D3D]'
+                }`}
+              >
+                <span>Semua Pilar</span>
+                <span
+                  className={`text-[11px] px-1.5 py-0.5 rounded-md tabular-nums ${
+                    docFilter === 'ALL'
+                      ? 'bg-white/15 text-white'
+                      : 'bg-white text-[#6B6B6B] ring-1 ring-black/5'
+                  }`}
+                >
+                  {categories.reduce((sum, c) => sum + (c.photos?.length ?? 0), 0)}
+                </span>
+              </button>
+
+              {categories.map((cat) => {
+                const active = docFilter === cat.id;
+                const count = cat.photos?.length ?? 0;
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setDocFilter(cat.id)}
+                    className={`min-h-[38px] rounded-xl px-3.5 py-1.5 text-[12.5px] font-semibold inline-flex items-center gap-2 cursor-pointer transition-colors ${
+                      active
+                        ? 'bg-[#1C1C1C] text-white'
+                        : 'bg-[#F5F5F5] hover:bg-[#EBEBEB] text-[#3D3D3D]'
+                    }`}
+                  >
+                    <span className="tabular-nums">Pilar {cat.number}</span>
+                    <span
+                      className={`text-[11px] px-1.5 py-0.5 rounded-md tabular-nums ${
+                        active
+                          ? 'bg-white/15 text-white'
+                          : 'bg-white text-[#6B6B6B] ring-1 ring-black/5'
+                      }`}
+                    >
+                      {count}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="p-5 sm:p-7 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {documentationItems.map(({ category, photo }) => (
+              <article
+                key={`${category.id}-${photo.src}`}
+                className="group rounded-[22px] bg-white p-2.5 ring-1 ring-black/6 shadow-xs hover:shadow-card transition-shadow duration-200 flex flex-col gap-3"
+              >
+                <button
+                  type="button"
+                  onClick={() => setLightboxItem({ category, photo })}
+                  aria-label={`Perbesar foto ${photo.title}`}
+                  className="relative aspect-[16/10] w-full rounded-[12px] overflow-hidden bg-[#EBEBEB] ring-1 ring-inset ring-black/8 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A6E61]"
+                >
+                  <img
+                    src={photo.src}
+                    alt={photo.alt}
+                    loading="lazy"
+                    className="size-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+                  />
+                  <span className="pointer-events-none absolute top-2.5 left-2.5 inline-flex items-center gap-1.5 rounded-full bg-white/92 backdrop-blur-xs text-[#1C1C1C] ring-1 ring-black/8 px-2.5 py-1 text-[11px] font-semibold tabular-nums">
+                    <CategoryIcon id={category.id} className="size-3.5 text-[#0A6E61] shrink-0" />
+                    <span>PILAR {category.number}</span>
+                  </span>
+                </button>
+
+                <div className="px-2 pb-1.5 space-y-1.5">
+                  <p className="text-[11.5px] font-semibold text-[#0A6E61]">
+                    {category.shortTitle}
+                  </p>
+                  <h3 className="text-[15.5px] font-semibold text-[#1C1C1C] leading-snug">
+                    {photo.title}
+                  </h3>
+                  {photo.caption && (
+                    <p className="text-[13px] text-[#3D3D3D] leading-relaxed">
+                      {photo.caption}
+                    </p>
+                  )}
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {lightboxItem && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={lightboxItem.photo.title}
+          onClick={() => setLightboxItem(null)}
+          className="fixed inset-0 z-50 bg-[#1C1C1C]/75 backdrop-blur-xs flex items-center justify-center p-4 sm:p-6"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-3xl rounded-[28px] bg-white p-3 sm:p-4 shadow-float ring-1 ring-black/10 space-y-3"
+          >
+            <div className="relative aspect-[16/10] w-full rounded-[16px] overflow-hidden bg-[#EBEBEB] ring-1 ring-inset ring-black/8">
+              <img
+                src={lightboxItem.photo.src}
+                alt={lightboxItem.photo.alt}
+                className="size-full object-cover"
+              />
+              <button
+                type="button"
+                onClick={() => setLightboxItem(null)}
+                aria-label="Tutup pratinjau foto"
+                className="absolute top-3 right-3 size-9 rounded-full bg-white/92 hover:bg-white text-[#1C1C1C] ring-1 ring-black/10 shadow-xs flex items-center justify-center cursor-pointer transition-colors"
+              >
+                <X className="size-4" aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="px-2 pb-1 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div className="space-y-0.5">
+                <p className="text-[11.5px] font-semibold text-[#0A6E61] tabular-nums">
+                  PILAR {lightboxItem.category.number} · {lightboxItem.category.shortTitle}
+                </p>
+                <h3 className="text-[17px] font-semibold text-[#1C1C1C]">
+                  {lightboxItem.photo.title}
+                </h3>
+                {lightboxItem.photo.caption && (
+                  <p className="text-[13px] text-[#3D3D3D]">{lightboxItem.photo.caption}</p>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </SubpageLayout>
   );
 }
