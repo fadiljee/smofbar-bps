@@ -8,7 +8,6 @@ import {
   ClipboardDocumentCheckIcon as ClipboardCheck,
   ComputerDesktopIcon as Laptop,
   DocumentChartBarIcon as FileSpreadsheet,
-  FaceSmileIcon as Smile,
   GlobeAltIcon as Globe,
   MapIcon as Map,
   MapPinIcon as MapPin,
@@ -693,7 +692,62 @@ export function PtiPage(props: PageNavigationProps) {
               <span>Ada permasalahan IT?</span>
               <span className="text-[#4DB6AC] inline-flex items-center gap-1.5">
                 <span>Datangi Tim SIS</span>
-                <Smile className="size-5 text-[#4DB6AC] inline-block" aria-hidden="true" />
+                <svg
+                  viewBox="0 0 32 32"
+                  fill="none"
+                  className="size-7 inline-block shrink-0 drop-shadow-[0_3px_6px_rgba(0,0,0,0.45)]"
+                  aria-hidden="true"
+                >
+                  <defs>
+                    <radialGradient id="tim-sis-wink-grad" cx="35%" cy="28%" r="72%">
+                      <stop offset="0%" stopColor="#B8EDE2" />
+                      <stop offset="55%" stopColor="#4DB6AC" />
+                      <stop offset="100%" stopColor="#0F9D8A" />
+                    </radialGradient>
+                  </defs>
+                  <circle
+                    cx="16"
+                    cy="16"
+                    r="14"
+                    fill="url(#tim-sis-wink-grad)"
+                    stroke="#0A6E61"
+                    strokeWidth="1.2"
+                  />
+                  <path
+                    d="M8.5 7.6a10.5 10.5 0 0 1 15 0"
+                    stroke="#FFFFFF"
+                    strokeOpacity="0.45"
+                    strokeWidth="1.4"
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d="M8.6 11.7c.7-1.6 2.1-2.5 3.8-2.6"
+                    stroke="#1C1C1C"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                  />
+                  <circle cx="11.5" cy="15.2" r="2.1" fill="#1C1C1C" />
+                  <circle cx="10.9" cy="14.5" r="0.55" fill="#FFFFFF" />
+                  <path
+                    d="M19.1 11.6c1.4-.6 3-.3 4 .7"
+                    stroke="#1C1C1C"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d="M18.5 15.6c1.2-1.1 2.9-1.1 4.1 0"
+                    stroke="#1C1C1C"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d="M11.6 20.2c1.5.7 7.3.7 8.8 0-.4 2.7-2.2 4.3-4.4 4.3s-4-1.6-4.4-4.3Z"
+                    fill="#F2826B"
+                    stroke="#1C1C1C"
+                    strokeWidth="1.65"
+                    strokeLinejoin="round"
+                  />
+                </svg>
               </span>
             </h2>
             <p className="font-jakarta text-[13.5px] text-[#DDF1EC] max-w-2xl leading-relaxed">

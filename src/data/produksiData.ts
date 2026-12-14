@@ -9,6 +9,12 @@ export interface SurveySubItem {
   href: string;
 }
 
+export interface ProduksiPillarPhoto {
+  src: string;
+  alt: string;
+  caption?: string;
+}
+
 export interface ProduksiCategory {
   id: ProduksiCategoryId;
   number: string;
@@ -18,6 +24,7 @@ export interface ProduksiCategory {
   description: string;
   accentBg: string;
   accentText: string;
+  photos: ProduksiPillarPhoto[];
   subGroups: string[];
   items: SurveySubItem[];
 }
@@ -33,6 +40,13 @@ export const PRODUKSI_CATEGORIES: ProduksiCategory[] = [
       'Pendataan tanaman pangan (KSA & Ubinan), hortikultura, perkebunan, peternakan, perikanan, kehutanan, dan direktori pertanian.',
     accentBg: 'from-[#0c343d] via-[#134f5c] to-[#1b6574]',
     accentText: '#a3e635',
+    photos: [
+      {
+        src: '/images/produksi/pilar-hayati.jpg',
+        alt: 'Dokumentasi sektor pertanian dan sumber daya hayati BPS Kabupaten Bangka Barat',
+        caption: 'Pertanian, KSA & Perkebunan',
+      },
+    ],
     subGroups: [
       'Tanaman Pangan & KSA',
       'Perkebunan & Komoditas',
@@ -213,6 +227,13 @@ export const PRODUKSI_CATEGORIES: ProduksiCategory[] = [
       'Pemutakhiran direktori dan pendataan perusahaan pertambangan, energi, kelistrikan, air bersih, konstruksi, serta galian URT.',
     accentBg: 'from-[#0c343d] via-[#154552] to-[#1e5b6a]',
     accentText: '#facc15',
+    photos: [
+      {
+        src: '/images/produksi/pilar-mineral-konstruksi.jpg',
+        alt: 'Dokumentasi sektor pertambangan, energi, dan konstruksi BPS Kabupaten Bangka Barat',
+        caption: 'Pertambangan, Energi & Konstruksi',
+      },
+    ],
     subGroups: ['Pertambangan & Energi', 'Konstruksi', 'Air Bersih & Kelistrikan'],
     items: [
       {
@@ -299,6 +320,13 @@ export const PRODUKSI_CATEGORIES: ProduksiCategory[] = [
       'Pendataan kinerja industri manufaktur besar sedang (IBS/STPIM), industri mikro dan kecil (IMK), serta direktori perusahaan awal (DPA).',
     accentBg: 'from-[#09252c] via-[#0c343d] to-[#134f5c]',
     accentText: '#38bdf8',
+    photos: [
+      {
+        src: '/images/produksi/pilar-industri.jpg',
+        alt: 'Dokumentasi sektor industri pengolahan dan UMKM BPS Kabupaten Bangka Barat',
+        caption: 'Industri Besar Sedang & IMK',
+      },
+    ],
     subGroups: ['Industri Besar Sedang (IBS & STPIM)', 'Industri Mikro Kecil (IMK)', 'Direktori Industri'],
     items: [
       {
