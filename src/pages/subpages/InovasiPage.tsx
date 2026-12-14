@@ -377,6 +377,9 @@ export function InovasiPage(props: PageNavigationProps) {
   const items: InovasiItem[] = useMemo(() => {
     const rows = innovationsRes.data?.data;
     if (!Array.isArray(rows) || rows.length === 0) return INOVASI_ITEMS;
+    const defaultLogoBySlug = new Map(
+      INOVASI_ITEMS.map((item) => [item.id, item.logoSrc])
+    );
     return rows.map((row) => ({
       id: row.slug,
       code: row.code,
@@ -385,7 +388,7 @@ export function InovasiPage(props: PageNavigationProps) {
       description: row.description,
       href: row.href,
       internalPageId: row.internal_page_id ?? undefined,
-      logoSrc: row.logo_src ?? undefined,
+      logoSrc: row.logo_src || defaultLogoBySlug.get(row.slug) || undefined,
       iconKey: row.icon_key,
       isFlagship: row.is_flagship,
       flagshipStyle: row.flagship_style ?? undefined,
