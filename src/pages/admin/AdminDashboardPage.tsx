@@ -50,6 +50,7 @@ import {
   ApiActivityMySummary,
   ApiAdminTeam,
   ApiAdminUser,
+  ApiFastestCompletion,
   ApiImportBatch,
   PageNavigationProps,
   PaginatedResponse,
@@ -279,6 +280,9 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
   );
   const logsRes = useApiQuery<PaginatedResponse<ApiActivityLog>>(
     (isSuperAdmin || isHead) && activeTab === 'overview' ? '/api/activity-logs?per_page=15' : null
+  );
+  const fastestRes = useApiQuery<{ data: ApiFastestCompletion[] }>(
+    isHead && activeTab === 'overview' ? '/api/activities/fastest?limit=8' : null
   );
   const myAssignmentsRes = useApiQuery<ApiActivityMySummary>('/api/activities/my-summary');
   const myActiveAssignments = myAssignmentsRes.data?.active_count ?? 0;
@@ -620,11 +624,13 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
                 userName={user?.name || 'Pengguna'}
                 userNip={user?.nip}
                 isSuperAdmin={isSuperAdmin}
+                isHead={isHead}
                 usersTotal={getPageMeta(usersRes.data, 1).total}
                 teams={teamsRes.data?.data ?? []}
                 adminTeams={adminTeams}
                 logs={logsRes.data?.data ?? []}
                 logsTotal={getPageMeta(logsRes.data, 1).total}
+                fastestCompletions={fastestRes.data?.data ?? []}
                 navItems={navItems}
                 onSelectTab={handleSelectTab}
                 onNavigate={onNavigate}
