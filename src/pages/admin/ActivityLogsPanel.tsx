@@ -117,6 +117,7 @@ function getPresetRange(preset: Exclude<DatePreset, 'custom'>): { from: string; 
 export function ActivityLogsPanel() {
   const { isSuperAdmin, isHead } = useAuth();
   const canViewLogs = isSuperAdmin || isHead;
+  const isHeadView = isHead && !isSuperAdmin;
   const defaultRange = useMemo(() => getPresetRange('7d'), []);
   const [page, setPage] = useState(1);
   const [perPage, setPerPage] = useState<number>(10);
@@ -124,8 +125,13 @@ export function ActivityLogsPanel() {
   const [searchInput, setSearchInput] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [actionFilter, setActionFilter] = useState('');
+  const [teamFilter, setTeamFilter] = useState('');
   const [dateFrom, setDateFrom] = useState(defaultRange.from);
   const [dateTo, setDateTo] = useState(defaultRange.to);
+
+  const assigneesRes = useApiQuery<{ teams: { id: number; code: string; name: string }[] }>(
+    isHeadView ? '/api/activities/assignees' : null
+  );
 
   // Live search dengan debounce 300ms agar tidak perlu selalu klik tombol Cari
   useEffect(() => {
@@ -143,12 +149,14 @@ export function ActivityLogsPanel() {
     const params = new URLSearchParams();
     params.set('per_page', String(perPage));
     params.set('page', String(page));
+    if (isHeadView) params.set('scope', 'tasks');
     if (searchQuery.trim()) params.set('q', searchQuery.trim());
     if (actionFilter) params.set('action', actionFilter);
+    if (isHeadView && teamFilter) params.set('team', teamFilter);
     if (dateFrom) params.set('date_from', dateFrom);
     if (dateTo) params.set('date_to', dateTo);
     return `/api/activity-logs?${params.toString()}`;
-  }, [canViewLogs, perPage, page, searchQuery, actionFilter, dateFrom, dateTo]);
+  }, [canViewLogs, isHeadView, perPage, page, searchQuery, actionFilter, teamFilter, dateFrom, dateTo]);
 
   const logsRes = useApiQuery<ActivityLogsResponse>(queryPath);
 
@@ -175,7 +183,7 @@ export function ActivityLogsPanel() {
   const total = logsRes.data?.meta?.total ?? logsRes.data?.total ?? logs.length;
 
   const hasActiveFilter = Boolean(
-    searchQuery || actionFilter || datePreset !== '7d' || perPage !== 10
+    searchQuery || actionFilter || teamFilter || datePreset !== '7d' || perPage !== 10
   );
 
   const handleSelectPreset = (preset: DatePreset) => {
@@ -198,6 +206,7 @@ export function ActivityLogsPanel() {
     setSearchInput('');
     setSearchQuery('');
     setActionFilter('');
+    setTeamFilter('');
     setDatePreset('7d');
     setDateFrom(range.from);
     setDateTo(range.to);
@@ -211,30 +220,36 @@ export function ActivityLogsPanel() {
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2">
-              <CardTitle>Log Aktivitas Sistem</CardTitle>
+              <CardTitle>
+                {isHeadView ? 'Log Penugasan & Penyelesaian Tugas' : 'Log Aktivitas Sistem'}
+              </CardTitle>
               <span className="inline-flex items-center gap-1 rounded-full bg-[#DDF1EC] px-2.5 py-0.5 text-[11px] font-semibold text-[#0A6E61]">
                 <Lock className="size-3" aria-hidden="true" />
-                Khusus Super Admin
+                {isHeadView ? 'Monitoring Kepala BPS' : 'Khusus Super Admin'}
               </span>
             </div>
             <CardDescription>
-              Audit seluruh aktivitas login, perubahan data, dan administrasi portal ({total} catatan).
+              {isHeadView
+                ? `Pantau riwayat penugasan, progres tindak lanjut, dan penyelesaian tugas pegawai (${total} catatan).`
+                : `Audit seluruh aktivitas login, perubahan data, dan administrasi portal (${total} catatan).`}
             </CardDescription>
           </div>
 
           <div className="flex flex-wrap items-center gap-2 self-start shrink-0">
-            <a
-              href={`${API_BASE_URL}/api/admin/exports/activity-logs?${new URLSearchParams({
-                ...(searchQuery ? { q: searchQuery } : {}),
-                ...(actionFilter ? { action: actionFilter } : {}),
-                ...(dateFrom ? { date_from: dateFrom } : {}),
-                ...(dateTo ? { date_to: dateTo } : {}),
-              }).toString()}`}
-              className="inline-flex items-center gap-1.5 min-h-9 px-3 rounded-lg border border-[#E6E6E6] bg-white hover:bg-[#DDF1EC] text-xs font-semibold text-[#1C1C1C] hover:text-[#0A6E61] transition-colors"
-            >
-              <Download className="size-3.5" aria-hidden="true" />
-              <span>Ekspor CSV</span>
-            </a>
+            {!isHeadView && (
+              <a
+                href={`${API_BASE_URL}/api/admin/exports/activity-logs?${new URLSearchParams({
+                  ...(searchQuery ? { q: searchQuery } : {}),
+                  ...(actionFilter ? { action: actionFilter } : {}),
+                  ...(dateFrom ? { date_from: dateFrom } : {}),
+                  ...(dateTo ? { date_to: dateTo } : {}),
+                }).toString()}`}
+                className="inline-flex items-center gap-1.5 min-h-9 px-3 rounded-lg border border-[#E6E6E6] bg-white hover:bg-[#DDF1EC] text-xs font-semibold text-[#1C1C1C] hover:text-[#0A6E61] transition-colors"
+              >
+                <Download className="size-3.5" aria-hidden="true" />
+                <span>Ekspor CSV</span>
+              </a>
+            )}
             <Button
               type="button"
               variant="outline"
@@ -248,6 +263,39 @@ export function ActivityLogsPanel() {
             </Button>
           </div>
         </div>
+
+        {/* Filter Status Tugas Khusus Kepala BPS */}
+        {isHeadView && (
+          <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-[#E6E6E6]" role="group" aria-label="Filter status aktivitas tugas">
+            {(
+              [
+                ['', 'Semua Tugas'],
+                ['activity.complete', 'Selesai Tugas'],
+                ['activity.status', 'Progres Tugas'],
+                ['activity.create', 'Buat Penugasan'],
+              ] as const
+            ).map(([val, label]) => {
+              const active = actionFilter === val;
+              return (
+                <button
+                  key={val || 'all'}
+                  type="button"
+                  onClick={() => {
+                    setActionFilter(val);
+                    setPage(1);
+                  }}
+                  className={`h-8 px-3 rounded-lg text-[12px] font-semibold transition-colors cursor-pointer ${
+                    active
+                      ? 'bg-[#1C1C1C] text-white'
+                      : 'bg-[#DDF1EC]/65 text-[#0A6E61] hover:bg-[#DDF1EC]'
+                  }`}
+                >
+                  {label}
+                </button>
+              );
+            })}
+          </div>
+        )}
 
         {/* Preset Rentang Waktu & Jumlah Baris */}
         <div className="flex flex-wrap items-center justify-between gap-2.5 pt-2 border-t border-[#E6E6E6]">
@@ -273,20 +321,6 @@ export function ActivityLogsPanel() {
                 </button>
               );
             })}
-            <button
-              type="button"
-              onClick={() => {
-                setActionFilter((prev) => (prev === 'activity.complete' ? '' : 'activity.complete'));
-                setPage(1);
-              }}
-              className={`h-8 px-3 rounded-lg text-[12px] font-semibold transition-colors cursor-pointer ${
-                actionFilter === 'activity.complete'
-                  ? 'bg-[#1C1C1C] text-white'
-                  : 'bg-[#DDF1EC]/70 text-[#0A6E61] hover:bg-[#DDF1EC]'
-              }`}
-            >
-              Penyelesaian Tugas
-            </button>
           </div>
 
           <div className="flex items-center gap-2">
@@ -324,7 +358,11 @@ export function ActivityLogsPanel() {
             <Input
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              placeholder="Cari aksi, nama, NIP, subjek, atau IP..."
+              placeholder={
+                isHeadView
+                  ? 'Cari pegawai, judul tugas, tim, atau catatan...'
+                  : 'Cari aksi, nama, NIP, subjek, atau IP...'
+              }
               className="pl-9 h-10"
             />
           </div>
@@ -334,22 +372,42 @@ export function ActivityLogsPanel() {
               aria-hidden="true"
               className="size-3.5 text-[#6B6B6B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
             />
-            <select
-              aria-label="Filter jenis aksi"
-              value={actionFilter}
-              onChange={(e) => {
-                setActionFilter(e.target.value);
-                setPage(1);
-              }}
-              className="w-full h-10 rounded-xl bg-[#F5F5F5] pl-9 pr-3 text-[13px] text-[#1C1C1C] ring-1 ring-[#E6E6E6] focus:ring-2 focus:ring-[#0F9D8A] focus:bg-white focus:outline-none"
-            >
-              <option value="">Semua Aksi</option>
-              {availableActions.map((act) => (
-                <option key={act} value={act}>
-                  {act}
-                </option>
-              ))}
-            </select>
+            {isHeadView ? (
+              <select
+                aria-label="Filter tim tujuan"
+                value={teamFilter}
+                onChange={(e) => {
+                  setTeamFilter(e.target.value);
+                  setPage(1);
+                }}
+                className="w-full h-10 rounded-xl bg-[#F5F5F5] pl-9 pr-3 text-[13px] text-[#1C1C1C] ring-1 ring-[#E6E6E6] focus:ring-2 focus:ring-[#0F9D8A] focus:bg-white focus:outline-none cursor-pointer"
+              >
+                <option value="">Semua Tim / Tujuan</option>
+                <option value="Seluruh Pegawai">Seluruh Pegawai</option>
+                {(assigneesRes.data?.teams ?? []).map((t) => (
+                  <option key={t.id} value={t.name}>
+                    {t.name}
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <select
+                aria-label="Filter jenis aksi"
+                value={actionFilter}
+                onChange={(e) => {
+                  setActionFilter(e.target.value);
+                  setPage(1);
+                }}
+                className="w-full h-10 rounded-xl bg-[#F5F5F5] pl-9 pr-3 text-[13px] text-[#1C1C1C] ring-1 ring-[#E6E6E6] focus:ring-2 focus:ring-[#0F9D8A] focus:bg-white focus:outline-none cursor-pointer"
+              >
+                <option value="">Semua Aksi</option>
+                {availableActions.map((act) => (
+                  <option key={act} value={act}>
+                    {act}
+                  </option>
+                ))}
+              </select>
+            )}
           </div>
 
           {datePreset === 'custom' && (
@@ -422,10 +480,10 @@ export function ActivityLogsPanel() {
               <TableHeader>
                 <TableRow>
                   <TableHead>Waktu</TableHead>
-                  <TableHead>Aksi</TableHead>
-                  <TableHead>Pengguna</TableHead>
-                  <TableHead>Subjek &amp; Detail</TableHead>
-                  <TableHead>IP</TableHead>
+                  <TableHead>{isHeadView ? 'Status Tugas' : 'Aksi'}</TableHead>
+                  <TableHead>{isHeadView ? 'Pegawai' : 'Pengguna'}</TableHead>
+                  <TableHead>{isHeadView ? 'Tugas & Catatan' : 'Subjek & Detail'}</TableHead>
+                  <TableHead>{isHeadView ? 'Tim / Tujuan' : 'IP'}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -476,8 +534,18 @@ export function ActivityLogsPanel() {
                           </p>
                         )}
                       </TableCell>
-                      <TableCell className="font-mono text-xs text-[#3D3D3D] whitespace-nowrap">
-                        {log.ip || '-'}
+                      <TableCell className="text-xs text-[#3D3D3D] whitespace-nowrap">
+                        {isHeadView ? (
+                          <span>
+                            {typeof log.properties?.tim_tujuan === 'string'
+                              ? log.properties.tim_tujuan
+                              : log.properties?.target_type === 'all'
+                              ? 'Seluruh Pegawai'
+                              : '-'}
+                          </span>
+                        ) : (
+                          <span className="font-mono">{log.ip || '-'}</span>
+                        )}
                       </TableCell>
                     </TableRow>
                   );
