@@ -14,9 +14,21 @@ export function LapanganMitraPage(props: PageNavigationProps) {
   const partnersRes = useApiQuery<PaginatedResponse<ApiPartner>>('/api/partners?per_page=100');
   const [partnerSearch, setPartnerSearch] = useState('');
 
-  const dynamicEntries = useMemo(
-    () => Object.entries(pageRes.data?.links ?? {}).filter(([, list]) => list.length > 0),
-    [pageRes.data]
+  const linksBySection = pageRes.data?.links ?? {};
+  const mitbarLinks = linksBySection.mitbar ?? [];
+  const databaseMitraLinks = linksBySection.database_mitra ?? [];
+  const primaryMitbar = mitbarLinks[0];
+  const primaryMitbarUrl =
+    primaryMitbar?.url ||
+    'https://docs.google.com/spreadsheets/d/1AEcHZSUFOOfeG_SlU8hdLgjarFKoYbY0RSDKZWn0D0k/htmlembed?gid=2074527879';
+  const extraMitbarLinks = mitbarLinks.slice(1);
+
+  const customEntries = useMemo(
+    () =>
+      Object.entries(linksBySection).filter(
+        ([key, list]) => key !== 'mitbar' && key !== 'database_mitra' && list.length > 0
+      ),
+    [linksBySection]
   );
   const cardMetaMap = useMemo(
     () => new Map((TEAM_CARD_CONFIGS.lapangan?.cards ?? []).map((c) => [c.section, c])),
@@ -58,21 +70,28 @@ export function LapanganMitraPage(props: PageNavigationProps) {
       </div>
 
       {/* Card: Embed Spreadsheet MITBAR 2026 */}
-      <article className="card w-full" data-node-id="1:1031">
+      <article className="card w-full flex flex-col gap-4" data-node-id="1:1031">
         <a
-          href="https://docs.google.com/spreadsheets/d/1AEcHZSUFOOfeG_SlU8hdLgjarFKoYbY0RSDKZWn0D0k/htmlembed?gid=2074527879"
+          href={primaryMitbarUrl}
           target="_blank"
           rel="noreferrer"
           className="rounded-[20px] bg-[#F5F5F5] hover:bg-[#DDF1EC]/60 ring-1 ring-black/5 min-h-[240px] w-full px-6 py-8 flex flex-col gap-2 items-center justify-center text-center transition-colors"
         >
-          <span className="chip mb-1">Spreadsheet Embed</span>
+          <span className="chip mb-1">{primaryMitbar?.badge || 'Spreadsheet Embed'}</span>
           <p className="font-semibold text-[#1C1C1C] text-[17px]">
-            Rekap &amp; Alokasi Mitra Lapangan MITBAR 2026
+            {primaryMitbar?.title || 'Rekap & Alokasi Mitra Lapangan MITBAR 2026'}
           </p>
           <p className="text-[12px] text-[#3D3D3D] break-all max-w-xl">
-            docs.google.com/spreadsheets/d/1AEcHZSUFOOfeG_SlU8hdLgjarFKoYbY0RSDKZWn0D0k/htmlembed?gid=2074527879
+            {primaryMitbar?.description || primaryMitbarUrl.replace(/^https?:\/\//, '')}
           </p>
         </a>
+        {extraMitbarLinks.length > 0 && (
+          <div className="flex flex-wrap gap-2.5">
+            {extraMitbarLinks.map((link) => (
+              <ApiLinkButton key={link.id} link={link} variant="sunken" />
+            ))}
+          </div>
+        )}
       </article>
 
       {/* Card: Database KEPKA 2026 & Penilaian Mitra */}
@@ -84,31 +103,51 @@ export function LapanganMitraPage(props: PageNavigationProps) {
           Tautan Database &amp; Evaluasi Mitra
         </p>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
-          <a
-            href="https://docs.google.com/spreadsheets/d/15t9MCYsaYiFdshz1qSRFgyuGXAGAf93mN3Hoqe5NHoE/edit?gid=0#gid=0"
-            target="_blank"
-            rel="noreferrer"
-            className="btn-brand min-h-12 w-full justify-center"
-          >
-            <span>Database Mitra KEPKA 2026</span>
-            <ArrowRight className="size-4" aria-hidden="true" />
-          </a>
-          <a
-            href="https://docs.google.com/spreadsheets/d/1D72OdyrJknI2kpoC1MMsMoHDHV5LG_prE4Mc3wnAbrM/edit?usp=sharing"
-            target="_blank"
-            rel="noreferrer"
-            className="btn-white min-h-12 w-full justify-center"
-          >
-            <span>Penilaian Kinerja Mitra</span>
-            <ArrowRight className="size-4 text-[#0F9D8A]" aria-hidden="true" />
-          </a>
+          {databaseMitraLinks.length > 0 ? (
+            databaseMitraLinks.map((link, idx) => (
+              <a
+                key={link.id}
+                href={link.url}
+                target="_blank"
+                rel="noreferrer"
+                className={`${idx % 2 === 0 ? 'btn-brand' : 'btn-white'} min-h-12 w-full justify-center`}
+              >
+                <span>{link.title}</span>
+                <ArrowRight
+                  className={`size-4 ${idx % 2 === 0 ? '' : 'text-[#0F9D8A]'}`}
+                  aria-hidden="true"
+                />
+              </a>
+            ))
+          ) : (
+            <>
+              <a
+                href="https://docs.google.com/spreadsheets/d/15t9MCYsaYiFdshz1qSRFgyuGXAGAf93mN3Hoqe5NHoE/edit?gid=0#gid=0"
+                target="_blank"
+                rel="noreferrer"
+                className="btn-brand min-h-12 w-full justify-center"
+              >
+                <span>Database Mitra KEPKA 2026</span>
+                <ArrowRight className="size-4" aria-hidden="true" />
+              </a>
+              <a
+                href="https://docs.google.com/spreadsheets/d/1D72OdyrJknI2kpoC1MMsMoHDHV5LG_prE4Mc3wnAbrM/edit?usp=sharing"
+                target="_blank"
+                rel="noreferrer"
+                className="btn-white min-h-12 w-full justify-center"
+              >
+                <span>Penilaian Kinerja Mitra</span>
+                <ArrowRight className="size-4 text-[#0F9D8A]" aria-hidden="true" />
+              </a>
+            </>
+          )}
         </div>
       </article>
 
-      {/* Tautan & Card Dinamis dari Database (CRUD Ketua Tim Lapangan) */}
-      {dynamicEntries.length > 0 && (
+      {/* Card Kustom Tambahan dari Database (CRUD Ketua Tim Lapangan) */}
+      {customEntries.length > 0 && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 w-full">
-          {dynamicEntries.map(([sectionKey, items]) => {
+          {customEntries.map(([sectionKey, items]) => {
             const meta = cardMetaMap.get(sectionKey);
             return (
               <article

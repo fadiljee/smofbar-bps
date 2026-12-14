@@ -38,20 +38,57 @@ const HUMAS_SOCIAL_CHANNELS: {
   },
 ];
 
+function detectSocialType(title: string, url: string): 'ig' | 'yt' | 'fb' | null {
+  const hay = `${title} ${url}`.toLowerCase();
+  if (hay.includes('instagram') || hay.includes('ig')) return 'ig';
+  if (hay.includes('youtube') || hay.includes('youtu.be')) return 'yt';
+  if (hay.includes('facebook') || hay.includes('fb.com')) return 'fb';
+  return null;
+}
+
 export function TimHumasPage(props: PageNavigationProps) {
   const pageRes = useApiQuery<ApiPageDetail>('/api/pages/humas');
   const [copied, setCopied] = useState(false);
 
   const linksBySection = pageRes.data?.links ?? {};
-  const dynamicEntries = useMemo(
-    () => Object.entries(linksBySection).filter(([, list]) => list.length > 0),
+  const portalLinks = linksBySection.portal ?? [];
+  const sosmedLinks = linksBySection.sosmed ?? [];
+  const customEntries = useMemo(
+    () =>
+      Object.entries(linksBySection).filter(
+        ([key, list]) => key !== 'portal' && key !== 'sosmed' && list.length > 0
+      ),
     [linksBySection]
   );
   const cardMetaMap = useMemo(
     () => new Map((TEAM_CARD_CONFIGS.humas?.cards ?? []).map((c) => [c.section, c])),
     []
   );
-  const primaryPortalUrl = linksBySection.portal?.[0]?.url || SIPALINK_HUMAS_URL;
+  const primaryPortal = portalLinks[0];
+  const primaryPortalUrl = primaryPortal?.url || SIPALINK_HUMAS_URL;
+  const extraPortalLinks = portalLinks.slice(1);
+
+  const socialChannels = useMemo(() => {
+    if (sosmedLinks.length === 0) return HUMAS_SOCIAL_CHANNELS;
+    return sosmedLinks.map((link) => {
+      const detected = detectSocialType(link.title, link.url);
+      const platform =
+        detected === 'ig'
+          ? 'Instagram'
+          : detected === 'yt'
+          ? 'YouTube'
+          : detected === 'fb'
+          ? 'Facebook'
+          : link.title;
+      return {
+        id: String(link.id),
+        type: detected,
+        platform,
+        handle: link.description || link.title,
+        href: link.url,
+      };
+    });
+  }, [sosmedLinks]);
 
   const handleCopyUrl = async () => {
     try {
@@ -85,11 +122,11 @@ export function TimHumasPage(props: PageNavigationProps) {
               </span>
             </div>
             <h2 className="font-display font-bold text-[24px] sm:text-[28px] text-[#1C1C1C] tracking-tight">
-              Portal Humas BPS Kab. Bangka Barat
+              {primaryPortal?.title || 'Portal Humas BPS Kab. Bangka Barat'}
             </h2>
             <p className="text-[14.5px] text-[#3D3D3D] leading-relaxed max-w-xl">
-              Akses terpusat seluruh tautan kerja kehumasan BPS Kabupaten Bangka Barat untuk
-              kebutuhan publikasi, dokumentasi kegiatan, rilis media, dan materi komunikasi publik.
+              {primaryPortal?.description ||
+                'Akses terpusat seluruh tautan kerja kehumasan BPS Kabupaten Bangka Barat untuk kebutuhan publikasi, dokumentasi kegiatan, rilis media, dan materi komunikasi publik.'}
             </p>
           </div>
 
@@ -121,15 +158,20 @@ export function TimHumasPage(props: PageNavigationProps) {
               </button>
             </div>
 
-            <a
-              href={primaryPortalUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="btn-brand h-12 px-6"
-            >
-              <span>Buka Portal Humas</span>
-              <ArrowUpRight className="size-4" aria-hidden="true" />
-            </a>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <a
+                href={primaryPortalUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="btn-brand h-12 px-6"
+              >
+                <span>Buka Portal Humas</span>
+                <ArrowUpRight className="size-4" aria-hidden="true" />
+              </a>
+              {extraPortalLinks.map((link) => (
+                <ApiLinkButton key={link.id} link={link} variant="sunken" />
+              ))}
+            </div>
           </div>
         </div>
 
@@ -146,16 +188,22 @@ export function TimHumasPage(props: PageNavigationProps) {
           </div>
 
           <div className="bg-white rounded-[20px] shadow-sm ring-1 ring-black/5 overflow-hidden divide-y divide-[#E6E6E6]">
-            {HUMAS_SOCIAL_CHANNELS.map((channel) => (
+            {socialChannels.map((channel, idx) => (
               <a
-                key={channel.type}
+                key={'id' in channel ? channel.id : `${channel.type}-${idx}`}
                 href={channel.href}
                 target="_blank"
                 rel="noreferrer"
                 className="group min-h-[58px] px-4 py-3 hover:bg-[#F5F5F5] flex items-center justify-between gap-3 transition-colors"
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <SocialIconBadge type={channel.type} />
+                  {channel.type ? (
+                    <SocialIconBadge type={channel.type} />
+                  ) : (
+                    <span className="size-9 rounded-xl bg-[#DDF1EC] text-[#0F9D8A] flex items-center justify-center shrink-0">
+                      <Megaphone className="size-4" aria-hidden="true" />
+                    </span>
+                  )}
                   <div className="min-w-0">
                     <p className="font-semibold text-[14px] text-[#1C1C1C] group-hover:text-[#0F9D8A] transition-colors">
                       {channel.platform}
@@ -173,10 +221,10 @@ export function TimHumasPage(props: PageNavigationProps) {
         </div>
       </div>
 
-      {/* Tautan & Card Dinamis dari Database (CRUD Ketua Tim Humas) */}
-      {dynamicEntries.length > 0 && (
+      {/* Card Kustom Tambahan dari Database (CRUD Ketua Tim Humas) */}
+      {customEntries.length > 0 && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 w-full">
-          {dynamicEntries.map(([sectionKey, items]) => {
+          {customEntries.map(([sectionKey, items]) => {
             const meta = cardMetaMap.get(sectionKey);
             return (
               <article

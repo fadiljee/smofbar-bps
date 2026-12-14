@@ -82,7 +82,51 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
   const currentInflasi = INFLASI_SLIDES[safeInflasiIndex] || INFLASI_SLIDES[0];
 
   const linksBySection = pageRes.data?.links ?? {};
-  const dynamicEntries = Object.entries(linksBySection).filter(([, list]) => list.length > 0);
+  const brsLinks = linksBySection.brs ?? [];
+  const hargaLinks = linksBySection.harga ?? [];
+  const pariwisataLinks = linksBySection.pariwisata ?? [];
+  const operasionalLinks = linksBySection.operasional ?? [];
+
+  const resolveLinkUrl = (url: string | undefined, fallback: string) =>
+    url && /^https?:\/\//i.test(url) ? url : fallback;
+
+  const brsPrimary = brsLinks[0];
+  const brsUrl = resolveLinkUrl(brsPrimary?.url, 'https://docs.google.com/spreadsheets/');
+
+  const faxAlLink = hargaLinks.find((l) => /fax-?al|rax-?al/i.test(l.title));
+  const faxAlUrl = resolveLinkUrl(faxAlLink?.url, 'https://webentry.bps.go.id');
+
+  const hargaSurveyCards = useMemo(() => {
+    const apiSurveys = hargaLinks.filter((l) => l !== faxAlLink);
+    if (apiSurveys.length === 0) return HARGA_SURVEYS;
+    return apiSurveys.map((l, idx) => {
+      const codeMatch = l.title.match(/\(([^)]+)\)/);
+      const fallback = HARGA_SURVEYS[idx];
+      return {
+        code: l.badge || codeMatch?.[1] || fallback?.code || `SURVEI ${idx + 1}`,
+        title: l.title,
+        desc: l.description || fallback?.desc || 'Portal monitoring & entri survei harga BPS.',
+        href: resolveLinkUrl(l.url, fallback?.href || 'https://webentry.bps.go.id'),
+      };
+    });
+  }, [hargaLinks, faxAlLink]);
+
+  const vhtsLink = pariwisataLinks[0];
+  const vhtsUrl = resolveLinkUrl(vhtsLink?.url, 'https://webentry.bps.go.id');
+
+  const sampelLink =
+    operasionalLinks.find((l) => /sampel/i.test(l.title)) ?? operasionalLinks[0];
+  const anggaranLink =
+    operasionalLinks.find((l) => /anggaran|rpd/i.test(l.title) && l !== sampelLink) ??
+    operasionalLinks.find((l) => l !== sampelLink) ??
+    operasionalLinks[0];
+  const sampelUrl = resolveLinkUrl(sampelLink?.url, 'https://docs.google.com/spreadsheets/');
+  const anggaranUrl = resolveLinkUrl(anggaranLink?.url, 'https://docs.google.com/spreadsheets/');
+
+  const handledSections = new Set(['brs', 'harga', 'pariwisata', 'operasional']);
+  const customEntries = Object.entries(linksBySection).filter(
+    ([key, list]) => !handledSections.has(key) && list.length > 0
+  );
   const cardMetaMap = useMemo(
     () => new Map((TEAM_CARD_CONFIGS.distribusi?.cards ?? []).map((c) => [c.section, c])),
     []
@@ -123,13 +167,13 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
         </div>
 
         <a
-          href="https://docs.google.com/spreadsheets/"
+          href={brsUrl}
           target="_blank"
           rel="noreferrer"
           className="group bg-[#1C1C1C] hover:bg-[#0F9D8A] text-white min-h-[46px] px-5 py-2.5 rounded-xl font-jakarta font-bold text-[13.5px] inline-flex items-center justify-center gap-2.5 shrink-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1C1C1C]"
         >
           <FileSpreadsheet className="size-4 text-[#86CDB9] shrink-0" aria-hidden="true" />
-          <span>Jadwal Piket Petugas</span>
+          <span>{brsPrimary?.title || 'Jadwal Piket Petugas'}</span>
           <ArrowUpRight
             className="size-4 text-[#86CDB9] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
             aria-hidden="true"
@@ -175,7 +219,7 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
             </div>
 
             <a
-              href="https://webentry.bps.go.id"
+              href={faxAlUrl}
               target="_blank"
               rel="noreferrer"
               className="group flex-1 p-5 bg-[#F5F5F5] hover:bg-[#0F9D8A] flex flex-col justify-between gap-4 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#0F9D8A]"
@@ -183,7 +227,7 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-fira font-bold text-[10.5px] text-[#0F9D8A] group-hover:text-[#86CDB9] transition-colors">
-                    FAX-AL / WEBENTRY BPS
+                    {faxAlLink?.badge || 'FAX-AL / WEBENTRY BPS'}
                   </span>
                   <ArrowUpRight
                     className="size-4 text-[#3D3D3D] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 group-hover:text-[#86CDB9] transition-all duration-150"
@@ -191,11 +235,11 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
                   />
                 </div>
                 <p className="font-jakarta font-extrabold text-[16px] text-[#1C1C1C] group-hover:text-white transition-colors">
-                  Entri FAX-AL
+                  {faxAlLink?.title || 'Entri FAX-AL'}
                 </p>
                 <p className="font-jakarta text-[12.5px] text-[#3D3D3D] group-hover:text-[#DDF1EC] leading-relaxed transition-colors">
-                  Kompilasi data angkutan laut, aktivitas bongkar muat pelabuhan, dan arus
-                  distribusi barang antarwilayah.
+                  {faxAlLink?.description ||
+                    'Kompilasi data angkutan laut, aktivitas bongkar muat pelabuhan, dan arus distribusi barang antarwilayah.'}
                 </p>
               </div>
               <span className="font-fira font-semibold text-[11px] text-[#0F9D8A] group-hover:text-[#86CDB9] transition-colors">
@@ -222,9 +266,9 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
             </div>
 
             <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-[#F0F0F0]">
-              {HARGA_SURVEYS.map((srv, idx) => (
+              {hargaSurveyCards.map((srv, idx) => (
                 <a
-                  key={srv.code}
+                  key={`${srv.code}-${idx}`}
                   href={srv.href}
                   target="_blank"
                   rel="noreferrer"
@@ -272,7 +316,7 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
             </div>
 
             <a
-              href="https://webentry.bps.go.id"
+              href={vhtsUrl}
               target="_blank"
               rel="noreferrer"
               className="group flex-1 p-5 bg-[#DDF1EC]/70 hover:bg-[#1C1C1C] flex flex-col justify-between gap-4 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#1C1C1C]"
@@ -280,7 +324,7 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-fira font-bold text-[10.5px] text-[#1C1C1C] group-hover:text-[#86CDB9] transition-colors">
-                    VHTS / WEBENTRY BPS
+                    {vhtsLink?.badge || 'VHTS / WEBENTRY BPS'}
                   </span>
                   <ArrowUpRight
                     className="size-4 text-[#1C1C1C] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 group-hover:text-[#86CDB9] transition-all duration-150"
@@ -288,11 +332,11 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
                   />
                 </div>
                 <p className="font-jakarta font-extrabold text-[15.5px] text-[#1C1C1C] group-hover:text-white leading-snug transition-colors">
-                  Survei Jasa Akomodasi Bulanan (VHTS)
+                  {vhtsLink?.title || 'Survei Jasa Akomodasi Bulanan (VHTS)'}
                 </p>
                 <p className="font-jakarta text-[12.5px] text-[#3D3D3D] group-hover:text-[#DDF1EC] leading-relaxed transition-colors">
-                  Pendataan Tingkat Penghunian Kamar (TPK) hotel, jumlah tamu menginap, dan
-                  rata-rata lama menginap.
+                  {vhtsLink?.description ||
+                    'Pendataan Tingkat Penghunian Kamar (TPK) hotel, jumlah tamu menginap, dan rata-rata lama menginap.'}
                 </p>
               </div>
               <span className="font-fira font-semibold text-[11px] text-[#1C1C1C] group-hover:text-[#86CDB9] transition-colors">
@@ -327,12 +371,12 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
           </div>
 
           <a
-            href="https://docs.google.com/spreadsheets/"
+            href={sampelUrl}
             target="_blank"
             rel="noreferrer"
             className="group bg-[#0F9D8A] hover:bg-[#1C1C1C] text-white min-h-[44px] rounded-xl px-4 py-2.5 font-jakarta font-bold text-[13px] flex items-center justify-between transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#0F9D8A]"
           >
-            <span>Buka Spreadsheet Alokasi Sampel</span>
+            <span>{sampelLink?.title || 'Buka Spreadsheet Alokasi Sampel'}</span>
             <ArrowUpRight
               className="size-4 text-[#86CDB9] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
               aria-hidden="true"
@@ -359,12 +403,12 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
           </div>
 
           <a
-            href="https://docs.google.com/spreadsheets/"
+            href={anggaranUrl}
             target="_blank"
             rel="noreferrer"
             className="group bg-[#1C1C1C] hover:bg-[#0F9D8A] text-white min-h-[44px] rounded-xl px-4 py-2.5 font-jakarta font-bold text-[13px] flex items-center justify-between transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1C1C1C]"
           >
-            <span>Buka Monitoring Anggaran Distribusi</span>
+            <span>{anggaranLink?.title || 'Buka Monitoring Anggaran Distribusi'}</span>
             <ArrowUpRight
               className="size-4 text-[#86CDB9] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
               aria-hidden="true"
@@ -373,10 +417,10 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
         </div>
       </div>
 
-      {/* SECTION 03B: Tautan & Card Dinamis dari Database (CRUD Ketua Tim Distribusi) */}
-      {dynamicEntries.length > 0 && (
+      {/* SECTION 03B: Card Kustom Tambahan dari Database (CRUD Ketua Tim Distribusi) */}
+      {customEntries.length > 0 && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 w-full">
-          {dynamicEntries.map(([sectionKey, items]) => {
+          {customEntries.map(([sectionKey, items]) => {
             const meta = cardMetaMap.get(sectionKey);
             return (
               <article
