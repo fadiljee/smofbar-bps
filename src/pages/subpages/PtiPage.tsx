@@ -693,19 +693,60 @@ export function PtiPage(props: PageNavigationProps) {
               <span className="text-[#4DB6AC] inline-flex items-center gap-1.5">
                 <span>Datangi Tim SIS</span>
                 <svg
-                  viewBox="0 0 24 24"
+                  viewBox="0 0 32 32"
                   fill="none"
-                  stroke="currentColor"
-                  strokeWidth={1.75}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  className="size-6 text-[#4DB6AC] inline-block shrink-0"
+                  className="size-7 inline-block shrink-0 drop-shadow-[0_3px_6px_rgba(0,0,0,0.45)]"
                   aria-hidden="true"
                 >
-                  <circle cx="12" cy="12" r="9" />
-                  <circle cx="9" cy="10" r="1.15" fill="currentColor" stroke="none" />
-                  <path d="M13.75 10.25c.65-.85 1.85-.85 2.5 0" />
-                  <path d="M8.75 14.25c.9 1.35 2.15 2 3.25 2s2.35-.65 3.25-2" />
+                  <defs>
+                    <radialGradient id="tim-sis-wink-grad" cx="35%" cy="28%" r="72%">
+                      <stop offset="0%" stopColor="#B8EDE2" />
+                      <stop offset="55%" stopColor="#4DB6AC" />
+                      <stop offset="100%" stopColor="#0F9D8A" />
+                    </radialGradient>
+                  </defs>
+                  <circle
+                    cx="16"
+                    cy="16"
+                    r="14"
+                    fill="url(#tim-sis-wink-grad)"
+                    stroke="#0A6E61"
+                    strokeWidth="1.2"
+                  />
+                  <path
+                    d="M8.5 7.6a10.5 10.5 0 0 1 15 0"
+                    stroke="#FFFFFF"
+                    strokeOpacity="0.45"
+                    strokeWidth="1.4"
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d="M8.6 11.7c.7-1.6 2.1-2.5 3.8-2.6"
+                    stroke="#1C1C1C"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                  />
+                  <circle cx="11.5" cy="15.2" r="2.1" fill="#1C1C1C" />
+                  <circle cx="10.9" cy="14.5" r="0.55" fill="#FFFFFF" />
+                  <path
+                    d="M19.1 11.6c1.4-.6 3-.3 4 .7"
+                    stroke="#1C1C1C"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d="M18.5 15.6c1.2-1.1 2.9-1.1 4.1 0"
+                    stroke="#1C1C1C"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d="M11.6 20.2c1.5.7 7.3.7 8.8 0-.4 2.7-2.2 4.3-4.4 4.3s-4-1.6-4.4-4.3Z"
+                    fill="#F2826B"
+                    stroke="#1C1C1C"
+                    strokeWidth="1.65"
+                    strokeLinejoin="round"
+                  />
                 </svg>
               </span>
             </h2>
