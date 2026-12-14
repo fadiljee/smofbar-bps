@@ -12,6 +12,7 @@ export interface SurveySubItem {
 export interface ProduksiPillarPhoto {
   src: string;
   alt: string;
+  title: string;
   caption?: string;
 }
 
@@ -44,7 +45,8 @@ export const PRODUKSI_CATEGORIES: ProduksiCategory[] = [
       {
         src: '/images/produksi/pilar-hayati.jpg',
         alt: 'Dokumentasi sektor pertanian dan sumber daya hayati BPS Kabupaten Bangka Barat',
-        caption: 'Pertanian, KSA & Perkebunan',
+        title: 'Pengambilan Amatan KSA & Survei Pertanian',
+        caption: 'Dokumentasi kegiatan lapangan survei tanaman pangan, perkebunan, dan sumber daya hayati.',
       },
     ],
     subGroups: [
@@ -231,7 +233,8 @@ export const PRODUKSI_CATEGORIES: ProduksiCategory[] = [
       {
         src: '/images/produksi/pilar-mineral-konstruksi.jpg',
         alt: 'Dokumentasi sektor pertambangan, energi, dan konstruksi BPS Kabupaten Bangka Barat',
-        caption: 'Pertambangan, Energi & Konstruksi',
+        title: 'Pendataan Konstruksi, Energi & Pertambangan',
+        caption: 'Dokumentasi pemutakhiran direktori perusahaan konstruksi, pertambangan, dan galian.',
       },
     ],
     subGroups: ['Pertambangan & Energi', 'Konstruksi', 'Air Bersih & Kelistrikan'],
@@ -324,7 +327,8 @@ export const PRODUKSI_CATEGORIES: ProduksiCategory[] = [
       {
         src: '/images/produksi/pilar-industri.jpg',
         alt: 'Dokumentasi sektor industri pengolahan dan UMKM BPS Kabupaten Bangka Barat',
-        caption: 'Industri Besar Sedang & IMK',
+        title: 'Pencacahan Industri Manufaktur & UMKM',
+        caption: 'Dokumentasi pendataan kinerja industri besar sedang (IBS) serta industri mikro dan kecil (IMK).',
       },
     ],
     subGroups: ['Industri Besar Sedang (IBS & STPIM)', 'Industri Mikro Kecil (IMK)', 'Direktori Industri'],
