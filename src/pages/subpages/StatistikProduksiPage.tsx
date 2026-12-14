@@ -94,6 +94,11 @@ export function StatistikProduksiPage(props: PageNavigationProps) {
   const [pinnedCategory, setPinnedCategory] = useState<ProduksiCategoryId | null>(null);
   const [selectedSubGroup, setSelectedSubGroup] = useState<string>('ALL');
   const [searchQuery, setSearchQuery] = useState<string>('');
+  const [photoIndexByPillar, setPhotoIndexByPillar] = useState<Record<ProduksiCategoryId, number>>({
+    hayati: 0,
+    mineral: 0,
+    industri: 0,
+  });
 
   const closeTimerRef = useRef<number | null>(null);
   const switchTimerRef = useRef<number | null>(null);
@@ -261,73 +266,114 @@ export function StatistikProduksiPage(props: PageNavigationProps) {
             </p>
           </div>
 
-          {/* 3 Editorial Pillar Triggers */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 divide-y lg:divide-y-0 lg:divide-x divide-[#E6E6E6]">
+          {/* 3 Framed Editorial Pillar Cards */}
+          <div className="p-4 sm:p-6 bg-[#F5F5F5]/60 grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-5">
             {categories.map((category) => {
               const isOpen = activeCategory === category.id;
               const isPinned = pinnedCategory === category.id;
+              const photos = category.photos ?? [];
+              const activePhotoIdx = Math.min(
+                photoIndexByPillar[category.id] ?? 0,
+                Math.max(0, photos.length - 1)
+              );
+              const currentPhoto = photos[activePhotoIdx];
 
               return (
-                <button
+                <div
                   key={category.id}
-                  type="button"
                   onMouseEnter={() => handleMouseEnterCategory(category.id)}
-                  onClick={() => handleClickCategory(category.id)}
-                  aria-expanded={isOpen}
-                  className={`group relative text-left p-5 sm:p-6 min-h-[140px] flex flex-col justify-between gap-4 cursor-pointer transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#0F9D8A] ${
-                    isOpen ? 'bg-[#F5F5F5]' : 'bg-white hover:bg-[#F5F5F5]'
+                  className={`group relative rounded-[24px] p-2.5 flex flex-col transition-all duration-200 ${
+                    isOpen
+                      ? 'bg-[#DDF1EC]/40 ring-2 ring-[#0A6E61] shadow-card'
+                      : 'bg-white ring-1 ring-black/6 shadow-xs hover:shadow-card'
                   }`}
                 >
-                  <div className="flex items-start justify-between gap-4 w-full">
-                    <div className="space-y-1.5 min-w-0">
-                      <div className="flex items-center gap-2 text-[#0F9D8A]">
-                        <CategoryIcon id={category.id} className="size-4 shrink-0" />
-                        <span className="font-fira font-bold text-[10.5px] tracking-wide uppercase">
-                          PILAR {category.number}
-                        </span>
+                  {/* Bingkai Foto (concentric: 24px - 10px = 14px) */}
+                  <div className="relative aspect-[16/10] w-full rounded-[14px] overflow-hidden bg-[#EBEBEB] ring-1 ring-inset ring-black/8">
+                    {currentPhoto && (
+                      <img
+                        src={currentPhoto.src}
+                        alt={currentPhoto.alt}
+                        loading="lazy"
+                        className="size-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+                      />
+                    )}
+
+                    <div className="pointer-events-none absolute top-2.5 left-2.5">
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-white/92 backdrop-blur-xs text-[#1C1C1C] ring-1 ring-black/8 px-2.5 py-1 text-[11px] font-semibold">
+                        <CategoryIcon id={category.id} className="size-3.5 text-[#0A6E61] shrink-0" />
+                        <span className="tabular-nums">PILAR {category.number}</span>
+                      </span>
+                    </div>
+
+                    <div className="pointer-events-none absolute bottom-2.5 right-2.5">
+                      <span className="inline-flex items-center rounded-full bg-[#1C1C1C]/82 backdrop-blur-xs text-white px-2.5 py-1 text-[11px] font-semibold tabular-nums">
+                        {String(category.items.length).padStart(2, '0')} Survei
+                      </span>
+                    </div>
+
+                    {photos.length > 1 && (
+                      <div
+                        className="absolute bottom-2.5 left-2.5 z-10 flex items-center gap-1.5 rounded-full bg-[#1C1C1C]/65 backdrop-blur-xs px-2 py-1"
+                        role="group"
+                        aria-label={`Pilih foto ${category.title}`}
+                      >
+                        {photos.map((photo, idx) => (
+                          <button
+                            key={photo.src}
+                            type="button"
+                            onClick={() =>
+                              setPhotoIndexByPillar((prev) => ({
+                                ...prev,
+                                [category.id]: idx,
+                              }))
+                            }
+                            aria-label={`Foto ${idx + 1} untuk ${category.title}`}
+                            aria-pressed={idx === activePhotoIdx}
+                            className={`size-2 rounded-full transition-all cursor-pointer ${
+                              idx === activePhotoIdx
+                                ? 'bg-white w-4'
+                                : 'bg-white/55 hover:bg-white/85'
+                            }`}
+                          />
+                        ))}
                       </div>
-                      <h3 className="font-jakarta font-extrabold text-[17px] sm:text-[18px] text-[#1C1C1C] leading-snug">
+                    )}
+                  </div>
+
+                  {/* Konten Teks & Trigger Pilar */}
+                  <button
+                    type="button"
+                    onClick={() => handleClickCategory(category.id)}
+                    aria-expanded={isOpen}
+                    className="text-left px-2.5 pt-3.5 pb-1.5 flex flex-col flex-1 justify-between gap-3 cursor-pointer rounded-b-[14px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A6E61]"
+                  >
+                    <div className="space-y-1.5 min-w-0">
+                      <h3 className="font-display font-bold text-[18px] sm:text-[19px] text-[#1C1C1C] leading-snug">
                         {category.title}
                       </h3>
-                      <p className="font-jakarta text-[12.5px] text-[#3D3D3D] leading-relaxed line-clamp-2">
+                      <p className="text-[13px] text-[#3D3D3D] leading-relaxed line-clamp-2">
                         {category.description}
                       </p>
                     </div>
 
-                    <div className="text-right shrink-0">
-                      <span className="font-jakarta font-extrabold text-[28px] leading-none text-[#1C1C1C] tabular-nums">
-                        {String(category.items.length).padStart(2, '0')}
+                    <div className="flex items-center justify-between w-full pt-2.5 border-t border-[#E6E6E6] text-[12.5px] font-semibold text-[#0A6E61]">
+                      <span>
+                        {isOpen
+                          ? isPinned
+                            ? 'Panel terkunci (klik untuk tutup)'
+                            : 'Menampilkan daftar survei'
+                          : 'Buka daftar survei'}
                       </span>
-                      <span className="block font-fira text-[10px] text-[#3D3D3D] mt-1">
-                        SURVEI
-                      </span>
+                      <ChevronDown
+                        className={`size-4 transition-transform duration-300 ${
+                          isOpen ? 'rotate-180 text-[#1C1C1C]' : 'text-[#3D3D3D]'
+                        }`}
+                        aria-hidden="true"
+                      />
                     </div>
-                  </div>
-
-                  <div className="flex items-center justify-between w-full pt-2 text-[12.5px] font-jakarta font-bold text-[#0F9D8A]">
-                    <span>
-                      {isOpen
-                        ? isPinned
-                          ? 'Panel Terkunci (Klik untuk tutup)'
-                          : 'Menampilkan daftar survei'
-                        : 'Buka daftar survei'}
-                    </span>
-                    <ChevronDown
-                      className={`size-4 transition-transform duration-300 ${
-                        isOpen ? 'rotate-180 text-[#1C1C1C]' : 'text-[#3D3D3D]'
-                      }`}
-                      aria-hidden="true"
-                    />
-                  </div>
-
-                  {/* Active bottom state indicator */}
-                  <span
-                    aria-hidden="true"
-                    className={`absolute bottom-0 left-0 right-0 h-[3px] transition-opacity duration-200 ${
-                      isOpen ? 'bg-[#0F9D8A] opacity-100' : 'opacity-0'
-                    }`}
-                  />
-                </button>
+                  </button>
+                </div>
               );
             })}
           </div>
