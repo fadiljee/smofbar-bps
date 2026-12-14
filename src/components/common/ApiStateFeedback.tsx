@@ -77,11 +77,22 @@ export function ApiLinkButton({
       rel={isExternal ? 'noopener noreferrer' : undefined}
       title={link.description || link.title}
       onClick={!isExternal && safeHref.startsWith('#') ? (e) => e.preventDefault() : undefined}
-      className={cls}
+      className={`${cls} ${link.description ? 'py-2.5' : ''}`}
     >
-      <span>{link.title}</span>
+      <span className="flex flex-col text-left leading-snug min-w-0">
+        <span>{link.title}</span>
+        {link.description && (
+          <span
+            className={`text-[11.5px] font-normal mt-0.5 line-clamp-2 ${
+              variant === 'primary' ? 'text-white/80' : 'text-[#6B6B6B]'
+            }`}
+          >
+            {link.description}
+          </span>
+        )}
+      </span>
       {link.badge && (
-        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-black/10 uppercase tabular-nums">
+        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-black/10 uppercase tabular-nums shrink-0">
           {link.badge}
         </span>
       )}
