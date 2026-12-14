@@ -56,6 +56,7 @@ import {
   PaginatedResponse,
 } from '../../types';
 import { ActivityLogsPanel } from './ActivityLogsPanel';
+import { AdminActivitiesPanel } from './AdminActivitiesPanel';
 import { AdminEvaluationsPanel } from './AdminEvaluationsPanel';
 import { AdminHrPanel } from './AdminHrPanel';
 import { AdminSlidesPanel } from './AdminSlidesPanel';
@@ -322,11 +323,6 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
   };
 
   const handleSelectTab = (id: string) => {
-    if (id === 'activities') {
-      setMobileNavOpen(false);
-      onNavigate('15');
-      return;
-    }
     setActiveTab(id);
     setMobileNavOpen(false);
     pushUrl(adminTabToPath(id));
@@ -838,6 +834,21 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
           {/* SUPER ADMIN: POTRET STATISTIK (HOME - INDIKATOR & SLIDE) */}
           {isSuperAdmin && activeTab === 'slides' && (
             <SuperAdminPotretHomePanel
+              onNotify={(msg) => {
+                setActionErr(null);
+                setFeedback(msg);
+              }}
+              onError={(msg) => {
+                setFeedback(null);
+                setActionErr(msg);
+              }}
+              onRequestConfirm={requestConfirm}
+            />
+          )}
+
+          {/* KEPALA BPS & SUPER ADMIN: AKTIVITAS & PENUGASAN (DI DALAM PANEL ADMIN) */}
+          {(isHead || isSuperAdmin) && activeTab === 'activities' && (
+            <AdminActivitiesPanel
               onNotify={(msg) => {
                 setActionErr(null);
                 setFeedback(msg);
