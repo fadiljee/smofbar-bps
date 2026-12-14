@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRightIcon,
   ArrowUpRightIcon,
@@ -11,6 +11,7 @@ import {
   DocumentTextIcon,
   FaceSmileIcon,
   GlobeAltIcon,
+  InformationCircleIcon,
   MagnifyingGlassIcon,
   PresentationChartLineIcon,
   Squares2X2Icon,
@@ -34,6 +35,9 @@ interface ApiInnovationRow {
   name: string;
   category: InovasiCategory;
   description: string;
+  purpose?: string | null;
+  functions?: string[] | null;
+  audience?: string | null;
   href: string;
   internal_page_id: PageId | null;
   logo_src: string | null;
@@ -205,16 +209,157 @@ function PrimaryInovasiAction({
   );
 }
 
-function FlagshipCard({
+function DetailInfoButton({
+  item,
+  onOpenDetail,
+  variant = 'light',
+}: {
+  item: InovasiItem;
+  onOpenDetail: (item: InovasiItem) => void;
+  variant?: 'dark' | 'light' | 'subtle';
+}) {
+  const variantClass =
+    variant === 'dark'
+      ? 'bg-white/8 hover:bg-white/14 border border-white/12 text-white min-h-11 rounded-xl px-3.5'
+      : variant === 'subtle'
+      ? 'bg-[#F5F5F5] hover:bg-[#EBEBEB] border border-[#E6E6E6] text-[#1C1C1C] min-h-10 rounded-xl px-3'
+      : 'btn-white px-3.5';
+
+  return (
+    <button
+      type="button"
+      onClick={() => onOpenDetail(item)}
+      aria-label={`Lihat detail dan fungsi ${item.name}`}
+      className={`${variantClass} text-[13px] font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors shrink-0`}
+    >
+      <InformationCircleIcon className="size-4 opacity-85" aria-hidden="true" />
+      <span>Detail</span>
+    </button>
+  );
+}
+
+function InovasiDetailModal({
   item,
   copied,
   onCopy,
   onNavigate,
+  onClose,
 }: {
   item: InovasiItem;
   copied: boolean;
   onCopy: (item: InovasiItem) => void;
   onNavigate: PageNavigationProps['onNavigate'];
+  onClose: () => void;
+}) {
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="inovasi-detail-title"
+      onClick={onClose}
+      className="fixed inset-0 z-50 bg-[#1C1C1C]/70 backdrop-blur-xs flex items-center justify-center p-4 sm:p-6"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-xl rounded-[28px] bg-white p-6 sm:p-7 shadow-float ring-1 ring-black/10 flex flex-col gap-5 max-h-[90vh] overflow-y-auto"
+      >
+        <div className="flex items-start justify-between gap-4">
+          <div className="flex items-center gap-3.5 min-w-0">
+            <InovasiEmblem item={item} tone="soft" size="md" />
+            <div className="min-w-0 space-y-0.5">
+              <p className="text-[11.5px] font-semibold uppercase tracking-wide text-[#0A6E61] tabular-nums">
+                {item.code} · {item.category}
+              </p>
+              <h2
+                id="inovasi-detail-title"
+                className="font-display font-bold text-[24px] text-[#1C1C1C] leading-tight"
+              >
+                {item.name}
+              </h2>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Tutup detail aplikasi"
+            className="size-9 rounded-xl bg-[#F5F5F5] hover:bg-[#EBEBEB] text-[#3D3D3D] hover:text-[#1C1C1C] flex items-center justify-center shrink-0 cursor-pointer transition-colors"
+          >
+            <XMarkIcon className="size-4" aria-hidden="true" />
+          </button>
+        </div>
+
+        <div className="space-y-4">
+          <div className="rounded-2xl bg-[#F5F5F5] border border-[#E6E6E6] p-4 space-y-1">
+            <p className="label-kartu">Tentang Aplikasi</p>
+            <p className="text-[14px] text-[#1C1C1C] leading-relaxed">{item.description}</p>
+          </div>
+
+          <div className="space-y-1">
+            <p className="label-kartu text-[#0A6E61]">Tujuan &amp; Kegunaan</p>
+            <p className="text-[14px] text-[#3D3D3D] leading-relaxed">{item.purpose}</p>
+          </div>
+
+          {item.functions.length > 0 && (
+            <div className="space-y-2">
+              <p className="label-kartu text-[#0A6E61]">Fungsi Utama</p>
+              <ul className="space-y-2">
+                {item.functions.map((fn) => (
+                  <li key={fn} className="flex items-start gap-2.5 text-[13.5px] text-[#3D3D3D] leading-relaxed">
+                    <span className="mt-0.5 size-5 rounded-full bg-[#DDF1EC] text-[#0A6E61] flex items-center justify-center shrink-0">
+                      <CheckIcon className="size-3.5" aria-hidden="true" />
+                    </span>
+                    <span>{fn}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          <div className="pt-2 border-t border-[#E6E6E6] flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
+            <span className="label-kartu">Sasaran Pengguna</span>
+            <span className="text-[13px] font-medium text-[#1C1C1C] sm:text-right">
+              {item.audience}
+            </span>
+          </div>
+        </div>
+
+        <div className="pt-4 border-t border-[#E6E6E6] flex flex-wrap items-center gap-2.5">
+          <PrimaryInovasiAction
+            item={item}
+            onNavigate={(pageId) => {
+              onClose();
+              onNavigate(pageId);
+            }}
+            label={item.internalPageId ? `Buka ${item.name}` : 'Buka Aplikasi'}
+            styleClass="btn-brand flex-1 px-5"
+          />
+          <CopyLinkButton item={item} copied={copied} onCopy={onCopy} />
+          <button
+            type="button"
+            onClick={onClose}
+            className="min-h-11 rounded-xl px-4 bg-[#F5F5F5] hover:bg-[#EBEBEB] text-[13px] font-semibold text-[#3D3D3D] cursor-pointer transition-colors"
+          >
+            Tutup
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function FlagshipCard({
+  item,
+  copied,
+  onCopy,
+  onNavigate,
+  onOpenDetail,
+}: {
+  item: InovasiItem;
+  copied: boolean;
+  onCopy: (item: InovasiItem) => void;
+  onNavigate: PageNavigationProps['onNavigate'];
+  onOpenDetail: (item: InovasiItem) => void;
 }) {
   const isDark = item.flagshipStyle !== 'mint';
 
@@ -278,6 +423,29 @@ function FlagshipCard({
           </p>
         </div>
 
+        <div
+          className={`rounded-2xl p-3.5 space-y-1 ${
+            isDark
+              ? 'bg-white/[0.05] border border-white/10'
+              : 'bg-white/75 border border-[#86CDB9]/45'
+          }`}
+        >
+          <p
+            className={`text-[11px] font-semibold uppercase tracking-wide ${
+              isDark ? 'text-[#86CDB9]' : 'text-[#0A6E61]'
+            }`}
+          >
+            Kegunaan &amp; Fungsi
+          </p>
+          <p
+            className={`text-[13px] leading-relaxed ${
+              isDark ? 'text-[#DDF1EC]/90' : 'text-[#3D3D3D]'
+            }`}
+          >
+            {item.purpose}
+          </p>
+        </div>
+
         {item.highlights && item.highlights.length > 0 && (
           <ul className="flex flex-wrap gap-2" aria-label={`Fokus layanan ${item.name}`}>
             {item.highlights.map((highlight) => (
@@ -313,6 +481,11 @@ function FlagshipCard({
           onCopy={onCopy}
           variant={isDark ? 'dark' : 'light'}
         />
+        <DetailInfoButton
+          item={item}
+          onOpenDetail={onOpenDetail}
+          variant={isDark ? 'dark' : 'light'}
+        />
       </div>
     </article>
   );
@@ -323,12 +496,14 @@ function StandardInovasiCard({
   copied,
   onCopy,
   onNavigate,
+  onOpenDetail,
   showFlagshipTag = false,
 }: {
   item: InovasiItem;
   copied: boolean;
   onCopy: (item: InovasiItem) => void;
   onNavigate: PageNavigationProps['onNavigate'];
+  onOpenDetail: (item: InovasiItem) => void;
   showFlagshipTag?: boolean;
 }) {
   return (
@@ -352,6 +527,9 @@ function StandardInovasiCard({
             {item.name}
           </h3>
           <p className="text-[14px] text-[#3D3D3D] leading-[1.6]">{item.description}</p>
+          <p className="text-[12.5px] text-[#6B6B6B] leading-relaxed line-clamp-2 pt-1">
+            <span className="font-semibold text-[#1C1C1C]">Kegunaan:</span> {item.purpose}
+          </p>
         </div>
       </div>
 
@@ -362,6 +540,7 @@ function StandardInovasiCard({
           label={item.internalPageId ? `Buka ${item.name}` : 'Buka Tautan'}
           styleClass="btn-brand flex-1 px-4"
         />
+        <DetailInfoButton item={item} onOpenDetail={onOpenDetail} variant="subtle" />
         <CopyLinkButton item={item} copied={copied} onCopy={onCopy} compact />
       </div>
     </article>
@@ -373,27 +552,45 @@ export function InovasiPage(props: PageNavigationProps) {
   const [selectedCategory, setSelectedCategory] = useState<'Semua' | InovasiCategory>('Semua');
   const [searchQuery, setSearchQuery] = useState('');
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [selectedDetailItem, setSelectedDetailItem] = useState<InovasiItem | null>(null);
+
+  useEffect(() => {
+    if (!selectedDetailItem) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setSelectedDetailItem(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [selectedDetailItem]);
 
   const items: InovasiItem[] = useMemo(() => {
     const rows = innovationsRes.data?.data;
     if (!Array.isArray(rows) || rows.length === 0) return INOVASI_ITEMS;
-    const defaultLogoBySlug = new Map(
-      INOVASI_ITEMS.map((item) => [item.id, item.logoSrc])
-    );
-    return rows.map((row) => ({
-      id: row.slug,
-      code: row.code,
-      name: row.name,
-      category: row.category,
-      description: row.description,
-      href: row.href,
-      internalPageId: row.internal_page_id ?? undefined,
-      logoSrc: row.logo_src || defaultLogoBySlug.get(row.slug) || undefined,
-      iconKey: row.icon_key,
-      isFlagship: row.is_flagship,
-      flagshipStyle: row.flagship_style ?? undefined,
-      highlights: row.highlights ?? undefined,
-    }));
+    return rows.map((row) => {
+      const localMeta = INOVASI_ITEMS.find((item) => item.id === row.slug);
+      return {
+        id: row.slug,
+        code: row.code,
+        name: row.name,
+        category: row.category,
+        description: row.description,
+        purpose: row.purpose || localMeta?.purpose || row.description,
+        functions:
+          row.functions && row.functions.length > 0
+            ? row.functions
+            : localMeta?.functions ?? [],
+        audience: row.audience || localMeta?.audience || 'Pegawai & pengguna data BPS Kabupaten Bangka Barat',
+        href: row.href,
+        internalPageId: row.internal_page_id ?? undefined,
+        logoSrc: row.logo_src || localMeta?.logoSrc || undefined,
+        iconKey: row.icon_key,
+        isFlagship: row.is_flagship,
+        flagshipStyle: row.flagship_style ?? undefined,
+        highlights: row.highlights ?? undefined,
+      };
+    });
   }, [innovationsRes.data]);
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
@@ -407,6 +604,9 @@ export function InovasiPage(props: PageNavigationProps) {
         !normalizedQuery ||
         item.name.toLowerCase().includes(normalizedQuery) ||
         item.description.toLowerCase().includes(normalizedQuery) ||
+        item.purpose.toLowerCase().includes(normalizedQuery) ||
+        item.audience.toLowerCase().includes(normalizedQuery) ||
+        item.functions.some((fn) => fn.toLowerCase().includes(normalizedQuery)) ||
         item.category.toLowerCase().includes(normalizedQuery);
       return matchesCategory && matchesQuery;
     });
@@ -543,6 +743,7 @@ export function InovasiPage(props: PageNavigationProps) {
                   copied={copiedId === item.id}
                   onCopy={handleCopy}
                   onNavigate={props.onNavigate}
+                  onOpenDetail={setSelectedDetailItem}
                 />
               ))}
             </div>
@@ -565,6 +766,7 @@ export function InovasiPage(props: PageNavigationProps) {
                   copied={copiedId === item.id}
                   onCopy={handleCopy}
                   onNavigate={props.onNavigate}
+                  onOpenDetail={setSelectedDetailItem}
                 />
               ))}
             </div>
@@ -600,10 +802,18 @@ export function InovasiPage(props: PageNavigationProps) {
                       <p className="text-[13.5px] text-[#3D3D3D] leading-relaxed">
                         {item.description}
                       </p>
+                      <p className="text-[12.5px] text-[#6B6B6B] leading-relaxed line-clamp-1">
+                        <span className="font-semibold text-[#1C1C1C]">Kegunaan:</span> {item.purpose}
+                      </p>
                     </div>
                   </div>
 
                   <div className="flex items-center gap-2 shrink-0 pl-9 sm:pl-0">
+                    <DetailInfoButton
+                      item={item}
+                      onOpenDetail={setSelectedDetailItem}
+                      variant="subtle"
+                    />
                     <PrimaryInovasiAction
                       item={item}
                       onNavigate={props.onNavigate}
@@ -649,6 +859,7 @@ export function InovasiPage(props: PageNavigationProps) {
                 copied={copiedId === item.id}
                 onCopy={handleCopy}
                 onNavigate={props.onNavigate}
+                onOpenDetail={setSelectedDetailItem}
                 showFlagshipTag
               />
             ))}
@@ -673,6 +884,16 @@ export function InovasiPage(props: PageNavigationProps) {
             Reset Filter
           </button>
         </section>
+      )}
+
+      {selectedDetailItem && (
+        <InovasiDetailModal
+          item={selectedDetailItem}
+          copied={copiedId === selectedDetailItem.id}
+          onCopy={handleCopy}
+          onNavigate={props.onNavigate}
+          onClose={() => setSelectedDetailItem(null)}
+        />
       )}
     </SubpageLayout>
   );
