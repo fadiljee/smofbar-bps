@@ -17,6 +17,7 @@ import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
 import { Dialog } from '../../components/ui/dialog';
 import { Input } from '../../components/ui/input';
+import { Switch } from '../../components/ui/switch';
 import {
   Table,
   TableBody,
@@ -752,25 +753,17 @@ export function SuperAdminInnovationsPanel({
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-4 pt-1">
-            <label className="inline-flex items-center gap-2 text-sm cursor-pointer">
-              <input
-                type="checkbox"
-                checked={isFlagship}
-                onChange={(e) => setIsFlagship(e.target.checked)}
-                className="cursor-pointer"
-              />
-              Layanan Unggulan (Flagship)
-            </label>
-            <label className="inline-flex items-center gap-2 text-sm cursor-pointer">
-              <input
-                type="checkbox"
-                checked={isActive}
-                onChange={(e) => setIsActive(e.target.checked)}
-                className="cursor-pointer"
-              />
-              Aktif
-            </label>
+          <div className="flex flex-wrap items-center gap-3 pt-1">
+            <Switch
+              checked={isFlagship}
+              onCheckedChange={setIsFlagship}
+              label="Layanan Unggulan (Flagship)"
+            />
+            <Switch
+              checked={isActive}
+              onCheckedChange={setIsActive}
+              label="Aktif"
+            />
           </div>
 
           {isFlagship && (

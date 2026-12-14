@@ -13,6 +13,7 @@ import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
 import { Input } from '../../components/ui/input';
+import { Switch } from '../../components/ui/switch';
 import { Sheet } from '../../components/ui/sheet';
 import { clearApiQueryCache, useApiQuery } from '../../hooks';
 import { api, extractErrorMessage } from '../../lib/api';
@@ -592,14 +593,13 @@ export function AdminSlidesPanel({
                 onChange={(e) => setSortOrder(e.target.value)}
               />
             </div>
-            <label className="inline-flex items-center gap-2 text-xs font-medium text-[#1C1C1C] cursor-pointer pt-5">
-              <input
-                type="checkbox"
+            <div className="flex items-end">
+              <Switch
                 checked={isActive}
-                onChange={(e) => setIsActive(e.target.checked)}
+                onCheckedChange={setIsActive}
+                label="Tampilkan (Aktif)"
               />
-              <span>Tampilkan (Aktif)</span>
-            </label>
+            </div>
           </div>
           {(filePreviewUrl || imageUrl) && (
             <div className="rounded-xl overflow-hidden border border-[#E6E6E6] aspect-[16/9] bg-[#F5F5F5] flex items-center justify-center">

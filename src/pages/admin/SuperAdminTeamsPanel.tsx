@@ -12,6 +12,7 @@ import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
 import { Input } from '../../components/ui/input';
+import { Switch } from '../../components/ui/switch';
 import { Sheet } from '../../components/ui/sheet';
 import {
   Table,
@@ -407,15 +408,12 @@ export function SuperAdminTeamsPanel({
                   <option value="member">Anggota Tim (member)</option>
                   <option value="admin">Ketua Tim (admin)</option>
                 </select>
-                <label className="inline-flex items-center gap-1.5 text-xs text-[#3D3D3D] cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={isPrimary}
-                    onChange={(e) => setIsPrimary(e.target.checked)}
-                    className="rounded"
-                  />
-                  <span>Tim Utama</span>
-                </label>
+                <Switch
+                  checked={isPrimary}
+                  onCheckedChange={setIsPrimary}
+                  label="Tim Utama"
+                  className="h-10"
+                />
                 <Button type="submit" size="sm" disabled={savingMember || !selectedUserId}>
                   {savingMember ? 'Menyimpan...' : 'Simpan'}
                 </Button>
