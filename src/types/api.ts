@@ -352,3 +352,14 @@ export interface ApiActivityMySummary {
     creator_name: string;
   }[];
 }
+
+export interface ApiFastestCompletion {
+  id: number;
+  title: string;
+  completed_by_name: string;
+  completed_by_nip: string | null;
+  target_team_name: string | null;
+  duration_seconds: number;
+  created_at: string | null;
+  completed_at: string | null;
+}
