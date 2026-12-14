@@ -53,6 +53,7 @@ interface EvaluationResponseRow {
 }
 
 interface AdminEvaluationsPanelProps {
+  readOnly?: boolean;
   onNotify: (msg: string) => void;
   onError: (msg: string) => void;
   onRequestConfirm: (opts: {
@@ -64,6 +65,7 @@ interface AdminEvaluationsPanelProps {
 }
 
 export function AdminEvaluationsPanel({
+  readOnly = false,
   onNotify,
   onError,
   onRequestConfirm,
@@ -164,7 +166,7 @@ export function AdminEvaluationsPanel({
             Atur jadwal buka/tutup periode angket evaluasi portal dan pantau jawaban responden.
           </CardDescription>
         </div>
-        {subTab === 'periods' && (
+        {subTab === 'periods' && !readOnly && (
           <Button onClick={openCreate}>
             <Plus className="size-4" />
             <span>Tambah Periode</span>
@@ -256,6 +258,9 @@ export function AdminEvaluationsPanel({
                         <Badge variant="default">{p.responses_count ?? 0} jawaban</Badge>
                       </TableCell>
                       <TableCell className="text-right">
+                        {readOnly ? (
+                          <span className="text-xs text-[#6B6B6B]">Monitoring</span>
+                        ) : (
                         <div className="inline-flex items-center gap-1">
                           <Button size="sm" variant="ghost" onClick={() => openEdit(p)}>
                             <Pencil className="size-3.5" />
@@ -269,6 +274,7 @@ export function AdminEvaluationsPanel({
                             <Trash2 className="size-3.5" />
                           </Button>
                         </div>
+                        )}
                       </TableCell>
                     </TableRow>
                   ))

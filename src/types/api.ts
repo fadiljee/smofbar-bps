@@ -12,6 +12,7 @@ export interface AuthUser {
   nip: string;
   email: string | null;
   is_super_admin: boolean;
+  is_head?: boolean;
   must_change_password: boolean;
   can_access_admin: boolean;
   teams: AuthTeam[];
@@ -263,6 +264,7 @@ export interface ApiAdminUser {
   status?: 'pns' | 'pppk' | 'ppnpn' | 'tenaga_ahli';
   email: string | null;
   is_super_admin: boolean;
+  is_head?: boolean;
   is_active: boolean;
   must_change_password: boolean;
   locked_until?: string | null;
@@ -309,4 +311,44 @@ export interface ApiActivityLog {
   properties?: Record<string, unknown> | null;
   created_at: string;
   user?: { id: number; email: string | null; employee?: { name: string; nip?: string | null } };
+}
+
+export type ActivityTargetType = 'all' | 'team' | 'user';
+export type ActivityPriority = 'normal' | 'tinggi' | 'mendesak';
+export type ActivityStatus = 'open' | 'in_progress' | 'done';
+
+export interface ApiActivity {
+  id: number;
+  title: string;
+  description: string | null;
+  target_type: ActivityTargetType;
+  target_team_id: number | null;
+  target_team: { id: number; code: string; name: string } | null;
+  target_user_id: number | null;
+  target_user: { id: number; name: string; nip: string | null; position: string | null } | null;
+  priority: ActivityPriority;
+  status: ActivityStatus;
+  due_date: string | null;
+  progress_note: string | null;
+  completed_at: string | null;
+  completed_by_name: string | null;
+  creator_name: string;
+  creator_position: string | null;
+  is_assigned_to_me: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ApiActivityMySummary {
+  active_count: number;
+  items: {
+    id: number;
+    title: string;
+    priority: ActivityPriority;
+    status: ActivityStatus;
+    target_type: ActivityTargetType;
+    target_team_name: string | null;
+    due_date: string | null;
+    creator_name: string;
+  }[];
 }

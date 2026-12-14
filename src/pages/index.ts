@@ -8,6 +8,7 @@ import { TermsConditionsPage } from './legal/TermsConditionsPage';
 import { MobileBerandaPage } from './preview/MobileBerandaPage';
 import { MobileSubbagianUmumPage } from './preview/MobileSubbagianUmumPage';
 import { PetaSitusPage } from './preview/PetaSitusPage';
+import { AktivitasPage } from './subpages/AktivitasPage';
 import { AnalisisEvaluasiPage } from './subpages/AnalisisEvaluasiPage';
 import { InovasiPage } from './subpages/InovasiPage';
 import { LapanganMitraPage } from './subpages/LapanganMitraPage';
@@ -38,6 +39,7 @@ export const PAGE_REGISTRY: Record<PageId, React.ComponentType<PageNavigationPro
   '12': TimHumasPage,
   '13': InovasiPage,
   '14': AnalisisEvaluasiPage,
+  '15': AktivitasPage,
   admin: AdminDashboardPage,
   M1: MobileBerandaPage,
   M2: MobileSubbagianUmumPage,

@@ -2,6 +2,7 @@ import { NavItem, PageId, PageMeta, PotretSlideItem, SearchEntryItem } from '../
 
 export const PRIMARY_NAV_ITEMS: NavItem[] = [
   { id: '01', label: 'Beranda' },
+  { id: '15', label: 'Aktivitas' },
   { id: '02', label: 'Subbagian Umum' },
   { id: '03', label: 'Manajemen SDM' },
   { id: '04', label: 'Statistik Sosial' },
@@ -38,6 +39,15 @@ export const PAGES_META: Record<string, PageMeta> = {
     title: 'Beranda SMOFBAR',
     shortTitle: 'Beranda',
     summary: 'Hero, Galeri, 4 Matriks, Struktur, 8 Potret, Sosmed',
+    flowGroup: '01',
+  },
+  '15': {
+    id: '15',
+    code: '15',
+    fileName: 'aktivitas.html',
+    title: 'Aktivitas & Penugasan Monitoring',
+    shortTitle: 'Aktivitas',
+    summary: 'Monitoring penugasan Kepala BPS ke seluruh pegawai, tim kerja, dan progres tindak lanjut.',
     flowGroup: '01',
   },
   '02': {
