@@ -14,6 +14,7 @@ import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
 import { Input } from '../../components/ui/input';
+import { Switch } from '../../components/ui/switch';
 import { Label } from '../../components/ui/label';
 import { PaginationBar } from '../../components/ui/pagination';
 import { Sheet } from '../../components/ui/sheet';
@@ -508,24 +509,16 @@ export function SuperAdminUsersPanel({
           </div>
 
           {/* Toggle Admin Super */}
-          <label className="flex items-start gap-3 rounded-lg border border-slate-200 bg-slate-50 p-3.5 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={isSuper}
-              onChange={(e) => {
-                const checked = e.target.checked;
-                setIsSuper(checked);
-                if (checked) setTeamRoles({});
-              }}
-              className="mt-1 size-4 accent-slate-900"
-            />
-            <div>
-              <p className="text-sm font-semibold text-slate-900">Jadikan Admin Super</p>
-              <p className="text-xs text-slate-500">
-                Admin Super mengelola data akun pegawai, penugasan role tim, dan log aktivitas.
-              </p>
-            </div>
-          </label>
+          <Switch
+            variant="card"
+            checked={isSuper}
+            onCheckedChange={(checked) => {
+              setIsSuper(checked);
+              if (checked) setTeamRoles({});
+            }}
+            label="Jadikan Admin Super"
+            description="Admin Super mengelola data akun pegawai, penugasan role tim, dan log aktivitas."
+          />
 
           {/* Matriks Role 12 Tim Kerja */}
           {isSuper ? (

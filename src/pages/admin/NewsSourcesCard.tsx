@@ -11,6 +11,7 @@ import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
 import { Dialog } from '../../components/ui/dialog';
 import { Input } from '../../components/ui/input';
+import { Switch } from '../../components/ui/switch';
 import {
   Table,
   TableBody,
@@ -285,16 +286,12 @@ export function NewsSourcesCard({ onNotify, onError, onRequestConfirm }: NewsSou
                 <option value="social">Sosmed Publik (IG/FB/YT/X)</option>
               </select>
             </div>
-            <div className="flex items-end pb-2">
-              <label className="inline-flex items-center gap-2 text-sm cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={isActive}
-                  onChange={(e) => setIsActive(e.target.checked)}
-                  className="cursor-pointer"
-                />
-                Aktif di-scrape
-              </label>
+            <div className="flex items-end">
+              <Switch
+                checked={isActive}
+                onCheckedChange={setIsActive}
+                label="Aktif di-scrape"
+              />
             </div>
           </div>
 
