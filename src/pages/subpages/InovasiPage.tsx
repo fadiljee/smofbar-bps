@@ -94,15 +94,17 @@ function InovasiEmblem({
       : 'bg-[#DDF1EC] border border-[#86CDB9]/50 text-[#0A6E61]';
 
   if (item.logoSrc) {
+    const logoFrameClass =
+      tone === 'dark' ? 'ring-1 ring-white/15 shadow-sm' : 'ring-1 ring-black/8 shadow-xs';
     return (
-      <div className={`${sizeClass} ${toneClass} overflow-hidden shrink-0 flex items-center justify-center p-1.5`}>
+      <div className={`${sizeClass} ${logoFrameClass} overflow-hidden shrink-0 flex items-center justify-center`}>
         <img
           src={item.logoSrc}
           alt={`Logo ${item.name}`}
-          width={56}
-          height={56}
+          width={64}
+          height={64}
           loading="lazy"
-          className="size-full object-contain rounded-xl"
+          className="size-full object-cover"
         />
       </div>
     );

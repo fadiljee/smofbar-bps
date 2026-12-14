@@ -44,6 +44,7 @@ export const INOVASI_ITEMS: InovasiItem[] = [
     description:
       'Inovasi layanan informasi dan pendampingan statistik terpadu bagi pengguna data di Kabupaten Bangka Barat.',
     href: 'https://bangkabaratkab.bps.go.id/',
+    logoSrc: '/images/inovasi/istimewa.svg',
     iconKey: 'smile',
     isFlagship: true,
     flagshipStyle: 'dark',
@@ -57,6 +58,7 @@ export const INOVASI_ITEMS: InovasiItem[] = [
     description:
       'Portal penyusunan, standarisasi, dan pengelolaan Standar Operasional Prosedur (SOP) kerja di lingkungan BPS Kabupaten Bangka Barat.',
     href: 'https://bangkabaratkab.bps.go.id/',
+    logoSrc: '/images/inovasi/sopacak.svg',
     iconKey: 'file-text',
     isFlagship: true,
     flagshipStyle: 'mint',
@@ -70,6 +72,7 @@ export const INOVASI_ITEMS: InovasiItem[] = [
     description:
       'Portal satu pintu Pelayanan Statistik Terpadu (PST) untuk konsultasi, permintaan data, dan rujukan layanan.',
     href: 'https://bangkabaratkab.bps.go.id/',
+    logoSrc: '/images/inovasi/all-in-1-pst.svg',
     iconKey: 'globe',
   },
   {
@@ -81,6 +84,7 @@ export const INOVASI_ITEMS: InovasiItem[] = [
       'Smart Office BPS Kabupaten Bangka Barat sebagai pusat navigasi kerja lintas fungsi dan dokumen internal.',
     href: 'https://bangkabaratkab.bps.go.id/',
     internalPageId: '01',
+    logoSrc: '/images/inovasi/smofbar.svg',
     iconKey: 'layout',
   },
   {
@@ -91,6 +95,7 @@ export const INOVASI_ITEMS: InovasiItem[] = [
     description:
       'Sistem monitoring persuratan dan tata kelola administrasi internal Subbagian Umum.',
     href: 'https://bangkabaratkab.bps.go.id/',
+    logoSrc: '/images/inovasi/simorat.svg',
     iconKey: 'file-text',
   },
   {
@@ -101,6 +106,7 @@ export const INOVASI_ITEMS: InovasiItem[] = [
     description:
       'Alat bantu pemeriksaan awal kewajaran isian dan ketepatan waktu pelaporan Survei Jasa Akomodasi (VHTS).',
     href: 'https://bangkabaratkab.bps.go.id/',
+    logoSrc: '/images/inovasi/vhts-early-check.svg',
     iconKey: 'building',
   },
   {
@@ -111,6 +117,7 @@ export const INOVASI_ITEMS: InovasiItem[] = [
     description:
       'Akses pencatatan dan pemantauan Survei Harga Perdagangan Besar (SHPB) berbasis perangkat mobile.',
     href: 'https://bangkabaratkab.bps.go.id/',
+    logoSrc: '/images/inovasi/shpb-online-mobile.svg',
     iconKey: 'smartphone',
   },
   {
@@ -121,6 +128,7 @@ export const INOVASI_ITEMS: InovasiItem[] = [
     description:
       'Sistem pendukung penyusunan, kompilasi, dan pemutakhiran data Daerah Dalam Angka (DDA).',
     href: 'https://bangkabaratkab.bps.go.id/publication',
+    logoSrc: '/images/inovasi/simodda.svg',
     iconKey: 'book-open',
   },
   {
@@ -131,6 +139,7 @@ export const INOVASI_ITEMS: InovasiItem[] = [
     description:
       'Inovasi pengawasan, pengendalian lapangan, dan percepatan tindak lanjut indikator Neraca Wilayah.',
     href: 'https://bangkabaratkab.bps.go.id/',
+    logoSrc: '/images/inovasi/sigap-nr.svg',
     iconKey: 'activity',
   },
 ];
