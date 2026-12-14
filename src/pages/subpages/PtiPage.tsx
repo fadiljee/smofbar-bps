@@ -8,7 +8,6 @@ import {
   ClipboardDocumentCheckIcon as ClipboardCheck,
   ComputerDesktopIcon as Laptop,
   DocumentChartBarIcon as FileSpreadsheet,
-  FaceSmileIcon as Smile,
   GlobeAltIcon as Globe,
   MapIcon as Map,
   MapPinIcon as MapPin,
@@ -693,7 +692,21 @@ export function PtiPage(props: PageNavigationProps) {
               <span>Ada permasalahan IT?</span>
               <span className="text-[#4DB6AC] inline-flex items-center gap-1.5">
                 <span>Datangi Tim SIS</span>
-                <Smile className="size-5 text-[#4DB6AC] inline-block" aria-hidden="true" />
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={1.75}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="size-6 text-[#4DB6AC] inline-block shrink-0"
+                  aria-hidden="true"
+                >
+                  <circle cx="12" cy="12" r="9" />
+                  <circle cx="9" cy="10" r="1.15" fill="currentColor" stroke="none" />
+                  <path d="M13.75 10.25c.65-.85 1.85-.85 2.5 0" />
+                  <path d="M8.75 14.25c.9 1.35 2.15 2 3.25 2s2.35-.65 3.25-2" />
+                </svg>
               </span>
             </h2>
             <p className="font-jakarta text-[13.5px] text-[#DDF1EC] max-w-2xl leading-relaxed">
