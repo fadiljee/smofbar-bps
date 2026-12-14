@@ -109,7 +109,8 @@ function getPresetRange(preset: Exclude<DatePreset, 'custom'>): { from: string; 
 }
 
 export function ActivityLogsPanel() {
-  const { isSuperAdmin } = useAuth();
+  const { isSuperAdmin, isHead } = useAuth();
+  const canViewLogs = isSuperAdmin || isHead;
   const defaultRange = useMemo(() => getPresetRange('7d'), []);
   const [page, setPage] = useState(1);
   const [perPage, setPerPage] = useState<number>(10);
@@ -132,7 +133,7 @@ export function ActivityLogsPanel() {
   }, [searchInput, searchQuery]);
 
   const queryPath = useMemo(() => {
-    if (!isSuperAdmin) return null;
+    if (!canViewLogs) return null;
     const params = new URLSearchParams();
     params.set('per_page', String(perPage));
     params.set('page', String(page));
@@ -140,12 +141,12 @@ export function ActivityLogsPanel() {
     if (actionFilter) params.set('action', actionFilter);
     if (dateFrom) params.set('date_from', dateFrom);
     if (dateTo) params.set('date_to', dateTo);
-    return `/api/admin/activity-logs?${params.toString()}`;
-  }, [isSuperAdmin, perPage, page, searchQuery, actionFilter, dateFrom, dateTo]);
+    return `/api/activity-logs?${params.toString()}`;
+  }, [canViewLogs, perPage, page, searchQuery, actionFilter, dateFrom, dateTo]);
 
   const logsRes = useApiQuery<ActivityLogsResponse>(queryPath);
 
-  if (!isSuperAdmin) {
+  if (!canViewLogs) {
     return (
       <Card>
         <CardContent className="py-10 text-center space-y-2">
@@ -154,7 +155,7 @@ export function ActivityLogsPanel() {
           </div>
           <p className="font-semibold text-[#1C1C1C]">Akses Terbatas</p>
           <p className="text-sm text-[#3D3D3D]">
-            Log Aktivitas Sistem hanya dapat diakses oleh Super Admin.
+            Log Aktivitas Sistem hanya dapat diakses oleh Super Admin atau Kepala BPS.
           </p>
         </CardContent>
       </Card>

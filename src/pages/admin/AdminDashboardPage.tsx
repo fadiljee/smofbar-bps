@@ -5,6 +5,7 @@ import {
   ArrowRightStartOnRectangleIcon as LogOut,
   ArrowUpTrayIcon as Upload,
   Bars3Icon as PanelLeft,
+  BellAlertIcon as BellAlert,
   BookOpenIcon as BookOpen,
   BuildingOffice2Icon as Factory,
   ChartBarIcon as Activity,
@@ -46,6 +47,7 @@ import { API_BASE_URL, api, extractErrorMessage } from '../../lib/api';
 import { adminTabToPath, pathToAdminTab, pushUrl } from '../../lib/routes';
 import {
   ApiActivityLog,
+  ApiActivityMySummary,
   ApiAdminTeam,
   ApiAdminUser,
   ApiImportBatch,
@@ -74,7 +76,7 @@ import {
 } from './TeamSpecialModulesPanel';
 
 export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
-  const { user, isSuperAdmin, adminTeams, isTeamAdmin, logout } = useAuth();
+  const { user, isSuperAdmin, isHead, adminTeams, isTeamAdmin, logout } = useAuth();
 
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
@@ -101,6 +103,14 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
         { id: 'slides', label: 'Potret Statistik (Home)', group: 'Administrasi', icon: <PhotoIcon className="size-4 shrink-0" /> },
         { id: 'evaluations', label: 'Evaluasi SMOFBAR', group: 'Administrasi', icon: <ClipboardCheck className="size-4 shrink-0" /> },
         { id: 'logs', label: 'Log Aktivitas', group: 'Administrasi', icon: <Activity className="size-4 shrink-0" /> }
+      );
+    }
+
+    if (isHead && !isSuperAdmin) {
+      items.push(
+        { id: 'activities', label: 'Aktivitas & Penugasan', group: 'Monitoring Kepala BPS', icon: <BellAlert className="size-4 shrink-0" /> },
+        { id: 'evaluations', label: 'Evaluasi SMOFBAR', group: 'Monitoring Kepala BPS', icon: <ClipboardCheck className="size-4 shrink-0" /> },
+        { id: 'logs', label: 'Log Aktivitas', group: 'Monitoring Kepala BPS', icon: <Activity className="size-4 shrink-0" /> }
       );
     }
 
@@ -194,7 +204,7 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
     }
 
     return items;
-  }, [isSuperAdmin, adminTeams]);
+  }, [isSuperAdmin, isHead, adminTeams]);
 
   const defaultTab = navItems[0]?.id ?? 'overview';
 
@@ -268,8 +278,10 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
     isSuperAdmin ? '/api/admin/teams' : null
   );
   const logsRes = useApiQuery<PaginatedResponse<ApiActivityLog>>(
-    isSuperAdmin && activeTab === 'overview' ? '/api/admin/activity-logs?per_page=15' : null
+    (isSuperAdmin || isHead) && activeTab === 'overview' ? '/api/activity-logs?per_page=15' : null
   );
+  const myAssignmentsRes = useApiQuery<ApiActivityMySummary>('/api/activities/my-summary');
+  const myActiveAssignments = myAssignmentsRes.data?.active_count ?? 0;
 
   const getPageMeta = <T,>(res: PaginatedResponse<T> | null, fallbackPage: number) => ({
     currentPage: res?.meta?.current_page ?? res?.current_page ?? fallbackPage,
@@ -306,6 +318,11 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
   };
 
   const handleSelectTab = (id: string) => {
+    if (id === 'activities') {
+      setMobileNavOpen(false);
+      onNavigate('15');
+      return;
+    }
     setActiveTab(id);
     setMobileNavOpen(false);
     pushUrl(adminTabToPath(id));
@@ -571,6 +588,33 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
           </header>
 
           <main key={activeTab} className="tab-enter p-5 sm:p-6 lg:p-8 w-full space-y-6">
+            {myActiveAssignments > 0 && (
+              <div
+                role="status"
+                aria-live="polite"
+                className="rounded-2xl bg-[#DDF1EC]/75 border border-[#0A6E61]/30 px-4 py-3.5 flex flex-wrap items-center justify-between gap-3"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <span className="size-9 rounded-xl bg-[#0A6E61] text-white flex items-center justify-center shrink-0">
+                    <BellAlert className="size-4.5" aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-[13.5px] font-semibold text-[#1C1C1C]">
+                      Anda memiliki {myActiveAssignments} penugasan aktif dari Kepala BPS
+                    </p>
+                    <p className="text-[12px] text-[#3D3D3D] truncate">
+                      {myAssignmentsRes.data?.items?.[0]?.title
+                        ? `Terbaru: ${myAssignmentsRes.data.items[0].title}`
+                        : 'Buka halaman Aktivitas untuk melihat detail dan memperbarui progres.'}
+                    </p>
+                  </div>
+                </div>
+                <Button size="sm" onClick={() => onNavigate('15')} className="shrink-0">
+                  Buka Aktivitas
+                </Button>
+              </div>
+            )}
+
             {activeTab === 'overview' && (
               <DashboardOverviewPanel
                 userName={user?.name || 'Pengguna'}
@@ -800,9 +844,10 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
             />
           )}
 
-          {/* SUPER ADMIN: EVALUASI SMOFBAR */}
-          {isSuperAdmin && activeTab === 'evaluations' && (
+          {/* SUPER ADMIN & KEPALA BPS: EVALUASI SMOFBAR */}
+          {(isSuperAdmin || isHead) && activeTab === 'evaluations' && (
             <AdminEvaluationsPanel
+              readOnly={isHead && !isSuperAdmin}
               onNotify={(msg) => {
                 setActionErr(null);
                 setFeedback(msg);
@@ -815,8 +860,8 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
             />
           )}
 
-          {/* SUPER ADMIN: LOG AKTIVITAS */}
-          {isSuperAdmin && activeTab === 'logs' && <ActivityLogsPanel />}
+          {/* SUPER ADMIN & KEPALA BPS: LOG AKTIVITAS */}
+          {(isSuperAdmin || isHead) && activeTab === 'logs' && <ActivityLogsPanel />}
 
           {/* KETUA TIM NERWILIS: KONTROL BERITA & SYNC */}
           {isTeamAdmin('nerwilis') && activeTab === 'mod:news-sync' && (

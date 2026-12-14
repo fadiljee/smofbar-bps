@@ -39,6 +39,7 @@ interface AuthContextValue {
   status: AuthStatus;
   user: AuthUser | null;
   isSuperAdmin: boolean;
+  isHead: boolean;
   adminTeams: AuthTeam[];
   isTeamLeader: boolean;
   isTeamAdmin: (teamCode: string) => boolean;
@@ -138,11 +139,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   );
 
   const isSuperAdmin = Boolean(user?.is_super_admin);
+  const isHead = Boolean(user?.is_head);
 
-  // Pemisahan tegas role: Super Admin fokus administrasi & Beranda, tidak dapat merangkap role tim kerja
+  // Pemisahan tegas role: Super Admin fokus administrasi & Beranda, Kepala BPS fokus monitoring & penugasan
   const adminTeams = useMemo(
-    () => (isSuperAdmin ? [] : (user?.teams ?? []).filter((t) => t.role === 'admin')),
-    [user, isSuperAdmin]
+    () => (isSuperAdmin || isHead ? [] : (user?.teams ?? []).filter((t) => t.role === 'admin')),
+    [user, isSuperAdmin, isHead]
   );
 
   const isTeamLeader = adminTeams.length > 0;
@@ -158,6 +160,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         status,
         user,
         isSuperAdmin,
+        isHead,
         adminTeams,
         isTeamLeader,
         isTeamAdmin,
