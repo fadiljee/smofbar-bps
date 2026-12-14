@@ -18,6 +18,7 @@ import {
   TableHeader,
   TableRow,
 } from '../../components/ui/table';
+import { usePortalPages } from '../../context/PortalContext';
 import { useApiQuery } from '../../hooks';
 import { api, extractErrorMessage } from '../../lib/api';
 import { ApiAdminTeam } from '../../types';
@@ -53,6 +54,7 @@ export function SuperAdminPagesPanel({
   onError,
   onRequestConfirm,
 }: SuperAdminPagesPanelProps) {
+  const { refetchPages } = usePortalPages();
   const pagesRes = useApiQuery<{ data: ApiAdminPageRow[] }>('/api/admin/pages');
   const [drawer, setDrawer] = useState<
     { mode: 'create' } | { mode: 'edit'; page: ApiAdminPageRow } | null
@@ -121,6 +123,7 @@ export function SuperAdminPagesPanel({
       }
       setDrawer(null);
       pagesRes.refetch();
+      refetchPages();
     } catch (err) {
       onError(extractErrorMessage(err));
     } finally {
@@ -138,6 +141,7 @@ export function SuperAdminPagesPanel({
           await api(`/api/admin/pages/${p.id}`, { method: 'DELETE' });
           onNotify(`Halaman "${p.title}" berhasil dihapus.`);
           pagesRes.refetch();
+          refetchPages();
         } catch (err) {
           onError(extractErrorMessage(err));
         }

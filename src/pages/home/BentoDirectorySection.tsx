@@ -26,6 +26,7 @@ interface BentoDirectorySectionProps {
 interface UnitCardItem {
   id: PageId;
   code: string;
+  slug?: string;
   title: string;
   desc: string;
   icon: React.ComponentType<React.SVGProps<SVGSVGElement>>;
@@ -35,6 +36,7 @@ const ALL_UNITS: UnitCardItem[] = [
   {
     id: '02',
     code: '02',
+    slug: 'subbagian-umum',
     title: 'Subbagian Umum',
     desc: 'Pusat administrasi, SRIKANDI, SIMORAT, SK KPA, CKP, LDS, RPD, FRA, SAKTI, dan SPAN.',
     icon: BuildingOffice2Icon,
@@ -42,6 +44,7 @@ const ALL_UNITS: UnitCardItem[] = [
   {
     id: '03',
     code: '03',
+    slug: 'manajemen-sdm',
     title: 'Manajemen SDM',
     desc: 'Struktur Tim 2025, Disiplin KJK, Pegawai Teladan, dan pengelolaan database kepegawaian.',
     icon: UsersIcon,
@@ -49,6 +52,7 @@ const ALL_UNITS: UnitCardItem[] = [
   {
     id: '04',
     code: '04',
+    slug: 'statistik-sosial',
     title: 'Statistik Sosial',
     desc: 'Survei kependudukan, Sakernas, Susenas, Podes, dan indikator kesejahteraan sosial.',
     icon: UserGroupIcon,
@@ -56,6 +60,7 @@ const ALL_UNITS: UnitCardItem[] = [
   {
     id: '05',
     code: '05',
+    slug: 'statistik-produksi',
     title: 'Statistik Produksi',
     desc: 'Kegiatan statistik pertanian, hayati, mineral, industri, dan konstruksi wilayah.',
     icon: CubeIcon,
@@ -63,6 +68,7 @@ const ALL_UNITS: UnitCardItem[] = [
   {
     id: '06',
     code: '06',
+    slug: 'statistik-distribusi',
     title: 'Statistik Distribusi',
     desc: 'Pemantauan harga konsumen, inflasi, perdagangan, transportasi, dan pariwisata.',
     icon: TruckIcon,
@@ -70,6 +76,7 @@ const ALL_UNITS: UnitCardItem[] = [
   {
     id: '07',
     code: '07',
+    slug: 'nerwilis',
     title: 'Nerwilis',
     desc: 'Neraca wilayah, PDRB, target realisasi, analisis statistik, serta berita ekonomi harian.',
     icon: ChartPieIcon,
@@ -77,6 +84,7 @@ const ALL_UNITS: UnitCardItem[] = [
   {
     id: '08',
     code: '08',
+    slug: 'pti',
     title: 'PTI (Pengolahan & TI)',
     desc: 'Integrasi pengolahan dan diseminasi statistik, IPDS, FASIH, PST, dan peta digital.',
     icon: CpuChipIcon,
@@ -84,6 +92,7 @@ const ALL_UNITS: UnitCardItem[] = [
   {
     id: '09',
     code: '09',
+    slug: 'manajemen-lapangan-dan-mitra',
     title: 'Lapangan & Mitra',
     desc: 'Database Mitra KEPKA, rekrutmen, jadwal lapangan, dan penilaian kinerja mitra.',
     icon: ClipboardDocumentCheckIcon,
@@ -91,6 +100,7 @@ const ALL_UNITS: UnitCardItem[] = [
   {
     id: '10',
     code: '10',
+    slug: 'pembinaan-sektoral',
     title: 'Pembinaan Sektoral',
     desc: 'EPSS, modul pembinaan statistik sektoral, agenda pembinaan, dan asistensi OPD.',
     icon: AcademicCapIcon,
@@ -98,6 +108,7 @@ const ALL_UNITS: UnitCardItem[] = [
   {
     id: '11',
     code: '11',
+    slug: 'reformasi-birokrasi',
     title: 'Reformasi Birokrasi & ZI',
     desc: 'Enam pilar pembangunan Zona Integritas, lembar kerja evaluasi, dan tata kelola.',
     icon: ShieldCheckIcon,
@@ -105,6 +116,7 @@ const ALL_UNITS: UnitCardItem[] = [
   {
     id: '12',
     code: '12',
+    slug: 'humas',
     title: 'Tim Humas',
     desc: 'Portal kehumasan, dokumentasi publikasi, dan pengelolaan kanal media sosial resmi.',
     icon: MegaphoneIcon,
@@ -119,6 +131,7 @@ const ALL_UNITS: UnitCardItem[] = [
   {
     id: '14',
     code: '14',
+    slug: 'analisis-evaluasi',
     title: 'Analisis Evaluasi',
     desc: 'Hasil angket kepuasan 5 dimensi layanan SMOFBAR: akses, tampilan, kemudahan, dan fitur.',
     icon: ChartBarIcon,
@@ -130,15 +143,15 @@ export function BentoDirectorySection({ onNavigate }: BentoDirectorySectionProps
 
   const units = useMemo(() => {
     if (pages.length === 0) return ALL_UNITS;
-    const byCode = new Map(pages.map((p) => [p.code, p]));
-    return ALL_UNITS.filter((unit) => byCode.has(unit.code))
-      .map((unit) => {
-        const live = byCode.get(unit.code)!;
+    const bySlug = new Map(pages.map((p) => [p.slug, p]));
+    return ALL_UNITS.filter((unit) => !unit.slug || bySlug.has(unit.slug))
+      .map((unit, idx) => {
+        const live = unit.slug ? bySlug.get(unit.slug) : undefined;
         return {
           ...unit,
-          title: live.title || unit.title,
-          desc: live.subtitle || unit.desc,
-          sortOrder: live.sort_order ?? 99,
+          title: live?.title || unit.title,
+          desc: live?.subtitle || unit.desc,
+          sortOrder: live?.sort_order ?? idx + 2,
         };
       })
       .sort((a, b) => a.sortOrder - b.sortOrder);
