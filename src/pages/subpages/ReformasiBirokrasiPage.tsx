@@ -49,16 +49,19 @@ const ARSIP_2025_SLOTS: ZiArchiveSlot[] = [
   },
 ];
 
-function resolveSlotUrl(pool: ApiLink[], slot: ZiArchiveSlot): string | null {
-  const matched = pool.find((item) => {
-    const title = item.title.toLowerCase();
-    return slot.matchKeywords.some((kw) => title.includes(kw.toLowerCase()));
-  });
-  return matched?.url || null;
+function resolveSlotMatch(pool: ApiLink[], slot: ZiArchiveSlot): ApiLink | null {
+  return (
+    pool.find((item) => {
+      const title = item.title.toLowerCase();
+      return slot.matchKeywords.some((kw) => title.includes(kw.toLowerCase()));
+    }) ?? null
+  );
 }
 
-function ArchiveSlotRow({ slot, url }: { slot: ZiArchiveSlot; url: string | null }) {
+function ArchiveSlotRow({ slot, matched }: { slot: ZiArchiveSlot; matched: ApiLink | null }) {
   const Icon = slot.kind === 'folder' ? FolderOpen : TableCells;
+  const url = matched?.url || null;
+  const subtitle = matched?.description || slot.subtitle;
 
   if (url) {
     return (
@@ -76,7 +79,7 @@ function ArchiveSlotRow({ slot, url }: { slot: ZiArchiveSlot; url: string | null
             <p className="text-[14px] font-semibold text-[#1C1C1C] group-hover:text-[#0A6E61] truncate">
               {slot.label}
             </p>
-            <p className="text-[12px] text-[#6B6B6B] truncate">{slot.subtitle}</p>
+            <p className="text-[12px] text-[#6B6B6B] line-clamp-2">{subtitle}</p>
           </div>
         </div>
         <ArrowUpRight
@@ -178,11 +181,11 @@ export function ReformasiBirokrasiPage(props: PageNavigationProps) {
               <span className="chip shrink-0">Tahun Berjalan</span>
             </div>
             <h2 className="text-[22px] font-semibold tracking-tight text-[#1C1C1C]">
-              ZI (Tahun Berjalan)
+              {ziCurrentLinks[0]?.title || 'ZI (Tahun Berjalan)'}
             </h2>
             <p className="text-[14px] text-[#3D3D3D] leading-relaxed">
-              Akses tautan utama Monitoring Zona Integritas tahun berjalan BPS Kabupaten Bangka
-              Barat.
+              {ziCurrentLinks[0]?.description ||
+                'Akses tautan utama Monitoring Zona Integritas tahun berjalan BPS Kabupaten Bangka Barat.'}
             </p>
           </div>
 
@@ -227,7 +230,7 @@ export function ReformasiBirokrasiPage(props: PageNavigationProps) {
                 <ArchiveSlotRow
                   key={slot.label}
                   slot={slot}
-                  url={resolveSlotUrl(arsipPool, slot)}
+                  matched={resolveSlotMatch(arsipPool, slot)}
                 />
               ))}
             </div>
@@ -241,7 +244,7 @@ export function ReformasiBirokrasiPage(props: PageNavigationProps) {
                 <ArchiveSlotRow
                   key={slot.label}
                   slot={slot}
-                  url={resolveSlotUrl(arsipPool, slot)}
+                  matched={resolveSlotMatch(arsipPool, slot)}
                 />
               ))}
             </div>
@@ -341,9 +344,37 @@ export function ReformasiBirokrasiPage(props: PageNavigationProps) {
               <h2 className="text-[20px] font-semibold tracking-tight text-[#1C1C1C]">
                 {formatSectionTitle(sectionKey)}
               </h2>
-              <div className="mt-auto pt-2 flex flex-wrap gap-2.5">
+              <div className="mt-auto pt-1 flex flex-col gap-2.5">
                 {items.map((link) => (
-                  <ApiLinkButton key={link.id} link={link} variant="sunken" />
+                  <a
+                    key={link.id}
+                    href={link.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="group rounded-2xl bg-[#F5F5F5] hover:bg-[#DDF1EC]/60 px-4 py-3 ring-1 ring-black/5 hover:ring-[#0A6E61]/25 flex items-center justify-between gap-3 transition min-h-[44px]"
+                  >
+                    <div className="min-w-0 space-y-0.5">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="text-[14px] font-semibold text-[#1C1C1C] group-hover:text-[#0A6E61] break-words">
+                          {link.title}
+                        </span>
+                        {link.badge && (
+                          <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white text-[#0A6E61] ring-1 ring-black/6 uppercase">
+                            {link.badge}
+                          </span>
+                        )}
+                      </div>
+                      {link.description && (
+                        <p className="text-[12.5px] text-[#6B6B6B] leading-relaxed break-words">
+                          {link.description}
+                        </p>
+                      )}
+                    </div>
+                    <ArrowUpRight
+                      aria-hidden="true"
+                      className="size-4 text-[#0A6E61] shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    />
+                  </a>
                 ))}
               </div>
             </article>
