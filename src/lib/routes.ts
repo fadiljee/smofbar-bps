@@ -20,6 +20,7 @@ export const PAGE_TO_PATH: Record<PageId, string> = {
   '12': '/tim-humas',
   '13': '/inovasi',
   '14': '/analisis-evaluasi',
+  '15': '/aktivitas',
   admin: DASHBOARD_BASE_PATH,
   M1: '/preview/mobile-beranda',
   M2: '/preview/mobile-subbagian-umum',

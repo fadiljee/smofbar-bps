@@ -71,6 +71,7 @@ export function SuperAdminUsersPanel({
   const [position, setPosition] = useState('');
   const [empStatus, setEmpStatus] = useState<'pns' | 'pppk' | 'ppnpn' | 'tenaga_ahli'>('pns');
   const [isSuper, setIsSuper] = useState(false);
+  const [isHead, setIsHead] = useState(false);
   const [teamRoles, setTeamRoles] = useState<Record<number, TeamRoleChoice>>({});
   const [saving, setSaving] = useState(false);
 
@@ -92,6 +93,7 @@ export function SuperAdminUsersPanel({
     setPosition('');
     setEmpStatus('pns');
     setIsSuper(false);
+    setIsHead(false);
     setTeamRoles({});
     setDrawerOpen(true);
   };
@@ -104,6 +106,7 @@ export function SuperAdminUsersPanel({
     setPosition(u.position || u.employee?.position || '');
     setEmpStatus((u.status || u.employee?.status || 'pns') as 'pns' | 'pppk' | 'ppnpn' | 'tenaga_ahli');
     setIsSuper(Boolean(u.is_super_admin));
+    setIsHead(Boolean(u.is_head));
 
     const map: Record<number, TeamRoleChoice> = {};
     for (const t of u.teams ?? []) {
@@ -118,7 +121,7 @@ export function SuperAdminUsersPanel({
     e.preventDefault();
     setSaving(true);
     try {
-      const assignedTeams = isSuper
+      const assignedTeams = isSuper || isHead
         ? []
         : Object.entries(teamRoles)
             .filter(([, role]) => role === 'admin' || role === 'member')
@@ -137,6 +140,7 @@ export function SuperAdminUsersPanel({
             email: email.trim() || null,
             position: position.trim() || null,
             status: empStatus,
+            is_head: isHead,
             teams: assignedTeams,
           }),
         });
@@ -165,6 +169,7 @@ export function SuperAdminUsersPanel({
               position: position.trim() || null,
               status: empStatus,
               is_super_admin: isSuper,
+              is_head: isHead,
               teams: assignedTeams,
             }),
           }
@@ -330,6 +335,7 @@ export function SuperAdminUsersPanel({
                       <TableCell>
                         <div className="flex flex-wrap gap-1 max-w-[280px]">
                           {u.is_super_admin && <Badge>Admin Super</Badge>}
+                          {u.is_head && <Badge variant="success">Kepala BPS</Badge>}
                           {userTeams.map((t) => {
                             const role = t.role || t.pivot?.role || 'member';
                             return (
@@ -341,7 +347,7 @@ export function SuperAdminUsersPanel({
                               </Badge>
                             );
                           })}
-                          {!u.is_super_admin && userTeams.length === 0 && (
+                          {!u.is_super_admin && !u.is_head && userTeams.length === 0 && (
                             <span className="text-xs text-slate-400">Belum ada tim</span>
                           )}
                         </div>
@@ -514,16 +520,34 @@ export function SuperAdminUsersPanel({
             checked={isSuper}
             onCheckedChange={(checked) => {
               setIsSuper(checked);
-              if (checked) setTeamRoles({});
+              if (checked) {
+                setIsHead(false);
+                setTeamRoles({});
+              }
             }}
             label="Jadikan Admin Super"
             description="Admin Super mengelola data akun pegawai, penugasan role tim, dan log aktivitas."
           />
 
+          {/* Toggle Kepala BPS */}
+          <Switch
+            variant="card"
+            checked={isHead}
+            onCheckedChange={(checked) => {
+              setIsHead(checked);
+              if (checked) {
+                setIsSuper(false);
+                setTeamRoles({});
+              }
+            }}
+            label="Jadikan Kepala BPS"
+            description="Kepala BPS memiliki akses monitoring eksekutif (Dashboard, Evaluasi, Log Aktivitas) serta membuat penugasan ke tim/pegawai."
+          />
+
           {/* Matriks Role 12 Tim Kerja */}
-          {isSuper ? (
+          {isSuper || isHead ? (
             <div className="rounded-lg border border-[#7FD1C3]/60 bg-[#DDF1EC]/50 px-3.5 py-3 text-xs text-[#0A6E61]">
-              Akun <strong>Admin Super</strong> tidak dapat diberikan peran Ketua/Anggota Tim kerja lain.
+              Akun <strong>{isSuper ? 'Admin Super' : 'Kepala BPS'}</strong> tidak dapat diberikan peran Ketua/Anggota Tim kerja lain.
             </div>
           ) : (
           <div className="space-y-2">

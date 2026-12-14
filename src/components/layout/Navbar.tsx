@@ -7,9 +7,9 @@ import {
   ShieldCheckIcon as Shield,
 } from '@heroicons/react/24/outline';
 import { useAuth } from '../../context/AuthContext';
-import { prefetchPageData } from '../../hooks';
+import { prefetchPageData, useApiQuery } from '../../hooks';
 import { MORE_PAGE_IDS, PAGES_META, PRIMARY_NAV_ITEMS } from '../../data/portalData';
-import { PageId } from '../../types';
+import { ApiActivityMySummary, PageId } from '../../types';
 import { BpsLogoBadge } from '../common/VisualAssets';
 import { ConfirmDialog } from '../ui/confirm-dialog';
 
@@ -33,6 +33,10 @@ export function Navbar({
   const { user, logout } = useAuth();
   const [confirmLogoutOpen, setConfirmLogoutOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
+  const activitySummaryRes = useApiQuery<ApiActivityMySummary>(
+    user ? '/api/activities/my-summary' : null
+  );
+  const activeAssignmentCount = activitySummaryRes.data?.active_count ?? 0;
   const currentMeta = PAGES_META[currentPage];
   const isMorePage = MORE_PAGE_IDS.includes(currentPage);
 
@@ -77,13 +81,21 @@ export function Navbar({
                 onClick={() => onNavigate(nav.id)}
                 onMouseEnter={() => prefetchPageData(nav.id)}
                 onFocus={() => prefetchPageData(nav.id)}
-                className={`h-9 rounded-full px-3.5 text-[13px] whitespace-nowrap cursor-pointer transition-colors duration-150 flex items-center ${
+                className={`h-9 rounded-full px-3.5 text-[13px] whitespace-nowrap cursor-pointer transition-colors duration-150 flex items-center gap-1.5 ${
                   active
                     ? 'font-semibold text-[#1C1C1C]'
                     : 'font-medium text-[#595959] hover:text-[#1C1C1C]'
                 }`}
               >
                 <span>{nav.label}</span>
+                {nav.id === '15' && activeAssignmentCount > 0 && (
+                  <span
+                    aria-label={`${activeAssignmentCount} penugasan aktif`}
+                    className="inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-[#B91C1C] text-white text-[10.5px] font-bold tabular-nums leading-none"
+                  >
+                    {activeAssignmentCount > 99 ? '99+' : activeAssignmentCount}
+                  </span>
+                )}
               </button>
             );
           })}

@@ -12,7 +12,7 @@ import {
   Squares2X2Icon as LayoutGrid,
   UsersIcon as Users,
 } from '@heroicons/react/24/outline';
-import { ApiActivityLog, ApiAdminTeam, PageId } from '../../types';
+import { ApiActivityLog, ApiAdminTeam, ApiFastestCompletion, PageId } from '../../types';
 
 interface NavSummaryItem {
   id: string;
@@ -24,11 +24,13 @@ interface DashboardOverviewPanelProps {
   userName: string;
   userNip?: string | null;
   isSuperAdmin: boolean;
+  isHead?: boolean;
   usersTotal: number;
   teams: ApiAdminTeam[];
   adminTeams: { code: string; name: string }[];
   logs: ApiActivityLog[];
   logsTotal: number;
+  fastestCompletions?: ApiFastestCompletion[];
   navItems: NavSummaryItem[];
   onSelectTab: (tabId: string) => void;
   onNavigate: (page: PageId) => void;
@@ -78,15 +80,29 @@ function getInitials(name: string): string {
     .join('');
 }
 
+function formatDuration(seconds: number): string {
+  if (seconds < 60) return `${Math.max(1, seconds)} dtk`;
+  const mins = Math.floor(seconds / 60);
+  if (mins < 60) return `${mins} mnt`;
+  const hours = Math.floor(mins / 60);
+  const remMins = mins % 60;
+  if (hours < 24) return remMins > 0 ? `${hours}j ${remMins}m` : `${hours} jam`;
+  const days = Math.floor(hours / 24);
+  const remHours = hours % 24;
+  return remHours > 0 ? `${days}h ${remHours}j` : `${days} hari`;
+}
+
 export function DashboardOverviewPanel({
   userName,
   userNip,
   isSuperAdmin,
+  isHead = false,
   usersTotal,
   teams,
   adminTeams,
   logs,
   logsTotal,
+  fastestCompletions = [],
   navItems,
   onSelectTab,
   onNavigate,
@@ -643,8 +659,8 @@ export function DashboardOverviewPanel({
         </div>
       </div>
 
-      {/* Row 4: 8-col Daily Activity Line Chart + 4-col Recent Activity Feed */}
-      {isSuperAdmin && (
+      {/* Row 4: 8-col Daily Activity Line Chart + 4-col Recent Activity / Fastest Completions */}
+      {(isSuperAdmin || isHead) && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
           {/* Left: Line Chart */}
           <div className="lg:col-span-8 rounded-[20px] border border-[#E6E6E6] bg-white p-5 sm:p-6 flex flex-col gap-4">
@@ -798,26 +814,67 @@ export function DashboardOverviewPanel({
             </svg>
           </div>
 
-          {/* Right: Aktivitas Terbaru (Team-style vertical feed) */}
+          {/* Right: Penyelesaian Tugas Tercepat (Kepala BPS) / Aktivitas Terbaru (Super Admin) */}
           <div className="lg:col-span-4 rounded-[20px] border border-[#E6E6E6] bg-white p-5 sm:p-6 flex flex-col gap-4">
             <div className="flex items-start justify-between gap-2">
               <div>
                 <h2 className="text-[15px] font-semibold text-[var(--adm-ink)]">
-                  Aktivitas Terbaru
+                  {isHead && !isSuperAdmin ? 'Penyelesaian Tugas Tercepat' : 'Aktivitas Terbaru'}
                 </h2>
                 <p className="text-[12px] text-[var(--adm-muted)]">
-                  Aksi terakhir pengguna portal
+                  {isHead && !isSuperAdmin
+                    ? 'Peringkat durasi tercepat penyelesaian tugas'
+                    : 'Aksi terakhir pengguna portal'}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => onSelectTab('logs')}
-                className="text-[12px] font-medium text-[var(--adm-muted)] hover:text-[var(--adm-ink)] transition-colors"
+                className="text-[12px] font-medium text-[var(--adm-muted)] hover:text-[var(--adm-ink)] transition-colors cursor-pointer"
               >
                 Lihat semua
               </button>
             </div>
 
+            {isHead && !isSuperAdmin ? (
+              <div className="divide-y divide-[var(--adm-border)]">
+                {fastestCompletions.length === 0 ? (
+                  <p className="py-8 text-center text-[12.5px] text-[var(--adm-muted)]">
+                    Belum ada penugasan yang diselesaikan.
+                  </p>
+                ) : (
+                  fastestCompletions.slice(0, 6).map((item, idx) => (
+                    <div key={item.id} className="py-2.5 flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <span
+                          className={`size-8 rounded-full font-bold text-[11.5px] tabular-nums flex items-center justify-center shrink-0 ${
+                            idx === 0
+                              ? 'bg-[#0A6E61] text-white'
+                              : 'bg-[var(--adm-accent-soft)] text-[var(--adm-accent-ink)]'
+                          }`}
+                        >
+                          #{idx + 1}
+                        </span>
+                        <div className="min-w-0">
+                          <p className="text-[13px] font-semibold text-[var(--adm-ink)] truncate">
+                            {item.completed_by_name}
+                          </p>
+                          <p
+                            className="text-[11.5px] text-[var(--adm-muted)] truncate"
+                            title={item.title}
+                          >
+                            {item.title}
+                          </p>
+                        </div>
+                      </div>
+                      <span className="shrink-0 rounded-full bg-[#DDF1EC] text-[#0A6E61] px-2.5 py-0.5 text-[11px] font-semibold tabular-nums">
+                        {formatDuration(item.duration_seconds)}
+                      </span>
+                    </div>
+                  ))
+                )}
+              </div>
+            ) : (
             <div className="divide-y divide-[var(--adm-border)]">
               {logs.length === 0 ? (
                 <p className="py-8 text-center text-[12.5px] text-[var(--adm-muted)]">
@@ -858,6 +915,7 @@ export function DashboardOverviewPanel({
                 })
               )}
             </div>
+            )}
           </div>
         </div>
       )}
