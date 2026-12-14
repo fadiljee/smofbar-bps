@@ -409,22 +409,38 @@ export function AktivitasPage(props: PageNavigationProps) {
       )}
 
       {!activitiesRes.loading && !activitiesRes.error && filteredItems.length > 0 && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 w-full">
-          {filteredItems.map((item) => {
-            const pBadge = PRIORITY_STYLE[item.priority];
-            const sBadge = STATUS_STYLE[item.status];
-            const canUpdateProgress = canManage || item.is_assigned_to_me;
-            const isActiveForMe = item.is_assigned_to_me && item.status !== 'done';
+        <section
+          aria-label="Daftar tugas dan penugasan"
+          className="rounded-[24px] bg-white shadow-sm ring-1 ring-black/5 overflow-hidden w-full"
+        >
+          <div className="px-5 py-3.5 border-b border-[#E6E6E6] bg-[#FAFAFA] flex items-center justify-between gap-2">
+            <p className="text-[12px] font-semibold uppercase tracking-wide text-[#6B6B6B]">
+              Daftar Penugasan ({filteredItems.length})
+            </p>
+            <span className="text-[12px] text-[#6B6B6B] tabular-nums">
+              {filteredItems.filter((i) => i.status !== 'done').length} aktif ·{' '}
+              {filteredItems.filter((i) => i.status === 'done').length} selesai
+            </span>
+          </div>
 
-            return (
-              <article
-                key={item.id}
-                className={`card flex flex-col justify-between gap-4 min-w-0 transition-shadow hover:shadow-md ${
-                  isActiveForMe ? 'ring-2 ring-[#0A6E61]/35' : ''
-                }`}
-              >
-                <div className="space-y-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
+          <ul className="divide-y divide-[#E6E6E6]">
+            {filteredItems.map((item) => {
+              const pBadge = PRIORITY_STYLE[item.priority];
+              const sBadge = STATUS_STYLE[item.status];
+              const canUpdateProgress = canManage || item.is_assigned_to_me;
+              const isActiveForMe = item.is_assigned_to_me && item.status !== 'done';
+
+              return (
+                <li
+                  key={item.id}
+                  className={`px-5 py-4 transition-colors flex flex-col lg:flex-row lg:items-center justify-between gap-4 ${
+                    isActiveForMe
+                      ? 'bg-[#DDF1EC]/25 hover:bg-[#DDF1EC]/40'
+                      : 'bg-white hover:bg-[#F5F9F8]'
+                  }`}
+                >
+                  {/* Kiri: Informasi Tugas */}
+                  <div className="min-w-0 flex-1 space-y-2">
                     <div className="flex flex-wrap items-center gap-1.5">
                       <span
                         className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${sBadge.cls}`}
@@ -434,22 +450,100 @@ export function AktivitasPage(props: PageNavigationProps) {
                       <span
                         className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${pBadge.cls}`}
                       >
-                        Prioritas {pBadge.label}
+                        {pBadge.label}
                       </span>
                       {isActiveForMe && (
                         <span className="inline-flex items-center rounded-full bg-[#B91C1C] text-white px-2.5 py-0.5 text-[11px] font-semibold">
                           Ditugaskan ke Anda
                         </span>
                       )}
+                      {renderTargetBadge(item)}
+                      <span className="inline-flex items-center gap-1 text-[11.5px] font-medium text-[#6B6B6B] tabular-nums ml-0.5">
+                        <CalendarDaysIcon aria-hidden="true" className="size-3.5 shrink-0" />
+                        {formatShortDate(item.due_date)}
+                      </span>
                     </div>
 
+                    <div className="space-y-1">
+                      <h2
+                        className={`text-[15.5px] font-semibold leading-snug break-words ${
+                          item.status === 'done'
+                            ? 'text-[#6B6B6B] line-through decoration-[#9B9B9B]'
+                            : 'text-[#1C1C1C]'
+                        }`}
+                      >
+                        {item.title}
+                      </h2>
+                      {item.description && (
+                        <p className="text-[13px] text-[#3D3D3D] leading-relaxed line-clamp-2 break-words">
+                          {item.description}
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-[#6B6B6B]">
+                      <span className="inline-flex items-center gap-1">
+                        <ClockIcon aria-hidden="true" className="size-3.5 shrink-0" />
+                        Pemberi: <strong className="font-medium text-[#3D3D3D]">{item.creator_name}</strong>
+                      </span>
+
+                      {item.status === 'done' && item.completed_by_name && (
+                        <span className="inline-flex items-center gap-1 font-semibold text-[#0A6E61]">
+                          <CheckCircleIcon aria-hidden="true" className="size-3.5 shrink-0" />
+                          Diselesaikan oleh {item.completed_by_name}
+                          {item.completed_at ? ` (${formatShortDate(item.completed_at)})` : ''}
+                        </span>
+                      )}
+
+                      {item.progress_note && (
+                        <span className="text-[#3D3D3D] truncate max-w-xl" title={item.progress_note}>
+                          Catatan: <em>{item.progress_note}</em>
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Kanan: Aksi */}
+                  <div className="flex flex-wrap items-center gap-2 shrink-0">
+                    {canUpdateProgress && (
+                      <>
+                        {item.status === 'open' && (
+                          <button
+                            type="button"
+                            onClick={() => openStatusModal(item, 'in_progress')}
+                            className="btn-white min-h-11 px-3.5 text-[12.5px] cursor-pointer"
+                          >
+                            Mulai Kerjakan
+                          </button>
+                        )}
+                        {item.status !== 'done' ? (
+                          <button
+                            type="button"
+                            onClick={() => openStatusModal(item, 'done')}
+                            className="inline-flex items-center gap-1.5 min-h-11 px-3.5 rounded-xl bg-[#0A6E61] hover:bg-[#085A4F] text-white text-[12.5px] font-semibold cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A6E61] focus-visible:ring-offset-2"
+                          >
+                            <CheckCircleIcon aria-hidden="true" className="size-4" />
+                            <span>Selesai</span>
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => openStatusModal(item, 'in_progress')}
+                            className="btn-white min-h-11 px-3.5 text-[12.5px] cursor-pointer"
+                          >
+                            Ubah Catatan
+                          </button>
+                        )}
+                      </>
+                    )}
+
                     {canManage && (
-                      <div className="inline-flex items-center gap-1">
+                      <div className="inline-flex items-center gap-1 pl-1 border-l border-[#E6E6E6]">
                         <button
                           type="button"
                           onClick={() => openEdit(item)}
                           aria-label={`Edit penugasan ${item.title}`}
-                          className="size-9 rounded-xl hover:bg-[#F5F5F5] text-[#3D3D3D] flex items-center justify-center cursor-pointer transition-colors"
+                          className="size-11 rounded-xl hover:bg-[#F0F0F0] text-[#3D3D3D] flex items-center justify-center cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A6E61]"
                         >
                           <PencilSquareIcon className="size-4" aria-hidden="true" />
                         </button>
@@ -457,99 +551,18 @@ export function AktivitasPage(props: PageNavigationProps) {
                           type="button"
                           onClick={() => setDeleteTarget(item)}
                           aria-label={`Hapus penugasan ${item.title}`}
-                          className="size-9 rounded-xl hover:bg-red-50 text-red-700 flex items-center justify-center cursor-pointer transition-colors"
+                          className="size-11 rounded-xl hover:bg-red-50 text-red-700 flex items-center justify-center cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B91C1C]"
                         >
                           <TrashIcon className="size-4" aria-hidden="true" />
                         </button>
                       </div>
                     )}
                   </div>
-
-                  <div className="space-y-1.5">
-                    <h2 className="text-[18px] font-semibold tracking-tight text-[#1C1C1C] leading-snug break-words">
-                      {item.title}
-                    </h2>
-                    {item.description && (
-                      <p className="text-[13.5px] text-[#3D3D3D] leading-relaxed whitespace-pre-line break-words">
-                        {item.description}
-                      </p>
-                    )}
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-2 pt-1">
-                    {renderTargetBadge(item)}
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F5F5F5] px-2.5 py-1 text-[11.5px] font-medium text-[#3D3D3D] tabular-nums">
-                      <CalendarDaysIcon aria-hidden="true" className="size-3.5 text-[#6B6B6B]" />
-                      Tenggat: {formatShortDate(item.due_date)}
-                    </span>
-                  </div>
-
-                  {item.progress_note && (
-                    <div className="rounded-2xl bg-[#F5F5F5] px-3.5 py-2.5 text-[12.5px] text-[#3D3D3D] space-y-0.5">
-                      <p className="font-semibold text-[#1C1C1C]">Catatan Tindak Lanjut:</p>
-                      <p className="leading-relaxed">{item.progress_note}</p>
-                    </div>
-                  )}
-
-                  {item.status === 'done' && item.completed_by_name && (
-                    <div className="rounded-2xl bg-[#DDF1EC]/60 px-3.5 py-2 text-[12px] text-[#0A6E61] flex flex-wrap items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1.5 font-semibold">
-                        <CheckCircleIcon aria-hidden="true" className="size-4 shrink-0" />
-                        Diselesaikan oleh: {item.completed_by_name}
-                      </span>
-                      {item.completed_at && (
-                        <span className="tabular-nums text-[11.5px]">
-                          {formatShortDate(item.completed_at)}
-                        </span>
-                      )}
-                    </div>
-                  )}
-                </div>
-
-                <div className="pt-3 border-t border-[#E6E6E6] flex flex-wrap items-center justify-between gap-2">
-                  <p className="text-[12px] text-[#6B6B6B] flex items-center gap-1.5">
-                    <ClockIcon aria-hidden="true" className="size-3.5 shrink-0" />
-                    <span>
-                      Pemberi tugas: <strong className="text-[#3D3D3D]">{item.creator_name}</strong>
-                    </span>
-                  </p>
-
-                  {canUpdateProgress && (
-                    <div className="flex flex-wrap items-center gap-2">
-                      {item.status === 'open' && (
-                        <button
-                          type="button"
-                          onClick={() => openStatusModal(item, 'in_progress')}
-                          className="btn-white min-h-11 px-3.5 text-[12.5px] cursor-pointer"
-                        >
-                          Mulai Kerjakan
-                        </button>
-                      )}
-                      {item.status !== 'done' ? (
-                        <button
-                          type="button"
-                          onClick={() => openStatusModal(item, 'done')}
-                          className="inline-flex items-center gap-1.5 min-h-11 px-3.5 rounded-xl bg-[#0A6E61] hover:bg-[#085A4F] text-white text-[12.5px] font-semibold cursor-pointer transition-colors"
-                        >
-                          <CheckCircleIcon aria-hidden="true" className="size-4" />
-                          <span>Tandai Selesai</span>
-                        </button>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => openStatusModal(item, 'in_progress')}
-                          className="btn-white min-h-11 px-3.5 text-[12.5px] cursor-pointer"
-                        >
-                          Perbarui Catatan
-                        </button>
-                      )}
-                    </div>
-                  )}
-                </div>
-              </article>
-            );
-          })}
-        </div>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
       )}
 
       {/* Dialog Buat / Edit Penugasan (Kepala BPS & Super Admin) */}
