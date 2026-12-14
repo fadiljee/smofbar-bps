@@ -105,14 +105,12 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
     }
 
     for (const team of adminTeams) {
-      if (team.code !== 'produksi') {
-        items.push({
-          id: `team:${team.code}`,
-          label: `Card ${team.name}`,
-          group: 'Konten Tim Kerja',
-          icon: <LayoutGrid className="size-4 shrink-0" />,
-        });
-      }
+      items.push({
+        id: `team:${team.code}`,
+        label: `Card ${team.name}`,
+        group: 'Konten Tim Kerja',
+        icon: <LayoutGrid className="size-4 shrink-0" />,
+      });
       if (team.code === 'sdm') {
         items.push({
           id: 'mod:hr',
