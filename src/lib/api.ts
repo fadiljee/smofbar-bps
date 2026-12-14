@@ -66,6 +66,10 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
     throw { ...errBody, status: res.status };
   }
 
+  if (method !== 'GET' && method !== 'HEAD') {
+    window.dispatchEvent(new Event('smofbar:mutated'));
+  }
+
   if (res.status === 204) {
     return undefined as T;
   }

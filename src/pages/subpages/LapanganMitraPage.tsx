@@ -10,7 +10,7 @@ import { useApiQuery } from '../../hooks';
 import { ApiPageDetail, ApiPartner, PageNavigationProps, PaginatedResponse } from '../../types';
 
 export function LapanganMitraPage(props: PageNavigationProps) {
-  const pageRes = useApiQuery<ApiPageDetail>('/api/pages/lapangan-mitra');
+  const pageRes = useApiQuery<ApiPageDetail>('/api/pages/manajemen-lapangan-dan-mitra');
   const partnersRes = useApiQuery<PaginatedResponse<ApiPartner>>('/api/partners?per_page=100');
   const [partnerSearch, setPartnerSearch] = useState('');
 

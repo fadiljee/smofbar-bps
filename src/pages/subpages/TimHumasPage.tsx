@@ -39,7 +39,7 @@ const HUMAS_SOCIAL_CHANNELS: {
 ];
 
 export function TimHumasPage(props: PageNavigationProps) {
-  const pageRes = useApiQuery<ApiPageDetail>('/api/pages/tim-humas');
+  const pageRes = useApiQuery<ApiPageDetail>('/api/pages/humas');
   const [copied, setCopied] = useState(false);
 
   const linksBySection = pageRes.data?.links ?? {};
