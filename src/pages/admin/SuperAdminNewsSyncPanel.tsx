@@ -61,6 +61,7 @@ export function SuperAdminNewsSyncPanel({ onNotify, onError, onRequestConfirm }:
   const [page, setPage] = useState(1);
   const [syncing, setSyncing] = useState(false);
   const [archiving, setArchiving] = useState(false);
+  const [syncVersion, setSyncVersion] = useState(0);
 
   const [searchInput, setSearchInput] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
@@ -114,6 +115,7 @@ export function SuperAdminNewsSyncPanel({ onNotify, onError, onRequestConfirm }:
       });
       onNotify(result.message || 'Sinkronisasi berita selesai.');
       res.refetch();
+      setSyncVersion((v) => v + 1);
     } catch (err) {
       onError(extractErrorMessage(err));
     } finally {
@@ -150,7 +152,7 @@ export function SuperAdminNewsSyncPanel({ onNotify, onError, onRequestConfirm }:
             </CardTitle>
           </CardHeader>
           <CardContent className="text-xs text-[#6B6B6B]">
-            Tampil pada tab Berita Terbaru (Home &amp; Nerwilis)
+            Tampil pada tab Berita Terbaru (Halaman Nerwilis)
           </CardContent>
         </Card>
 
@@ -377,7 +379,12 @@ export function SuperAdminNewsSyncPanel({ onNotify, onError, onRequestConfirm }:
           />
         </CardContent>
       </Card>
-      <NewsSourcesCard onNotify={onNotify} onError={onError} onRequestConfirm={onRequestConfirm} />
+      <NewsSourcesCard
+        syncVersion={syncVersion}
+        onNotify={onNotify}
+        onError={onError}
+        onRequestConfirm={onRequestConfirm}
+      />
     </div>
   );
 }

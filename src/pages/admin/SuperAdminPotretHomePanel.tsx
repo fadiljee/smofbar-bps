@@ -13,6 +13,7 @@ import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
 import { Dialog } from '../../components/ui/dialog';
 import { Input } from '../../components/ui/input';
+import { Switch } from '../../components/ui/switch';
 import { clearApiQueryCache, useApiQuery } from '../../hooks';
 import { api, extractErrorMessage } from '../../lib/api';
 import { ApiMacroIndicator } from '../../types';
@@ -421,14 +422,13 @@ export function SuperAdminPotretHomePanel({
                     onChange={(e) => setSortOrder(e.target.value)}
                   />
                 </div>
-                <label className="inline-flex items-center gap-2 text-xs font-medium text-[#1C1C1C] cursor-pointer pt-5 sm:col-span-1">
-                  <input
-                    type="checkbox"
+                <div className="flex items-end sm:col-span-1">
+                  <Switch
                     checked={isActive}
-                    onChange={(e) => setIsActive(e.target.checked)}
+                    onCheckedChange={setIsActive}
+                    label="Tampilkan di Beranda"
                   />
-                  <span>Tampilkan di Beranda</span>
-                </label>
+                </div>
               </div>
 
               <div className="flex justify-end gap-2 pt-3 border-t border-[#E6E6E6]">

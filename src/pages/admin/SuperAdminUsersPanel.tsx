@@ -14,6 +14,7 @@ import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
 import { Input } from '../../components/ui/input';
+import { Switch } from '../../components/ui/switch';
 import { Label } from '../../components/ui/label';
 import { PaginationBar } from '../../components/ui/pagination';
 import { Sheet } from '../../components/ui/sheet';
@@ -25,6 +26,7 @@ import {
   TableHeader,
   TableRow,
 } from '../../components/ui/table';
+import { useAuth } from '../../context/AuthContext';
 import { useApiQuery } from '../../hooks';
 import { API_BASE_URL, api, extractErrorMessage } from '../../lib/api';
 import { ApiAdminTeam, ApiAdminUser, PaginatedResponse } from '../../types';
@@ -49,6 +51,7 @@ export function SuperAdminUsersPanel({
   onError,
   onRequestConfirm,
 }: SuperAdminUsersPanelProps) {
+  const { user: currentUser, refreshMe } = useAuth();
   const [search, setSearch] = useState('');
   const [teamFilter, setTeamFilter] = useState('');
   const [page, setPage] = useState(1);
@@ -115,13 +118,15 @@ export function SuperAdminUsersPanel({
     e.preventDefault();
     setSaving(true);
     try {
-      const assignedTeams = Object.entries(teamRoles)
-        .filter(([, role]) => role === 'admin' || role === 'member')
-        .map(([teamId, role], idx) => ({
-          team_id: Number(teamId),
-          role,
-          is_primary: idx === 0,
-        }));
+      const assignedTeams = isSuper
+        ? []
+        : Object.entries(teamRoles)
+            .filter(([, role]) => role === 'admin' || role === 'member')
+            .map(([teamId, role], idx) => ({
+              team_id: Number(teamId),
+              role,
+              is_primary: idx === 0,
+            }));
 
       if (editingUser) {
         await api(`/api/admin/users/${editingUser.id}`, {
@@ -141,6 +146,10 @@ export function SuperAdminUsersPanel({
             method: 'PUT',
             body: JSON.stringify({ is_super_admin: isSuper }),
           });
+        }
+
+        if (currentUser && editingUser.id === currentUser.id) {
+          await refreshMe();
         }
 
         onNotify(`Akun "${name.trim()}" & peran tim berhasil diperbarui.`);
@@ -500,22 +509,23 @@ export function SuperAdminUsersPanel({
           </div>
 
           {/* Toggle Admin Super */}
-          <label className="flex items-start gap-3 rounded-lg border border-slate-200 bg-slate-50 p-3.5 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={isSuper}
-              onChange={(e) => setIsSuper(e.target.checked)}
-              className="mt-1 size-4 accent-slate-900"
-            />
-            <div>
-              <p className="text-sm font-semibold text-slate-900">Jadikan Admin Super</p>
-              <p className="text-xs text-slate-500">
-                Admin Super mengelola data akun pegawai, penugasan role tim, dan log aktivitas.
-              </p>
-            </div>
-          </label>
+          <Switch
+            variant="card"
+            checked={isSuper}
+            onCheckedChange={(checked) => {
+              setIsSuper(checked);
+              if (checked) setTeamRoles({});
+            }}
+            label="Jadikan Admin Super"
+            description="Admin Super mengelola data akun pegawai, penugasan role tim, dan log aktivitas."
+          />
 
           {/* Matriks Role 12 Tim Kerja */}
+          {isSuper ? (
+            <div className="rounded-lg border border-[#7FD1C3]/60 bg-[#DDF1EC]/50 px-3.5 py-3 text-xs text-[#0A6E61]">
+              Akun <strong>Admin Super</strong> tidak dapat diberikan peran Ketua/Anggota Tim kerja lain.
+            </div>
+          ) : (
           <div className="space-y-2">
             <Label>Role per Tim Kerja ({teams.length} Tim)</Label>
             <div className="rounded-lg border border-slate-200 divide-y divide-slate-200 max-h-[280px] overflow-y-auto">
@@ -550,6 +560,7 @@ export function SuperAdminUsersPanel({
               })}
             </div>
           </div>
+          )}
 
           <div className="pt-3 flex items-center justify-end gap-2 border-t border-slate-200">
             <Button variant="outline" onClick={() => setDrawerOpen(false)}>

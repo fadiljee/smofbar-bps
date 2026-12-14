@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   GlobeAltIcon as Globe,
   PencilSquareIcon as Pencil,
@@ -11,6 +11,7 @@ import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
 import { Dialog } from '../../components/ui/dialog';
 import { Input } from '../../components/ui/input';
+import { Switch } from '../../components/ui/switch';
 import {
   Table,
   TableBody,
@@ -37,6 +38,7 @@ interface NewsSourceRow {
 }
 
 interface NewsSourcesCardProps {
+  syncVersion?: number;
   onNotify: (msg: string) => void;
   onError: (msg: string) => void;
   onRequestConfirm?: (opts: {
@@ -47,9 +49,20 @@ interface NewsSourcesCardProps {
   }) => void;
 }
 
-export function NewsSourcesCard({ onNotify, onError, onRequestConfirm }: NewsSourcesCardProps) {
+export function NewsSourcesCard({
+  syncVersion = 0,
+  onNotify,
+  onError,
+  onRequestConfirm,
+}: NewsSourcesCardProps) {
   const sourcesRes = useApiQuery<{ data: NewsSourceRow[] }>('/api/nerwilis/news-sources');
   const rows = sourcesRes.data?.data ?? [];
+
+  useEffect(() => {
+    if (syncVersion > 0) {
+      sourcesRes.refetch();
+    }
+  }, [syncVersion]);
 
   const [modal, setModal] = useState<{ mode: 'create' } | { mode: 'edit'; item: NewsSourceRow } | null>(null);
   const [name, setName] = useState('');
@@ -184,7 +197,7 @@ export function NewsSourcesCard({ onNotify, onError, onRequestConfirm }: NewsSou
                   </TableCell>
                   <TableCell>
                     {item.last_status ? (
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex flex-col items-start gap-1">
                         <Badge
                           variant={
                             item.last_status === 'ok'
@@ -196,6 +209,16 @@ export function NewsSourcesCard({ onNotify, onError, onRequestConfirm }: NewsSou
                         >
                           {item.last_status} ({item.last_items_count})
                         </Badge>
+                        {item.last_fetched_at && (
+                          <span className="text-[11px] text-[#6B6B6B] tabular-nums">
+                            {new Date(item.last_fetched_at).toLocaleString('id-ID', {
+                              day: '2-digit',
+                              month: 'short',
+                              hour: '2-digit',
+                              minute: '2-digit',
+                            })}
+                          </span>
+                        )}
                       </div>
                     ) : (
                       <span className="text-xs text-[#6B6B6B]">Belum pernah sync</span>
@@ -285,16 +308,12 @@ export function NewsSourcesCard({ onNotify, onError, onRequestConfirm }: NewsSou
                 <option value="social">Sosmed Publik (IG/FB/YT/X)</option>
               </select>
             </div>
-            <div className="flex items-end pb-2">
-              <label className="inline-flex items-center gap-2 text-sm cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={isActive}
-                  onChange={(e) => setIsActive(e.target.checked)}
-                  className="cursor-pointer"
-                />
-                Aktif di-scrape
-              </label>
+            <div className="flex items-end">
+              <Switch
+                checked={isActive}
+                onCheckedChange={setIsActive}
+                label="Aktif di-scrape"
+              />
             </div>
           </div>
 

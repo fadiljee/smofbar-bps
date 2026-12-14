@@ -14,6 +14,7 @@ import {
   VideoCameraIcon as Video,
 } from '@heroicons/react/24/outline';
 import { ApiErrorCard, ApiLinkButton, CardGridSkeleton, SubpageLayout } from '../../components';
+import { formatSectionTitle } from '../../data/teamCards';
 import { useApiQuery } from '../../hooks';
 import { ApiLink, ApiPageDetail, ApiSektoralResponse, PageNavigationProps } from '../../types';
 
@@ -198,6 +199,22 @@ export function PembinaanSektoralPage(props: PageNavigationProps) {
     }) || aliranDataLinks[0]?.url || null;
 
   const epssLinks = linksBySection.epss ?? [];
+
+  const handledSections = new Set([
+    'web_pss',
+    'portal',
+    'kumpulan_spk',
+    'kumpulan_link',
+    'berkas_2026',
+    'romantik_metadata_spesial',
+    'romantik',
+    'kegiatan_pembinaan',
+    'aliran_data',
+    'epss',
+  ]);
+  const customSections = Object.entries(linksBySection).filter(
+    ([key, items]) => !handledSections.has(key) && items.length > 0
+  );
 
   return (
     <SubpageLayout
@@ -666,6 +683,32 @@ export function PembinaanSektoralPage(props: PageNavigationProps) {
             ))}
           </div>
         </article>
+      )}
+
+      {customSections.length > 0 && (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 w-full">
+          {customSections.map(([sectionKey, items]) => (
+            <article
+              key={sectionKey}
+              className={`card flex flex-col gap-4 h-full min-w-0 hover:shadow-[0_12px_32px_-8px_rgba(20,20,20,0.10),0_2px_6px_rgba(20,20,20,0.04)] transition-shadow ${
+                customSections.length === 1 ? 'lg:col-span-2' : ''
+              }`}
+            >
+              <div className="flex items-center justify-between gap-3">
+                <p className="label-kartu">{sectionKey.replace(/_/g, ' ')}</p>
+                <span className="chip tabular-nums">{items.length} tautan</span>
+              </div>
+              <h2 className="text-[20px] font-semibold tracking-tight text-[#1C1C1C]">
+                {formatSectionTitle(sectionKey)}
+              </h2>
+              <div className="mt-auto pt-2 flex flex-wrap gap-2.5">
+                {items.map((link) => (
+                  <ApiLinkButton key={link.id} link={link} variant="sunken" />
+                ))}
+              </div>
+            </article>
+          ))}
+        </div>
       )}
     </SubpageLayout>
   );

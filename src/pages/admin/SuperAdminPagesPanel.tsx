@@ -9,6 +9,7 @@ import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
 import { Input } from '../../components/ui/input';
+import { Switch } from '../../components/ui/switch';
 import { Sheet } from '../../components/ui/sheet';
 import {
   Table,
@@ -18,6 +19,7 @@ import {
   TableHeader,
   TableRow,
 } from '../../components/ui/table';
+import { usePortalPages } from '../../context/PortalContext';
 import { useApiQuery } from '../../hooks';
 import { api, extractErrorMessage } from '../../lib/api';
 import { ApiAdminTeam } from '../../types';
@@ -53,6 +55,7 @@ export function SuperAdminPagesPanel({
   onError,
   onRequestConfirm,
 }: SuperAdminPagesPanelProps) {
+  const { refetchPages } = usePortalPages();
   const pagesRes = useApiQuery<{ data: ApiAdminPageRow[] }>('/api/admin/pages');
   const [drawer, setDrawer] = useState<
     { mode: 'create' } | { mode: 'edit'; page: ApiAdminPageRow } | null
@@ -121,6 +124,7 @@ export function SuperAdminPagesPanel({
       }
       setDrawer(null);
       pagesRes.refetch();
+      refetchPages();
     } catch (err) {
       onError(extractErrorMessage(err));
     } finally {
@@ -138,6 +142,7 @@ export function SuperAdminPagesPanel({
           await api(`/api/admin/pages/${p.id}`, { method: 'DELETE' });
           onNotify(`Halaman "${p.title}" berhasil dihapus.`);
           pagesRes.refetch();
+          refetchPages();
         } catch (err) {
           onError(extractErrorMessage(err));
         }
@@ -324,23 +329,17 @@ export function SuperAdminPagesPanel({
               ))}
             </select>
           </div>
-          <div className="flex flex-wrap gap-4 pt-1">
-            <label className="inline-flex items-center gap-2 text-xs font-medium text-[#1C1C1C] cursor-pointer">
-              <input
-                type="checkbox"
-                checked={isActive}
-                onChange={(e) => setIsActive(e.target.checked)}
-              />
-              <span>Halaman Aktif</span>
-            </label>
-            <label className="inline-flex items-center gap-2 text-xs font-medium text-[#1C1C1C] cursor-pointer">
-              <input
-                type="checkbox"
-                checked={inMoreMenu}
-                onChange={(e) => setInMoreMenu(e.target.checked)}
-              />
-              <span>Tampil di Menu Lainnya</span>
-            </label>
+          <div className="flex flex-wrap gap-3 pt-1">
+            <Switch
+              checked={isActive}
+              onCheckedChange={setIsActive}
+              label="Halaman Aktif"
+            />
+            <Switch
+              checked={inMoreMenu}
+              onCheckedChange={setInMoreMenu}
+              label="Tampil di Menu Lainnya"
+            />
           </div>
           <div className="flex justify-end gap-2 pt-3 border-t border-[#E6E6E6]">
             <Button type="button" variant="outline" onClick={() => setDrawer(null)}>

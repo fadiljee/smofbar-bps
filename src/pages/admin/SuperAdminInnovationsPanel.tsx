@@ -1,11 +1,15 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowTopRightOnSquareIcon as ExternalLink,
+  ArrowUpTrayIcon as UploadIcon,
+  LinkIcon,
   ListBulletIcon as ListIcon,
   PencilSquareIcon as Pencil,
+  PhotoIcon,
   PlusIcon as Plus,
   Squares2X2Icon as GridIcon,
   TrashIcon as Trash2,
+  XMarkIcon,
 } from '@heroicons/react/24/outline';
 import { CardGridSkeleton, TableRowsSkeleton } from '../../components/common/PageSkeletons';
 import { Badge } from '../../components/ui/badge';
@@ -13,6 +17,7 @@ import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
 import { Dialog } from '../../components/ui/dialog';
 import { Input } from '../../components/ui/input';
+import { Switch } from '../../components/ui/switch';
 import {
   Table,
   TableBody,
@@ -21,9 +26,20 @@ import {
   TableHeader,
   TableRow,
 } from '../../components/ui/table';
-import { InovasiCategory, InovasiIconKey } from '../../data/inovasiData';
+import { INOVASI_ITEMS, InovasiCategory, InovasiIconKey } from '../../data/inovasiData';
 import { clearApiQueryCache, useApiQuery } from '../../hooks';
 import { api, extractErrorMessage } from '../../lib/api';
+
+const DEFAULT_LOGO_BY_SLUG = new Map(
+  INOVASI_ITEMS.map((item) => [item.id, item.logoSrc])
+);
+
+const ALLOWED_LOGO_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/svg+xml'];
+const MAX_LOGO_BYTES = 2 * 1024 * 1024; // 2 MB
+
+function resolveInnovationLogo(item: Pick<ApiAdminInnovationRow, 'slug' | 'logo_src'>): string | undefined {
+  return item.logo_src || DEFAULT_LOGO_BY_SLUG.get(item.slug) || undefined;
+}
 
 interface ApiAdminInnovationRow {
   id: number;
@@ -90,6 +106,13 @@ export function SuperAdminInnovationsPanel({
   const [description, setDescription] = useState('');
   const [href, setHref] = useState('');
   const [internalPageId, setInternalPageId] = useState('');
+  const [logoSource, setLogoSource] = useState<'upload' | 'url'>('upload');
+  const [logoUrl, setLogoUrl] = useState('');
+  const [logoFile, setLogoFile] = useState<File | null>(null);
+  const [logoPreviewUrl, setLogoPreviewUrl] = useState('');
+  const [removeLogo, setRemoveLogo] = useState(false);
+  const [logoError, setLogoError] = useState<string | null>(null);
+  const logoInputRef = useRef<HTMLInputElement>(null);
   const [iconKey, setIconKey] = useState<InovasiIconKey>('globe');
   const [isFlagship, setIsFlagship] = useState(false);
   const [flagshipStyle, setFlagshipStyle] = useState<'' | 'dark' | 'mint'>('');
@@ -97,6 +120,36 @@ export function SuperAdminInnovationsPanel({
   const [sortOrder, setSortOrder] = useState('0');
   const [isActive, setIsActive] = useState(true);
   const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    return () => {
+      if (logoPreviewUrl) URL.revokeObjectURL(logoPreviewUrl);
+    };
+  }, [logoPreviewUrl]);
+
+  const resetLogoFile = () => {
+    if (logoPreviewUrl) URL.revokeObjectURL(logoPreviewUrl);
+    setLogoFile(null);
+    setLogoPreviewUrl('');
+    setLogoError(null);
+    if (logoInputRef.current) logoInputRef.current.value = '';
+  };
+
+  const handleLogoFileChange = (file: File | null) => {
+    resetLogoFile();
+    if (!file) return;
+    if (!ALLOWED_LOGO_TYPES.includes(file.type)) {
+      setLogoError('Format logo harus PNG, JPG, WebP, atau SVG.');
+      return;
+    }
+    if (file.size > MAX_LOGO_BYTES) {
+      setLogoError('Ukuran file logo maksimal 2 MB.');
+      return;
+    }
+    setRemoveLogo(false);
+    setLogoFile(file);
+    setLogoPreviewUrl(URL.createObjectURL(file));
+  };
 
   const rows = innovationsRes.data?.data ?? [];
 
@@ -109,6 +162,10 @@ export function SuperAdminInnovationsPanel({
     setDescription('');
     setHref('https://bangkabaratkab.bps.go.id/');
     setInternalPageId('');
+    setLogoSource('upload');
+    setLogoUrl('');
+    setRemoveLogo(false);
+    resetLogoFile();
     setIconKey('globe');
     setIsFlagship(false);
     setFlagshipStyle('');
@@ -126,6 +183,10 @@ export function SuperAdminInnovationsPanel({
     setDescription(item.description);
     setHref(item.href);
     setInternalPageId(item.internal_page_id ?? '');
+    setLogoSource(item.logo_src ? 'url' : 'upload');
+    setLogoUrl(item.logo_src ?? '');
+    setRemoveLogo(false);
+    resetLogoFile();
     setIconKey(item.icon_key);
     setIsFlagship(Boolean(item.is_flagship));
     setFlagshipStyle(item.flagship_style ?? '');
@@ -138,6 +199,10 @@ export function SuperAdminInnovationsPanel({
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!drawer) return;
+    if (logoError) {
+      onError(logoError);
+      return;
+    }
     setSaving(true);
     try {
       const highlights = highlightsText
@@ -145,34 +210,73 @@ export function SuperAdminInnovationsPanel({
         .map((s) => s.trim())
         .filter(Boolean);
 
-      const payload = {
-        code: code.trim(),
-        slug: slug.trim() || null,
-        name: name.trim(),
-        category,
-        description: description.trim(),
-        href: href.trim(),
-        internal_page_id: internalPageId.trim() || null,
-        icon_key: iconKey,
-        is_flagship: isFlagship,
-        flagship_style: isFlagship ? flagshipStyle || 'dark' : null,
-        highlights: highlights.length > 0 ? highlights : null,
-        sort_order: Number(sortOrder) || 0,
-        is_active: isActive,
-      };
+      const useMultipart = logoSource === 'upload' && logoFile !== null;
 
-      if (drawer.mode === 'create') {
-        await api('/api/admin/innovations', { method: 'POST', body: JSON.stringify(payload) });
-        onNotify(`Inovasi "${payload.name}" berhasil ditambahkan.`);
+      if (useMultipart && logoFile) {
+        const formData = new FormData();
+        formData.append('code', code.trim());
+        if (slug.trim()) formData.append('slug', slug.trim());
+        formData.append('name', name.trim());
+        formData.append('category', category);
+        formData.append('description', description.trim());
+        formData.append('href', href.trim());
+        if (internalPageId.trim()) formData.append('internal_page_id', internalPageId.trim());
+        formData.append('logo', logoFile);
+        formData.append('icon_key', iconKey);
+        formData.append('is_flagship', isFlagship ? '1' : '0');
+        if (isFlagship) {
+          formData.append('flagship_style', flagshipStyle || 'dark');
+        }
+        highlights.forEach((h) => formData.append('highlights[]', h));
+        formData.append('sort_order', String(Number(sortOrder) || 0));
+        formData.append('is_active', isActive ? '1' : '0');
+
+        if (drawer.mode === 'create') {
+          await api('/api/admin/innovations', { method: 'POST', body: formData });
+          onNotify(`Inovasi "${name.trim()}" berhasil ditambahkan.`);
+        } else {
+          formData.append('_method', 'PUT');
+          await api(`/api/admin/innovations/${drawer.item.id}`, { method: 'POST', body: formData });
+          onNotify(`Inovasi "${name.trim()}" berhasil diperbarui.`);
+        }
       } else {
-        await api(`/api/admin/innovations/${drawer.item.id}`, {
-          method: 'PUT',
-          body: JSON.stringify(payload),
-        });
-        onNotify(`Inovasi "${payload.name}" berhasil diperbarui.`);
+        const payload: Record<string, unknown> = {
+          code: code.trim(),
+          slug: slug.trim() || null,
+          name: name.trim(),
+          category,
+          description: description.trim(),
+          href: href.trim(),
+          internal_page_id: internalPageId.trim() || null,
+          icon_key: iconKey,
+          is_flagship: isFlagship,
+          flagship_style: isFlagship ? flagshipStyle || 'dark' : null,
+          highlights: highlights.length > 0 ? highlights : null,
+          sort_order: Number(sortOrder) || 0,
+          is_active: isActive,
+        };
+
+        if (removeLogo) {
+          payload.remove_logo = true;
+          payload.logo_src = null;
+        } else if (logoSource === 'url') {
+          payload.logo_src = logoUrl.trim() || null;
+        }
+
+        if (drawer.mode === 'create') {
+          await api('/api/admin/innovations', { method: 'POST', body: JSON.stringify(payload) });
+          onNotify(`Inovasi "${name.trim()}" berhasil ditambahkan.`);
+        } else {
+          await api(`/api/admin/innovations/${drawer.item.id}`, {
+            method: 'PUT',
+            body: JSON.stringify(payload),
+          });
+          onNotify(`Inovasi "${name.trim()}" berhasil diperbarui.`);
+        }
       }
 
       clearApiQueryCache();
+      resetLogoFile();
       setDrawer(null);
       innovationsRes.refetch();
     } catch (err) {
@@ -290,9 +394,23 @@ export function SuperAdminInnovationsPanel({
                   </div>
 
                   <div className="space-y-2 flex-1 min-w-0">
-                    <h3 className="font-semibold text-[15.5px] text-[#1C1C1C] leading-snug break-words">
-                      {item.name}
-                    </h3>
+                    <div className="flex items-center gap-3">
+                      {resolveInnovationLogo(item) ? (
+                        <img
+                          src={resolveInnovationLogo(item)}
+                          alt={`Logo ${item.name}`}
+                          className="size-10 rounded-xl object-cover ring-1 ring-black/8 shrink-0 bg-white"
+                          loading="lazy"
+                        />
+                      ) : (
+                        <div className="size-10 rounded-xl bg-[#DDF1EC] text-[#0A6E61] flex items-center justify-center shrink-0">
+                          <PhotoIcon className="size-5" aria-hidden="true" />
+                        </div>
+                      )}
+                      <h3 className="font-semibold text-[15.5px] text-[#1C1C1C] leading-snug break-words min-w-0">
+                        {item.name}
+                      </h3>
+                    </div>
                     {item.description && (
                       <p className="text-xs text-[#6B6B6B] leading-relaxed break-words">
                         {item.description}
@@ -351,8 +469,24 @@ export function SuperAdminInnovationsPanel({
                 <TableRow key={item.id}>
                   <TableCell className="font-mono text-xs">{item.code}</TableCell>
                   <TableCell>
-                    <div className="font-medium text-[#1C1C1C]">{item.name}</div>
-                    <div className="text-xs text-[#6B6B6B] truncate max-w-xs">{item.href}</div>
+                    <div className="flex items-center gap-2.5">
+                      {resolveInnovationLogo(item) ? (
+                        <img
+                          src={resolveInnovationLogo(item)}
+                          alt={`Logo ${item.name}`}
+                          className="size-8 rounded-lg object-cover ring-1 ring-black/8 shrink-0 bg-white"
+                          loading="lazy"
+                        />
+                      ) : (
+                        <div className="size-8 rounded-lg bg-[#DDF1EC] text-[#0A6E61] flex items-center justify-center shrink-0">
+                          <PhotoIcon className="size-4" aria-hidden="true" />
+                        </div>
+                      )}
+                      <div className="min-w-0">
+                        <div className="font-medium text-[#1C1C1C]">{item.name}</div>
+                        <div className="text-xs text-[#6B6B6B] truncate max-w-xs">{item.href}</div>
+                      </div>
+                    </div>
                   </TableCell>
                   <TableCell>
                     <Badge variant="outline">{item.category}</Badge>
@@ -461,6 +595,127 @@ export function SuperAdminInnovationsPanel({
             </div>
           </div>
 
+          <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <label className="block text-xs font-semibold text-[#1C1C1C]">
+                  Logo Aplikasi (Opsional)
+                </label>
+                <p className="text-[11px] text-[#6B6B6B]">
+                  Rekomendasi rasio 1:1 (256×256 px) · PNG, JPG, WebP, atau SVG · Maks. 2 MB.
+                </p>
+              </div>
+              <div className="inline-flex rounded-lg bg-white p-0.5 ring-1 ring-black/8">
+                <button
+                  type="button"
+                  onClick={() => setLogoSource('upload')}
+                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold cursor-pointer transition-colors ${
+                    logoSource === 'upload'
+                      ? 'bg-[#1C1C1C] text-white'
+                      : 'text-[#6B6B6B] hover:text-[#1C1C1C]'
+                  }`}
+                >
+                  <UploadIcon className="size-3.5" aria-hidden="true" />
+                  Upload
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setLogoSource('url')}
+                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold cursor-pointer transition-colors ${
+                    logoSource === 'url'
+                      ? 'bg-[#1C1C1C] text-white'
+                      : 'text-[#6B6B6B] hover:text-[#1C1C1C]'
+                  }`}
+                >
+                  <LinkIcon className="size-3.5" aria-hidden="true" />
+                  Link URL
+                </button>
+              </div>
+            </div>
+
+            {(() => {
+              const activePreview =
+                logoPreviewUrl ||
+                (!removeLogo && logoSource === 'url' && logoUrl.trim() ? logoUrl.trim() : '') ||
+                (!removeLogo && drawer?.mode === 'edit' ? resolveInnovationLogo(drawer.item) : '') ||
+                '';
+
+              return (
+                <div className="flex items-center gap-3">
+                  {activePreview ? (
+                    <img
+                      src={activePreview}
+                      alt="Pratinjau logo"
+                      className="size-14 rounded-2xl object-cover ring-1 ring-black/10 bg-white shrink-0"
+                    />
+                  ) : (
+                    <div className="size-14 rounded-2xl bg-[#DDF1EC] text-[#0A6E61] flex items-center justify-center shrink-0 ring-1 ring-[#86CDB9]/50">
+                      <PhotoIcon className="size-6" aria-hidden="true" />
+                    </div>
+                  )}
+
+                  <div className="flex-1 min-w-0 space-y-1.5">
+                    {logoSource === 'upload' ? (
+                      <>
+                        <input
+                          ref={logoInputRef}
+                          type="file"
+                          accept=".png,.jpg,.jpeg,.webp,.svg,image/png,image/jpeg,image/webp,image/svg+xml"
+                          onChange={(e) => handleLogoFileChange(e.target.files?.[0] ?? null)}
+                          className="block w-full text-xs text-slate-700 file:mr-2.5 file:rounded-lg file:border-0 file:bg-[#1C1C1C] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white hover:file:bg-[#333333] cursor-pointer"
+                        />
+                        {logoFile && (
+                          <div className="flex items-center gap-2 text-[11px] text-[#0A6E61]">
+                            <span className="truncate">{logoFile.name}</span>
+                            <button
+                              type="button"
+                              onClick={resetLogoFile}
+                              className="inline-flex items-center text-red-600 hover:underline shrink-0 cursor-pointer"
+                            >
+                              <XMarkIcon className="size-3.5" />
+                              Batal
+                            </button>
+                          </div>
+                        )}
+                      </>
+                    ) : (
+                      <Input
+                        type="url"
+                        value={logoUrl}
+                        onChange={(e) => {
+                          setRemoveLogo(false);
+                          setLogoUrl(e.target.value);
+                        }}
+                        placeholder="https://contoh.go.id/logo-aplikasi.png"
+                      />
+                    )}
+
+                    {logoError && <p className="text-[11px] text-red-600 font-medium">{logoError}</p>}
+
+                    {drawer?.mode === 'edit' && drawer.item.logo_src && !logoFile && !removeLogo && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setRemoveLogo(true);
+                          setLogoUrl('');
+                          resetLogoFile();
+                        }}
+                        className="text-[11px] font-medium text-red-600 hover:underline cursor-pointer"
+                      >
+                        Hapus logo kustom (kembali ke bawaan)
+                      </button>
+                    )}
+                    {removeLogo && (
+                      <p className="text-[11px] text-amber-700">
+                        Logo kustom akan dihapus saat disimpan.
+                      </p>
+                    )}
+                  </div>
+                </div>
+              );
+            })()}
+          </div>
+
           <div>
             <label className="block text-xs font-medium mb-1">URL Tujuan (http/https)</label>
             <Input
@@ -498,25 +753,17 @@ export function SuperAdminInnovationsPanel({
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-4 pt-1">
-            <label className="inline-flex items-center gap-2 text-sm cursor-pointer">
-              <input
-                type="checkbox"
-                checked={isFlagship}
-                onChange={(e) => setIsFlagship(e.target.checked)}
-                className="cursor-pointer"
-              />
-              Layanan Unggulan (Flagship)
-            </label>
-            <label className="inline-flex items-center gap-2 text-sm cursor-pointer">
-              <input
-                type="checkbox"
-                checked={isActive}
-                onChange={(e) => setIsActive(e.target.checked)}
-                className="cursor-pointer"
-              />
-              Aktif
-            </label>
+          <div className="flex flex-wrap items-center gap-3 pt-1">
+            <Switch
+              checked={isFlagship}
+              onCheckedChange={setIsFlagship}
+              label="Layanan Unggulan (Flagship)"
+            />
+            <Switch
+              checked={isActive}
+              onCheckedChange={setIsActive}
+              label="Aktif"
+            />
           </div>
 
           {isFlagship && (

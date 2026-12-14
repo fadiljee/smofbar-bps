@@ -8,6 +8,7 @@ import {
   TableCellsIcon as TableCells,
 } from '@heroicons/react/24/outline';
 import { ApiErrorCard, ApiLinkButton, CardGridSkeleton, SubpageLayout } from '../../components';
+import { formatSectionTitle } from '../../data/teamCards';
 import { useApiQuery } from '../../hooks';
 import { ApiLink, ApiPageDetail, ApiZiPillar, PageNavigationProps } from '../../types';
 
@@ -48,16 +49,19 @@ const ARSIP_2025_SLOTS: ZiArchiveSlot[] = [
   },
 ];
 
-function resolveSlotUrl(pool: ApiLink[], slot: ZiArchiveSlot): string | null {
-  const matched = pool.find((item) => {
-    const title = item.title.toLowerCase();
-    return slot.matchKeywords.some((kw) => title.includes(kw.toLowerCase()));
-  });
-  return matched?.url || null;
+function resolveSlotMatch(pool: ApiLink[], slot: ZiArchiveSlot): ApiLink | null {
+  return (
+    pool.find((item) => {
+      const title = item.title.toLowerCase();
+      return slot.matchKeywords.some((kw) => title.includes(kw.toLowerCase()));
+    }) ?? null
+  );
 }
 
-function ArchiveSlotRow({ slot, url }: { slot: ZiArchiveSlot; url: string | null }) {
+function ArchiveSlotRow({ slot, matched }: { slot: ZiArchiveSlot; matched: ApiLink | null }) {
   const Icon = slot.kind === 'folder' ? FolderOpen : TableCells;
+  const url = matched?.url || null;
+  const subtitle = matched?.description || slot.subtitle;
 
   if (url) {
     return (
@@ -75,7 +79,7 @@ function ArchiveSlotRow({ slot, url }: { slot: ZiArchiveSlot; url: string | null
             <p className="text-[14px] font-semibold text-[#1C1C1C] group-hover:text-[#0A6E61] truncate">
               {slot.label}
             </p>
-            <p className="text-[12px] text-[#6B6B6B] truncate">{slot.subtitle}</p>
+            <p className="text-[12px] text-[#6B6B6B] line-clamp-2">{subtitle}</p>
           </div>
         </div>
         <ArrowUpRight
@@ -134,6 +138,19 @@ export function ReformasiBirokrasiPage(props: PageNavigationProps) {
     ...(linksBySection.arsip_2026 ?? []),
   ];
 
+  // Card tambahan/kustom yang dibuat Ketua Tim RB & ZI (termasuk presizi, ziapp, link_penting, dll.)
+  const handledSections = new Set([
+    'zi_tahun_berjalan',
+    'portal',
+    'arsip_zi',
+    'arsip_2025',
+    'arsip_2024',
+    'arsip_2026',
+  ]);
+  const customSections = Object.entries(linksBySection).filter(
+    ([key, items]) => !handledSections.has(key) && items.length > 0
+  );
+
   return (
     <SubpageLayout
       pageId="11"
@@ -164,11 +181,11 @@ export function ReformasiBirokrasiPage(props: PageNavigationProps) {
               <span className="chip shrink-0">Tahun Berjalan</span>
             </div>
             <h2 className="text-[22px] font-semibold tracking-tight text-[#1C1C1C]">
-              ZI (Tahun Berjalan)
+              {ziCurrentLinks[0]?.title || 'ZI (Tahun Berjalan)'}
             </h2>
             <p className="text-[14px] text-[#3D3D3D] leading-relaxed">
-              Akses tautan utama Monitoring Zona Integritas tahun berjalan BPS Kabupaten Bangka
-              Barat.
+              {ziCurrentLinks[0]?.description ||
+                'Akses tautan utama Monitoring Zona Integritas tahun berjalan BPS Kabupaten Bangka Barat.'}
             </p>
           </div>
 
@@ -213,7 +230,7 @@ export function ReformasiBirokrasiPage(props: PageNavigationProps) {
                 <ArchiveSlotRow
                   key={slot.label}
                   slot={slot}
-                  url={resolveSlotUrl(arsipPool, slot)}
+                  matched={resolveSlotMatch(arsipPool, slot)}
                 />
               ))}
             </div>
@@ -227,7 +244,7 @@ export function ReformasiBirokrasiPage(props: PageNavigationProps) {
                 <ArchiveSlotRow
                   key={slot.label}
                   slot={slot}
-                  url={resolveSlotUrl(arsipPool, slot)}
+                  matched={resolveSlotMatch(arsipPool, slot)}
                 />
               ))}
             </div>
@@ -310,6 +327,60 @@ export function ReformasiBirokrasiPage(props: PageNavigationProps) {
           ))}
         </div>
       </article>
+
+      {customSections.length > 0 && (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 w-full">
+          {customSections.map(([sectionKey, items]) => (
+            <article
+              key={sectionKey}
+              className={`card flex flex-col gap-4 h-full min-w-0 hover:shadow-[0_12px_32px_-8px_rgba(20,20,20,0.10),0_2px_6px_rgba(20,20,20,0.04)] transition-shadow ${
+                customSections.length === 1 ? 'lg:col-span-2' : ''
+              }`}
+            >
+              <div className="flex items-center justify-between gap-3">
+                <p className="label-kartu">{sectionKey.replace(/_/g, ' ')}</p>
+                <span className="chip tabular-nums">{items.length} tautan</span>
+              </div>
+              <h2 className="text-[20px] font-semibold tracking-tight text-[#1C1C1C]">
+                {formatSectionTitle(sectionKey)}
+              </h2>
+              <div className="mt-auto pt-1 flex flex-col gap-2.5">
+                {items.map((link) => (
+                  <a
+                    key={link.id}
+                    href={link.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="group rounded-2xl bg-[#F5F5F5] hover:bg-[#DDF1EC]/60 px-4 py-3 ring-1 ring-black/5 hover:ring-[#0A6E61]/25 flex items-center justify-between gap-3 transition min-h-[44px]"
+                  >
+                    <div className="min-w-0 space-y-0.5">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="text-[14px] font-semibold text-[#1C1C1C] group-hover:text-[#0A6E61] break-words">
+                          {link.title}
+                        </span>
+                        {link.badge && (
+                          <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white text-[#0A6E61] ring-1 ring-black/6 uppercase">
+                            {link.badge}
+                          </span>
+                        )}
+                      </div>
+                      {link.description && (
+                        <p className="text-[12.5px] text-[#6B6B6B] leading-relaxed break-words">
+                          {link.description}
+                        </p>
+                      )}
+                    </div>
+                    <ArrowUpRight
+                      aria-hidden="true"
+                      className="size-4 text-[#0A6E61] shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    />
+                  </a>
+                ))}
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
     </SubpageLayout>
   );
 }

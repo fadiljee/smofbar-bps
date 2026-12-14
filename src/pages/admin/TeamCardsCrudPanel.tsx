@@ -16,10 +16,11 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../..
 import { Input } from '../../components/ui/input';
 import { Label } from '../../components/ui/label';
 import { Sheet } from '../../components/ui/sheet';
-import { TEAM_CARD_CONFIGS, formatSectionTitle } from '../../data/teamCards';
+import { Switch } from '../../components/ui/switch';
+import { formatSectionTitle } from '../../data/teamCards';
 import { useApiQuery } from '../../hooks';
 import { api, extractErrorMessage } from '../../lib/api';
-import { ApiLink, AuthTeam, PaginatedResponse } from '../../types';
+import { ApiLink, ApiTeamCard, AuthTeam, PaginatedResponse } from '../../types';
 
 interface TeamCardsCrudPanelProps {
   team: AuthTeam;
@@ -36,8 +37,17 @@ interface TeamCardsCrudPanelProps {
 type DrawerMode =
   | { kind: 'closed' }
   | { kind: 'new-card' }
+  | { kind: 'edit-card'; card: ApiTeamCard }
   | { kind: 'add-item'; section: string; cardTitle: string }
   | { kind: 'edit-item'; item: ApiLink; cardTitle: string };
+
+const toSectionSlug = (label: string): string =>
+  label
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, '_')
+    .replace(/^_+|_+$/g, '')
+    .slice(0, 55);
 
 export function TeamCardsCrudPanel({
   team,
@@ -45,17 +55,25 @@ export function TeamCardsCrudPanel({
   onError,
   onRequestConfirm,
 }: TeamCardsCrudPanelProps) {
-  const queryPath = team.id
+  const cardsQueryPath = team.id ? `/api/team-cards?team_id=${team.id}` : '/api/team-cards';
+  const linksQueryPath = team.id
     ? `/api/links?team_id=${team.id}&per_page=200`
     : '/api/links?per_page=200';
-  const linksRes = useApiQuery<PaginatedResponse<ApiLink>>(queryPath);
+
+  const cardsRes = useApiQuery<{ data: ApiTeamCard[] }>(cardsQueryPath);
+  const linksRes = useApiQuery<PaginatedResponse<ApiLink>>(linksQueryPath);
 
   const [search, setSearch] = useState('');
   const [selectedSection, setSelectedSection] = useState<string>('');
   const [drawer, setDrawer] = useState<DrawerMode>({ kind: 'closed' });
 
-  // Form fields inside Sheet drawer
-  const [newCardName, setNewCardName] = useState('');
+  // Card fields
+  const [cardTitle, setCardTitle] = useState('');
+  const [cardDescription, setCardDescription] = useState('');
+  const [cardSortOrder, setCardSortOrder] = useState('1');
+  const [cardIsActive, setCardIsActive] = useState(true);
+
+  // Item fields
   const [title, setTitle] = useState('');
   const [url, setUrl] = useState('');
   const [description, setDescription] = useState('');
@@ -66,46 +84,45 @@ export function TeamCardsCrudPanel({
     () => (linksRes.data?.data ?? []).filter((item) => item.section !== 'home_matriks'),
     [linksRes.data]
   );
-  const teamConfig = TEAM_CARD_CONFIGS[team.code];
 
-  const grouped = useMemo(
-    () => Object.groupBy(items, (item) => item.section),
-    [items]
-  );
+  const grouped = useMemo(() => Object.groupBy(items, (item) => item.section), [items]);
+
+  const dbCards = cardsRes.data?.data ?? [];
 
   const cardDefs = useMemo(() => {
-    const base = teamConfig?.cards ?? [];
-    const known = new Set(base.map((c) => c.section));
-    const extras = Object.keys(grouped)
+    const known = new Set(dbCards.map((c) => c.section));
+    // Fallback for any legacy link section not yet in team_cards
+    const orphanExtras: ApiTeamCard[] = Object.keys(grouped)
       .filter((sec) => !known.has(sec))
-      .map((sec) => ({
+      .map((sec, idx) => ({
+        id: -(idx + 1),
+        team_id: team.id ?? 0,
         section: sec,
         title: formatSectionTitle(sec),
-        description: 'Card kustom pada halaman tim.',
+        description: null,
+        sort_order: dbCards.length + idx + 1,
+        is_active: true,
       }));
-    const all = [...base, ...extras];
+
+    const all = [...dbCards, ...orphanExtras];
     const q = search.trim().toLowerCase();
     if (!q) return all;
     return all.filter(
       (c) =>
         c.title.toLowerCase().includes(q) ||
+        (c.description ?? '').toLowerCase().includes(q) ||
         (grouped[c.section] ?? []).some(
           (it) => it.title.toLowerCase().includes(q) || it.url.toLowerCase().includes(q)
         )
     );
-  }, [teamConfig, grouped, search]);
-
-  const toSectionSlug = (label: string): string =>
-    label
-      .toLowerCase()
-      .trim()
-      .replace(/[^a-z0-9]+/g, '_')
-      .replace(/^_+|_+$/g, '')
-      .slice(0, 60);
+  }, [dbCards, grouped, search, team.id]);
 
   const closeDrawer = () => {
     setDrawer({ kind: 'closed' });
-    setNewCardName('');
+    setCardTitle('');
+    setCardDescription('');
+    setCardSortOrder('1');
+    setCardIsActive(true);
     setTitle('');
     setUrl('');
     setDescription('');
@@ -114,21 +131,65 @@ export function TeamCardsCrudPanel({
 
   const openNewCard = () => {
     closeDrawer();
+    setCardSortOrder(String(dbCards.length + 1));
+    setCardIsActive(true);
     setDrawer({ kind: 'new-card' });
   };
 
-  const openAddItem = (section: string, cardTitle: string) => {
+  const openEditCard = (card: ApiTeamCard) => {
     closeDrawer();
-    setDrawer({ kind: 'add-item', section, cardTitle });
+    setCardTitle(card.title);
+    setCardDescription(card.description ?? '');
+    setCardSortOrder(String(card.sort_order ?? 1));
+    setCardIsActive(card.is_active !== false);
+    setDrawer({ kind: 'edit-card', card });
   };
 
-  const openEditItem = (item: ApiLink, cardTitle: string) => {
-    setNewCardName('');
+  const openAddItem = (section: string, label: string) => {
+    closeDrawer();
+    setDrawer({ kind: 'add-item', section, cardTitle: label });
+  };
+
+  const openEditItem = (item: ApiLink, label: string) => {
+    closeDrawer();
     setTitle(item.title);
     setUrl(item.url);
     setDescription(item.description || '');
     setBadge(item.badge || '');
-    setDrawer({ kind: 'edit-item', item, cardTitle });
+    setDrawer({ kind: 'edit-item', item, cardTitle: label });
+  };
+
+  const refetchAll = () => {
+    cardsRes.refetch();
+    linksRes.refetch();
+  };
+
+  const handleDeleteCard = (card: ApiTeamCard, itemCount: number) => {
+    onRequestConfirm({
+      title: `Hapus Card "${card.title}"?`,
+      description:
+        itemCount > 0
+          ? `Card "${card.title}" beserta seluruh ${itemCount} tautan di dalamnya akan dihapus permanen dari halaman ${team.name}.`
+          : `Card "${card.title}" akan dihapus permanen dari halaman ${team.name}.`,
+      confirmLabel: 'Ya, Hapus Card',
+      onConfirm: async () => {
+        try {
+          if (card.id > 0) {
+            await api(`/api/team-cards/${card.id}`, { method: 'DELETE' });
+          } else if (team.id) {
+            await api('/api/links/sections', {
+              method: 'DELETE',
+              body: JSON.stringify({ team_id: team.id, section: card.section }),
+            });
+          }
+          if (selectedSection === card.section) setSelectedSection('');
+          refetchAll();
+          onNotify(`Card "${card.title}" berhasil dihapus.`);
+        } catch (err) {
+          onError(extractErrorMessage(err, 'Gagal menghapus card.'));
+        }
+      },
+    });
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -138,21 +199,66 @@ export function TeamCardsCrudPanel({
     try {
       if (drawer.kind === 'new-card') {
         if (!team.id) throw new Error('ID tim tidak ditemukan. Silakan refresh halaman.');
-        const slug = toSectionSlug(newCardName);
-        if (!slug) throw new Error('Nama card baru harus mengandung huruf atau angka.');
-        await api('/api/links', {
+        const res = await api<{ data: ApiTeamCard }>('/api/team-cards', {
           method: 'POST',
           body: JSON.stringify({
             team_id: team.id,
-            section: slug,
-            title: title.trim(),
-            url: url.trim(),
-            description: description.trim() || null,
-            badge: badge.trim() || null,
-            is_active: true,
+            title: cardTitle.trim(),
+            description: cardDescription.trim() || null,
+            sort_order: Number(cardSortOrder) || 0,
+            is_active: cardIsActive,
           }),
         });
-        onNotify(`Card baru "${newCardName.trim()}" berhasil dibuat.`);
+        const createdCard = res.data;
+
+        // Opsional: jika user sekalian mengisi item pertama, langsung simpan tautannya
+        if (title.trim() && url.trim()) {
+          await api('/api/links', {
+            method: 'POST',
+            body: JSON.stringify({
+              team_id: team.id,
+              section: createdCard.section,
+              title: title.trim(),
+              url: url.trim(),
+              description: description.trim() || null,
+              badge: badge.trim() || null,
+              is_active: true,
+            }),
+          });
+        }
+
+        setSelectedSection(createdCard.section);
+        onNotify(`Card baru "${createdCard.title}" berhasil dibuat.`);
+      } else if (drawer.kind === 'edit-card') {
+        if (!team.id) throw new Error('ID tim tidak ditemukan. Silakan refresh halaman.');
+        if (drawer.card.id > 0) {
+          const res = await api<{ data: ApiTeamCard }>(`/api/team-cards/${drawer.card.id}`, {
+            method: 'PUT',
+            body: JSON.stringify({
+              title: cardTitle.trim(),
+              description: cardDescription.trim() || null,
+              sort_order: Number(cardSortOrder) || 0,
+              is_active: cardIsActive,
+            }),
+          });
+          setSelectedSection(res.data.section);
+        } else {
+          const newSlug = toSectionSlug(cardTitle);
+          if (!newSlug) throw new Error('Judul card harus mengandung huruf atau angka.');
+          await api('/api/team-cards', {
+            method: 'POST',
+            body: JSON.stringify({
+              team_id: team.id,
+              section: drawer.card.section,
+              title: cardTitle.trim(),
+              description: cardDescription.trim() || null,
+              sort_order: Number(cardSortOrder) || 0,
+              is_active: cardIsActive,
+            }),
+          });
+          setSelectedSection(drawer.card.section);
+        }
+        onNotify(`Card "${cardTitle.trim()}" berhasil diperbarui.`);
       } else if (drawer.kind === 'add-item') {
         if (!team.id) throw new Error('ID tim tidak ditemukan. Silakan refresh halaman.');
         await api('/api/links', {
@@ -181,7 +287,7 @@ export function TeamCardsCrudPanel({
         onNotify(`Item "${title.trim()}" berhasil diperbarui.`);
       }
       closeDrawer();
-      linksRes.refetch();
+      refetchAll();
     } catch (err) {
       onError(extractErrorMessage(err, 'Gagal menyimpan data.'));
     } finally {
@@ -189,16 +295,19 @@ export function TeamCardsCrudPanel({
     }
   };
 
-  if (linksRes.loading) {
+  if (cardsRes.loading || linksRes.loading) {
     return <CardGridSkeleton count={4} cols={1} pills={3} />;
   }
 
-  if (linksRes.error) {
+  const loadError = cardsRes.error || linksRes.error;
+  if (loadError) {
     return (
       <Alert variant="destructive">
         <AlertDescription className="flex flex-wrap items-center justify-between gap-2">
-          <span>Gagal memuat data card {team.name}: {linksRes.error}</span>
-          <Button size="sm" variant="outline" onClick={linksRes.refetch}>
+          <span>
+            Gagal memuat data card {team.name}: {loadError}
+          </span>
+          <Button size="sm" variant="outline" onClick={refetchAll}>
             Coba Lagi
           </Button>
         </AlertDescription>
@@ -241,12 +350,26 @@ export function TeamCardsCrudPanel({
       {cardDefs.length === 0 ? (
         <Card>
           <CardContent className="py-12 text-center space-y-3">
-            <p className="text-sm font-medium text-[#1C1C1C]">
-              Tidak ada card yang cocok dengan &quot;{search}&quot;
-            </p>
-            <Button size="sm" variant="outline" onClick={() => setSearch('')}>
-              Reset Pencarian
-            </Button>
+            {search ? (
+              <>
+                <p className="text-sm font-medium text-[#1C1C1C]">
+                  Tidak ada card yang cocok dengan &quot;{search}&quot;
+                </p>
+                <Button size="sm" variant="outline" onClick={() => setSearch('')}>
+                  Reset Pencarian
+                </Button>
+              </>
+            ) : (
+              <>
+                <p className="text-sm font-medium text-[#1C1C1C]">
+                  Belum ada card di halaman {team.name}.
+                </p>
+                <Button size="sm" onClick={openNewCard}>
+                  <FolderPlus className="size-4" />
+                  <span>Buat Card Pertama</span>
+                </Button>
+              </>
+            )}
           </CardContent>
         </Card>
       ) : (
@@ -274,15 +397,22 @@ export function TeamCardsCrudPanel({
                     }`}
                   >
                     <div className="min-w-0 space-y-0.5">
-                      <p className="text-[13.5px] font-semibold leading-snug truncate">
-                        {card.title}
-                      </p>
+                      <div className="flex items-center gap-1.5">
+                        <p className="text-[13.5px] font-semibold leading-snug truncate">
+                          {card.title}
+                        </p>
+                        {card.is_active === false && (
+                          <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#E6E6E6] text-[#6B6B6B] shrink-0">
+                            Nonaktif
+                          </span>
+                        )}
+                      </div>
                       <p
                         className={`text-[11.5px] line-clamp-1 ${
                           isSelected ? 'text-[#0A6E61]/80' : 'text-[#6B6B6B]'
                         }`}
                       >
-                        {card.description}
+                        {card.description || `section: ${card.section}`}
                       </p>
                     </div>
                     <span
@@ -310,17 +440,44 @@ export function TeamCardsCrudPanel({
                     <Badge variant="secondary" className="tabular-nums">
                       {activeCardItems.length} item
                     </Badge>
+                    {activeCard.is_active === false && (
+                      <Badge variant="outline" className="text-[#6B6B6B]">
+                        Nonaktif
+                      </Badge>
+                    )}
                   </div>
-                  <CardDescription>{activeCard.description}</CardDescription>
+                  <CardDescription>
+                    {activeCard.description || `Grup tautan (${activeCard.section}) pada halaman ${team.name}.`}
+                  </CardDescription>
                 </div>
-                <Button
-                  size="sm"
-                  onClick={() => openAddItem(activeCard.section, activeCard.title)}
-                  className="shrink-0"
-                >
-                  <Plus className="size-3.5" />
-                  <span>Tambah Data</span>
-                </Button>
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => openEditCard(activeCard)}
+                    title="Edit judul, keterangan, urutan, dan status card"
+                  >
+                    <Pencil className="size-3.5" />
+                    <span>Edit Card</span>
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => handleDeleteCard(activeCard, activeCardItems.length)}
+                    title="Hapus card beserta seluruh tautan di dalamnya"
+                    className="text-red-600 hover:bg-red-50 hover:text-red-700"
+                  >
+                    <Trash2 className="size-3.5" />
+                    <span>Hapus Card</span>
+                  </Button>
+                  <Button
+                    size="sm"
+                    onClick={() => openAddItem(activeCard.section, activeCard.title)}
+                  >
+                    <Plus className="size-3.5" />
+                    <span>Tambah Data</span>
+                  </Button>
+                </div>
               </CardHeader>
 
               <CardContent className="pt-4">
@@ -422,13 +579,15 @@ export function TeamCardsCrudPanel({
         </div>
       )}
 
-      {/* Slide-over Sheet Form (shadcn/ui) */}
+      {/* Slide-over Sheet Form */}
       <Sheet
         open={drawer.kind !== 'closed'}
         onClose={closeDrawer}
         title={
           drawer.kind === 'new-card'
             ? `Buat Card Baru (${team.name})`
+            : drawer.kind === 'edit-card'
+            ? `Edit Card: ${drawer.card.title}`
             : drawer.kind === 'add-item'
             ? `Tambah Data: ${drawer.cardTitle}`
             : drawer.kind === 'edit-item'
@@ -437,71 +596,144 @@ export function TeamCardsCrudPanel({
         }
         description={
           drawer.kind === 'new-card'
-            ? 'Masukkan nama card baru dan item pertamanya. Card langsung tampil di halaman tim.'
+            ? 'Buat card baru untuk mengelompokkan tautan kerja di halaman tim. Item pertama bersifat opsional.'
+            : drawer.kind === 'edit-card'
+            ? 'Perbarui judul, keterangan, urutan tampil, atau status aktif card ini.'
             : 'Perubahan langsung tersimpan ke database REST API.'
         }
       >
         <form onSubmit={handleSubmit} className="space-y-4">
+          {(drawer.kind === 'new-card' || drawer.kind === 'edit-card') && (
+            <>
+              <div className="space-y-1.5">
+                <Label htmlFor="sheet-card-title">Judul Card</Label>
+                <Input
+                  id="sheet-card-title"
+                  required
+                  value={cardTitle}
+                  onChange={(e) => setCardTitle(e.target.value)}
+                  placeholder="Contoh: Materi Rapat 2026"
+                />
+                {drawer.kind === 'new-card' && cardTitle.trim() && (
+                  <p className="text-[11px] font-mono text-slate-500">
+                    section: {toSectionSlug(cardTitle) || '-'}
+                  </p>
+                )}
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="sheet-card-desc">Keterangan Card (Opsional)</Label>
+                <Input
+                  id="sheet-card-desc"
+                  value={cardDescription}
+                  onChange={(e) => setCardDescription(e.target.value)}
+                  placeholder="Deskripsi singkat isi card"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
+                <div className="space-y-1.5">
+                  <Label htmlFor="sheet-card-order">Urutan Tampil</Label>
+                  <Input
+                    id="sheet-card-order"
+                    type="number"
+                    min={0}
+                    value={cardSortOrder}
+                    onChange={(e) => setCardSortOrder(e.target.value)}
+                  />
+                </div>
+                <Switch
+                  checked={cardIsActive}
+                  onCheckedChange={setCardIsActive}
+                  label="Tampilkan di Halaman"
+                />
+              </div>
+            </>
+          )}
+
           {drawer.kind === 'new-card' && (
-            <div className="space-y-1.5">
-              <Label htmlFor="sheet-card-name">Nama Card Baru</Label>
-              <Input
-                id="sheet-card-name"
-                required
-                value={newCardName}
-                onChange={(e) => setNewCardName(e.target.value)}
-                placeholder="Contoh: Materi Rapat 2026"
-              />
-              {newCardName.trim() && (
-                <p className="text-[11px] font-mono text-slate-500">
-                  section: {toSectionSlug(newCardName) || '-'}
-                </p>
-              )}
+            <div className="pt-2 border-t border-slate-200 space-y-3">
+              <p className="text-xs font-semibold uppercase tracking-wide text-[#6B6B6B]">
+                Tautan Pertama (Opsional)
+              </p>
+              <div className="space-y-1.5">
+                <Label htmlFor="sheet-title">Nama / Judul Item</Label>
+                <Input
+                  id="sheet-title"
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  placeholder="Kosongkan jika ingin membuat card kosong dulu"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="sheet-url">URL Tautan (awali https://)</Label>
+                <Input
+                  id="sheet-url"
+                  type="url"
+                  required={Boolean(title.trim())}
+                  value={url}
+                  onChange={(e) => setUrl(e.target.value)}
+                  placeholder="https://drive.google.com/..."
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="sheet-desc">Keterangan Item (Opsional)</Label>
+                <Input
+                  id="sheet-desc"
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  placeholder="Deskripsi singkat item"
+                />
+              </div>
             </div>
           )}
 
-          <div className="space-y-1.5">
-            <Label htmlFor="sheet-title">Nama / Judul Item</Label>
-            <Input
-              id="sheet-title"
-              required
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              placeholder="Contoh: Template SPJ 2026"
-            />
-          </div>
+          {(drawer.kind === 'add-item' || drawer.kind === 'edit-item') && (
+            <>
+              <div className="space-y-1.5">
+                <Label htmlFor="sheet-title">Nama / Judul Item</Label>
+                <Input
+                  id="sheet-title"
+                  required
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  placeholder="Contoh: Template SPJ 2026"
+                />
+              </div>
 
-          <div className="space-y-1.5">
-            <Label htmlFor="sheet-url">URL Tautan (awali https://)</Label>
-            <Input
-              id="sheet-url"
-              type="url"
-              required
-              value={url}
-              onChange={(e) => setUrl(e.target.value)}
-              placeholder="https://drive.google.com/..."
-            />
-          </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="sheet-url">URL Tautan (awali https://)</Label>
+                <Input
+                  id="sheet-url"
+                  type="url"
+                  required
+                  value={url}
+                  onChange={(e) => setUrl(e.target.value)}
+                  placeholder="https://drive.google.com/..."
+                />
+              </div>
 
-          <div className="space-y-1.5">
-            <Label htmlFor="sheet-desc">Keterangan (Opsional)</Label>
-            <Input
-              id="sheet-desc"
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="Deskripsi singkat item"
-            />
-          </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="sheet-desc">Keterangan (Opsional)</Label>
+                <Input
+                  id="sheet-desc"
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  placeholder="Deskripsi singkat item"
+                />
+              </div>
 
-          <div className="space-y-1.5">
-            <Label htmlFor="sheet-badge">Badge (Opsional)</Label>
-            <Input
-              id="sheet-badge"
-              value={badge}
-              onChange={(e) => setBadge(e.target.value)}
-              placeholder="UTAMA / BARU / PDF"
-            />
-          </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="sheet-badge">Badge (Opsional)</Label>
+                <Input
+                  id="sheet-badge"
+                  value={badge}
+                  onChange={(e) => setBadge(e.target.value)}
+                  placeholder="UTAMA / BARU / PDF"
+                />
+              </div>
+            </>
+          )}
 
           <div className="pt-3 flex items-center justify-end gap-2 border-t border-slate-200">
             <Button variant="outline" onClick={closeDrawer}>

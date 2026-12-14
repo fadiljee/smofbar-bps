@@ -43,6 +43,16 @@ export interface ApiLink {
   is_active?: boolean;
 }
 
+export interface ApiTeamCard {
+  id: number;
+  team_id: number;
+  section: string;
+  title: string;
+  description: string | null;
+  sort_order: number;
+  is_active: boolean;
+}
+
 export interface ApiPageDetail {
   page: {
     code: string;
@@ -50,6 +60,7 @@ export interface ApiPageDetail {
     title: string;
     subtitle: string | null;
   };
+  cards?: ApiTeamCard[];
   links: Record<string, ApiLink[]>;
 }
 

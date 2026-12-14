@@ -8,7 +8,7 @@ import {
   WrenchScrewdriverIcon as HardHat,
   XMarkIcon as X,
 } from '@heroicons/react/24/outline';
-import { SubpageLayout } from '../../components';
+import { ApiLinkButton, SubpageLayout } from '../../components';
 import {
   PRODUKSI_CATEGORIES,
   ProduksiCategory,
@@ -16,6 +16,7 @@ import {
   ProduksiPillarPhoto,
   SurveySubItem,
 } from '../../data/produksiData';
+import { formatSectionTitle } from '../../data/teamCards';
 import { useApiQuery } from '../../hooks';
 import { ApiPageDetail, ApiProductionPillar, PageNavigationProps } from '../../types';
 
@@ -60,6 +61,15 @@ function SurveyDirectoryRow({ item }: { item: SurveySubItem }) {
 export function StatistikProduksiPage(props: PageNavigationProps) {
   const pageRes = useApiQuery<ApiPageDetail>('/api/pages/statistik-produksi');
   const pillarsRes = useApiQuery<{ data: ApiProductionPillar[] }>('/api/production/pillars');
+
+  const cardMetaMap = useMemo(
+    () => new Map((pageRes.data?.cards ?? []).map((c) => [c.section, c])),
+    [pageRes.data?.cards]
+  );
+  const dynamicEntries = useMemo(
+    () => Object.entries(pageRes.data?.links ?? {}).filter(([, list]) => list.length > 0),
+    [pageRes.data?.links]
+  );
 
   const categories: ProduksiCategory[] = useMemo(() => {
     const apiPillars = pillarsRes.data?.data ?? [];
@@ -736,6 +746,40 @@ export function StatistikProduksiPage(props: PageNavigationProps) {
               </div>
             </div>
           </div>
+        </div>
+      )}
+
+      {dynamicEntries.length > 0 && (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 w-full">
+          {dynamicEntries.map(([sectionKey, items]) => {
+            const meta = cardMetaMap.get(sectionKey);
+            return (
+              <article
+                key={sectionKey}
+                className={`card flex flex-col gap-4 h-full min-w-0 hover:shadow-[0_12px_32px_-8px_rgba(20,20,20,0.10),0_2px_6px_rgba(20,20,20,0.04)] transition-shadow ${
+                  dynamicEntries.length === 1 ? 'lg:col-span-2' : ''
+                }`}
+              >
+                <div className="flex items-center justify-between gap-3">
+                  <p className="label-kartu">{sectionKey.replace(/_/g, ' ')}</p>
+                  <span className="chip tabular-nums shrink-0">{items.length} tautan</span>
+                </div>
+                <div className="space-y-1">
+                  <h2 className="text-[20px] font-semibold tracking-tight text-[#1C1C1C] leading-snug">
+                    {meta?.title || formatSectionTitle(sectionKey)}
+                  </h2>
+                  {meta?.description && (
+                    <p className="text-[13px] text-[#6B6B6B]">{meta.description}</p>
+                  )}
+                </div>
+                <div className="mt-auto pt-2 flex flex-wrap gap-2.5">
+                  {items.map((link) => (
+                    <ApiLinkButton key={link.id} link={link} variant="sunken" />
+                  ))}
+                </div>
+              </article>
+            );
+          })}
         </div>
       )}
     </SubpageLayout>
