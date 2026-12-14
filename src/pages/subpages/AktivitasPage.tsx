@@ -490,6 +490,20 @@ export function AktivitasPage(props: PageNavigationProps) {
                       <p className="leading-relaxed">{item.progress_note}</p>
                     </div>
                   )}
+
+                  {item.status === 'done' && item.completed_by_name && (
+                    <div className="rounded-2xl bg-[#DDF1EC]/60 px-3.5 py-2 text-[12px] text-[#0A6E61] flex flex-wrap items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 font-semibold">
+                        <CheckCircleIcon aria-hidden="true" className="size-4 shrink-0" />
+                        Diselesaikan oleh: {item.completed_by_name}
+                      </span>
+                      {item.completed_at && (
+                        <span className="tabular-nums text-[11.5px]">
+                          {formatShortDate(item.completed_at)}
+                        </span>
+                      )}
+                    </div>
+                  )}
                 </div>
 
                 <div className="pt-3 border-t border-[#E6E6E6] flex flex-wrap items-center justify-between gap-2">
