@@ -70,7 +70,13 @@ function getActionBadgeVariant(action: string): 'default' | 'secondary' | 'succe
   if (lower.includes('delete') || lower.includes('destroy') || lower.includes('deactivate') || lower.includes('fail')) {
     return 'destructive';
   }
-  if (lower.includes('login') || lower.includes('create') || lower.includes('store') || lower.includes('activate')) {
+  if (
+    lower.includes('login') ||
+    lower.includes('create') ||
+    lower.includes('store') ||
+    lower.includes('activate') ||
+    lower.includes('complete')
+  ) {
     return 'success';
   }
   if (lower.includes('update') || lower.includes('reset') || lower.includes('admin')) {
@@ -257,7 +263,7 @@ export function ActivityLogsPanel() {
                   key={preset.id}
                   type="button"
                   onClick={() => handleSelectPreset(preset.id)}
-                  className={`h-8 px-3 rounded-lg text-[12px] font-semibold transition-colors ${
+                  className={`h-8 px-3 rounded-lg text-[12px] font-semibold transition-colors cursor-pointer ${
                     active
                       ? 'bg-[#0A6E61] text-white'
                       : 'bg-[#F5F5F5] text-[#3D3D3D] hover:bg-[#DDF1EC] hover:text-[#0A6E61]'
@@ -267,6 +273,20 @@ export function ActivityLogsPanel() {
                 </button>
               );
             })}
+            <button
+              type="button"
+              onClick={() => {
+                setActionFilter((prev) => (prev === 'activity.complete' ? '' : 'activity.complete'));
+                setPage(1);
+              }}
+              className={`h-8 px-3 rounded-lg text-[12px] font-semibold transition-colors cursor-pointer ${
+                actionFilter === 'activity.complete'
+                  ? 'bg-[#1C1C1C] text-white'
+                  : 'bg-[#DDF1EC]/70 text-[#0A6E61] hover:bg-[#DDF1EC]'
+              }`}
+            >
+              Penyelesaian Tugas
+            </button>
           </div>
 
           <div className="flex items-center gap-2">
@@ -418,13 +438,24 @@ export function ActivityLogsPanel() {
                       </TableCell>
                       <TableCell>
                         <Badge variant={getActionBadgeVariant(log.action)} className="font-mono text-[11px]">
-                          {log.action}
+                          {log.action === 'activity.complete'
+                            ? 'Selesai Tugas'
+                            : log.action === 'activity.create'
+                            ? 'Buat Penugasan'
+                            : log.action === 'activity.status'
+                            ? 'Progres Tugas'
+                            : log.action}
                         </Badge>
                       </TableCell>
                       <TableCell>
                         <div className="flex flex-col">
                           <span className="font-medium text-[13px] text-[#1C1C1C]">
-                            {log.user?.employee?.name || log.user?.email || 'Sistem'}
+                            {log.user?.employee?.name ||
+                              (typeof log.properties?.diselesaikan_oleh === 'string'
+                                ? log.properties.diselesaikan_oleh
+                                : null) ||
+                              log.user?.email ||
+                              'Sistem'}
                           </span>
                           {(log.user?.employee?.nip || log.user?.email) && (
                             <span className="text-[11px] text-[#6B6B6B] tabular-nums">
@@ -435,7 +466,9 @@ export function ActivityLogsPanel() {
                       </TableCell>
                       <TableCell className="max-w-[280px]">
                         <p className="text-[12.5px] font-medium text-[#1C1C1C] truncate">
-                          {formatSubject(log.subject_type, log.subject_id)}
+                          {typeof log.properties?.tugas === 'string'
+                            ? log.properties.tugas
+                            : formatSubject(log.subject_type, log.subject_id)}
                         </p>
                         {detailText && (
                           <p className="text-[11px] text-[#6B6B6B] truncate" title={detailText}>
