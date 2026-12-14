@@ -36,6 +36,7 @@ interface TeamCardsCrudPanelProps {
 type DrawerMode =
   | { kind: 'closed' }
   | { kind: 'new-card' }
+  | { kind: 'rename-card'; section: string; cardTitle: string; isBuiltIn: boolean }
   | { kind: 'add-item'; section: string; cardTitle: string }
   | { kind: 'edit-item'; item: ApiLink; cardTitle: string };
 
@@ -67,6 +68,10 @@ export function TeamCardsCrudPanel({
     [linksRes.data]
   );
   const teamConfig = TEAM_CARD_CONFIGS[team.code];
+  const builtInSections = useMemo(
+    () => new Set((teamConfig?.cards ?? []).map((c) => c.section)),
+    [teamConfig]
+  );
 
   const grouped = useMemo(
     () => Object.groupBy(items, (item) => item.section),
@@ -117,6 +122,46 @@ export function TeamCardsCrudPanel({
     setDrawer({ kind: 'new-card' });
   };
 
+  const openRenameCard = (section: string, cardTitle: string) => {
+    closeDrawer();
+    setNewCardName(cardTitle);
+    setDrawer({
+      kind: 'rename-card',
+      section,
+      cardTitle,
+      isBuiltIn: builtInSections.has(section),
+    });
+  };
+
+  const handleDeleteCard = (section: string, cardTitle: string, count: number) => {
+    const isBuiltIn = builtInSections.has(section);
+    onRequestConfirm({
+      title: isBuiltIn ? `Kosongkan Card "${cardTitle}"?` : `Hapus Card "${cardTitle}"?`,
+      description: isBuiltIn
+        ? `Seluruh ${count} tautan di dalam card bawaan "${cardTitle}" akan dihapus permanen.`
+        : `Card "${cardTitle}" beserta seluruh ${count} tautan di dalamnya akan dihapus permanen dari halaman ${team.name}.`,
+      confirmLabel: isBuiltIn ? 'Ya, Kosongkan' : 'Ya, Hapus Card',
+      onConfirm: async () => {
+        if (!team.id) return;
+        try {
+          await api('/api/links/sections', {
+            method: 'DELETE',
+            body: JSON.stringify({ team_id: team.id, section }),
+          });
+          if (selectedSection === section) setSelectedSection('');
+          linksRes.refetch();
+          onNotify(
+            isBuiltIn
+              ? `Seluruh tautan di "${cardTitle}" berhasil dikosongkan.`
+              : `Card "${cardTitle}" berhasil dihapus.`
+          );
+        } catch (err) {
+          onError(extractErrorMessage(err, 'Gagal menghapus card.'));
+        }
+      },
+    });
+  };
+
   const openAddItem = (section: string, cardTitle: string) => {
     closeDrawer();
     setDrawer({ kind: 'add-item', section, cardTitle });
@@ -152,7 +197,27 @@ export function TeamCardsCrudPanel({
             is_active: true,
           }),
         });
+        setSelectedSection(slug);
         onNotify(`Card baru "${newCardName.trim()}" berhasil dibuat.`);
+      } else if (drawer.kind === 'rename-card') {
+        if (!team.id) throw new Error('ID tim tidak ditemukan. Silakan refresh halaman.');
+        const newSlug = toSectionSlug(newCardName);
+        if (!newSlug) throw new Error('Nama card baru harus mengandung huruf atau angka.');
+        if (newSlug === 'home_matriks') {
+          throw new Error('Nama section tersebut dicadangkan oleh sistem.');
+        }
+        if (newSlug !== drawer.section) {
+          await api('/api/links/sections/rename', {
+            method: 'PUT',
+            body: JSON.stringify({
+              team_id: team.id,
+              old_section: drawer.section,
+              new_section: newSlug,
+            }),
+          });
+          setSelectedSection(newSlug);
+        }
+        onNotify(`Nama card berhasil diubah menjadi "${formatSectionTitle(newSlug)}".`);
       } else if (drawer.kind === 'add-item') {
         if (!team.id) throw new Error('ID tim tidak ditemukan. Silakan refresh halaman.');
         await api('/api/links', {
@@ -313,14 +378,50 @@ export function TeamCardsCrudPanel({
                   </div>
                   <CardDescription>{activeCard.description}</CardDescription>
                 </div>
-                <Button
-                  size="sm"
-                  onClick={() => openAddItem(activeCard.section, activeCard.title)}
-                  className="shrink-0"
-                >
-                  <Plus className="size-3.5" />
-                  <span>Tambah Data</span>
-                </Button>
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  {activeCardItems.length > 0 && (
+                    <>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => openRenameCard(activeCard.section, activeCard.title)}
+                        title="Ubah nama card"
+                      >
+                        <Pencil className="size-3.5" />
+                        <span>Edit Card</span>
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() =>
+                          handleDeleteCard(
+                            activeCard.section,
+                            activeCard.title,
+                            activeCardItems.length
+                          )
+                        }
+                        title={
+                          builtInSections.has(activeCard.section)
+                            ? 'Kosongkan seluruh isi card'
+                            : 'Hapus card beserta isinya'
+                        }
+                        className="text-red-600 hover:bg-red-50 hover:text-red-700"
+                      >
+                        <Trash2 className="size-3.5" />
+                        <span>
+                          {builtInSections.has(activeCard.section) ? 'Kosongkan' : 'Hapus Card'}
+                        </span>
+                      </Button>
+                    </>
+                  )}
+                  <Button
+                    size="sm"
+                    onClick={() => openAddItem(activeCard.section, activeCard.title)}
+                  >
+                    <Plus className="size-3.5" />
+                    <span>Tambah Data</span>
+                  </Button>
+                </div>
               </CardHeader>
 
               <CardContent className="pt-4">
@@ -429,6 +530,8 @@ export function TeamCardsCrudPanel({
         title={
           drawer.kind === 'new-card'
             ? `Buat Card Baru (${team.name})`
+            : drawer.kind === 'rename-card'
+            ? `Ubah Nama Card: ${drawer.cardTitle}`
             : drawer.kind === 'add-item'
             ? `Tambah Data: ${drawer.cardTitle}`
             : drawer.kind === 'edit-item'
@@ -438,13 +541,17 @@ export function TeamCardsCrudPanel({
         description={
           drawer.kind === 'new-card'
             ? 'Masukkan nama card baru dan item pertamanya. Card langsung tampil di halaman tim.'
+            : drawer.kind === 'rename-card'
+            ? 'Mengubah nama card akan memperbarui grup section seluruh tautan di dalam card ini.'
             : 'Perubahan langsung tersimpan ke database REST API.'
         }
       >
         <form onSubmit={handleSubmit} className="space-y-4">
-          {drawer.kind === 'new-card' && (
+          {(drawer.kind === 'new-card' || drawer.kind === 'rename-card') && (
             <div className="space-y-1.5">
-              <Label htmlFor="sheet-card-name">Nama Card Baru</Label>
+              <Label htmlFor="sheet-card-name">
+                {drawer.kind === 'rename-card' ? 'Nama Card Baru' : 'Nama Card Baru'}
+              </Label>
               <Input
                 id="sheet-card-name"
                 required
@@ -457,51 +564,61 @@ export function TeamCardsCrudPanel({
                   section: {toSectionSlug(newCardName) || '-'}
                 </p>
               )}
+              {drawer.kind === 'rename-card' && drawer.isBuiltIn && (
+                <p className="text-[11.5px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+                  Catatan: Card ini adalah slot bawaan halaman {team.name}. Jika diubah namanya,
+                  tautan di dalamnya akan tampil sebagai card kustom dengan nama baru.
+                </p>
+              )}
             </div>
           )}
 
-          <div className="space-y-1.5">
-            <Label htmlFor="sheet-title">Nama / Judul Item</Label>
-            <Input
-              id="sheet-title"
-              required
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              placeholder="Contoh: Template SPJ 2026"
-            />
-          </div>
+          {drawer.kind !== 'rename-card' && (
+            <>
+              <div className="space-y-1.5">
+                <Label htmlFor="sheet-title">Nama / Judul Item</Label>
+                <Input
+                  id="sheet-title"
+                  required
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  placeholder="Contoh: Template SPJ 2026"
+                />
+              </div>
 
-          <div className="space-y-1.5">
-            <Label htmlFor="sheet-url">URL Tautan (awali https://)</Label>
-            <Input
-              id="sheet-url"
-              type="url"
-              required
-              value={url}
-              onChange={(e) => setUrl(e.target.value)}
-              placeholder="https://drive.google.com/..."
-            />
-          </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="sheet-url">URL Tautan (awali https://)</Label>
+                <Input
+                  id="sheet-url"
+                  type="url"
+                  required
+                  value={url}
+                  onChange={(e) => setUrl(e.target.value)}
+                  placeholder="https://drive.google.com/..."
+                />
+              </div>
 
-          <div className="space-y-1.5">
-            <Label htmlFor="sheet-desc">Keterangan (Opsional)</Label>
-            <Input
-              id="sheet-desc"
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="Deskripsi singkat item"
-            />
-          </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="sheet-desc">Keterangan (Opsional)</Label>
+                <Input
+                  id="sheet-desc"
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  placeholder="Deskripsi singkat item"
+                />
+              </div>
 
-          <div className="space-y-1.5">
-            <Label htmlFor="sheet-badge">Badge (Opsional)</Label>
-            <Input
-              id="sheet-badge"
-              value={badge}
-              onChange={(e) => setBadge(e.target.value)}
-              placeholder="UTAMA / BARU / PDF"
-            />
-          </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="sheet-badge">Badge (Opsional)</Label>
+                <Input
+                  id="sheet-badge"
+                  value={badge}
+                  onChange={(e) => setBadge(e.target.value)}
+                  placeholder="UTAMA / BARU / PDF"
+                />
+              </div>
+            </>
+          )}
 
           <div className="pt-3 flex items-center justify-end gap-2 border-t border-slate-200">
             <Button variant="outline" onClick={closeDrawer}>
