@@ -139,7 +139,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const isSuperAdmin = Boolean(user?.is_super_admin);
 
-  // Pemisahan tegas 3 role: Super Admin fokus administrasi & Home, Ketua Tim fokus konten tim kerjanya
+  // Pemisahan tegas role: Super Admin fokus administrasi & Beranda, tidak dapat merangkap role tim kerja
   const adminTeams = useMemo(
     () => (isSuperAdmin ? [] : (user?.teams ?? []).filter((t) => t.role === 'admin')),
     [user, isSuperAdmin]
