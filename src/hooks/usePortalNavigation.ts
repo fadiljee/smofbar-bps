@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { pageIdToPath, pathToPageId, pushUrl } from '../lib/routes';
+import { runViewTransition } from '../lib/viewTransition';
 import { PageId } from '../types';
 
 const PAGE_STORAGE_KEY = 'smofbar:current_page';
@@ -33,14 +34,16 @@ export function usePortalNavigation(initialPage: PageId = '01') {
 
   const handleNavigate = useCallback(
     (page: PageId, anchor?: string) => {
-      setCurrentPage(page);
+      runViewTransition(() => {
+        setCurrentPage(page);
+        closeAllOverlays();
+      });
       try {
         localStorage.setItem(PAGE_STORAGE_KEY, page);
       } catch {
         // abaikan jika storage tidak tersedia
       }
       pushUrl(pageIdToPath(page));
-      closeAllOverlays();
 
       if (anchor) {
         requestAnimationFrame(() => {
@@ -59,13 +62,15 @@ export function usePortalNavigation(initialPage: PageId = '01') {
     const onPopState = () => {
       const fromUrl = pathToPageId(window.location.pathname);
       if (fromUrl) {
-        setCurrentPage(fromUrl);
+        runViewTransition(() => {
+          setCurrentPage(fromUrl);
+          closeAllOverlays();
+        });
         try {
           localStorage.setItem(PAGE_STORAGE_KEY, fromUrl);
         } catch {
           // abaikan
         }
-        closeAllOverlays();
       }
     };
     window.addEventListener('popstate', onPopState);

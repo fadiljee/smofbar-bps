@@ -50,7 +50,7 @@ export function Navbar({
 
   return (
     <header
-      className="sticky top-2 sm:top-3 z-40 flex justify-center px-3 sm:px-6 pt-2 sm:pt-3 w-full"
+      className="smofbar-navbar-vt sticky top-2 sm:top-3 z-40 flex justify-center px-3 sm:px-6 pt-2 sm:pt-3 w-full"
       data-node-id="1:3"
       data-name="Navbar"
     >

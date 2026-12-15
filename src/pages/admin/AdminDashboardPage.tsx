@@ -46,6 +46,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useApiQuery } from '../../hooks';
 import { API_BASE_URL, api, extractErrorMessage } from '../../lib/api';
 import { adminTabToPath, pathToAdminTab, pushUrl } from '../../lib/routes';
+import { runViewTransition } from '../../lib/viewTransition';
 import {
   ApiActivityLog,
   ApiActivityMySummary,
@@ -326,16 +327,22 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
   };
 
   const handleSelectTab = (id: string) => {
-    setActiveTab(id);
-    setMobileNavOpen(false);
+    if (id === activeTab) {
+      setMobileNavOpen(false);
+      return;
+    }
+    runViewTransition(() => {
+      setActiveTab(id);
+      setMobileNavOpen(false);
+      setFeedback(null);
+      setActionErr(null);
+    });
     pushUrl(adminTabToPath(id));
     try {
       localStorage.setItem('smofbar:admin_tab', id);
     } catch {
       // abaikan
     }
-    setFeedback(null);
-    setActionErr(null);
   };
 
   const handleUploadCsv = async (e: React.FormEvent) => {
