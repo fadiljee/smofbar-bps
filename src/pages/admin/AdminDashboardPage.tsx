@@ -112,7 +112,7 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
     if (isHead && !isSuperAdmin) {
       items.push(
         { id: 'activities', label: 'Aktivitas & Penugasan', group: 'Monitoring Kepala BPS', icon: <BellAlert className="size-4 shrink-0" /> },
-        { id: 'progress', label: 'Progres & Tercepat', group: 'Monitoring Kepala BPS', icon: <Activity className="size-4 shrink-0" /> },
+        { id: 'progress', label: 'Papan Peringkat', group: 'Monitoring Kepala BPS', icon: <Activity className="size-4 shrink-0" /> },
         { id: 'evaluations', label: 'Evaluasi SMOFBAR', group: 'Monitoring Kepala BPS', icon: <ClipboardCheck className="size-4 shrink-0" /> }
       );
     }
