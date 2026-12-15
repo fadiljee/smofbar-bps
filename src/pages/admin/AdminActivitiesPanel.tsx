@@ -9,6 +9,7 @@ import {
   LockClosedIcon,
   LockOpenIcon,
   PencilSquareIcon,
+  PhotoIcon,
   PlusIcon,
   TrashIcon,
   UserGroupIcon,
@@ -1031,16 +1032,39 @@ export const AdminActivitiesPanel: React.FC<AdminActivitiesPanelProps> = ({
                         </p>
                       )}
 
-                      {r.evidence_url && (
-                        <a
-                          href={r.evidence_url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#0A6E61] hover:underline"
-                        >
-                          <ArrowTopRightOnSquareIcon className="size-3.5" aria-hidden="true" />
-                          <span>Buka Tautan Bukti</span>
-                        </a>
+                      {(r.evidence_url || r.evidence_image_url) && (
+                        <div className="flex flex-wrap items-center gap-3 pt-0.5">
+                          {r.evidence_url && (
+                            <a
+                              href={r.evidence_url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#0A6E61] hover:underline"
+                            >
+                              <ArrowTopRightOnSquareIcon className="size-3.5" aria-hidden="true" />
+                              <span>Buka Tautan Bukti</span>
+                            </a>
+                          )}
+                          {r.evidence_image_url && (
+                            <a
+                              href={r.evidence_image_url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-2 text-[12px] font-semibold text-[#0A6E61] hover:underline"
+                            >
+                              <img
+                                src={r.evidence_image_url}
+                                alt={`Foto bukti ${r.label}`}
+                                loading="lazy"
+                                className="size-8 rounded-lg object-cover ring-1 ring-black/10"
+                              />
+                              <span className="inline-flex items-center gap-1">
+                                <PhotoIcon className="size-3.5" aria-hidden="true" />
+                                Buka Foto Bukti
+                              </span>
+                            </a>
+                          )}
+                        </div>
                       )}
 
                       {r.revision_note && (
