@@ -252,9 +252,23 @@ export function AktivitasPage(props: PageNavigationProps) {
     }
   };
 
+  const hasEvidence =
+    Boolean(evidenceUrl.trim()) ||
+    Boolean(evidenceFile) ||
+    (Boolean(evidencePreviewUrl) && !removeExistingImage);
+
+  const missingRequiredEvidence = nextStatus === 'done' && !hasEvidence;
+
   const handleUpdateStatus = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!statusModal) return;
+    if (missingRequiredEvidence) {
+      setToast({
+        kind: 'error',
+        message: 'Wajib melampirkan minimal tautan bukti atau foto bukti sebelum menandai tugas selesai.',
+      });
+      return;
+    }
     setUpdatingStatus(true);
     try {
       const formData = new FormData();
@@ -667,24 +681,14 @@ export function AktivitasPage(props: PageNavigationProps) {
                           </button>
                         )}
                         {effectiveStatus !== 'done' ? (
-                          <>
-                            <button
-                              type="button"
-                              disabled={isBusy}
-                              onClick={() => handleQuickStatus(item, 'done')}
-                              className="inline-flex items-center gap-1.5 min-h-11 px-3.5 rounded-xl bg-[#0A6E61] hover:bg-[#085A4F] text-white text-[12.5px] font-semibold cursor-pointer transition-colors disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A6E61] focus-visible:ring-offset-2"
-                            >
-                              <CheckCircleIcon aria-hidden="true" className="size-4" />
-                              <span>{isBusy ? 'Menyimpan...' : 'Tandai Selesai'}</span>
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => openStatusModal(item, effectiveStatus === 'open' ? 'done' : 'done')}
-                              className="btn-white min-h-11 px-3 text-[12.5px] cursor-pointer"
-                            >
-                              Catatan &amp; Bukti
-                            </button>
-                          </>
+                          <button
+                            type="button"
+                            onClick={() => openStatusModal(item, 'done')}
+                            className="inline-flex items-center gap-1.5 min-h-11 px-3.5 rounded-xl bg-[#0A6E61] hover:bg-[#085A4F] text-white text-[12.5px] font-semibold cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A6E61] focus-visible:ring-offset-2"
+                          >
+                            <CheckCircleIcon aria-hidden="true" className="size-4" />
+                            <span>Tandai Selesai</span>
+                          </button>
                         ) : (
                           <button
                             type="button"
@@ -883,8 +887,24 @@ export function AktivitasPage(props: PageNavigationProps) {
             />
           </div>
 
+          {nextStatus === 'done' && (
+            <div
+              className={`rounded-xl px-3 py-2 text-[12px] ring-1 ${
+                hasEvidence
+                  ? 'bg-[#DDF1EC]/60 text-[#0A6E61] ring-[#0A6E61]/25'
+                  : 'bg-amber-50 text-amber-900 ring-amber-200'
+              }`}
+            >
+              {hasEvidence
+                ? 'Bukti penyelesaian sudah siap. Anda dapat menyimpan status Selesai.'
+                : 'Wajib melampirkan minimal salah satu (Tautan Bukti atau Foto Bukti) sebelum menandai tugas selesai.'}
+            </div>
+          )}
+
           <div className="space-y-1.5">
-            <Label htmlFor="act-evidence">Tautan Bukti / Dokumen (Opsional)</Label>
+            <Label htmlFor="act-evidence">
+              Tautan Bukti / Dokumen {nextStatus === 'done' ? '(Wajib isi link atau foto)' : '(Opsional)'}
+            </Label>
             <Input
               id="act-evidence"
               type="url"
@@ -896,7 +916,9 @@ export function AktivitasPage(props: PageNavigationProps) {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="act-evidence-photo">Foto Bukti (Opsional, Otomatis Dikompresi)</Label>
+            <Label htmlFor="act-evidence-photo">
+              Foto Bukti {nextStatus === 'done' ? '(Wajib isi foto atau link, otomatis dikompresi)' : '(Opsional, otomatis dikompresi)'}
+            </Label>
             {evidencePreviewUrl ? (
               <div className="relative rounded-xl border border-[#E6E6E6] bg-[#FAFAFA] p-2.5 flex items-center gap-3">
                 <a
@@ -967,8 +989,12 @@ export function AktivitasPage(props: PageNavigationProps) {
             <Button type="button" variant="outline" onClick={() => setStatusModal(null)}>
               Batal
             </Button>
-            <Button type="submit" disabled={updatingStatus || compressingImage}>
-              {updatingStatus ? 'Menyimpan...' : 'Simpan Progres'}
+            <Button type="submit" disabled={updatingStatus || compressingImage || missingRequiredEvidence}>
+              {updatingStatus
+                ? 'Menyimpan...'
+                : nextStatus === 'done'
+                  ? 'Simpan & Tandai Selesai'
+                  : 'Simpan Progres'}
             </Button>
           </div>
         </form>
