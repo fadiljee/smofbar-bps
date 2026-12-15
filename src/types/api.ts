@@ -120,12 +120,25 @@ export interface ApiEmployee {
   id: number;
   name: string;
   position: string | null;
+  division?: string | null;
   grade: string | null;
+  rank?: string | null;
+  rank_grade?: string | null;
   status: 'pns' | 'pppk' | 'ppnpn' | 'tenaga_ahli';
   is_active: boolean;
   nip?: string;
+  nip_bps?: string | null;
   email?: string | null;
+  personal_email?: string | null;
   phone?: string | null;
+  bank_name?: string | null;
+  bank_account_number?: string | null;
+  official_vehicle?: string | null;
+  vehicle_plate?: string | null;
+  npwp?: string | null;
+  nik?: string | null;
+  tmt_bps_babar?: string | null;
+  teams?: string[];
 }
 
 export interface ApiSlide {

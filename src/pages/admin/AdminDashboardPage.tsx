@@ -100,7 +100,6 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
     if (isSuperAdmin) {
       items.push(
         { id: 'users', label: 'Pengguna & Peran Tim', group: 'Administrasi', icon: <Users className="size-4 shrink-0" /> },
-        { id: 'imports', label: 'Impor CSV Pegawai', group: 'Administrasi', icon: <Upload className="size-4 shrink-0" /> },
         { id: 'teams', label: 'Tim Kerja & Anggota', group: 'Administrasi', icon: <Layers className="size-4 shrink-0" /> },
         { id: 'pages', label: 'Halaman Portal', group: 'Administrasi', icon: <DocumentText className="size-4 shrink-0" /> },
         { id: 'home-matriks', label: 'Matriks Kegiatan (Home)', group: 'Administrasi', icon: <ClipboardCheck className="size-4 shrink-0" /> },
