@@ -163,11 +163,11 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
       description="Ubah nama tampilan, foto profil, atau kata sandi akun Anda."
     >
       <div className="space-y-4">
-        {/* Tab Switcher */}
+        {/* Tab Switcher (shadcn white segmented) */}
         <div
           role="tablist"
           aria-label="Menu profil akun"
-          className="grid grid-cols-2 rounded-[12px] bg-[#F0F0F0] p-1 gap-1"
+          className="grid grid-cols-2 rounded-[12px] bg-[#F3F4F6] p-1 gap-1"
         >
           <button
             type="button"
@@ -177,10 +177,10 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
               setTab('profile');
               setNotice(null);
             }}
-            className={`min-h-10 rounded-[8px] text-[13px] font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+            className={`min-h-10 rounded-[8px] text-[13px] font-semibold inline-flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
               tab === 'profile'
-                ? 'bg-[#0A6E61] text-white shadow-xs'
-                : 'text-[#3D3D3D] hover:text-[#1C1C1C]'
+                ? 'bg-white text-[#0A6E61] shadow-xs ring-1 ring-black/5'
+                : 'text-[#525252] hover:text-[#1C1C1C]'
             }`}
           >
             <UserCircleIcon className="size-4" aria-hidden="true" />
@@ -194,10 +194,10 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
               setTab('password');
               setNotice(null);
             }}
-            className={`min-h-10 rounded-[8px] text-[13px] font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+            className={`min-h-10 rounded-[8px] text-[13px] font-semibold inline-flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
               tab === 'password'
-                ? 'bg-[#0A6E61] text-white shadow-xs'
-                : 'text-[#3D3D3D] hover:text-[#1C1C1C]'
+                ? 'bg-white text-[#0A6E61] shadow-xs ring-1 ring-black/5'
+                : 'text-[#525252] hover:text-[#1C1C1C]'
             }`}
           >
             <KeyIcon className="size-4" aria-hidden="true" />
