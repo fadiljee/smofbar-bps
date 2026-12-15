@@ -6,6 +6,7 @@ import {
   PaperAirplaneIcon as Send,
 } from '@heroicons/react/24/outline';
 import { SelectField } from '../../components/ui/select';
+import { Textarea } from '../../components/ui/textarea';
 import {
   ApiErrorCard,
   ApiLinkButton,
@@ -359,13 +360,12 @@ export function AnalisisEvaluasiPage(props: PageNavigationProps) {
                     <label htmlFor="eval-comment" className="text-[13px] font-medium text-[#3D3D3D]">
                       Saran &amp; Masukan (Opsional)
                     </label>
-                    <textarea
+                    <Textarea
                       id="eval-comment"
                       rows={3}
                       value={comment}
                       onChange={(e) => setComment(e.target.value)}
                       placeholder="Tuliskan masukan pengembangan portal SMOFBAR..."
-                      className="rounded-2xl bg-[#F5F5F5] p-3.5 text-[14px] text-[#1C1C1C] placeholder:text-[#6B6B6B] ring-1 ring-[#E6E6E6] focus-visible:ring-2 focus-visible:ring-[#0A6E61] focus-visible:bg-white focus-visible:outline-none transition"
                     />
                   </div>
 

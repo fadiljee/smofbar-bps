@@ -14,6 +14,7 @@ import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
 import { Input } from '../../components/ui/input';
 import { SelectField } from '../../components/ui/select';
+import { Textarea } from '../../components/ui/textarea';
 import { Switch } from '../../components/ui/switch';
 import { Sheet } from '../../components/ui/sheet';
 import { clearApiQueryCache, useApiQuery } from '../../hooks';
@@ -600,13 +601,12 @@ export function AdminSlidesPanel({
             <label htmlFor="sl-cap" className="text-xs font-semibold text-[#1C1C1C]">
               Keterangan (opsional)
             </label>
-            <textarea
+            <Textarea
               id="sl-cap"
               rows={2}
               maxLength={500}
               value={caption}
               onChange={(e) => setCaption(e.target.value)}
-              className="w-full rounded-xl border border-[#E6E6E6] bg-[#F5F5F5] px-3.5 py-2 text-sm text-[#1C1C1C] focus-visible:outline-none focus-visible:border-[#0A6E61] focus-visible:bg-white"
             />
           </div>
           <div className="grid grid-cols-2 gap-3 items-center">

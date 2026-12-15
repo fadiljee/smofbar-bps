@@ -18,6 +18,7 @@ import { SelectField } from '../../components/ui/select';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
 import { Dialog } from '../../components/ui/dialog';
 import { Input } from '../../components/ui/input';
+import { Textarea } from '../../components/ui/textarea';
 import { Switch } from '../../components/ui/switch';
 import {
   Table,
@@ -722,12 +723,11 @@ export function SuperAdminInnovationsPanel({
 
           <div>
             <label className="block text-xs font-medium mb-1">Deskripsi</label>
-            <textarea
+            <Textarea
               required
               rows={3}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
             />
           </div>
 
