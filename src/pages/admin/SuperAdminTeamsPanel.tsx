@@ -1,8 +1,5 @@
 import React, { useMemo, useState } from 'react';
 import {
-  PencilSquareIcon as Pencil,
-  PlusIcon as Plus,
-  TrashIcon as Trash2,
   UserGroupIcon as UserGroup,
   UserMinusIcon as UserMinus,
   UserPlusIcon as UserPlus,
@@ -11,7 +8,6 @@ import { CardGridSkeleton, ListItemsSkeleton } from '../../components/common/Pag
 import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
-import { Input } from '../../components/ui/input';
 import { SelectField } from '../../components/ui/select';
 import { Switch } from '../../components/ui/switch';
 import { Sheet } from '../../components/ui/sheet';
@@ -53,25 +49,16 @@ interface SuperAdminTeamsPanelProps {
     confirmLabel?: string;
     onConfirm: () => Promise<void> | void;
   }) => void;
-  onTeamsChanged: () => void;
+  onTeamsChanged?: () => void;
 }
 
 export function SuperAdminTeamsPanel({
   onNotify,
   onError,
   onRequestConfirm,
-  onTeamsChanged,
 }: SuperAdminTeamsPanelProps) {
   const teamsRes = useApiQuery<{ data: TeamWithCounts[] }>('/api/admin/teams');
   const usersRes = useApiQuery<PaginatedResponse<ApiAdminUser>>('/api/admin/users?per_page=100');
-
-  const [teamDrawer, setTeamDrawer] = useState<
-    { mode: 'create' } | { mode: 'edit'; team: TeamWithCounts } | null
-  >(null);
-  const [code, setCode] = useState('');
-  const [name, setName] = useState('');
-  const [sortOrder, setSortOrder] = useState('0');
-  const [savingTeam, setSavingTeam] = useState(false);
 
   const [memberTeam, setMemberTeam] = useState<TeamWithCounts | null>(null);
   const membersRes = useApiQuery<{ team: ApiAdminTeam; data: TeamMemberRow[] }>(
@@ -93,68 +80,6 @@ export function SuperAdminTeamsPanel({
       ),
     [allUsers]
   );
-
-  const openCreateTeam = () => {
-    setCode('');
-    setName('');
-    setSortOrder(String(teams.length + 1));
-    setTeamDrawer({ mode: 'create' });
-  };
-
-  const openEditTeam = (team: TeamWithCounts) => {
-    setCode(team.code);
-    setName(team.name);
-    setSortOrder(String(team.sort_order ?? 0));
-    setTeamDrawer({ mode: 'edit', team });
-  };
-
-  const handleSaveTeam = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!teamDrawer) return;
-    setSavingTeam(true);
-    try {
-      const payload = {
-        code: code.trim().toLowerCase(),
-        name: name.trim(),
-        sort_order: Number(sortOrder) || 0,
-      };
-      if (teamDrawer.mode === 'create') {
-        await api('/api/admin/teams', { method: 'POST', body: JSON.stringify(payload) });
-        onNotify(`Tim kerja "${payload.name}" berhasil ditambahkan.`);
-      } else {
-        await api(`/api/admin/teams/${teamDrawer.team.id}`, {
-          method: 'PUT',
-          body: JSON.stringify(payload),
-        });
-        onNotify(`Tim kerja "${payload.name}" berhasil diperbarui.`);
-      }
-      setTeamDrawer(null);
-      teamsRes.refetch();
-      onTeamsChanged();
-    } catch (err) {
-      onError(extractErrorMessage(err));
-    } finally {
-      setSavingTeam(false);
-    }
-  };
-
-  const handleDeleteTeam = (team: TeamWithCounts) => {
-    onRequestConfirm({
-      title: `Hapus Tim Kerja ${team.name}?`,
-      description: `Tim "${team.name}" (${team.code}) akan dihapus permanen. Pastikan tidak ada data penting yang bergantung pada tim ini.`,
-      confirmLabel: 'Ya, Hapus Tim',
-      onConfirm: async () => {
-        try {
-          await api(`/api/admin/teams/${team.id}`, { method: 'DELETE' });
-          onNotify(`Tim kerja "${team.name}" berhasil dihapus.`);
-          teamsRes.refetch();
-          onTeamsChanged();
-        } catch (err) {
-          onError(extractErrorMessage(err));
-        }
-      },
-    });
-  };
 
   const handleSyncMember = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -228,17 +153,11 @@ export function SuperAdminTeamsPanel({
   return (
     <div className="space-y-5">
       <Card>
-        <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <CardTitle>Manajemen Tim Kerja &amp; Anggota</CardTitle>
-            <CardDescription>
-              Kelola struktur tim kerja BPS Kab. Bangka Barat beserta Ketua Tim dan Anggota Tim.
-            </CardDescription>
-          </div>
-          <Button onClick={openCreateTeam}>
-            <Plus className="size-4" />
-            <span>Tambah Tim Kerja</span>
-          </Button>
+        <CardHeader>
+          <CardTitle>Tim Kerja &amp; Anggota</CardTitle>
+          <CardDescription>
+            Struktur tim kerja BPS Kab. Bangka Barat bersifat baku. Anda dapat mengelola Ketua Tim dan Anggota Tim pada setiap tim kerja.
+          </CardDescription>
         </CardHeader>
         <CardContent>
           {teamsRes.loading && <CardGridSkeleton count={6} cols={2} pills={2} />}
@@ -273,34 +192,15 @@ export function SuperAdminTeamsPanel({
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#E6E6E6]">
+                  <div className="flex items-center pt-2 border-t border-[#E6E6E6]">
                     <Button
                       size="sm"
                       variant="outline"
                       onClick={() => setMemberTeam(tm)}
-                      className="flex-1"
+                      className="w-full"
                     >
                       <UserGroup className="size-3.5" />
-                      <span>Anggota</span>
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      title="Edit tim"
-                      aria-label={`Edit tim ${tm.name}`}
-                      onClick={() => openEditTeam(tm)}
-                    >
-                      <Pencil className="size-3.5" />
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      title="Hapus tim"
-                      aria-label={`Hapus tim ${tm.name}`}
-                      onClick={() => handleDeleteTeam(tm)}
-                      className="text-red-600 hover:text-red-700 hover:bg-red-50"
-                    >
-                      <Trash2 className="size-3.5" />
+                      <span>Kelola Anggota</span>
                     </Button>
                   </div>
                 </div>
@@ -309,64 +209,6 @@ export function SuperAdminTeamsPanel({
           )}
         </CardContent>
       </Card>
-
-      {/* Drawer Tambah / Edit Tim Kerja */}
-      <Sheet
-        open={Boolean(teamDrawer)}
-        onClose={() => setTeamDrawer(null)}
-        title={teamDrawer?.mode === 'edit' ? 'Edit Tim Kerja' : 'Tambah Tim Kerja Baru'}
-        description="Kode tim digunakan sebagai identitas URL dan hak akses modul."
-      >
-        <form onSubmit={handleSaveTeam} className="space-y-4">
-          <div className="space-y-1.5">
-            <label htmlFor="team-code" className="text-xs font-semibold text-[#1C1C1C]">
-              Kode Tim (huruf kecil, tanpa spasi)
-            </label>
-            <Input
-              id="team-code"
-              required
-              maxLength={30}
-              value={code}
-              onChange={(e) => setCode(e.target.value)}
-              placeholder="mis. umum, pti, nerwilis"
-            />
-          </div>
-          <div className="space-y-1.5">
-            <label htmlFor="team-name" className="text-xs font-semibold text-[#1C1C1C]">
-              Nama Tim Kerja
-            </label>
-            <Input
-              id="team-name"
-              required
-              maxLength={100}
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="mis. Pengolahan & TI (PTI)"
-            />
-          </div>
-          <div className="space-y-1.5">
-            <label htmlFor="team-sort" className="text-xs font-semibold text-[#1C1C1C]">
-              Urutan Tampil
-            </label>
-            <Input
-              id="team-sort"
-              type="number"
-              min={0}
-              max={255}
-              value={sortOrder}
-              onChange={(e) => setSortOrder(e.target.value)}
-            />
-          </div>
-          <div className="flex justify-end gap-2 pt-3 border-t border-[#E6E6E6]">
-            <Button type="button" variant="outline" onClick={() => setTeamDrawer(null)}>
-              Batal
-            </Button>
-            <Button type="submit" disabled={savingTeam}>
-              {savingTeam ? 'Menyimpan...' : 'Simpan Tim'}
-            </Button>
-          </div>
-        </form>
-      </Sheet>
 
       {/* Drawer Anggota Tim */}
       <Sheet
