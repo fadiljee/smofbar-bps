@@ -7,7 +7,7 @@ type DocumentWithVT = Document & {
 /**
  * Jalankan update state React di dalam View Transitions API bawaan browser
  * jika didukung dan user tidak mengaktifkan prefers-reduced-motion.
- * Otomatis fallback ke update biasa (yang memakai animasi CSS .page-enter/.tab-enter).
+ * Browser lama otomatis fallback ke animasi CSS .page-enter/.tab-enter.
  */
 export function runViewTransition(update: () => void): void {
   if (typeof document === 'undefined') {
@@ -22,12 +22,8 @@ export function runViewTransition(update: () => void): void {
   const doc = document as DocumentWithVT;
 
   if (!prefersReduced && typeof doc.startViewTransition === 'function') {
-    doc.documentElement.classList.add('vt-active');
-    const transition = doc.startViewTransition(() => {
+    doc.startViewTransition(() => {
       flushSync(update);
-    });
-    transition.finished.finally(() => {
-      doc.documentElement.classList.remove('vt-active');
     });
     return;
   }

@@ -207,10 +207,6 @@
   }
 }
 
-.page-enter {
-  animation: pageEnter 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
 @keyframes tabEnter {
   0% {
     opacity: 0;
@@ -222,14 +218,14 @@
   }
 }
 
-.tab-enter {
-  animation: tabEnter 0.18s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
+@supports not (view-transition-name: none) {
+  .page-enter {
+    animation: pageEnter 0.22s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
 
-/* Native View Transitions API: cross-fade halus tanpa double-animasi */
-html.vt-active .page-enter,
-html.vt-active .tab-enter {
-  animation: none;
+  .tab-enter {
+    animation: tabEnter 0.18s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
 }
 
 .smofbar-navbar-vt {

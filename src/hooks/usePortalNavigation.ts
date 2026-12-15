@@ -34,6 +34,19 @@ export function usePortalNavigation(initialPage: PageId = '01') {
 
   const handleNavigate = useCallback(
     (page: PageId, anchor?: string) => {
+      if (page === currentPage) {
+        closeAllOverlays();
+        if (anchor) {
+          requestAnimationFrame(() => {
+            const el = document.getElementById(anchor);
+            if (el) el.scrollIntoView({ behavior: 'smooth' });
+          });
+        } else {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        return;
+      }
+
       runViewTransition(() => {
         setCurrentPage(page);
         closeAllOverlays();
@@ -54,7 +67,7 @@ export function usePortalNavigation(initialPage: PageId = '01') {
         window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
       }
     },
-    [closeAllOverlays]
+    [currentPage, closeAllOverlays]
   );
 
   // Sinkronkan tombol Back / Forward browser dengan state halaman
