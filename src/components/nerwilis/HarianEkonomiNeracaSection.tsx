@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   ArchiveBoxIcon as ArchiveBox,
   ArrowPathIcon as ResetIcon,
@@ -16,6 +16,7 @@ import { useApiQuery } from '../../hooks';
 import { api } from '../../lib/api';
 import { ApiNewsItem, PaginatedResponse } from '../../types';
 import { ApiErrorCard } from '../common/ApiStateFeedback';
+import { DialogContent, DialogRoot, DialogTitle } from '../ui/dialog';
 import { SelectField } from '../ui/select';
 import { NewsGridSkeleton } from '../common/PageSkeletons';
 
@@ -146,32 +147,6 @@ export function HarianEkonomiNeracaSection({
   const [query, setQuery] = useState('');
   const [page, setPage] = useState(1);
   const [selectedNews, setSelectedNews] = useState<ApiNewsItem | null>(null);
-
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  const pressedOutsideRef = useRef(false);
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-
-    if (selectedNews) {
-      if (!dialog.open) dialog.showModal();
-    } else if (dialog.open) {
-      dialog.close();
-    }
-  }, [selectedNews]);
-
-  const isPointerOutside = (e: React.PointerEvent<HTMLDialogElement>) => {
-    const dialog = dialogRef.current;
-    if (!dialog) return false;
-    const rect = dialog.getBoundingClientRect();
-    return (
-      e.clientX < rect.left ||
-      e.clientX > rect.right ||
-      e.clientY < rect.top ||
-      e.clientY > rect.bottom
-    );
-  };
 
   const apiPath = useMemo(() => {
     const params = new URLSearchParams();
@@ -588,67 +563,51 @@ export function HarianEkonomiNeracaSection({
         </>
       )}
 
-      {/* Modal Detail Berita (Native <dialog>) */}
-      <dialog
-        ref={dialogRef}
-        aria-label={selectedNews?.title || 'Ringkasan Berita'}
-        {...({ closedby: 'any' } as Record<string, string>)}
-        onClose={() => setSelectedNews(null)}
-        onPointerDown={(e) => {
-          if (!('closedBy' in HTMLDialogElement.prototype)) {
-            pressedOutsideRef.current = isPointerOutside(e);
-          }
-        }}
-        onPointerUp={(e) => {
-          if (
-            !('closedBy' in HTMLDialogElement.prototype) &&
-            pressedOutsideRef.current &&
-            isPointerOutside(e)
-          ) {
-            dialogRef.current?.close();
-          }
-          pressedOutsideRef.current = false;
-        }}
-        className="fixed inset-0 m-auto bg-white ring-1 ring-black/5 rounded-[28px] max-w-[560px] w-[calc(100%-2rem)] p-0 shadow-[0_24px_48px_-12px_rgba(20,20,20,0.16)] backdrop:bg-black/50"
+      {/* Modal Detail Berita (Radix Dialog) */}
+      <DialogRoot
+        open={selectedNews !== null}
+        onOpenChange={(open) => !open && setSelectedNews(null)}
       >
-        {selectedNews && (
-          <div className="p-6 flex flex-col gap-4">
-            <div className="flex items-start justify-between gap-3">
-              <span className="chip text-[11px]">
-                {selectedNews.category?.name || 'Umum'} · {formatDateId(selectedNews.published_at)}
-              </span>
-              <button
-                type="button"
-                onClick={() => dialogRef.current?.close()}
-                aria-label="Tutup ringkasan berita"
-                className="size-11 sm:size-9 rounded-full hover:bg-[#F0F0F0] flex items-center justify-center text-[#1C1C1C]"
-              >
-                <X aria-hidden="true" className="size-4" />
-              </button>
+        <DialogContent className="max-w-[560px] rounded-[28px] p-0 ring-1 ring-black/5">
+          {selectedNews && (
+            <div className="p-6 flex flex-col gap-4">
+              <div className="flex items-start justify-between gap-3">
+                <span className="chip text-[11px]">
+                  {selectedNews.category?.name || 'Umum'} · {formatDateId(selectedNews.published_at)}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setSelectedNews(null)}
+                  aria-label="Tutup ringkasan berita"
+                  className="size-11 sm:size-9 rounded-full hover:bg-[#F0F0F0] flex items-center justify-center text-[#1C1C1C] cursor-pointer"
+                >
+                  <X aria-hidden="true" className="size-4" />
+                </button>
+              </div>
+              <DialogTitle className="font-display font-bold text-[19px] text-[#1C1C1C] leading-snug whitespace-normal">
+                {selectedNews.title}
+              </DialogTitle>
+              <p className="text-[14px] text-[#3D3D3D] leading-relaxed">
+                {selectedNews.summary || 'Klik tautan sumber untuk membaca artikel lengkap.'}
+              </p>
+              <div className="flex items-center justify-between gap-3 pt-3 border-t border-[#E6E6E6]">
+                <span className="font-mono text-[11.5px] text-[#6B6B6B] truncate">
+                  {selectedNews.source}
+                </span>
+                <a
+                  href={selectedNews.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="btn-brand px-4 py-2 text-[13px] shrink-0"
+                >
+                  <span>Buka Artikel Sumber</span>
+                  <ArrowUpRight aria-hidden="true" className="size-3.5" />
+                </a>
+              </div>
             </div>
-            <h3 className="font-display font-bold text-[19px] text-[#1C1C1C] leading-snug">
-              {selectedNews.title}
-            </h3>
-            <p className="text-[14px] text-[#3D3D3D] leading-relaxed">
-              {selectedNews.summary || 'Klik tautan sumber untuk membaca artikel lengkap.'}
-            </p>
-            <div className="flex items-center justify-between gap-3 pt-3 border-t border-[#E6E6E6]">
-              <span className="font-mono text-[11.5px] text-[#6B6B6B] truncate">
-                {selectedNews.source}
-              </span>
-              <a
-                href={selectedNews.url}
-                target="_blank"
-                rel="noreferrer"
-                className="btn-brand px-4 py-2 text-[13px] shrink-0"
-              >
-                <span>Buka Artikel Sumber</span>
-                <ArrowUpRight aria-hidden="true" className="size-3.5" />
-              </a>
-            </div>
-          </div>
-        )}
-      </dialog>
+          )}
+        </DialogContent>
+      </DialogRoot>
     </section>
   );
 }

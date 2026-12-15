@@ -7,6 +7,7 @@ import {
 import { SEARCH_ENTRIES_20 } from '../../data/portalData';
 import { prefetchPageData } from '../../hooks';
 import { PageId, SearchEntryItem } from '../../types';
+import { DialogContent, DialogRoot, DialogTitle } from '../ui/dialog';
 
 interface SearchModalOverlayProps {
   isOpen: boolean;
@@ -21,37 +22,15 @@ export function SearchModalOverlay({
 }: SearchModalOverlayProps) {
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
-  const dialogRef = useRef<HTMLDialogElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  const pressedOutsideRef = useRef(false);
 
   useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-
     if (isOpen) {
       setQuery('');
       setActiveIndex(0);
-      if (!dialog.open) {
-        dialog.showModal();
-      }
-      inputRef.current?.focus();
-    } else if (dialog.open) {
-      dialog.close();
+      requestAnimationFrame(() => inputRef.current?.focus());
     }
   }, [isOpen]);
-
-  const isPointerOutside = (e: React.PointerEvent<HTMLDialogElement>) => {
-    const dialog = dialogRef.current;
-    if (!dialog) return false;
-    const rect = dialog.getBoundingClientRect();
-    return (
-      e.clientX < rect.left ||
-      e.clientX > rect.right ||
-      e.clientY < rect.top ||
-      e.clientY > rect.bottom
-    );
-  };
 
   const normalized = query.trim().toLowerCase();
   const filtered = normalized
@@ -87,32 +66,13 @@ export function SearchModalOverlay({
   };
 
   return (
-    <dialog
-      ref={dialogRef}
-      aria-label="Pencarian SMOFBAR"
-      {...({ closedby: 'any' } as Record<string, string>)}
-      onClose={() => {
-        if (isOpen) onClose();
-      }}
-      onPointerDown={(e) => {
-        if (!('closedBy' in HTMLDialogElement.prototype)) {
-          pressedOutsideRef.current = isPointerOutside(e);
-        }
-      }}
-      onPointerUp={(e) => {
-        if (
-          !('closedBy' in HTMLDialogElement.prototype) &&
-          pressedOutsideRef.current &&
-          isPointerOutside(e)
-        ) {
-          dialogRef.current?.close();
-        }
-        pressedOutsideRef.current = false;
-      }}
-      className="fixed inset-x-0 top-[76px] mx-auto w-[calc(100%-2rem)] max-w-[680px] rounded-[26px] bg-white/84 backdrop-blur-lg ring-1 ring-white/80 p-0 shadow-[0_24px_56px_-12px_rgba(20,20,20,0.18),inset_0_1px_0_rgba(255,255,255,0.95)] backdrop:bg-[#1C1C1C]/35 backdrop:backdrop-blur-[2px] overflow-clip"
-      data-node-id="1:258"
-      data-name="Overlay / Pencarian SMOFBAR"
-    >
+    <DialogRoot open={isOpen} onOpenChange={(open) => !open && onClose()}>
+      <DialogContent
+        className="top-[76px] translate-y-0 max-w-[680px] rounded-[26px] bg-white/88 backdrop-blur-lg ring-1 ring-white/80 p-0 shadow-[0_24px_56px_-12px_rgba(20,20,20,0.18),inset_0_1px_0_rgba(255,255,255,0.95)] overflow-clip"
+        data-node-id="1:258"
+        data-name="Overlay / Pencarian SMOFBAR"
+      >
+        <DialogTitle className="sr-only">Pencarian SMOFBAR</DialogTitle>
       <div className="flex flex-col gap-[12px] items-start px-[20px] py-[18px] w-full">
         <div
           className="bg-white/72 relative rounded-full shrink-0 w-full flex items-center justify-between pl-[16px] pr-[10px] py-[8px] gap-3 ring-1 ring-black/10 shadow-[0_6px_18px_-6px_rgba(20,20,20,0.08),inset_0_1px_0_rgba(255,255,255,0.95)]"
@@ -135,7 +95,7 @@ export function SearchModalOverlay({
           />
           <button
             type="button"
-            onClick={() => dialogRef.current?.close()}
+            onClick={onClose}
             aria-label="Tutup pencarian"
             className="bg-[#F0F0F0]/90 hover:bg-[#DDF1EC] text-[#3D3D3D] hover:text-[#0A6E61] cursor-pointer rounded-full px-[12px] py-[6px] min-h-[32px] shrink-0 flex items-center gap-1 ring-1 ring-black/5 transition-colors"
           >
@@ -202,6 +162,7 @@ export function SearchModalOverlay({
           </div>
         )}
       </div>
-    </dialog>
+      </DialogContent>
+    </DialogRoot>
   );
 }

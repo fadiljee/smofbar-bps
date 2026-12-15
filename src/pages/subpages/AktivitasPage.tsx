@@ -22,6 +22,8 @@ import { Dialog } from '../../components/ui/dialog';
 import { Input } from '../../components/ui/input';
 import { Label } from '../../components/ui/label';
 import { SelectField } from '../../components/ui/select';
+import { Tabs, TabsList, TabsTrigger } from '../../components/ui/tabs';
+import { Textarea } from '../../components/ui/textarea';
 import { FloatingToast } from '../../components/ui/toast';
 import { useAuth } from '../../context/AuthContext';
 import { useApiQuery } from '../../hooks';
@@ -410,47 +412,19 @@ export function AktivitasPage(props: PageNavigationProps) {
         className="rounded-[24px] bg-white p-4 shadow-xs ring-1 ring-black/5 flex flex-col lg:flex-row lg:items-center justify-between gap-3 w-full"
       >
         <div className="flex flex-wrap items-center gap-2">
-          <div
-            role="tablist"
-            aria-label="Cakupan aktivitas"
-            className="inline-flex rounded-xl bg-[#F0F0F0] p-1"
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={scopeTab === 'mine'}
-              onClick={() => setScopeTab('mine')}
-              className={`min-h-10 px-3.5 rounded-lg text-[13px] font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A6E61] ${
-                scopeTab === 'mine'
-                  ? 'bg-[#0A6E61] text-white'
-                  : 'text-[#3D3D3D] hover:text-[#1C1C1C]'
-              }`}
-            >
-              <span>Penugasan Saya</span>
-              {myActiveCount > 0 && (
-                <span
-                  className={`rounded-full px-1.5 py-0.5 text-[10.5px] font-bold tabular-nums leading-none ${
-                    scopeTab === 'mine' ? 'bg-white text-[#0A6E61]' : 'bg-[#B91C1C] text-white'
-                  }`}
-                >
-                  {myActiveCount}
-                </span>
-              )}
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={scopeTab === 'all'}
-              onClick={() => setScopeTab('all')}
-              className={`min-h-10 px-3.5 rounded-lg text-[13px] font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A6E61] ${
-                scopeTab === 'all'
-                  ? 'bg-[#1C1C1C] text-white'
-                  : 'text-[#3D3D3D] hover:text-[#1C1C1C]'
-              }`}
-            >
-              Semua Aktivitas
-            </button>
-          </div>
+          <Tabs value={scopeTab} onValueChange={(v) => setScopeTab(v as 'all' | 'mine')}>
+            <TabsList aria-label="Cakupan aktivitas">
+              <TabsTrigger value="mine">
+                <span>Penugasan Saya</span>
+                {myActiveCount > 0 && (
+                  <span className="rounded-full px-1.5 py-0.5 text-[10.5px] font-bold tabular-nums leading-none bg-[#B91C1C] text-white">
+                    {myActiveCount}
+                  </span>
+                )}
+              </TabsTrigger>
+              <TabsTrigger value="all">Semua Aktivitas</TabsTrigger>
+            </TabsList>
+          </Tabs>
 
           <div className="flex flex-wrap items-center gap-1.5">
             {(
@@ -751,13 +725,12 @@ export function AktivitasPage(props: PageNavigationProps) {
 
           <div className="space-y-1.5">
             <Label htmlFor="act-desc">Instruksi / Keterangan (Opsional)</Label>
-            <textarea
+            <Textarea
               id="act-desc"
               rows={3}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Tuliskan detail target, dokumen, atau arahan pelaksanaan..."
-              className="w-full rounded-xl border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A6E61]"
             />
           </div>
 
@@ -878,13 +851,12 @@ export function AktivitasPage(props: PageNavigationProps) {
 
           <div className="space-y-1.5">
             <Label htmlFor="act-note">Catatan Tindak Lanjut (Opsional)</Label>
-            <textarea
+            <Textarea
               id="act-note"
               rows={3}
               value={progressNote}
               onChange={(e) => setProgressNote(e.target.value)}
               placeholder="Contoh: Survei sudah diisi / dokumen sudah diunggah ke folder Drive ZI 2026..."
-              className="w-full rounded-xl border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A6E61]"
             />
           </div>
 

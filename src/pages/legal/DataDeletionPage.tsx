@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ArrowRightIcon as ArrowRight } from '@heroicons/react/24/outline';
 import { SubpageLayout } from '../../components';
 import { SelectField } from '../../components/ui/select';
+import { Textarea } from '../../components/ui/textarea';
 import { PageNavigationProps } from '../../types';
 
 export function DataDeletionPage(props: PageNavigationProps) {
@@ -108,13 +109,12 @@ export function DataDeletionPage(props: PageNavigationProps) {
               <label className="block font-jakarta font-bold text-[13px] text-[#0e1d21] mb-1">
                 Alasan &amp; Rincian Data yang Dimohonkan untuk Dihapus
               </label>
-              <textarea
+              <Textarea
                 rows={3}
                 required
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
                 placeholder="Jelaskan data atau tautan profil yang ingin dihapus dari portal SMOFBAR..."
-                className="w-full bg-[#f7f9f8] border border-[#d6e0de] rounded-[8px] px-3.5 py-2.5 font-jakarta text-[14px] text-[#0e1d21] focus-visible:outline-none focus-visible:border-[#0A6E61] focus-visible:ring-4 focus-visible:ring-[#DDF1EC]"
               />
             </div>
 

@@ -14,6 +14,7 @@ import { Button } from '../ui/button';
 import { Dialog } from '../ui/dialog';
 import { Input } from '../ui/input';
 import { Label } from '../ui/label';
+import { Tabs, TabsList, TabsTrigger } from '../ui/tabs';
 
 interface ProfileModalProps {
   open: boolean;
@@ -163,47 +164,25 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
       description="Ubah nama tampilan, foto profil, atau kata sandi akun Anda."
     >
       <div className="space-y-4">
-        {/* Tab Switcher (shadcn white segmented) */}
-        <div
-          role="tablist"
-          aria-label="Menu profil akun"
-          className="grid grid-cols-2 rounded-[12px] bg-[#F3F4F6] p-1 gap-1"
+        {/* Tab Switcher (shadcn Tabs) */}
+        <Tabs
+          value={tab}
+          onValueChange={(v) => {
+            setTab(v as 'profile' | 'password');
+            setNotice(null);
+          }}
         >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === 'profile'}
-            onClick={() => {
-              setTab('profile');
-              setNotice(null);
-            }}
-            className={`min-h-10 rounded-[8px] text-[13px] font-semibold inline-flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-              tab === 'profile'
-                ? 'bg-white text-[#0A6E61] shadow-xs ring-1 ring-black/5'
-                : 'text-[#525252] hover:text-[#1C1C1C]'
-            }`}
-          >
-            <UserCircleIcon className="size-4" aria-hidden="true" />
-            <span>Profil Saya</span>
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === 'password'}
-            onClick={() => {
-              setTab('password');
-              setNotice(null);
-            }}
-            className={`min-h-10 rounded-[8px] text-[13px] font-semibold inline-flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-              tab === 'password'
-                ? 'bg-white text-[#0A6E61] shadow-xs ring-1 ring-black/5'
-                : 'text-[#525252] hover:text-[#1C1C1C]'
-            }`}
-          >
-            <KeyIcon className="size-4" aria-hidden="true" />
-            <span>Ganti Kata Sandi</span>
-          </button>
-        </div>
+          <TabsList aria-label="Menu profil akun" className="grid grid-cols-2 w-full">
+            <TabsTrigger value="profile">
+              <UserCircleIcon className="size-4" aria-hidden="true" />
+              <span>Profil Saya</span>
+            </TabsTrigger>
+            <TabsTrigger value="password">
+              <KeyIcon className="size-4" aria-hidden="true" />
+              <span>Ganti Kata Sandi</span>
+            </TabsTrigger>
+          </TabsList>
+        </Tabs>
 
         {notice && (
           <div

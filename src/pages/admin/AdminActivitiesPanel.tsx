@@ -27,11 +27,13 @@ import type {
 } from '../../types/api';
 import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
+import { Checkbox } from '../../components/ui/checkbox';
 import { Dialog } from '../../components/ui/dialog';
 import { Input } from '../../components/ui/input';
 import { Label } from '../../components/ui/label';
 import { SelectField } from '../../components/ui/select';
 import { Skeleton } from '../../components/ui/skeleton';
+import { Textarea } from '../../components/ui/textarea';
 
 interface ActivitiesResponse {
   data: ApiActivity[];
@@ -739,13 +741,12 @@ export const AdminActivitiesPanel: React.FC<AdminActivitiesPanelProps> = ({
 
               <div>
                 <Label htmlFor="admin-act-desc">Instruksi / Detail Kegiatan</Label>
-                <textarea
+                <Textarea
                   id="admin-act-desc"
                   rows={3}
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Tuliskan arahan, tautan formulir/dokumen, atau output yang diharapkan..."
-                  className="w-full rounded-xl border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A6E61]"
                 />
               </div>
 
@@ -828,11 +829,9 @@ export const AdminActivitiesPanel: React.FC<AdminActivitiesPanelProps> = ({
                                       : 'bg-white text-[#3D3D3D] ring-[#E6E6E6] hover:bg-[#F5F5F5]'
                                   }`}
                                 >
-                                  <input
-                                    type="checkbox"
+                                  <Checkbox
                                     checked={checked}
-                                    onChange={() => toggleTeamSelection(t.id)}
-                                    className="accent-[#0A6E61] size-4 rounded"
+                                    onCheckedChange={() => toggleTeamSelection(t.id)}
                                   />
                                   <span className="truncate">{t.name}</span>
                                 </label>
@@ -869,11 +868,9 @@ export const AdminActivitiesPanel: React.FC<AdminActivitiesPanelProps> = ({
                                     : 'bg-white text-[#1C1C1C] ring-[#E6E6E6] hover:bg-[#F5F5F5]'
                                 }`}
                               >
-                                <input
-                                  type="checkbox"
+                                <Checkbox
                                   checked={checked}
-                                  onChange={() => toggleUserSelection(u.id)}
-                                  className="accent-[#0A6E61] size-4 rounded shrink-0"
+                                  onCheckedChange={() => toggleUserSelection(u.id)}
                                 />
                                 <div className="min-w-0 flex-1">
                                   <div className="truncate">{u.name}</div>
@@ -1100,13 +1097,13 @@ export const AdminActivitiesPanel: React.FC<AdminActivitiesPanelProps> = ({
                           <Label htmlFor={`rev-note-${r.id}`} className="text-[12px]">
                             Catatan Revisi untuk {r.label}
                           </Label>
-                          <textarea
+                          <Textarea
                             id={`rev-note-${r.id}`}
                             rows={2}
                             value={revisionNote}
                             onChange={(e) => setRevisionNote(e.target.value)}
                             placeholder="Jelaskan bagian yang perlu diperbaiki..."
-                            className="w-full rounded-xl border border-input bg-white px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A6E61]"
+                            className="bg-white"
                           />
                           <div className="flex items-center justify-end gap-2">
                             <Button
