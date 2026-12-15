@@ -128,7 +128,7 @@ export function HeroSection({ onScrollToSection }: HeroSectionProps) {
         <div className="flex flex-col gap-6">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4 items-stretch">
             <div
-              className="hero-stagger lg:col-span-3 rounded-[22px] bg-white/48 backdrop-blur-xl p-4 sm:p-5 ring-1 ring-white/75 shadow-[0_12px_28px_-8px_rgba(20,20,20,0.12),inset_0_1px_0_rgba(255,255,255,0.92)] flex items-center gap-3.5 text-left transition-transform duration-200 hover:-translate-y-1 hover:ring-white"
+              className="hero-stagger lg:col-span-3 rounded-[22px] bg-white/48 backdrop-blur-xl p-4 sm:p-5 ring-1 ring-white/75 shadow-[0_12px_28px_-8px_rgba(20,20,20,0.12),inset_0_1px_0_rgba(255,255,255,0.92)] flex items-center gap-3.5 text-left transition-all duration-300 ease-out hover:-translate-y-0.5 hover:ring-white hover:shadow-[0_18px_36px_-10px_rgba(20,20,20,0.16)]"
               style={{ '--hero-delay': '260ms' } as React.CSSProperties}
             >
               <span className="size-11 rounded-full bg-[#0F9D8A] text-white flex items-center justify-center shrink-0 shadow-xs">
@@ -145,7 +145,7 @@ export function HeroSection({ onScrollToSection }: HeroSectionProps) {
             </div>
 
             <div
-              className="hero-stagger lg:col-span-3 rounded-[22px] bg-white/48 backdrop-blur-xl p-4 sm:p-5 ring-1 ring-white/75 shadow-[0_12px_28px_-8px_rgba(20,20,20,0.12),inset_0_1px_0_rgba(255,255,255,0.92)] flex items-center gap-3.5 text-left transition-transform duration-200 hover:-translate-y-1 hover:ring-white"
+              className="hero-stagger lg:col-span-3 rounded-[22px] bg-white/48 backdrop-blur-xl p-4 sm:p-5 ring-1 ring-white/75 shadow-[0_12px_28px_-8px_rgba(20,20,20,0.12),inset_0_1px_0_rgba(255,255,255,0.92)] flex items-center gap-3.5 text-left transition-all duration-300 ease-out hover:-translate-y-0.5 hover:ring-white hover:shadow-[0_18px_36px_-10px_rgba(20,20,20,0.16)]"
               style={{ '--hero-delay': '320ms' } as React.CSSProperties}
             >
               <span className="size-11 rounded-full bg-[#0F9D8A] text-white flex items-center justify-center shrink-0 shadow-xs">
@@ -162,7 +162,7 @@ export function HeroSection({ onScrollToSection }: HeroSectionProps) {
             </div>
 
             <div
-              className="hero-stagger lg:col-span-3 rounded-[22px] bg-white/48 backdrop-blur-xl p-4 sm:p-5 ring-1 ring-white/75 shadow-[0_12px_28px_-8px_rgba(20,20,20,0.12),inset_0_1px_0_rgba(255,255,255,0.92)] flex items-center gap-3.5 text-left transition-transform duration-200 hover:-translate-y-1 hover:ring-white"
+              className="hero-stagger lg:col-span-3 rounded-[22px] bg-white/48 backdrop-blur-xl p-4 sm:p-5 ring-1 ring-white/75 shadow-[0_12px_28px_-8px_rgba(20,20,20,0.12),inset_0_1px_0_rgba(255,255,255,0.92)] flex items-center gap-3.5 text-left transition-all duration-300 ease-out hover:-translate-y-0.5 hover:ring-white hover:shadow-[0_18px_36px_-10px_rgba(20,20,20,0.16)]"
               style={{ '--hero-delay': '380ms' } as React.CSSProperties}
             >
               <span className="size-11 rounded-full bg-[#0F9D8A] text-white flex items-center justify-center shrink-0 shadow-xs">
@@ -180,7 +180,7 @@ export function HeroSection({ onScrollToSection }: HeroSectionProps) {
 
             {/* Dark-Tinted Frosted Glass Identity Card (bottom-right) */}
             <div
-              className="hero-stagger lg:col-span-3 rounded-[22px] bg-[#1C1C1C]/48 backdrop-blur-xl p-4 sm:p-5 ring-1 ring-white/30 shadow-[0_12px_28px_-8px_rgba(20,20,20,0.22),inset_0_1px_0_rgba(255,255,255,0.25)] flex flex-col justify-center text-left text-white transition-transform duration-200 hover:-translate-y-1 hover:ring-white/50"
+              className="hero-stagger lg:col-span-3 rounded-[22px] bg-[#1C1C1C]/48 backdrop-blur-xl p-4 sm:p-5 ring-1 ring-white/30 shadow-[0_12px_28px_-8px_rgba(20,20,20,0.22),inset_0_1px_0_rgba(255,255,255,0.25)] flex flex-col justify-center text-left text-white transition-all duration-300 ease-out hover:-translate-y-0.5 hover:ring-white/50 hover:shadow-[0_18px_36px_-10px_rgba(20,20,20,0.28)]"
               style={{ '--hero-delay': '440ms' } as React.CSSProperties}
             >
               <div className="flex items-center gap-2">

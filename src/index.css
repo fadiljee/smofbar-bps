@@ -290,15 +290,15 @@ html.vt-active .tab-enter {
 
 @keyframes heroKenBurns {
   0% {
-    transform: scale(1) translate3d(0, 0, 0);
+    transform: scale(1.01) translate3d(0, 0, 0);
   }
   100% {
-    transform: scale(1.055) translate3d(0, -1%, 0);
+    transform: scale(1.045) translate3d(0, -0.6%, 0);
   }
 }
 
 .hero-ken-burns {
-  animation: heroKenBurns 18s ease-in-out infinite alternate;
+  animation: heroKenBurns 26s cubic-bezier(0.37, 0, 0.63, 1) infinite alternate;
   will-change: transform;
 }
 
@@ -307,7 +307,7 @@ html.vt-active .tab-enter {
     transform: translate3d(0, 0, 0);
   }
   to {
-    transform: translate3d(0, 14%, 0);
+    transform: translate3d(0, 8%, 0);
   }
 }
 
@@ -315,7 +315,7 @@ html.vt-active .tab-enter {
   .hero-bg-parallax {
     animation: heroParallax linear both;
     animation-timeline: scroll(root block);
-    animation-range: 0px 900px;
+    animation-range: 0px 1000px;
     will-change: transform;
   }
 }
@@ -323,7 +323,7 @@ html.vt-active .tab-enter {
 @keyframes heroStaggerIn {
   0% {
     opacity: 0;
-    transform: translate3d(0, 14px, 0);
+    transform: translate3d(0, 10px, 0);
   }
   100% {
     opacity: 1;
@@ -332,7 +332,7 @@ html.vt-active .tab-enter {
 }
 
 .hero-stagger {
-  animation: heroStaggerIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) var(--hero-delay, 0ms) both;
+  animation: heroStaggerIn 0.85s cubic-bezier(0.16, 1, 0.3, 1) var(--hero-delay, 0ms) both;
 }
 
 @keyframes heroFloatGentle {
@@ -341,14 +341,14 @@ html.vt-active .tab-enter {
     transform: translate3d(0, 0, 0);
   }
   50% {
-    transform: translate3d(0, -6px, 0);
+    transform: translate3d(0, -4px, 0);
   }
 }
 
 .hero-float {
   animation:
-    heroStaggerIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) 240ms both,
-    heroFloatGentle 6s ease-in-out 0.9s infinite;
+    heroStaggerIn 0.9s cubic-bezier(0.16, 1, 0.3, 1) 240ms both,
+    heroFloatGentle 8s cubic-bezier(0.37, 0, 0.63, 1) 1.15s infinite;
 }
 
 @keyframes toastEnter {
