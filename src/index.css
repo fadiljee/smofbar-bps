@@ -332,22 +332,22 @@ html.vt-active .tab-enter {
 }
 
 .hero-stagger {
-  animation: heroStaggerIn 0.85s cubic-bezier(0.16, 1, 0.3, 1) var(--hero-delay, 0ms) both;
+  animation: heroStaggerIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) var(--hero-delay, 0ms) backwards;
 }
 
 @keyframes heroCardReveal {
   0% {
     opacity: 0;
-    transform: translate3d(0, 8px, 0) scale(0.98);
+    transform: translate3d(0, 10px, 0);
   }
   100% {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
+    transform: translate3d(0, 0, 0);
   }
 }
 
 .hero-float {
-  animation: heroCardReveal 0.95s cubic-bezier(0.16, 1, 0.3, 1) 220ms both;
+  animation: heroCardReveal 0.85s cubic-bezier(0.16, 1, 0.3, 1) 200ms backwards;
 }
 
 @keyframes toastEnter {
