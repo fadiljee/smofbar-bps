@@ -33,12 +33,10 @@ interface LightboxState {
 }
 
 const AVATAR_PALETTE = [
-  'bg-[#0A6E61] text-white',
-  'bg-[#7C3AED] text-white',
-  'bg-[#D97706] text-white',
-  'bg-[#2563EB] text-white',
-  'bg-[#BE185D] text-white',
-  'bg-[#334155] text-white',
+  'bg-[#DDF1EC] text-[#0A6E61]',
+  'bg-[#E6F4F1] text-[#085E53]',
+  'bg-[#EFEFEF] text-[#1C1C1C]',
+  'bg-[#E5E7EB] text-[#374151]',
 ];
 
 function avatarFallbackColor(name: string): string {
@@ -167,33 +165,34 @@ export const HeadProgressPanel: React.FC = () => {
     const config = {
       1: {
         pedestalLabel: '1st',
-        pedestalCls: 'h-14 bg-gradient-to-b from-[#FACC15] to-[#EAB308] text-[#422006]',
+        pedestalCls:
+          'h-14 bg-gradient-to-b from-[#0d8274] via-[#0b7366] to-[#085e53] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.28)]',
         cardCls:
-          'bg-gradient-to-b from-[#FFFBEB] via-white to-[#FEF9C3]/40 border-[#FDE68A] pt-5 pb-4',
-        avatarRing: 'ring-4 ring-[#FACC15] size-16 sm:size-20',
-        avatarBg: 'bg-[#F59E0B] text-white',
-        scoreCls: 'text-[#B45309]',
+          'bg-gradient-to-b from-[#DDF1EC]/65 via-white to-white border-[#0A6E61]/30 pt-5 pb-4',
+        avatarRing: 'ring-4 ring-[#0A6E61]/25 size-16 sm:size-20',
+        avatarBg: 'bg-[#0A6E61] text-white',
+        scoreCls: 'text-[#0A6E61]',
         badgeBg: '',
       },
       2: {
         pedestalLabel: '2nd',
-        pedestalCls: 'h-10 bg-gradient-to-b from-[#CBD5E1] to-[#94A3B8] text-[#1E293B]',
+        pedestalCls: 'h-10 bg-[#1C1C1C] text-white',
         cardCls:
-          'bg-gradient-to-b from-[#F8FAFC] to-white border-[#E2E8F0] pt-5 pb-4',
-        avatarRing: 'ring-4 ring-[#CBD5E1] size-14 sm:size-16',
-        avatarBg: 'bg-[#0A6E61] text-white',
-        scoreCls: 'text-[#475569]',
-        badgeBg: 'bg-[#64748B] text-white ring-2 ring-white',
+          'bg-gradient-to-b from-[#F5F8F7] to-white border-[#E6E6E6] pt-5 pb-4',
+        avatarRing: 'ring-4 ring-[#DDF1EC] size-14 sm:size-16',
+        avatarBg: 'bg-[#1C1C1C] text-white',
+        scoreCls: 'text-[#1C1C1C]',
+        badgeBg: 'bg-[#1C1C1C] text-white ring-2 ring-white',
       },
       3: {
         pedestalLabel: '3rd',
-        pedestalCls: 'h-8 bg-gradient-to-b from-[#D99B66] to-[#B46936] text-white',
+        pedestalCls: 'h-8 bg-[#E6E6E6] text-[#1C1C1C]',
         cardCls:
-          'bg-gradient-to-b from-[#FFF7ED] to-white border-[#FED7AA] pt-5 pb-4',
-        avatarRing: 'ring-4 ring-[#FDBA74] size-14 sm:size-16',
-        avatarBg: 'bg-[#B91C1C] text-white',
-        scoreCls: 'text-[#9A3412]',
-        badgeBg: 'bg-[#B45309] text-white ring-2 ring-white',
+          'bg-gradient-to-b from-[#FAFAFA] to-white border-[#E6E6E6] pt-5 pb-4',
+        avatarRing: 'ring-4 ring-[#EFEFEF] size-14 sm:size-16',
+        avatarBg: 'bg-[#DDF1EC] text-[#0A6E61]',
+        scoreCls: 'text-[#3D3D3D]',
+        badgeBg: 'bg-[#525252] text-white ring-2 ring-white',
       },
     }[rank];
 
@@ -224,7 +223,7 @@ export const HeadProgressPanel: React.FC = () => {
           className={`rounded-t-2xl border border-b-0 px-2.5 sm:px-4 flex flex-col items-center text-center gap-2 shadow-2xs ${config.cardCls}`}
         >
           {rank === 1 && (
-            <CrownSvg className="size-5 sm:size-6 text-[#EAB308] -mb-1" />
+            <CrownSvg className="size-5 sm:size-6 text-[#0A6E61] -mb-1" />
           )}
 
           {/* Avatar Foto Profil User */}
@@ -298,18 +297,18 @@ export const HeadProgressPanel: React.FC = () => {
 
           {/* Durasi */}
           <div className="pt-0.5">
-            <p className={`text-[13px] sm:text-[14px] font-extrabold tabular-nums ${config.scoreCls}`}>
+            <p className={`font-display text-[14px] sm:text-[15px] font-bold tabular-nums ${config.scoreCls}`}>
               {formatDuration(item.duration_seconds)}
             </p>
             {delta && (
-              <p className="text-[10px] text-[#6B6B6B] tabular-nums">{delta}</p>
+              <p className="text-[10.5px] text-[#6B6B6B] tabular-nums">{delta}</p>
             )}
           </div>
         </div>
 
         {/* Pedestal Bar */}
         <div
-          className={`rounded-b-xl flex items-center justify-center font-extrabold text-[13px] sm:text-[14px] tracking-wide shadow-2xs ${config.pedestalCls}`}
+          className={`rounded-b-2xl flex items-center justify-center font-display font-bold text-[13px] sm:text-[14px] tracking-wide ${config.pedestalCls}`}
         >
           {config.pedestalLabel}
         </div>
@@ -319,11 +318,11 @@ export const HeadProgressPanel: React.FC = () => {
 
   return (
     <div className="space-y-5">
-      <Card>
+      <Card className="rounded-[20px] border-[#E6E6E6] bg-white shadow-none">
         <CardHeader className="gap-4 border-b border-[#E6E6E6]">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <CardTitle className="flex items-center gap-2">
+              <CardTitle className="font-display flex items-center gap-2 text-[#1C1C1C]">
                 <TrophyIcon className="size-5 text-[#0A6E61]" aria-hidden="true" />
                 <span>Papan Peringkat Penyelesaian Tugas</span>
               </CardTitle>
@@ -430,8 +429,8 @@ export const HeadProgressPanel: React.FC = () => {
               {/* Podium 2nd - 1st - 3rd */}
               <div className="space-y-3">
                 <div className="flex items-center gap-2">
-                  <TrophyIcon className="size-4 text-[#D97706]" aria-hidden="true" />
-                  <h3 className="text-[13.5px] font-bold text-[#1C1C1C]">
+                  <TrophyIcon className="size-4 text-[#0A6E61]" aria-hidden="true" />
+                  <h3 className="font-display text-[14px] font-bold text-[#1C1C1C]">
                     Tercepat Menyelesaikan Tugas
                   </h3>
                 </div>
@@ -453,7 +452,7 @@ export const HeadProgressPanel: React.FC = () => {
                     return (
                       <div
                         key={item.id}
-                        className="rounded-2xl bg-white px-4 py-3 ring-1 ring-black/6 shadow-2xs flex items-center justify-between gap-3 hover:ring-[#0A6E61]/30 transition-all"
+                        className="rounded-[18px] bg-white px-4 py-3 border border-[#E6E6E6] flex items-center justify-between gap-3 hover:border-[#0A6E61]/40 transition-colors"
                       >
                         <div className="flex items-center gap-3 min-w-0 flex-1">
                           <span className="w-8 text-[14px] font-bold text-[#1C1C1C] tabular-nums shrink-0">
