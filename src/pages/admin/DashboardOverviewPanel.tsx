@@ -829,7 +829,7 @@ export function DashboardOverviewPanel({
               </div>
               <button
                 type="button"
-                onClick={() => onSelectTab('logs')}
+                onClick={() => onSelectTab(isHead && !isSuperAdmin ? 'progress' : 'logs')}
                 className="text-[12px] font-medium text-[var(--adm-muted)] hover:text-[var(--adm-ink)] transition-colors cursor-pointer"
               >
                 Lihat semua

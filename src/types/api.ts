@@ -10,7 +10,24 @@ export interface AuthUser {
   id: number;
   name: string;
   nip: string;
+  nip_bps?: string | null;
+  position?: string | null;
+  division?: string | null;
+  grade?: string | null;
+  rank?: string | null;
+  rank_grade?: string | null;
+  status?: 'pns' | 'pppk' | 'ppnpn' | 'tenaga_ahli';
+  phone?: string | null;
   email: string | null;
+  personal_email?: string | null;
+  bank_name?: string | null;
+  bank_account_number?: string | null;
+  official_vehicle?: string | null;
+  vehicle_plate?: string | null;
+  npwp?: string | null;
+  nik?: string | null;
+  tmt_bps_babar?: string | null;
+  avatar_url?: string | null;
   is_super_admin: boolean;
   is_head?: boolean;
   must_change_password: boolean;
@@ -260,16 +277,49 @@ export interface ApiAdminUser {
   id: number;
   name?: string | null;
   nip?: string | null;
+  nip_bps?: string | null;
   position?: string | null;
+  division?: string | null;
+  grade?: string | null;
+  rank?: string | null;
+  rank_grade?: string | null;
   status?: 'pns' | 'pppk' | 'ppnpn' | 'tenaga_ahli';
+  phone?: string | null;
   email: string | null;
+  personal_email?: string | null;
+  bank_name?: string | null;
+  bank_account_number?: string | null;
+  official_vehicle?: string | null;
+  vehicle_plate?: string | null;
+  npwp?: string | null;
+  nik?: string | null;
+  tmt_bps_babar?: string | null;
   is_super_admin: boolean;
   is_head?: boolean;
   is_active: boolean;
   must_change_password: boolean;
   locked_until?: string | null;
   last_login_at?: string | null;
-  employee?: { id: number; nip: string; name: string; position: string | null; status: string };
+  employee?: {
+    id: number;
+    nip: string;
+    nip_bps?: string | null;
+    name: string;
+    position: string | null;
+    division?: string | null;
+    grade?: string | null;
+    rank?: string | null;
+    status: string;
+    phone?: string | null;
+    personal_email?: string | null;
+    bank_name?: string | null;
+    bank_account_number?: string | null;
+    official_vehicle?: string | null;
+    vehicle_plate?: string | null;
+    npwp?: string | null;
+    nik?: string | null;
+    tmt_bps_babar?: string | null;
+  };
   teams?: Array<{
     id: number;
     code: string;
@@ -313,9 +363,28 @@ export interface ApiActivityLog {
   user?: { id: number; email: string | null; employee?: { name: string; nip?: string | null } };
 }
 
-export type ActivityTargetType = 'all' | 'team' | 'user';
+export type ActivityTargetType = 'all' | 'all_teams' | 'team' | 'user';
 export type ActivityPriority = 'normal' | 'tinggi' | 'mendesak';
 export type ActivityStatus = 'open' | 'in_progress' | 'done';
+
+export interface ApiActivityRecipient {
+  id: number;
+  recipient_type: 'user' | 'team';
+  user_id: number | null;
+  team_id: number | null;
+  label: string;
+  nip: string | null;
+  position: string | null;
+  team_name: string | null;
+  status: ActivityStatus;
+  progress_note: string | null;
+  evidence_url: string | null;
+  evidence_image_url?: string | null;
+  revision_note: string | null;
+  completed_by_name: string | null;
+  completed_at: string | null;
+  duration_seconds: number | null;
+}
 
 export interface ApiActivity {
   id: number;
@@ -328,13 +397,21 @@ export interface ApiActivity {
   target_user: { id: number; name: string; nip: string | null; position: string | null } | null;
   priority: ActivityPriority;
   status: ActivityStatus;
+  closed_manually?: boolean;
   due_date: string | null;
   progress_note: string | null;
+  evidence_url?: string | null;
+  evidence_image_url?: string | null;
   completed_at: string | null;
   completed_by_name: string | null;
   creator_name: string;
   creator_position: string | null;
+  recipients_total?: number;
+  recipients_done?: number;
+  recipients_in_progress?: number;
+  recipients_open?: number;
   is_assigned_to_me: boolean;
+  my_recipient?: ApiActivityRecipient | null;
   created_at: string;
   updated_at: string;
 }
@@ -355,10 +432,16 @@ export interface ApiActivityMySummary {
 
 export interface ApiFastestCompletion {
   id: number;
+  activity_id?: number;
   title: string;
+  recipient_type?: 'user' | 'team';
   completed_by_name: string;
   completed_by_nip: string | null;
+  completed_by_avatar_url?: string | null;
   target_team_name: string | null;
+  progress_note?: string | null;
+  evidence_url?: string | null;
+  evidence_image_url?: string | null;
   duration_seconds: number;
   created_at: string | null;
   completed_at: string | null;

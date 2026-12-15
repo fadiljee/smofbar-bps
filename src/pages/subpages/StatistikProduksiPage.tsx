@@ -16,9 +16,9 @@ import {
   ProduksiPillarPhoto,
   SurveySubItem,
 } from '../../data/produksiData';
-import { formatSectionTitle } from '../../data/teamCards';
 import { useApiQuery } from '../../hooks';
-import { ApiPageDetail, ApiProductionPillar, PageNavigationProps } from '../../types';
+import { resolvePageCards } from '../../lib/pageCards';
+import { ApiPageDetail, ApiProductionPillar, ApiSlide, PageNavigationProps } from '../../types';
 
 function CategoryIcon({ id, className }: { id: ProduksiCategoryId; className?: string }) {
   if (id === 'hayati') return <Sprout className={className} />;
@@ -61,24 +61,51 @@ function SurveyDirectoryRow({ item }: { item: SurveySubItem }) {
 export function StatistikProduksiPage(props: PageNavigationProps) {
   const pageRes = useApiQuery<ApiPageDetail>('/api/pages/statistik-produksi');
   const pillarsRes = useApiQuery<{ data: ApiProductionPillar[] }>('/api/production/pillars');
+  const galleryRes = useApiQuery<{ data: ApiSlide[] }>(
+    '/api/slides?contexts=produksi_hayati,produksi_mineral,produksi_industri'
+  );
 
-  const cardMetaMap = useMemo(
-    () => new Map((pageRes.data?.cards ?? []).map((c) => [c.section, c])),
-    [pageRes.data?.cards]
-  );
-  const dynamicEntries = useMemo(
-    () => Object.entries(pageRes.data?.links ?? {}).filter(([, list]) => list.length > 0),
-    [pageRes.data?.links]
-  );
+  const dynamicCards = useMemo(() => resolvePageCards(pageRes.data), [pageRes.data]);
 
   const categories: ProduksiCategory[] = useMemo(() => {
+    const pillarsLoaded = pillarsRes.data !== null && !pillarsRes.error;
+    const slidesLoaded = galleryRes.data !== null && !galleryRes.error;
     const apiPillars = pillarsRes.data?.data ?? [];
-    if (apiPillars.length === 0) return PRODUKSI_CATEGORIES;
+    const apiSlides = (galleryRes.data?.data ?? []).filter((s) => s.is_active !== false);
+    const contextByCat: Record<ProduksiCategoryId, string> = {
+      hayati: 'produksi_hayati',
+      mineral: 'produksi_mineral',
+      industri: 'produksi_industri',
+    };
+
+    const resolvePhotos = (
+      catId: ProduksiCategoryId,
+      fallbackPhotos: ProduksiPillarPhoto[]
+    ): ProduksiPillarPhoto[] => {
+      const matched = apiSlides.filter((s) => s.context === contextByCat[catId]);
+      if (matched.length > 0) {
+        return matched.map((s) => ({
+          src: s.image_url,
+          alt: s.title,
+          title: s.title,
+          caption: s.caption || s.title,
+        }));
+      }
+      return slidesLoaded ? [] : fallbackPhotos;
+    };
+
+    if (apiPillars.length === 0) {
+      if (pillarsLoaded) return [];
+      return PRODUKSI_CATEGORIES.map((cat) => ({
+        ...cat,
+        photos: resolvePhotos(cat.id, cat.photos),
+      }));
+    }
 
     const idOrder: ProduksiCategoryId[] = ['hayati', 'mineral', 'industri'];
     return apiPillars.map((pillar, idx) => {
       const base = PRODUKSI_CATEGORIES[idx] ?? PRODUKSI_CATEGORIES[0];
-      const catId = idOrder[idx] ?? base.id;
+      const catId = (idOrder[idx] ?? `pillar-${pillar.id}`) as ProduksiCategoryId;
       const activeSurveys = (pillar.surveys ?? []).filter((s) => s.is_active !== false);
       const items: SurveySubItem[] = activeSurveys.map((s) => ({
         id: `api-survey-${s.id}`,
@@ -94,11 +121,13 @@ export function StatistikProduksiPage(props: PageNavigationProps) {
         number: String(idx + 1).padStart(2, '0'),
         title: pillar.name,
         shortTitle: pillar.name,
-        subGroups: items.length > 0 ? [pillar.name] : base.subGroups,
+        description: idx < PRODUKSI_CATEGORIES.length ? base.description : `Daftar survei dan kegiatan untuk pilar ${pillar.name}.`,
+        subGroups: items.length > 0 ? [pillar.name] : [],
         items,
+        photos: idx < idOrder.length ? resolvePhotos(idOrder[idx], base.photos) : [],
       };
     });
-  }, [pillarsRes.data]);
+  }, [pillarsRes.data, pillarsRes.error, galleryRes.data, galleryRes.error]);
 
   const [activeCategory, setActiveCategory] = useState<ProduksiCategoryId | null>(null);
   const [renderedCategory, setRenderedCategory] = useState<ProduksiCategoryId>('hayati');
@@ -749,37 +778,38 @@ export function StatistikProduksiPage(props: PageNavigationProps) {
         </div>
       )}
 
-      {dynamicEntries.length > 0 && (
+      {dynamicCards.length > 0 && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 w-full">
-          {dynamicEntries.map(([sectionKey, items]) => {
-            const meta = cardMetaMap.get(sectionKey);
-            return (
-              <article
-                key={sectionKey}
-                className={`card flex flex-col gap-4 h-full min-w-0 hover:shadow-[0_12px_32px_-8px_rgba(20,20,20,0.10),0_2px_6px_rgba(20,20,20,0.04)] transition-shadow ${
-                  dynamicEntries.length === 1 ? 'lg:col-span-2' : ''
-                }`}
-              >
-                <div className="flex items-center justify-between gap-3">
-                  <p className="label-kartu">{sectionKey.replace(/_/g, ' ')}</p>
-                  <span className="chip tabular-nums shrink-0">{items.length} tautan</span>
-                </div>
-                <div className="space-y-1">
-                  <h2 className="text-[20px] font-semibold tracking-tight text-[#1C1C1C] leading-snug">
-                    {meta?.title || formatSectionTitle(sectionKey)}
-                  </h2>
-                  {meta?.description && (
-                    <p className="text-[13px] text-[#6B6B6B]">{meta.description}</p>
-                  )}
-                </div>
-                <div className="mt-auto pt-2 flex flex-wrap gap-2.5">
-                  {items.map((link) => (
+          {dynamicCards.map((card) => (
+            <article
+              key={card.section}
+              className={`card flex flex-col gap-4 h-full min-w-0 hover:shadow-[0_12px_32px_-8px_rgba(20,20,20,0.10),0_2px_6px_rgba(20,20,20,0.04)] transition-shadow ${
+                dynamicCards.length === 1 ? 'lg:col-span-2' : ''
+              }`}
+            >
+              <div className="flex items-center justify-between gap-3">
+                <p className="label-kartu">{card.section.replace(/_/g, ' ')}</p>
+                <span className="chip tabular-nums shrink-0">{card.links.length} tautan</span>
+              </div>
+              <div className="space-y-1">
+                <h2 className="text-[20px] font-semibold tracking-tight text-[#1C1C1C] leading-snug">
+                  {card.title}
+                </h2>
+                {card.description && (
+                  <p className="text-[13px] text-[#6B6B6B]">{card.description}</p>
+                )}
+              </div>
+              <div className="mt-auto pt-2 flex flex-wrap gap-2.5">
+                {card.links.length > 0 ? (
+                  card.links.map((link) => (
                     <ApiLinkButton key={link.id} link={link} variant="sunken" />
-                  ))}
-                </div>
-              </article>
-            );
-          })}
+                  ))
+                ) : (
+                  <p className="text-[13px] text-[#6B6B6B]">Belum ada tautan pada kartu ini.</p>
+                )}
+              </div>
+            </article>
+          ))}
         </div>
       )}
     </SubpageLayout>

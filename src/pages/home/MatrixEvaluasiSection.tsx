@@ -44,11 +44,14 @@ export function MatrixEvaluasiSection() {
   );
 
   const cards = useMemo<HomeMatriksCard[]>(() => {
+    const apiLoaded = linksRes.data !== null && !linksRes.error;
     const rows = (linksRes.data?.data ?? [])
       .filter((item) => item.section === 'home_matriks' && item.is_active !== false)
       .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
 
-    if (rows.length === 0) return DEFAULT_HOME_MATRIKS;
+    if (rows.length === 0) {
+      return apiLoaded ? [] : DEFAULT_HOME_MATRIKS;
+    }
 
     return rows.map((item, idx) => ({
       id: item.id,
@@ -61,7 +64,7 @@ export function MatrixEvaluasiSection() {
       buttonLabel: `Buka ${item.title.length > 34 ? 'Dokumen Matriks' : item.title}`,
       variant: idx % 2 === 0 ? 1 : 2,
     }));
-  }, [linksRes.data]);
+  }, [linksRes.data, linksRes.error]);
 
   return (
     <section

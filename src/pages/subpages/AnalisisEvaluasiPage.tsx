@@ -2,10 +2,11 @@ import React, { useState } from 'react';
 import {
   CalendarDaysIcon,
   CheckCircleIcon as CheckCircle2,
-  ChevronDownIcon,
   LockClosedIcon,
   PaperAirplaneIcon as Send,
 } from '@heroicons/react/24/outline';
+import { SelectField } from '../../components/ui/select';
+import { Textarea } from '../../components/ui/textarea';
 import {
   ApiErrorCard,
   ApiLinkButton,
@@ -13,9 +14,9 @@ import {
   EvaluationFormSkeleton,
   SubpageLayout,
 } from '../../components';
-import { formatSectionTitle } from '../../data/teamCards';
 import { clearApiQueryCache, useApiQuery } from '../../hooks';
 import { api, extractErrorMessage } from '../../lib/api';
+import { resolvePageCards } from '../../lib/pageCards';
 import { ApiEvaluationPeriod, ApiPageDetail, PageNavigationProps } from '../../types';
 
 const EVALUASI_SECTIONS: Record<string, { kicker: string; title: string }> = {
@@ -37,8 +38,11 @@ export function AnalisisEvaluasiPage(props: PageNavigationProps) {
   const pageRes = useApiQuery<ApiPageDetail>('/api/pages/analisis-evaluasi');
   const periodsRes = useApiQuery<{ data: ApiEvaluationPeriod[] }>('/api/evaluations/periods');
   const periods = periodsRes.data?.data ?? [];
-  const linksBySection = pageRes.data?.links ?? {};
-  const linkSections = Object.entries(linksBySection).filter(([, items]) => items.length > 0);
+  const cards = resolvePageCards(pageRes.data, {
+    fallbackMeta: Object.fromEntries(
+      Object.entries(EVALUASI_SECTIONS).map(([k, v]) => [k, { title: v.title }])
+    ),
+  });
 
   const [periodId, setPeriodId] = useState<number | ''>('');
   const [scores, setScores] = useState<Record<string, number>>({
@@ -103,31 +107,38 @@ export function AnalisisEvaluasiPage(props: PageNavigationProps) {
       {pageRes.loading && <CardGridSkeleton count={1} cols={1} pills={2} />}
       {pageRes.error && <ApiErrorCard message={pageRes.error} onRetry={pageRes.refetch} />}
 
-      {!pageRes.loading && !pageRes.error && linkSections.length > 0 && (
+      {!pageRes.loading && !pageRes.error && cards.length > 0 && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 w-full">
-          {linkSections.map(([sectionKey, items]) => {
-            const meta = EVALUASI_SECTIONS[sectionKey] ?? {
-              kicker: sectionKey.replace(/_/g, ' '),
-              title: formatSectionTitle(sectionKey),
-            };
+          {cards.map((card) => {
+            const kicker = EVALUASI_SECTIONS[card.section]?.kicker ?? card.section.replace(/_/g, ' ');
+            const items = card.links;
             return (
               <article
-                key={sectionKey}
+                key={card.section}
                 className={`card flex flex-col gap-4 h-full min-w-0 hover:shadow-[0_12px_32px_-8px_rgba(20,20,20,0.10),0_2px_6px_rgba(20,20,20,0.04)] transition-shadow ${
-                  linkSections.length === 1 ? 'lg:col-span-2' : ''
+                  cards.length === 1 ? 'lg:col-span-2' : ''
                 }`}
               >
                 <div className="flex items-center justify-between gap-3">
-                  <p className="label-kartu">{meta.kicker}</p>
+                  <p className="label-kartu">{kicker}</p>
                   <span className="chip tabular-nums">{items.length} tautan</span>
                 </div>
-                <h2 className="text-[20px] font-semibold tracking-tight text-[#1C1C1C]">
-                  {meta.title}
-                </h2>
+                <div className="space-y-1.5">
+                  <h2 className="text-[20px] font-semibold tracking-tight text-[#1C1C1C]">
+                    {card.title}
+                  </h2>
+                  {card.description && (
+                    <p className="text-[14px] text-[#3D3D3D] leading-relaxed">{card.description}</p>
+                  )}
+                </div>
                 <div className="mt-auto pt-2 flex flex-wrap gap-2.5">
-                  {items.map((link) => (
-                    <ApiLinkButton key={link.id} link={link} variant="sunken" />
-                  ))}
+                  {items.length > 0 ? (
+                    items.map((link) => (
+                      <ApiLinkButton key={link.id} link={link} variant="sunken" />
+                    ))
+                  ) : (
+                    <p className="text-[13px] text-[#6B6B6B]">Belum ada tautan pada kartu ini.</p>
+                  )}
                 </div>
               </article>
             );
@@ -245,29 +256,22 @@ export function AnalisisEvaluasiPage(props: PageNavigationProps) {
                     >
                       Periode Evaluasi
                     </label>
-                    <div className="relative">
-                      <select
-                        id="eval-period"
-                        value={effectivePeriodId}
-                        onChange={(e) => {
-                          setPeriodId(Number(e.target.value));
-                          setSubmitErr(null);
-                          setSubmitMsg(null);
-                        }}
-                        className="w-full appearance-none h-11 rounded-xl bg-[#F5F5F5] pl-4 pr-10 text-[14px] font-medium text-[#1C1C1C] ring-1 ring-[#E6E6E6] focus-visible:ring-2 focus-visible:ring-[#0A6E61] focus-visible:bg-white focus-visible:outline-none transition cursor-pointer"
-                      >
-                        {periods.map((p) => (
-                          <option key={p.id} value={p.id}>
-                            {p.name} (TA {p.year})
-                            {p.has_submitted ? ' · Sudah Diisi' : p.is_open === false ? ' · Ditutup' : ''}
-                          </option>
-                        ))}
-                      </select>
-                      <ChevronDownIcon
-                        aria-hidden="true"
-                        className="pointer-events-none size-4 text-[#6B6B6B] absolute right-3.5 top-1/2 -translate-y-1/2"
-                      />
-                    </div>
+                    <SelectField
+                      id="eval-period"
+                      value={String(effectivePeriodId)}
+                      onValueChange={(v) => {
+                        setPeriodId(Number(v));
+                        setSubmitErr(null);
+                        setSubmitMsg(null);
+                      }}
+                      className="text-[14px] font-medium"
+                      options={periods.map((p) => ({
+                        value: String(p.id),
+                        label: `${p.name} (TA ${p.year})${
+                          p.has_submitted ? ' · Sudah Diisi' : p.is_open === false ? ' · Ditutup' : ''
+                        }`,
+                      }))}
+                    />
                   </>
                 )}
               </div>
@@ -366,13 +370,12 @@ export function AnalisisEvaluasiPage(props: PageNavigationProps) {
                     <label htmlFor="eval-comment" className="text-[13px] font-medium text-[#3D3D3D]">
                       Saran &amp; Masukan (Opsional)
                     </label>
-                    <textarea
+                    <Textarea
                       id="eval-comment"
                       rows={3}
                       value={comment}
                       onChange={(e) => setComment(e.target.value)}
                       placeholder="Tuliskan masukan pengembangan portal SMOFBAR..."
-                      className="rounded-2xl bg-[#F5F5F5] p-3.5 text-[14px] text-[#1C1C1C] placeholder:text-[#6B6B6B] ring-1 ring-[#E6E6E6] focus-visible:ring-2 focus-visible:ring-[#0A6E61] focus-visible:bg-white focus-visible:outline-none transition"
                     />
                   </div>
 

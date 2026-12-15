@@ -25,6 +25,7 @@ import {
 } from '@heroicons/react/24/outline';
 import { BatchPreviewSkeleton } from '../../components/common/PageSkeletons';
 import { BpsLogoBadge } from '../../components/common/VisualAssets';
+import { ProfileModal } from '../../components/common/ProfileModal';
 import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
@@ -45,6 +46,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useApiQuery } from '../../hooks';
 import { API_BASE_URL, api, extractErrorMessage } from '../../lib/api';
 import { adminTabToPath, pathToAdminTab, pushUrl } from '../../lib/routes';
+import { runViewTransition } from '../../lib/viewTransition';
 import {
   ApiActivityLog,
   ApiActivityMySummary,
@@ -61,6 +63,7 @@ import { AdminEvaluationsPanel } from './AdminEvaluationsPanel';
 import { AdminHrPanel } from './AdminHrPanel';
 import { AdminSlidesPanel } from './AdminSlidesPanel';
 import { DashboardOverviewPanel } from './DashboardOverviewPanel';
+import { HeadProgressPanel } from './HeadProgressPanel';
 import { SuperAdminHomeMatriksPanel } from './SuperAdminHomeMatriksPanel';
 import { SuperAdminInnovationsPanel } from './SuperAdminInnovationsPanel';
 import { SuperAdminNewsSyncPanel } from './SuperAdminNewsSyncPanel';
@@ -82,6 +85,7 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
 
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
 
   const navItems = useMemo(() => {
     const items: { id: string; label: string; group: string; icon: React.ReactNode }[] = [
@@ -111,8 +115,8 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
     if (isHead && !isSuperAdmin) {
       items.push(
         { id: 'activities', label: 'Aktivitas & Penugasan', group: 'Monitoring Kepala BPS', icon: <BellAlert className="size-4 shrink-0" /> },
-        { id: 'evaluations', label: 'Evaluasi SMOFBAR', group: 'Monitoring Kepala BPS', icon: <ClipboardCheck className="size-4 shrink-0" /> },
-        { id: 'logs', label: 'Log Aktivitas', group: 'Monitoring Kepala BPS', icon: <Activity className="size-4 shrink-0" /> }
+        { id: 'progress', label: 'Papan Peringkat', group: 'Monitoring Kepala BPS', icon: <Activity className="size-4 shrink-0" /> },
+        { id: 'evaluations', label: 'Evaluasi SMOFBAR', group: 'Monitoring Kepala BPS', icon: <ClipboardCheck className="size-4 shrink-0" /> }
       );
     }
 
@@ -172,12 +176,20 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
         });
       }
       if (team.code === 'produksi') {
-        items.push({
-          id: 'mod:produksi',
-          label: 'Pilar & Survei Produksi',
-          group: 'Konten Tim Kerja',
-          icon: <Factory className="size-4 shrink-0" />,
-        });
+        items.push(
+          {
+            id: 'mod:produksi',
+            label: 'Pilar & Survei Produksi',
+            group: 'Konten Tim Kerja',
+            icon: <Factory className="size-4 shrink-0" />,
+          },
+          {
+            id: 'mod:slides-produksi',
+            label: 'Galeri Foto Produksi',
+            group: 'Konten Tim Kerja',
+            icon: <PhotoIcon className="size-4 shrink-0" />,
+          }
+        );
       }
       if (team.code === 'lapangan') {
         items.push({
@@ -323,16 +335,22 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
   };
 
   const handleSelectTab = (id: string) => {
-    setActiveTab(id);
-    setMobileNavOpen(false);
+    if (id === activeTab) {
+      setMobileNavOpen(false);
+      return;
+    }
+    runViewTransition(() => {
+      setActiveTab(id);
+      setMobileNavOpen(false);
+      setFeedback(null);
+      setActionErr(null);
+    });
     pushUrl(adminTabToPath(id));
     try {
       localStorage.setItem('smofbar:admin_tab', id);
     } catch {
       // abaikan
     }
-    setFeedback(null);
-    setActionErr(null);
   };
 
   const handleUploadCsv = async (e: React.FormEvent) => {
@@ -452,15 +470,28 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
               ))}
             </div>
             <p className="text-[11px] text-[var(--adm-muted)] tabular-nums">
-              {navItems.length} modul aktif · {isSuperAdmin ? 'Admin Super' : 'Ketua Tim'}
+              {navItems.length} modul aktif · {isSuperAdmin ? 'Admin Super' : isHead ? 'Kepala BPS' : 'Ketua Tim'}
             </p>
           </div>
         )}
 
         <div className="flex items-center justify-between gap-2 px-1">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="size-8 rounded-full bg-[var(--adm-accent-soft)] text-[var(--adm-accent-ink)] font-semibold text-xs flex items-center justify-center shrink-0">
-              {userInitials}
+          <button
+            type="button"
+            onClick={() => setProfileOpen(true)}
+            title="Edit Profil & Kata Sandi"
+            className="flex items-center gap-2.5 min-w-0 text-left rounded-xl p-1 -m-1 hover:bg-[var(--adm-hover)] transition-colors cursor-pointer"
+          >
+            <div className="size-8 rounded-full overflow-hidden bg-[var(--adm-accent-soft)] text-[var(--adm-accent-ink)] font-semibold text-xs flex items-center justify-center shrink-0">
+              {user?.avatar_url ? (
+                <img
+                  src={user.avatar_url}
+                  alt={user.name}
+                  className="size-full object-cover"
+                />
+              ) : (
+                userInitials
+              )}
             </div>
             {!collapsed && (
               <div className="min-w-0">
@@ -470,7 +501,7 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
                 </p>
               </div>
             )}
-          </div>
+          </button>
           {!collapsed && (
             <div className="flex items-center gap-1 shrink-0">
               <button
@@ -878,7 +909,8 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
           )}
 
           {/* SUPER ADMIN & KEPALA BPS: LOG AKTIVITAS */}
-          {(isSuperAdmin || isHead) && activeTab === 'logs' && <ActivityLogsPanel />}
+          {isSuperAdmin && activeTab === 'logs' && <ActivityLogsPanel />}
+          {(isHead || isSuperAdmin) && activeTab === 'progress' && <HeadProgressPanel />}
 
           {/* KETUA TIM NERWILIS: KONTROL BERITA & SYNC */}
           {isTeamAdmin('nerwilis') && activeTab === 'mod:news-sync' && (
@@ -913,6 +945,25 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
           {/* MODUL EVALUASI SMOFBAR (PERIODE & RESPONDEN) — KHUSUS KETUA TIM EVALUASI */}
           {isTeamAdmin('evaluasi') && activeTab === 'mod:evaluations' && (
             <AdminEvaluationsPanel
+              onNotify={(msg) => {
+                setActionErr(null);
+                setFeedback(msg);
+              }}
+              onError={(msg) => {
+                setFeedback(null);
+                setActionErr(msg);
+              }}
+              onRequestConfirm={requestConfirm}
+            />
+          )}
+
+          {/* KETUA TIM PRODUKSI: GALERI FOTO KEGIATAN & PILAR */}
+          {isTeamAdmin('produksi') && activeTab === 'mod:slides-produksi' && (
+            <AdminSlidesPanel
+              key="slides-produksi"
+              allowedContexts={['produksi_hayati', 'produksi_mineral', 'produksi_industri']}
+              title="Galeri Foto Pilar & Kegiatan Produksi"
+              description="Kelola foto dokumentasi pada 3 pilar Statistik Produksi (Hayati, Mineral/Konstruksi, dan Industri)."
               onNotify={(msg) => {
                 setActionErr(null);
                 setFeedback(msg);
@@ -1173,6 +1224,8 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
           setFeedback(null);
         }}
       />
+
+      <ProfileModal open={profileOpen} onClose={() => setProfileOpen(false)} />
 
       <ConfirmDialog
         open={Boolean(confirmState?.open)}

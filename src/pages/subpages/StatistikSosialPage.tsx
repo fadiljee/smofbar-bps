@@ -1,7 +1,7 @@
 import React from 'react';
 import { ApiErrorCard, ApiLinkButton, CardGridSkeleton, SubpageLayout } from '../../components';
-import { formatSectionTitle } from '../../data/teamCards';
 import { useApiQuery } from '../../hooks';
+import { resolvePageCards } from '../../lib/pageCards';
 import { ApiPageDetail, PageNavigationProps } from '../../types';
 
 const SOSIAL_SECTIONS: Record<string, { kicker: string; title: string }> = {
@@ -17,8 +17,11 @@ const SOSIAL_SECTIONS: Record<string, { kicker: string; title: string }> = {
 
 export function StatistikSosialPage(props: PageNavigationProps) {
   const { data, loading, error, refetch } = useApiQuery<ApiPageDetail>('/api/pages/statistik-sosial');
-  const linksBySection = data?.links ?? {};
-  const entries = Object.entries(linksBySection);
+  const cards = resolvePageCards(data, {
+    fallbackMeta: Object.fromEntries(
+      Object.entries(SOSIAL_SECTIONS).map(([k, v]) => [k, { title: v.title }])
+    ),
+  });
 
   return (
     <SubpageLayout
@@ -31,29 +34,42 @@ export function StatistikSosialPage(props: PageNavigationProps) {
       {loading && <CardGridSkeleton count={2} cols={2} pills={4} />}
       {error && <ApiErrorCard message={error} onRetry={refetch} />}
 
-      {!loading && !error && entries.length > 0 && (
+      {!loading && !error && cards.length === 0 && (
+        <div className="card text-[#3D3D3D] text-[14px]">
+          Belum ada kartu atau tautan aktif untuk Statistik Sosial.
+        </div>
+      )}
+
+      {!loading && !error && cards.length > 0 && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 w-full">
-          {entries.map(([sectionKey, items]) => {
-            const meta = SOSIAL_SECTIONS[sectionKey] ?? {
-              kicker: sectionKey.replace(/_/g, ' '),
-              title: formatSectionTitle(sectionKey),
-            };
+          {cards.map((card) => {
+            const kicker = SOSIAL_SECTIONS[card.section]?.kicker ?? card.section.replace(/_/g, ' ');
+            const items = card.links;
             return (
               <article
-                key={sectionKey}
+                key={card.section}
                 className="card flex flex-col gap-4 h-full min-w-0 hover:shadow-[0_12px_32px_-8px_rgba(20,20,20,0.10),0_2px_6px_rgba(20,20,20,0.04)] transition-shadow"
               >
                 <div className="flex items-center justify-between gap-3">
-                  <p className="label-kartu">{meta.kicker}</p>
+                  <p className="label-kartu">{kicker}</p>
                   <span className="chip tabular-nums shrink-0">{items.length} tautan</span>
                 </div>
-                <h2 className="text-[20px] font-semibold tracking-tight text-[#1C1C1C] leading-snug">
-                  {meta.title}
-                </h2>
+                <div className="space-y-1.5">
+                  <h2 className="text-[20px] font-semibold tracking-tight text-[#1C1C1C] leading-snug">
+                    {card.title}
+                  </h2>
+                  {card.description && (
+                    <p className="text-[14px] text-[#3D3D3D] leading-relaxed">{card.description}</p>
+                  )}
+                </div>
                 <div className="mt-auto pt-2 flex flex-wrap gap-2.5">
-                  {items.map((link) => (
-                    <ApiLinkButton key={link.id} link={link} variant="sunken" />
-                  ))}
+                  {items.length > 0 ? (
+                    items.map((link) => (
+                      <ApiLinkButton key={link.id} link={link} variant="sunken" />
+                    ))
+                  ) : (
+                    <p className="text-[13px] text-[#6B6B6B]">Belum ada tautan pada kartu ini.</p>
+                  )}
                 </div>
               </article>
             );

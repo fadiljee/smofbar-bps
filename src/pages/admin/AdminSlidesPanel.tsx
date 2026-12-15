@@ -13,12 +13,21 @@ import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
 import { Input } from '../../components/ui/input';
+import { SelectField } from '../../components/ui/select';
+import { Textarea } from '../../components/ui/textarea';
 import { Switch } from '../../components/ui/switch';
 import { Sheet } from '../../components/ui/sheet';
 import { clearApiQueryCache, useApiQuery } from '../../hooks';
 import { api, extractErrorMessage } from '../../lib/api';
 
-type SlideContext = 'potret' | 'distribusi_dokumentasi' | 'distribusi_inflasi' | 'struktur_tim';
+type SlideContext =
+  | 'potret'
+  | 'distribusi_dokumentasi'
+  | 'distribusi_inflasi'
+  | 'struktur_tim'
+  | 'produksi_hayati'
+  | 'produksi_mineral'
+  | 'produksi_industri';
 
 interface ApiSlideRow {
   id: number;
@@ -35,6 +44,9 @@ const CONTEXT_LABELS: Record<SlideContext, string> = {
   struktur_tim: 'Struktur Tim Kerja (Home)',
   distribusi_dokumentasi: 'Distribusi: Dokumentasi',
   distribusi_inflasi: 'Distribusi: Inflasi',
+  produksi_hayati: 'Produksi: Pilar Hayati & Pangan',
+  produksi_mineral: 'Produksi: Pilar Mineral & Konstruksi',
+  produksi_industri: 'Produksi: Pilar Industri Manufaktur',
 };
 
 const SLIDE_SIZE_GUIDE: Record<
@@ -67,6 +79,27 @@ const SLIDE_SIZE_GUIDE: Record<
     minWidth: 960,
     minHeight: 540,
     ratio: '16:9 (Landscape)',
+    maxMb: 2,
+  },
+  produksi_hayati: {
+    recommended: '1200 × 800 px',
+    minWidth: 800,
+    minHeight: 533,
+    ratio: '3:2 (Landscape)',
+    maxMb: 2,
+  },
+  produksi_mineral: {
+    recommended: '1200 × 800 px',
+    minWidth: 800,
+    minHeight: 533,
+    ratio: '3:2 (Landscape)',
+    maxMb: 2,
+  },
+  produksi_industri: {
+    recommended: '1200 × 800 px',
+    minWidth: 800,
+    minHeight: 533,
+    ratio: '3:2 (Landscape)',
     maxMb: 2,
   },
 };
@@ -405,18 +438,15 @@ export function AdminSlidesPanel({
               <label htmlFor="sl-ctx" className="text-xs font-semibold text-[#1C1C1C]">
                 Konteks Carousel
               </label>
-              <select
+              <SelectField
                 id="sl-ctx"
                 value={context}
-                onChange={(e) => setContext(e.target.value as SlideContext)}
-                className="w-full h-11 rounded-xl border border-[#E6E6E6] bg-[#F5F5F5] px-3 text-sm text-[#1C1C1C]"
-              >
-                {contexts.map((c) => (
-                  <option key={c} value={c}>
-                    {CONTEXT_LABELS[c]}
-                  </option>
-                ))}
-              </select>
+                onValueChange={(v) => setContext(v as SlideContext)}
+                options={contexts.map((c) => ({
+                  value: c,
+                  label: CONTEXT_LABELS[c],
+                }))}
+              />
             </div>
           )}
           <div className="space-y-1.5">
@@ -571,13 +601,12 @@ export function AdminSlidesPanel({
             <label htmlFor="sl-cap" className="text-xs font-semibold text-[#1C1C1C]">
               Keterangan (opsional)
             </label>
-            <textarea
+            <Textarea
               id="sl-cap"
               rows={2}
               maxLength={500}
               value={caption}
               onChange={(e) => setCaption(e.target.value)}
-              className="w-full rounded-xl border border-[#E6E6E6] bg-[#F5F5F5] px-3.5 py-2 text-sm text-[#1C1C1C] focus-visible:outline-none focus-visible:border-[#0A6E61] focus-visible:bg-white"
             />
           </div>
           <div className="grid grid-cols-2 gap-3 items-center">

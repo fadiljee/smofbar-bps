@@ -1,9 +1,10 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   MagnifyingGlassPlusIcon as ZoomIn,
   PhotoIcon as ImageIcon,
   XMarkIcon as X,
 } from '@heroicons/react/24/outline';
+import { DialogContent, DialogRoot, DialogTitle } from '../../components/ui/dialog';
 import { useApiQuery } from '../../hooks';
 import { ApiSlide } from '../../types';
 
@@ -16,43 +17,17 @@ export function StrukturTimSection() {
     return list[0] ?? null;
   }, [slidesRes.data]);
 
-  const imageSrc = activeSlide?.image_url || FALLBACK_STRUKTUR_IMAGE_SRC;
+  const apiLoaded = slidesRes.data !== null && !slidesRes.error;
+  const imageSrc = activeSlide?.image_url || (apiLoaded ? '' : FALLBACK_STRUKTUR_IMAGE_SRC);
   const imageTitle = activeSlide?.title || 'Struktur Tim Kerja BPS Kabupaten Bangka Barat';
   const imageCaption = activeSlide?.caption || '';
 
   const [imageError, setImageError] = useState(false);
   const [isZoomOpen, setIsZoomOpen] = useState(false);
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  const pressedOutsideRef = useRef(false);
 
   useEffect(() => {
     setImageError(false);
   }, [imageSrc]);
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-
-    if (isZoomOpen && !imageError) {
-      if (!dialog.open) {
-        dialog.showModal();
-      }
-    } else if (dialog.open) {
-      dialog.close();
-    }
-  }, [isZoomOpen, imageError]);
-
-  const isPointerOutside = (e: React.PointerEvent<HTMLDialogElement>) => {
-    const dialog = dialogRef.current;
-    if (!dialog) return false;
-    const rect = dialog.getBoundingClientRect();
-    return (
-      e.clientX < rect.left ||
-      e.clientX > rect.right ||
-      e.clientY < rect.top ||
-      e.clientY > rect.bottom
-    );
-  };
 
   return (
     <section
@@ -69,11 +44,11 @@ export function StrukturTimSection() {
               className="font-display font-bold text-[#1C1C1C] leading-[1.15]"
               style={{ fontSize: 'var(--fs-section)' }}
             >
-              Struktur Tim Kerja BPS Kabupaten Bangka Barat
+              {imageTitle}
             </h2>
           </div>
 
-          {!imageError && (
+          {imageSrc && !imageError && (
             <button
               type="button"
               onClick={() => setIsZoomOpen(true)}
@@ -89,7 +64,7 @@ export function StrukturTimSection() {
           className="card overflow-hidden w-full p-4 sm:p-6"
           data-node-id="1:1722"
         >
-          {!imageError ? (
+          {imageSrc && !imageError ? (
             <button
               type="button"
               onClick={() => setIsZoomOpen(true)}
@@ -129,53 +104,37 @@ export function StrukturTimSection() {
         </div>
       </div>
 
-      <dialog
-        ref={dialogRef}
-        aria-label="Pratinjau Penuh Struktur Tim Kerja"
-        {...({ closedby: 'any' } as Record<string, string>)}
-        onClose={() => setIsZoomOpen(false)}
-        onPointerDown={(e) => {
-          if (!('closedBy' in HTMLDialogElement.prototype)) {
-            pressedOutsideRef.current = isPointerOutside(e);
-          }
-        }}
-        onPointerUp={(e) => {
-          if (
-            !('closedBy' in HTMLDialogElement.prototype) &&
-            pressedOutsideRef.current &&
-            isPointerOutside(e)
-          ) {
-            dialogRef.current?.close();
-          }
-          pressedOutsideRef.current = false;
-        }}
-        className="fixed inset-0 m-auto max-w-[1200px] w-[calc(100%-2rem)] max-h-[90vh] bg-white rounded-[28px] p-0 shadow-[0_24px_48px_-12px_rgba(20,20,20,0.16)] overflow-hidden ring-1 ring-black/5 backdrop:bg-[#1C1C1C]/75"
+      <DialogRoot
+        open={isZoomOpen && !imageError}
+        onOpenChange={(open) => !open && setIsZoomOpen(false)}
       >
-        <div className="flex flex-col max-h-[90vh] w-full">
-          <div className="px-6 py-4 border-b border-[#E6E6E6] flex items-center justify-between bg-[#F5F5F5]">
-            <p className="label-kartu text-[#1C1C1C]">
-              {imageTitle}
-            </p>
-            <button
-              type="button"
-              onClick={() => dialogRef.current?.close()}
-              aria-label="Tutup pratinjau struktur"
-              className="bg-white hover:bg-[#F0F0F0] ring-1 ring-black/5 size-11 sm:size-9 rounded-full flex items-center justify-center text-[#1C1C1C] cursor-pointer transition-colors"
-            >
-              <X className="size-4" aria-hidden="true" />
-            </button>
+        <DialogContent className="max-w-[1200px] max-h-[90vh] rounded-[28px] p-0 ring-1 ring-black/5">
+          <div className="flex flex-col max-h-[90vh] w-full">
+            <div className="px-6 py-4 border-b border-[#E6E6E6] flex items-center justify-between bg-[#F5F5F5]">
+              <DialogTitle className="label-kartu text-[#1C1C1C]">
+                {imageTitle}
+              </DialogTitle>
+              <button
+                type="button"
+                onClick={() => setIsZoomOpen(false)}
+                aria-label="Tutup pratinjau struktur"
+                className="bg-white hover:bg-[#F0F0F0] ring-1 ring-black/5 size-11 sm:size-9 rounded-full flex items-center justify-center text-[#1C1C1C] cursor-pointer transition-colors"
+              >
+                <X className="size-4" aria-hidden="true" />
+              </button>
+            </div>
+            <div className="p-4 overflow-auto flex items-center justify-center bg-white">
+              <img
+                src={imageSrc}
+                alt={imageTitle}
+                width={1600}
+                height={900}
+                className="max-w-full max-h-[78vh] object-contain"
+              />
+            </div>
           </div>
-          <div className="p-4 overflow-auto flex items-center justify-center bg-white">
-            <img
-              src={imageSrc}
-              alt={imageTitle}
-              width={1600}
-              height={900}
-              className="max-w-full max-h-[78vh] object-contain"
-            />
-          </div>
-        </div>
-      </dialog>
+        </DialogContent>
+      </DialogRoot>
     </section>
   );
 }

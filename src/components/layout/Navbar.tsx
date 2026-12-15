@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   ArrowRightStartOnRectangleIcon as LogOut,
   Bars3Icon as Menu,
@@ -7,10 +7,12 @@ import {
   ShieldCheckIcon as Shield,
 } from '@heroicons/react/24/outline';
 import { useAuth } from '../../context/AuthContext';
+import { usePortalPages } from '../../context/PortalContext';
 import { prefetchPageData, useApiQuery } from '../../hooks';
 import { MORE_PAGE_IDS, PAGES_META, PRIMARY_NAV_ITEMS } from '../../data/portalData';
-import { ApiActivityMySummary, PageId } from '../../types';
+import { ApiActivityMySummary, NavItem, PageId } from '../../types';
 import { BpsLogoBadge } from '../common/VisualAssets';
+import { ProfileModal } from '../common/ProfileModal';
 import { ConfirmDialog } from '../ui/confirm-dialog';
 
 interface NavbarProps {
@@ -31,18 +33,50 @@ export function Navbar({
   onOpenMobileMenu,
 }: NavbarProps) {
   const { user, logout } = useAuth();
+  const { pages: portalPages } = usePortalPages();
+  const [profileOpen, setProfileOpen] = useState(false);
   const [confirmLogoutOpen, setConfirmLogoutOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
+  const userInitials = (user?.name || 'U')
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase() ?? '')
+    .join('');
   const activitySummaryRes = useApiQuery<ApiActivityMySummary>(
     user ? '/api/activities/my-summary' : null
   );
   const activeAssignmentCount = activitySummaryRes.data?.active_count ?? 0;
+
+  const primaryNavItems = useMemo<NavItem[]>(() => {
+    if (portalPages.length === 0) return PRIMARY_NAV_ITEMS;
+    const pinned: NavItem[] = [
+      { id: '01', label: 'Beranda' },
+      { id: '15', label: 'Aktivitas' },
+    ];
+    const dynamicPrimary = portalPages
+      .filter((p) => !p.in_more_menu && p.code !== '01' && p.code !== '15' && Boolean(PAGES_META[p.code]))
+      .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))
+      .map((p) => ({
+        id: p.code as PageId,
+        label: p.title,
+      }));
+    return [...pinned, ...dynamicPrimary];
+  }, [portalPages]);
+
+  const morePageIds = useMemo<PageId[]>(() => {
+    if (portalPages.length === 0) return MORE_PAGE_IDS;
+    return portalPages
+      .filter((p) => p.in_more_menu && Boolean(PAGES_META[p.code]))
+      .map((p) => p.code as PageId);
+  }, [portalPages]);
+
   const currentMeta = PAGES_META[currentPage];
-  const isMorePage = MORE_PAGE_IDS.includes(currentPage);
+  const isMorePage = morePageIds.includes(currentPage);
 
   return (
     <header
-      className="sticky top-2 sm:top-3 z-40 flex justify-center px-3 sm:px-6 pt-2 sm:pt-3 w-full"
+      className="smofbar-navbar-vt sticky top-2 sm:top-3 z-40 flex justify-center px-3 sm:px-6 pt-2 sm:pt-3 w-full"
       data-node-id="1:3"
       data-name="Navbar"
     >
@@ -71,7 +105,7 @@ export function Navbar({
           className="hidden xl:flex items-center justify-center gap-1 min-w-0"
           data-node-id="1:11"
         >
-          {PRIMARY_NAV_ITEMS.map((nav) => {
+          {primaryNavItems.map((nav) => {
             const active = currentPage === nav.id;
             return (
               <button
@@ -154,15 +188,40 @@ export function Navbar({
           )}
 
           {user && (
-            <button
-              type="button"
-              onClick={() => setConfirmLogoutOpen(true)}
-              title={`Keluar (${user.name})`}
-              aria-label="Keluar dari SMOFBAR"
-              className="bg-[#F5F5F5] hover:bg-[#FDE8E8] size-11 sm:size-9 rounded-full text-[#3D3D3D] hover:text-[#B91C1C] flex items-center justify-center cursor-pointer transition-colors shrink-0"
-            >
-              <LogOut aria-hidden="true" className="size-4" />
-            </button>
+            <>
+              <button
+                type="button"
+                onClick={() => setProfileOpen(true)}
+                title={`Profil (${user.name})`}
+                aria-label="Buka profil akun"
+                className="flex items-center gap-2 rounded-full bg-[#F5F5F5] hover:bg-[#DDF1EC] text-[#1C1C1C] hover:text-[#0A6E61] pl-1 pr-1 sm:pr-3 min-h-11 sm:min-h-9 cursor-pointer transition-colors shrink-0 ring-1 ring-black/6"
+              >
+                <span className="size-8 sm:size-7 rounded-full overflow-hidden bg-[#DDF1EC] text-[#0A6E61] font-bold text-[11px] flex items-center justify-center shrink-0">
+                  {user.avatar_url ? (
+                    <img
+                      src={user.avatar_url}
+                      alt={user.name}
+                      className="size-full object-cover"
+                    />
+                  ) : (
+                    userInitials
+                  )}
+                </span>
+                <span className="hidden md:inline text-[12.5px] font-semibold max-w-[110px] truncate">
+                  Profil
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setConfirmLogoutOpen(true)}
+                title={`Keluar (${user.name})`}
+                aria-label="Keluar dari SMOFBAR"
+                className="bg-[#F5F5F5] hover:bg-[#FDE8E8] size-11 sm:size-9 rounded-full text-[#3D3D3D] hover:text-[#B91C1C] flex items-center justify-center cursor-pointer transition-colors shrink-0"
+              >
+                <LogOut aria-hidden="true" className="size-4" />
+              </button>
+            </>
           )}
 
           <button
@@ -175,6 +234,8 @@ export function Navbar({
           </button>
         </div>
       </div>
+
+      <ProfileModal open={profileOpen} onClose={() => setProfileOpen(false)} />
 
       <ConfirmDialog
         open={confirmLogoutOpen}

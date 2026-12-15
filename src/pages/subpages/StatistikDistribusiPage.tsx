@@ -15,8 +15,8 @@ import { ApiLinkButton, SubpageLayout } from '../../components';
 import { DokumentasiSlideArtwork } from '../../components/distribusi/DokumentasiSlideArtwork';
 import { InflasiSlideArtwork } from '../../components/distribusi/InflasiSlideArtwork';
 import { DOKUMENTASI_SLIDES, INFLASI_SLIDES } from '../../data/distribusiData';
-import { TEAM_CARD_CONFIGS, formatSectionTitle } from '../../data/teamCards';
 import { useApiQuery, useAutoSlide } from '../../hooks';
+import { getCardMeta, resolvePageCards } from '../../lib/pageCards';
 import { ApiPageDetail, ApiSlide, PageNavigationProps } from '../../types';
 
 const HARGA_SURVEYS = [
@@ -60,37 +60,50 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
     [inflasiSlidesRes.data]
   );
 
-  const docCount = apiDocSlides.length > 0 ? apiDocSlides.length : DOKUMENTASI_SLIDES.length;
-  const inflasiCount = apiInflasiSlides.length > 0 ? apiInflasiSlides.length : INFLASI_SLIDES.length;
+  const docSlidesLoaded = docSlidesRes.data !== null && !docSlidesRes.error;
+  const inflasiSlidesLoaded = inflasiSlidesRes.data !== null && !inflasiSlidesRes.error;
+  const pageLoaded = pageRes.data !== null && !pageRes.error;
+
+  const docCount = apiDocSlides.length > 0 ? apiDocSlides.length : docSlidesLoaded ? 0 : DOKUMENTASI_SLIDES.length;
+  const inflasiCount = apiInflasiSlides.length > 0 ? apiInflasiSlides.length : inflasiSlidesLoaded ? 0 : INFLASI_SLIDES.length;
 
   const docSlider = useAutoSlide({
-    total: docCount,
+    total: Math.max(docCount, 1),
     intervalMs: 4500,
   });
 
   const inflasiSlider = useAutoSlide({
-    total: inflasiCount,
+    total: Math.max(inflasiCount, 1),
     intervalMs: 5200,
   });
 
-  const safeDocIndex = docSlider.index < docCount ? docSlider.index : 0;
-  const safeInflasiIndex = inflasiSlider.index < inflasiCount ? inflasiSlider.index : 0;
+  const safeDocIndex = docCount > 0 && docSlider.index < docCount ? docSlider.index : 0;
+  const safeInflasiIndex = inflasiCount > 0 && inflasiSlider.index < inflasiCount ? inflasiSlider.index : 0;
 
   const currentApiDoc = apiDocSlides[safeDocIndex] ?? null;
   const currentApiInflasi = apiInflasiSlides[safeInflasiIndex] ?? null;
-  const currentDoc = DOKUMENTASI_SLIDES[safeDocIndex] || DOKUMENTASI_SLIDES[0];
-  const currentInflasi = INFLASI_SLIDES[safeInflasiIndex] || INFLASI_SLIDES[0];
+  const currentDoc = docSlidesLoaded && apiDocSlides.length === 0 ? null : DOKUMENTASI_SLIDES[safeDocIndex] || DOKUMENTASI_SLIDES[0];
+  const currentInflasi = inflasiSlidesLoaded && apiInflasiSlides.length === 0 ? null : INFLASI_SLIDES[safeInflasiIndex] || INFLASI_SLIDES[0];
 
   const linksBySection = pageRes.data?.links ?? {};
   const brsLinks = linksBySection.brs ?? [];
   const hargaLinks = linksBySection.harga ?? [];
   const pariwisataLinks = linksBySection.pariwisata ?? [];
   const operasionalLinks = linksBySection.operasional ?? [];
+  const dokumentasiLinks = linksBySection.dokumentasi_distribusi ?? [];
+
+  const driveDocLink =
+    dokumentasiLinks.find((l) => /drive|dokumentasi/i.test(l.title)) ?? dokumentasiLinks[0];
+  const brsInflasiLink =
+    dokumentasiLinks.find((l) => /inflasi|brs/i.test(l.title) && l !== driveDocLink) ??
+    dokumentasiLinks[1];
 
   const resolveLinkUrl = (url: string | undefined, fallback: string) =>
     url && /^https?:\/\//i.test(url) ? url : fallback;
 
+  const brsMeta = getCardMeta(pageRes.data, 'brs', 'Berita Rilis Statistik');
   const brsPrimary = brsLinks[0];
+  const brsExtras = brsLinks.slice(1);
   const brsUrl = resolveLinkUrl(brsPrimary?.url, 'https://docs.google.com/spreadsheets/');
 
   const faxAlLink = hargaLinks.find((l) => /fax-?al|rax-?al/i.test(l.title));
@@ -98,7 +111,7 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
 
   const hargaSurveyCards = useMemo(() => {
     const apiSurveys = hargaLinks.filter((l) => l !== faxAlLink);
-    if (apiSurveys.length === 0) return HARGA_SURVEYS;
+    if (apiSurveys.length === 0) return pageLoaded ? [] : HARGA_SURVEYS;
     return apiSurveys.map((l, idx) => {
       const codeMatch = l.title.match(/\(([^)]+)\)/);
       const fallback = HARGA_SURVEYS[idx];
@@ -109,9 +122,10 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
         href: resolveLinkUrl(l.url, fallback?.href || 'https://webentry.bps.go.id'),
       };
     });
-  }, [hargaLinks, faxAlLink]);
+  }, [hargaLinks, faxAlLink, pageLoaded]);
 
   const vhtsLink = pariwisataLinks[0];
+  const pariwisataExtras = pariwisataLinks.slice(1);
   const vhtsUrl = resolveLinkUrl(vhtsLink?.url, 'https://webentry.bps.go.id');
 
   const sampelLink =
@@ -119,17 +133,25 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
   const anggaranLink =
     operasionalLinks.find((l) => /anggaran|rpd/i.test(l.title) && l !== sampelLink) ??
     operasionalLinks.find((l) => l !== sampelLink) ??
-    operasionalLinks[0];
+    null;
+  const operasionalExtras = operasionalLinks.filter(
+    (l) => l !== sampelLink && l !== anggaranLink
+  );
   const sampelUrl = resolveLinkUrl(sampelLink?.url, 'https://docs.google.com/spreadsheets/');
   const anggaranUrl = resolveLinkUrl(anggaranLink?.url, 'https://docs.google.com/spreadsheets/');
 
-  const handledSections = new Set(['brs', 'harga', 'pariwisata', 'operasional']);
-  const customEntries = Object.entries(linksBySection).filter(
-    ([key, list]) => !handledSections.has(key) && list.length > 0
-  );
-  const cardMetaMap = useMemo(
-    () => new Map((TEAM_CARD_CONFIGS.distribusi?.cards ?? []).map((c) => [c.section, c])),
-    []
+  const customCards = useMemo(
+    () =>
+      resolvePageCards(pageRes.data, {
+        excludeSections: [
+          'brs',
+          'harga',
+          'pariwisata',
+          'operasional',
+          'dokumentasi_distribusi',
+        ],
+      }),
+    [pageRes.data]
   );
 
   return (
@@ -157,28 +179,35 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
               BERITA RILIS STATISTIK (BRS)
             </p>
             <h2 className="font-jakarta font-extrabold text-[21px] sm:text-[23px] text-[#1C1C1C] tracking-tight">
-              Berita Rilis Statistik
+              {brsMeta.title}
             </h2>
             <p className="font-jakarta text-[13.5px] text-[#3D3D3D] max-w-2xl leading-relaxed">
-              Koordinasi jadwal piket petugas layanan rilis, pemantauan publikasi indikator
-              strategis, dan kesiapan diseminasi Berita Resmi Statistik BPS Kabupaten Bangka Barat.
+              {brsMeta.description ||
+                'Koordinasi jadwal piket petugas layanan rilis, pemantauan publikasi indikator strategis, dan kesiapan diseminasi Berita Resmi Statistik BPS Kabupaten Bangka Barat.'}
             </p>
           </div>
         </div>
 
-        <a
-          href={brsUrl}
-          target="_blank"
-          rel="noreferrer"
-          className="group bg-[#1C1C1C] hover:bg-[#0F9D8A] text-white min-h-[46px] px-5 py-2.5 rounded-xl font-jakarta font-bold text-[13.5px] inline-flex items-center justify-center gap-2.5 shrink-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1C1C1C]"
-        >
-          <FileSpreadsheet className="size-4 text-[#86CDB9] shrink-0" aria-hidden="true" />
-          <span>{brsPrimary?.title || 'Jadwal Piket Petugas'}</span>
-          <ArrowUpRight
-            className="size-4 text-[#86CDB9] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-            aria-hidden="true"
-          />
-        </a>
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          {(brsPrimary || !pageLoaded) && (
+            <a
+              href={brsUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="group bg-[#1C1C1C] hover:bg-[#0F9D8A] text-white min-h-[46px] px-5 py-2.5 rounded-xl font-jakarta font-bold text-[13.5px] inline-flex items-center justify-center gap-2.5 shrink-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1C1C1C]"
+            >
+              <FileSpreadsheet className="size-4 text-[#86CDB9] shrink-0" aria-hidden="true" />
+              <span>{brsPrimary?.title || 'Jadwal Piket Petugas'}</span>
+              <ArrowUpRight
+                className="size-4 text-[#86CDB9] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                aria-hidden="true"
+              />
+            </a>
+          )}
+          {brsExtras.map((link) => (
+            <ApiLinkButton key={link.id} link={link} variant="sunken" />
+          ))}
+        </div>
       </div>
 
       {/* SECTION 02: 3 Subfungsi Utama (Unified 12-Col Hairline-Divided Directory) */}
@@ -343,6 +372,13 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
                 TPK Hotel • Rutin Bulanan
               </span>
             </a>
+            {pariwisataExtras.length > 0 && (
+              <div className="p-4 border-t border-[#E6E6E6] flex flex-wrap gap-2 bg-white">
+                {pariwisataExtras.map((link) => (
+                  <ApiLinkButton key={link.id} link={link} variant="sunken" />
+                ))}
+              </div>
+            )}
           </div>
         </div>
       </div>
@@ -370,18 +406,22 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
             </p>
           </div>
 
-          <a
-            href={sampelUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="group bg-[#0F9D8A] hover:bg-[#1C1C1C] text-white min-h-[44px] rounded-xl px-4 py-2.5 font-jakarta font-bold text-[13px] flex items-center justify-between transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#0F9D8A]"
-          >
-            <span>{sampelLink?.title || 'Buka Spreadsheet Alokasi Sampel'}</span>
-            <ArrowUpRight
-              className="size-4 text-[#86CDB9] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-              aria-hidden="true"
-            />
-          </a>
+          {(sampelLink || !pageLoaded) ? (
+            <a
+              href={sampelUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="group bg-[#0F9D8A] hover:bg-[#1C1C1C] text-white min-h-[44px] rounded-xl px-4 py-2.5 font-jakarta font-bold text-[13px] flex items-center justify-between transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#0F9D8A]"
+            >
+              <span>{sampelLink?.title || 'Buka Spreadsheet Alokasi Sampel'}</span>
+              <ArrowUpRight
+                className="size-4 text-[#86CDB9] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                aria-hidden="true"
+              />
+            </a>
+          ) : (
+            <p className="text-[13px] text-[#6B6B6B]">Belum ada tautan alokasi sampel.</p>
+          )}
         </div>
 
         {/* Anggaran Distribusi */}
@@ -402,51 +442,65 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
             </p>
           </div>
 
-          <a
-            href={anggaranUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="group bg-[#1C1C1C] hover:bg-[#0F9D8A] text-white min-h-[44px] rounded-xl px-4 py-2.5 font-jakarta font-bold text-[13px] flex items-center justify-between transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1C1C1C]"
-          >
-            <span>{anggaranLink?.title || 'Buka Monitoring Anggaran Distribusi'}</span>
-            <ArrowUpRight
-              className="size-4 text-[#86CDB9] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-              aria-hidden="true"
-            />
-          </a>
+          {(anggaranLink || !pageLoaded) ? (
+            <a
+              href={anggaranUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="group bg-[#1C1C1C] hover:bg-[#0F9D8A] text-white min-h-[44px] rounded-xl px-4 py-2.5 font-jakarta font-bold text-[13px] flex items-center justify-between transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1C1C1C]"
+            >
+              <span>{anggaranLink?.title || 'Buka Monitoring Anggaran Distribusi'}</span>
+              <ArrowUpRight
+                className="size-4 text-[#86CDB9] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                aria-hidden="true"
+              />
+            </a>
+          ) : (
+            <p className="text-[13px] text-[#6B6B6B]">Belum ada tautan monitoring anggaran.</p>
+          )}
+          {operasionalExtras.length > 0 && (
+            <div className="flex flex-wrap gap-2 pt-2 border-t border-[#E6E6E6]">
+              {operasionalExtras.map((link) => (
+                <ApiLinkButton key={link.id} link={link} variant="sunken" />
+              ))}
+            </div>
+          )}
         </div>
       </div>
 
       {/* SECTION 03B: Card Kustom Tambahan dari Database (CRUD Ketua Tim Distribusi) */}
-      {customEntries.length > 0 && (
+      {customCards.length > 0 && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 w-full">
-          {customEntries.map(([sectionKey, items]) => {
-            const meta = cardMetaMap.get(sectionKey);
-            return (
-              <article
-                key={sectionKey}
-                className="card flex flex-col gap-4 h-full min-w-0 hover:shadow-[0_12px_32px_-8px_rgba(20,20,20,0.10),0_2px_6px_rgba(20,20,20,0.04)] transition-shadow"
-              >
-                <div className="flex items-center justify-between gap-3">
-                  <p className="label-kartu">{sectionKey.replace(/_/g, ' ')}</p>
-                  <span className="chip tabular-nums shrink-0">{items.length} tautan</span>
-                </div>
-                <div className="space-y-1">
-                  <h2 className="text-[20px] font-semibold tracking-tight text-[#1C1C1C] leading-snug">
-                    {meta?.title || formatSectionTitle(sectionKey)}
-                  </h2>
-                  {meta?.description && (
-                    <p className="text-[13px] text-[#6B6B6B]">{meta.description}</p>
-                  )}
-                </div>
-                <div className="mt-auto pt-2 flex flex-wrap gap-2.5">
-                  {items.map((link) => (
+          {customCards.map((card) => (
+            <article
+              key={card.section}
+              className={`card flex flex-col gap-4 h-full min-w-0 hover:shadow-[0_12px_32px_-8px_rgba(20,20,20,0.10),0_2px_6px_rgba(20,20,20,0.04)] transition-shadow ${
+                customCards.length === 1 ? 'lg:col-span-2' : ''
+              }`}
+            >
+              <div className="flex items-center justify-between gap-3">
+                <p className="label-kartu">{card.section.replace(/_/g, ' ')}</p>
+                <span className="chip tabular-nums shrink-0">{card.links.length} tautan</span>
+              </div>
+              <div className="space-y-1">
+                <h2 className="text-[20px] font-semibold tracking-tight text-[#1C1C1C] leading-snug">
+                  {card.title}
+                </h2>
+                {card.description && (
+                  <p className="text-[13px] text-[#6B6B6B]">{card.description}</p>
+                )}
+              </div>
+              <div className="mt-auto pt-2 flex flex-wrap gap-2.5">
+                {card.links.length > 0 ? (
+                  card.links.map((link) => (
                     <ApiLinkButton key={link.id} link={link} variant="sunken" />
-                  ))}
-                </div>
-              </article>
-            );
-          })}
+                  ))
+                ) : (
+                  <p className="text-[13px] text-[#6B6B6B]">Belum ada tautan pada kartu ini.</p>
+                )}
+              </div>
+            </article>
+          ))}
         </div>
       )}
 
@@ -464,12 +518,12 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
               </h2>
             </div>
             <a
-              href="https://drive.google.com/"
+              href={resolveLinkUrl(driveDocLink?.url, 'https://drive.google.com/')}
               target="_blank"
               rel="noreferrer"
               className="group bg-[#F0F0F0] hover:bg-[#0F9D8A] border border-[#E6E6E6] text-[#1C1C1C] hover:text-white min-h-[38px] rounded-xl px-3 py-1.5 font-jakarta font-bold text-[12px] flex items-center gap-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F9D8A]"
             >
-              <span>Folder Drive</span>
+              <span>{driveDocLink?.title || 'Folder Drive'}</span>
               <ArrowUpRight
                 className="size-3.5 text-[#0F9D8A] group-hover:text-[#86CDB9]"
                 aria-hidden="true"
@@ -492,8 +546,12 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
                   )}
                 </div>
               </div>
-            ) : (
+            ) : currentDoc ? (
               <DokumentasiSlideArtwork slide={currentDoc} />
+            ) : (
+              <div className="flex h-full w-full items-center justify-center bg-[#F5F5F5] p-6 text-center text-[13.5px] text-[#6B6B6B]">
+                Belum ada slide dokumentasi yang aktif.
+              </div>
             )}
           </div>
 
@@ -505,7 +563,9 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
             >
               {(apiDocSlides.length > 0
                 ? apiDocSlides.map((s, idx) => ({ id: idx + 1, title: s.title }))
-                : DOKUMENTASI_SLIDES.map((s) => ({ id: s.id, title: s.title }))
+                : docSlidesLoaded
+                  ? []
+                  : DOKUMENTASI_SLIDES.map((s) => ({ id: s.id, title: s.title }))
               ).map((s, idx) => {
                 const active = idx === safeDocIndex;
                 return (
@@ -564,12 +624,12 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
               </h2>
             </div>
             <a
-              href="https://bangkabaratkab.bps.go.id"
+              href={resolveLinkUrl(brsInflasiLink?.url, 'https://bangkabaratkab.bps.go.id')}
               target="_blank"
               rel="noreferrer"
               className="group bg-white hover:bg-[#1C1C1C] border border-[#4DB6AC] text-[#1C1C1C] hover:text-white min-h-[38px] rounded-xl px-3 py-1.5 font-jakarta font-bold text-[12px] flex items-center gap-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C1C1C]"
             >
-              <span>Data BRS Inflasi</span>
+              <span>{brsInflasiLink?.title || 'Data BRS Inflasi'}</span>
               <ArrowUpRight
                 className="size-3.5 text-[#0F9D8A] group-hover:text-[#86CDB9]"
                 aria-hidden="true"
@@ -592,8 +652,12 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
                   )}
                 </div>
               </div>
-            ) : (
+            ) : currentInflasi ? (
               <InflasiSlideArtwork slide={currentInflasi} />
+            ) : (
+              <div className="flex h-full w-full items-center justify-center bg-white/70 p-6 text-center text-[13.5px] text-[#3D3D3D]">
+                Belum ada slide inflasi yang aktif.
+              </div>
             )}
           </div>
 
@@ -605,7 +669,9 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
             >
               {(apiInflasiSlides.length > 0
                 ? apiInflasiSlides.map((s, idx) => ({ id: idx + 1, title: s.title }))
-                : INFLASI_SLIDES.map((s) => ({ id: s.id, title: s.title }))
+                : inflasiSlidesLoaded
+                  ? []
+                  : INFLASI_SLIDES.map((s) => ({ id: s.id, title: s.title }))
               ).map((s, idx) => {
                 const active = idx === safeInflasiIndex;
                 return (

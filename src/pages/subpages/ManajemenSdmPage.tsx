@@ -9,8 +9,8 @@ import {
   TableSkeleton,
 } from '../../components';
 import { useAuth } from '../../context/AuthContext';
-import { formatSectionTitle } from '../../data/teamCards';
 import { useApiQuery } from '../../hooks';
+import { resolvePageCards } from '../../lib/pageCards';
 import {
   ApiAward,
   ApiDisciplineRecord,
@@ -57,7 +57,11 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
     canManageSdm ? '/api/hr/ppnpn' : null
   );
 
-  const linksBySection = pageRes.data?.links ?? {};
+  const cards = resolvePageCards(pageRes.data, {
+    fallbackMeta: Object.fromEntries(
+      Object.entries(SECTION_LABELS).map(([k, v]) => [k, { title: v.title }])
+    ),
+  });
   const employees = employeesRes.data?.data ?? [];
   const awards = awardsRes.data?.data ?? [];
 
@@ -75,29 +79,36 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
       {pageRes.loading && <CardGridSkeleton count={4} cols={2} pills={2} />}
       {pageRes.error && <ApiErrorCard message={pageRes.error} onRetry={pageRes.refetch} />}
 
-      {!pageRes.loading && !pageRes.error && (
+      {!pageRes.loading && !pageRes.error && cards.length > 0 && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 w-full">
-          {Object.entries(linksBySection).map(([sectionKey, items]) => {
-            const meta = SECTION_LABELS[sectionKey] ?? {
-              kicker: sectionKey.replace(/_/g, ' '),
-              title: formatSectionTitle(sectionKey),
-            };
+          {cards.map((card) => {
+            const kicker = SECTION_LABELS[card.section]?.kicker ?? card.section.replace(/_/g, ' ');
+            const items = card.links;
             return (
               <article
-                key={sectionKey}
+                key={card.section}
                 className="card flex flex-col gap-4 h-full min-w-0 hover:shadow-[0_12px_32px_-8px_rgba(20,20,20,0.10),0_2px_6px_rgba(20,20,20,0.04)] transition-shadow"
               >
                 <div className="flex items-center justify-between gap-3">
-                  <p className="label-kartu">{meta.kicker}</p>
+                  <p className="label-kartu">{kicker}</p>
                   <span className="chip tabular-nums shrink-0">{items.length} tautan</span>
                 </div>
-                <h2 className="text-[20px] font-semibold tracking-tight text-[#1C1C1C] leading-snug">
-                  {meta.title}
-                </h2>
+                <div className="space-y-1.5">
+                  <h2 className="text-[20px] font-semibold tracking-tight text-[#1C1C1C] leading-snug">
+                    {card.title}
+                  </h2>
+                  {card.description && (
+                    <p className="text-[14px] text-[#3D3D3D] leading-relaxed">{card.description}</p>
+                  )}
+                </div>
                 <div className="mt-auto pt-2 flex flex-wrap gap-2.5">
-                  {items.map((link) => (
-                    <ApiLinkButton key={link.id} link={link} variant="sunken" />
-                  ))}
+                  {items.length > 0 ? (
+                    items.map((link) => (
+                      <ApiLinkButton key={link.id} link={link} variant="sunken" />
+                    ))
+                  ) : (
+                    <p className="text-[13px] text-[#6B6B6B]">Belum ada tautan pada kartu ini.</p>
+                  )}
                 </div>
               </article>
             );
@@ -222,8 +233,8 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
             {(disciplineRes.data?.data ?? []).length === 0 ? (
               <p className="text-[14px] text-[#3D3D3D]">Belum ada catatan KJK.</p>
             ) : (
-              <div className="space-y-2.5">
-                {(disciplineRes.data?.data ?? []).slice(0, 8).map((rec) => (
+              <div className="space-y-2.5 max-h-[420px] overflow-y-auto pr-1">
+                {(disciplineRes.data?.data ?? []).map((rec) => (
                   <div
                     key={rec.id}
                     className="rounded-[16px] bg-[#F5F5F5] px-4 py-3 text-[13px] ring-1 ring-black/5"
@@ -248,8 +259,8 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
             {(ppnpnRes.data?.data ?? []).length === 0 ? (
               <p className="text-[14px] text-[#3D3D3D]">Belum ada catatan evaluasi PPNPN.</p>
             ) : (
-              <div className="space-y-2.5">
-                {(ppnpnRes.data?.data ?? []).slice(0, 8).map((ev) => (
+              <div className="space-y-2.5 max-h-[420px] overflow-y-auto pr-1">
+                {(ppnpnRes.data?.data ?? []).map((ev) => (
                   <div
                     key={ev.id}
                     className="rounded-[16px] bg-[#F5F5F5] px-4 py-3 text-[13px] ring-1 ring-black/5"
@@ -258,7 +269,13 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
                       {ev.employee?.name || `Pegawai #${ev.employee_id}`} · TA {ev.year} Sem {ev.semester}
                     </p>
                     <p className="text-[12px] text-[#3D3D3D] mt-0.5 tabular-nums">
-                      Nilai Akhir: {ev.final_score ?? '-'} {ev.notes ? `| ${ev.notes}` : ''}
+                      Nilai Akhir: {ev.final_score ?? '-'}
+                      {ev.scores && Object.keys(ev.scores).length > 0
+                        ? ` (${Object.entries(ev.scores)
+                            .map(([k, v]) => `${k}: ${v}`)
+                            .join(', ')})`
+                        : ''}
+                      {ev.notes ? ` | ${ev.notes}` : ''}
                     </p>
                   </div>
                 ))}

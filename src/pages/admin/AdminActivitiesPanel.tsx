@@ -1,41 +1,53 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
+  ArrowPathIcon,
+  ArrowTopRightOnSquareIcon,
   CalendarDaysIcon,
   CheckCircleIcon,
+  ClipboardDocumentListIcon,
   ClockIcon,
+  LockClosedIcon,
+  LockOpenIcon,
   PencilSquareIcon,
+  PhotoIcon,
   PlusIcon,
   TrashIcon,
   UserGroupIcon,
   UserIcon,
   UsersIcon,
 } from '@heroicons/react/24/outline';
-import { CardGridSkeleton } from '../../components/common/PageSkeletons';
-import { Button } from '../../components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
-import { Dialog } from '../../components/ui/dialog';
-import { Input } from '../../components/ui/input';
-import { Label } from '../../components/ui/label';
-import { useApiQuery } from '../../hooks';
 import { api, extractErrorMessage } from '../../lib/api';
-import {
+import { useApiQuery } from '../../hooks/useApiQuery';
+import type {
   ActivityPriority,
   ActivityStatus,
   ActivityTargetType,
   ApiActivity,
-} from '../../types';
+  ApiActivityRecipient,
+} from '../../types/api';
+import { Button } from '../../components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
+import { Checkbox } from '../../components/ui/checkbox';
+import { Dialog } from '../../components/ui/dialog';
+import { Input } from '../../components/ui/input';
+import { Label } from '../../components/ui/label';
+import { SelectField } from '../../components/ui/select';
+import { Skeleton } from '../../components/ui/skeleton';
+import { Textarea } from '../../components/ui/textarea';
 
 interface ActivitiesResponse {
   data: ApiActivity[];
-  meta: {
-    my_active_count: number;
-    can_manage: boolean;
-  };
+  meta?: { my_active_count: number; can_manage: boolean };
 }
 
 interface AssigneesResponse {
   teams: { id: number; code: string; name: string }[];
   users: { id: number; name: string; nip: string; position: string }[];
+}
+
+interface RecipientsResponse {
+  data: ApiActivityRecipient[];
+  meta: { total: number; done: number; in_progress: number; open: number };
 }
 
 interface AdminActivitiesPanelProps {
@@ -49,34 +61,55 @@ interface AdminActivitiesPanelProps {
   }) => void;
 }
 
-const PRIORITY_STYLE: Record<ActivityPriority, { label: string; cls: string }> = {
-  normal: { label: 'Normal', cls: 'bg-[#F0F0F0] text-[#3D3D3D]' },
-  tinggi: { label: 'Tinggi', cls: 'bg-amber-100 text-amber-900' },
-  mendesak: { label: 'Mendesak', cls: 'bg-[#B91C1C] text-white' },
+const PRIORITY_META: Record<ActivityPriority, { label: string; badge: string }> = {
+  mendesak: { label: 'Mendesak', badge: 'bg-red-50 text-red-700 ring-1 ring-red-200' },
+  tinggi: { label: 'Tinggi', badge: 'bg-amber-50 text-amber-800 ring-1 ring-amber-200' },
+  normal: { label: 'Normal', badge: 'bg-[#F5F5F5] text-[#525252] ring-1 ring-black/6' },
 };
 
-const STATUS_STYLE: Record<ActivityStatus, { label: string; cls: string }> = {
-  open: { label: 'Baru', cls: 'bg-[#DDF1EC] text-[#0A6E61]' },
-  in_progress: { label: 'Dikerjakan', cls: 'bg-sky-100 text-sky-900' },
-  done: { label: 'Selesai', cls: 'bg-[#1C1C1C] text-white' },
+const STATUS_META: Record<ActivityStatus, { label: string; badge: string }> = {
+  open: { label: 'Baru', badge: 'bg-sky-50 text-sky-800 ring-1 ring-sky-200' },
+  in_progress: { label: 'Dikerjakan', badge: 'bg-amber-50 text-amber-800 ring-1 ring-amber-200' },
+  done: { label: 'Selesai', badge: 'bg-[#DDF1EC] text-[#0A6E61] ring-1 ring-[#0A6E61]/20' },
 };
 
-function formatShortDate(iso: string | null): string {
-  if (!iso) return 'Tanpa tenggat';
+function formatDate(iso: string | null): string {
+  if (!iso) return '-';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
-  return new Intl.DateTimeFormat('id-ID', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  }).format(d);
+  return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
-export function AdminActivitiesPanel({
+function formatDateTime(iso: string | null): string {
+  if (!iso) return '-';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  return d.toLocaleString('id-ID', {
+    day: 'numeric',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
+
+function formatDuration(seconds: number | null): string {
+  if (seconds === null || seconds < 0) return '-';
+  if (seconds < 60) return `${seconds} dtk`;
+  const mins = Math.floor(seconds / 60);
+  if (mins < 60) return `${mins} mnt`;
+  const hours = Math.floor(mins / 60);
+  const remMins = mins % 60;
+  if (hours < 24) return remMins > 0 ? `${hours} jam ${remMins} mnt` : `${hours} jam`;
+  const days = Math.floor(hours / 24);
+  const remHours = hours % 24;
+  return remHours > 0 ? `${days} hr ${remHours} jam` : `${days} hari`;
+}
+
+export const AdminActivitiesPanel: React.FC<AdminActivitiesPanelProps> = ({
   onNotify,
   onError,
   onRequestConfirm,
-}: AdminActivitiesPanelProps) {
+}) => {
   const activitiesRes = useApiQuery<ActivitiesResponse>('/api/activities');
   const assigneesRes = useApiQuery<AssigneesResponse>('/api/activities/assignees');
 
@@ -85,27 +118,35 @@ export function AdminActivitiesPanel({
   const [targetFilter, setTargetFilter] = useState<'any' | ActivityTargetType>('any');
   const [search, setSearch] = useState('');
 
+  // Create / Edit modal state
   const [modal, setModal] = useState<{ mode: 'create' } | { mode: 'edit'; item: ApiActivity } | null>(
     null
   );
-  const [statusModal, setStatusModal] = useState<ApiActivity | null>(null);
-
-  // Create / Edit state
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
-  const [targetType, setTargetType] = useState<ActivityTargetType>('all');
-  const [targetTeamId, setTargetTeamId] = useState('');
-  const [targetUserId, setTargetUserId] = useState('');
+  const [targetMode, setTargetMode] = useState<'all' | 'teams' | 'user'>('all');
+  const [allTeamsSelected, setAllTeamsSelected] = useState(true);
+  const [selectedTeamIds, setSelectedTeamIds] = useState<number[]>([]);
+  const [selectedUserIds, setSelectedUserIds] = useState<number[]>([]);
+  const [userSearch, setUserSearch] = useState('');
   const [priority, setPriority] = useState<ActivityPriority>('normal');
   const [dueDate, setDueDate] = useState('');
   const [saving, setSaving] = useState(false);
 
-  // Status modal state
-  const [nextStatus, setNextStatus] = useState<ActivityStatus>('done');
-  const [progressNote, setProgressNote] = useState('');
-  const [updatingStatus, setUpdatingStatus] = useState(false);
+  // Recipient Progress Modal state
+  const [progressActivity, setProgressActivity] = useState<ApiActivity | null>(null);
+  const [recipients, setRecipients] = useState<ApiActivityRecipient[]>([]);
+  const [recipientsMeta, setRecipientsMeta] = useState({ total: 0, done: 0, in_progress: 0, open: 0 });
+  const [loadingRecipients, setLoadingRecipients] = useState(false);
+  const [recipientTab, setRecipientTab] = useState<'all' | ActivityStatus>('all');
+  const [revisingRecipientId, setRevisingRecipientId] = useState<number | null>(null);
+  const [revisionNote, setRevisionNote] = useState('');
+  const [submittingRevision, setSubmittingRevision] = useState(false);
+  const [togglingCloseId, setTogglingCloseId] = useState<number | null>(null);
 
   const allItems = activitiesRes.data?.data ?? [];
+  const teams = assigneesRes.data?.teams ?? [];
+  const users = assigneesRes.data?.users ?? [];
 
   const counts = useMemo(() => {
     const active = allItems.filter((i) => i.status !== 'done').length;
@@ -131,12 +172,53 @@ export function AdminActivitiesPanel({
     });
   }, [allItems, statusFilter, priorityFilter, targetFilter, search]);
 
+  const filteredModalUsers = useMemo(() => {
+    const q = userSearch.trim().toLowerCase();
+    if (!q) return users;
+    return users.filter(
+      (u) =>
+        u.name.toLowerCase().includes(q) ||
+        u.nip.toLowerCase().includes(q) ||
+        u.position.toLowerCase().includes(q)
+    );
+  }, [users, userSearch]);
+
+  const filteredRecipients = useMemo(() => {
+    if (recipientTab === 'all') return recipients;
+    return recipients.filter((r) => r.status === recipientTab);
+  }, [recipients, recipientTab]);
+
+  const fetchRecipients = async (activityId: number) => {
+    setLoadingRecipients(true);
+    try {
+      const res = await api<RecipientsResponse>(`/api/activities/${activityId}/recipients`);
+      setRecipients(res.data ?? []);
+      setRecipientsMeta(res.meta ?? { total: 0, done: 0, in_progress: 0, open: 0 });
+    } catch (err) {
+      onError(extractErrorMessage(err, 'Gagal memuat progres penerima.'));
+    } finally {
+      setLoadingRecipients(false);
+    }
+  };
+
+  useEffect(() => {
+    if (progressActivity) {
+      setRecipientTab('all');
+      setRevisingRecipientId(null);
+      setRevisionNote('');
+      fetchRecipients(progressActivity.id);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [progressActivity?.id]);
+
   const openCreate = () => {
     setTitle('');
     setDescription('');
-    setTargetType('all');
-    setTargetTeamId('');
-    setTargetUserId('');
+    setTargetMode('all');
+    setAllTeamsSelected(true);
+    setSelectedTeamIds([]);
+    setSelectedUserIds([]);
+    setUserSearch('');
     setPriority('normal');
     setDueDate('');
     setModal({ mode: 'create' });
@@ -145,34 +227,88 @@ export function AdminActivitiesPanel({
   const openEdit = (item: ApiActivity) => {
     setTitle(item.title);
     setDescription(item.description ?? '');
-    setTargetType(item.target_type);
-    setTargetTeamId(item.target_team_id ? String(item.target_team_id) : '');
-    setTargetUserId(item.target_user_id ? String(item.target_user_id) : '');
+    if (item.target_type === 'all') {
+      setTargetMode('all');
+      setAllTeamsSelected(true);
+      setSelectedTeamIds([]);
+      setSelectedUserIds([]);
+    } else if (item.target_type === 'all_teams') {
+      setTargetMode('teams');
+      setAllTeamsSelected(true);
+      setSelectedTeamIds([]);
+      setSelectedUserIds([]);
+    } else if (item.target_type === 'team') {
+      setTargetMode('teams');
+      setAllTeamsSelected(false);
+      setSelectedTeamIds(item.target_team_id ? [item.target_team_id] : []);
+      setSelectedUserIds([]);
+    } else {
+      setTargetMode('user');
+      setAllTeamsSelected(false);
+      setSelectedTeamIds([]);
+      setSelectedUserIds(item.target_user_id ? [item.target_user_id] : []);
+    }
+    setUserSearch('');
     setPriority(item.priority);
     setDueDate(item.due_date ?? '');
     setModal({ mode: 'edit', item });
   };
 
-  const openStatusModal = (item: ApiActivity, preferred?: ActivityStatus) => {
-    setStatusModal(item);
-    setNextStatus(preferred ?? (item.status === 'open' ? 'in_progress' : 'done'));
-    setProgressNote(item.progress_note ?? '');
+  const toggleTeamSelection = (id: number) => {
+    setSelectedTeamIds((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
+    );
   };
+
+  const toggleUserSelection = (id: number) => {
+    setSelectedUserIds((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
+    );
+  };
+
+  const editHasProgress =
+    modal?.mode === 'edit' &&
+    ((modal.item.recipients_done ?? 0) > 0 || (modal.item.recipients_in_progress ?? 0) > 0);
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!modal) return;
+
+    const resolvedTargetType: ActivityTargetType =
+      targetMode === 'all'
+        ? 'all'
+        : targetMode === 'teams'
+          ? allTeamsSelected
+            ? 'all_teams'
+            : 'team'
+          : 'user';
+
+    if (!editHasProgress) {
+      if (resolvedTargetType === 'team' && selectedTeamIds.length === 0) {
+        onError('Pilih minimal satu tim kerja tujuan penugasan.');
+        return;
+      }
+      if (resolvedTargetType === 'user' && selectedUserIds.length === 0) {
+        onError('Pilih minimal satu pegawai tujuan penugasan.');
+        return;
+      }
+    }
+
     setSaving(true);
     try {
-      const payload = {
+      const payload: Record<string, unknown> = {
         title: title.trim(),
         description: description.trim() || null,
-        target_type: targetType,
-        target_team_id: targetType === 'team' ? Number(targetTeamId) : null,
-        target_user_id: targetType === 'user' ? Number(targetUserId) : null,
         priority,
         due_date: dueDate || null,
       };
+
+      if (!editHasProgress) {
+        payload.target_type = resolvedTargetType;
+        payload.target_team_ids = resolvedTargetType === 'team' ? selectedTeamIds : [];
+        payload.target_user_ids = resolvedTargetType === 'user' ? selectedUserIds : [];
+      }
+
       if (modal.mode === 'create') {
         await api('/api/activities', { method: 'POST', body: JSON.stringify(payload) });
         onNotify(`Penugasan "${payload.title}" berhasil dikirim.`);
@@ -192,32 +328,58 @@ export function AdminActivitiesPanel({
     }
   };
 
-  const handleUpdateStatus = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!statusModal) return;
-    setUpdatingStatus(true);
+  const handleRequestRevision = async (recipientId: number) => {
+    if (!progressActivity) return;
+    if (!revisionNote.trim()) {
+      onError('Tuliskan catatan revisi terlebih dahulu.');
+      return;
+    }
+    setSubmittingRevision(true);
     try {
-      await api(`/api/activities/${statusModal.id}/status`, {
-        method: 'PATCH',
-        body: JSON.stringify({
-          status: nextStatus,
-          progress_note: progressNote.trim() || null,
-        }),
+      await api(`/api/activities/${progressActivity.id}/recipients/${recipientId}/revise`, {
+        method: 'POST',
+        body: JSON.stringify({ revision_note: revisionNote.trim() }),
       });
-      onNotify('Status tindak lanjut berhasil diperbarui.');
-      setStatusModal(null);
+      onNotify('Permintaan revisi berhasil dikirim ke penerima tugas.');
+      setRevisingRecipientId(null);
+      setRevisionNote('');
+      await fetchRecipients(progressActivity.id);
       activitiesRes.refetch();
     } catch (err) {
-      onError(extractErrorMessage(err, 'Gagal memperbarui status.'));
+      onError(extractErrorMessage(err, 'Gagal mengirim permintaan revisi.'));
     } finally {
-      setUpdatingStatus(false);
+      setSubmittingRevision(false);
+    }
+  };
+
+  const handleToggleClose = async (item: ApiActivity, closed: boolean) => {
+    setTogglingCloseId(item.id);
+    try {
+      await api(`/api/activities/${item.id}/close`, {
+        method: 'POST',
+        body: JSON.stringify({ closed }),
+      });
+      onNotify(
+        closed
+          ? `Penugasan "${item.title}" ditutup secara manual.`
+          : `Penugasan "${item.title}" dibuka kembali.`
+      );
+      activitiesRes.refetch();
+      if (progressActivity && progressActivity.id === item.id) {
+        setProgressActivity({ ...item, closed_manually: closed, status: closed ? 'done' : item.status });
+      }
+    } catch (err) {
+      onError(extractErrorMessage(err, 'Gagal mengubah status penutupan penugasan.'));
+    } finally {
+      setTogglingCloseId(null);
     }
   };
 
   const handleDelete = (item: ApiActivity) => {
     onRequestConfirm({
       title: `Hapus Penugasan "${item.title}"?`,
-      description: 'Penugasan ini akan dihapus permanen dari daftar monitoring aktivitas.',
+      description:
+        'Penugasan ini beserta seluruh data progres penerima akan dihapus permanen.',
       confirmLabel: 'Ya, Hapus',
       onConfirm: async () => {
         try {
@@ -236,22 +398,34 @@ export function AdminActivitiesPanel({
       return (
         <span className="inline-flex items-center gap-1 rounded-full bg-[#F5F5F5] px-2.5 py-0.5 text-[11px] font-medium text-[#3D3D3D] ring-1 ring-black/6">
           <UsersIcon aria-hidden="true" className="size-3.5 text-[#0A6E61]" />
-          Semua Tim &amp; Pegawai
+          Seluruh Pegawai (Per Individu)
+        </span>
+      );
+    }
+    if (item.target_type === 'all_teams') {
+      return (
+        <span className="inline-flex items-center gap-1 rounded-full bg-[#DDF1EC]/70 px-2.5 py-0.5 text-[11px] font-semibold text-[#0A6E61]">
+          <UserGroupIcon aria-hidden="true" className="size-3.5" />
+          Seluruh Tim Kerja (Per Tim)
         </span>
       );
     }
     if (item.target_type === 'team') {
+      const label = item.target_team?.name
+        ? `Tim ${item.target_team.name}`
+        : `${item.recipients_total ?? 1} Tim Kerja`;
       return (
         <span className="inline-flex items-center gap-1 rounded-full bg-[#DDF1EC]/70 px-2.5 py-0.5 text-[11px] font-semibold text-[#0A6E61]">
           <UserGroupIcon aria-hidden="true" className="size-3.5" />
-          Tim {item.target_team?.name ?? '-'}
+          {label}
         </span>
       );
     }
+    const label = item.target_user?.name ?? `${item.recipients_total ?? 1} Pegawai`;
     return (
       <span className="inline-flex items-center gap-1 rounded-full bg-[#F5F5F5] px-2.5 py-0.5 text-[11px] font-medium text-[#1C1C1C] ring-1 ring-black/6">
         <UserIcon aria-hidden="true" className="size-3.5 text-[#0A6E61]" />
-        {item.target_user?.name ?? 'Pegawai'}
+        {label}
       </span>
     );
   };
@@ -284,11 +458,11 @@ export function AdminActivitiesPanel({
         </Card>
         <Card>
           <CardHeader className="pb-2">
-            <CardDescription>Selesai Ditindaklanjuti</CardDescription>
+            <CardDescription>Selesai / Ditutup</CardDescription>
             <CardTitle className="text-3xl font-bold tabular-nums">{counts.done}</CardTitle>
           </CardHeader>
           <CardContent className="text-xs text-[#6B6B6B]">
-            Tercatat otomatis pada Log Penyelesaian Tugas
+            Tiap penyelesaian per penerima tercatat di Log Tugas
           </CardContent>
         </Card>
       </div>
@@ -300,10 +474,10 @@ export function AdminActivitiesPanel({
             <div>
               <CardTitle>Aktivitas &amp; Penugasan Kepala BPS</CardTitle>
               <CardDescription>
-                Buat penugasan ke seluruh tim, satu tim kerja, atau pegawai tertentu, serta pantau progres penyelesaiannya.
+                Setiap penerima (pegawai atau tim) memiliki status progres sendiri sehingga tidak saling menimpa.
               </CardDescription>
             </div>
-            <Button onClick={openCreate} className="min-h-10 shrink-0">
+            <Button onClick={openCreate} className="min-h-11 shrink-0">
               <PlusIcon className="size-4" aria-hidden="true" />
               <span>Buat Penugasan</span>
             </Button>
@@ -320,333 +494,649 @@ export function AdminActivitiesPanel({
               />
             </div>
             <div className="md:col-span-2">
-              <select
+              <SelectField
                 aria-label="Filter status tugas"
                 value={statusFilter}
-                onChange={(e) => setStatusFilter(e.target.value as 'all' | ActivityStatus)}
-                className="w-full h-10 rounded-xl bg-[#F5F5F5] px-3 text-[13px] text-[#1C1C1C] ring-1 ring-[#E6E6E6] focus:ring-2 focus:ring-[#0A6E61] focus:bg-white focus:outline-none cursor-pointer"
-              >
-                <option value="all">Semua Status</option>
-                <option value="open">Baru</option>
-                <option value="in_progress">Dikerjakan</option>
-                <option value="done">Selesai</option>
-              </select>
+                onValueChange={(v) => setStatusFilter(v as 'all' | ActivityStatus)}
+                className="h-10 text-[13px]"
+                options={[
+                  { value: 'all', label: 'Semua Status' },
+                  { value: 'open', label: 'Baru' },
+                  { value: 'in_progress', label: 'Dikerjakan' },
+                  { value: 'done', label: 'Selesai' },
+                ]}
+              />
             </div>
             <div className="md:col-span-2">
-              <select
+              <SelectField
                 aria-label="Filter prioritas tugas"
                 value={priorityFilter}
-                onChange={(e) => setPriorityFilter(e.target.value as 'all' | ActivityPriority)}
-                className="w-full h-10 rounded-xl bg-[#F5F5F5] px-3 text-[13px] text-[#1C1C1C] ring-1 ring-[#E6E6E6] focus:ring-2 focus:ring-[#0A6E61] focus:bg-white focus:outline-none cursor-pointer"
-              >
-                <option value="all">Semua Prioritas</option>
-                <option value="mendesak">Mendesak</option>
-                <option value="tinggi">Tinggi</option>
-                <option value="normal">Normal</option>
-              </select>
+                onValueChange={(v) => setPriorityFilter(v as 'all' | ActivityPriority)}
+                className="h-10 text-[13px]"
+                options={[
+                  { value: 'all', label: 'Semua Prioritas' },
+                  { value: 'mendesak', label: 'Mendesak' },
+                  { value: 'tinggi', label: 'Tinggi' },
+                  { value: 'normal', label: 'Normal' },
+                ]}
+              />
             </div>
             <div className="md:col-span-3">
-              <select
+              <SelectField
                 aria-label="Filter tujuan penugasan"
                 value={targetFilter}
-                onChange={(e) => setTargetFilter(e.target.value as 'any' | ActivityTargetType)}
-                className="w-full h-10 rounded-xl bg-[#F5F5F5] px-3 text-[13px] text-[#1C1C1C] ring-1 ring-[#E6E6E6] focus:ring-2 focus:ring-[#0A6E61] focus:bg-white focus:outline-none cursor-pointer"
-              >
-                <option value="any">Semua Tujuan</option>
-                <option value="all">Seluruh Tim / Pegawai</option>
-                <option value="team">Satu Tim Kerja</option>
-                <option value="user">Pegawai Tertentu</option>
-              </select>
+                onValueChange={(v) => setTargetFilter(v as 'any' | ActivityTargetType)}
+                className="h-10 text-[13px]"
+                options={[
+                  { value: 'any', label: 'Semua Tujuan' },
+                  { value: 'all', label: 'Seluruh Pegawai (Individu)' },
+                  { value: 'all_teams', label: 'Seluruh Tim Kerja' },
+                  { value: 'team', label: 'Tim Kerja Tertentu' },
+                  { value: 'user', label: 'Pegawai Tertentu' },
+                ]}
+              />
             </div>
           </div>
         </CardHeader>
 
         <CardContent className="p-0">
           {activitiesRes.loading ? (
-            <div className="p-5">
-              <CardGridSkeleton count={3} cols={1} pills={3} />
+            <div className="divide-y divide-[#EFEFEF]">
+              {[0, 1, 2, 3].map((i) => (
+                <div key={i} className="p-4 sm:p-5 flex items-center justify-between gap-4">
+                  <div className="space-y-2 flex-1">
+                    <div className="flex gap-2">
+                      <Skeleton className="h-5 w-16 rounded-full" />
+                      <Skeleton className="h-5 w-20 rounded-full" />
+                    </div>
+                    <Skeleton className="h-5 w-2/3" />
+                    <Skeleton className="h-4 w-1/2" />
+                  </div>
+                  <Skeleton className="h-9 w-28 rounded-xl shrink-0" />
+                </div>
+              ))}
             </div>
-          ) : activitiesRes.error ? (
-            <p className="p-6 text-center text-sm text-red-700">{activitiesRes.error}</p>
           ) : filteredItems.length === 0 ? (
-            <div className="py-12 px-4 text-center space-y-3">
-              <p className="text-sm font-medium text-[#1C1C1C]">
-                Belum ada penugasan yang cocok dengan filter.
+            <div className="py-12 px-6 text-center">
+              <ClipboardDocumentListIcon className="size-10 mx-auto text-[#A3A3A3]" />
+              <p className="mt-3 text-sm font-semibold text-[#1C1C1C]">
+                Belum ada penugasan yang sesuai filter
               </p>
-              <Button size="sm" variant="outline" onClick={openCreate}>
-                <PlusIcon className="size-4" aria-hidden="true" />
-                <span>Buat Penugasan Baru</span>
-              </Button>
+              <p className="mt-1 text-xs text-[#6B6B6B]">
+                Klik tombol Buat Penugasan untuk mengirim arahan ke pegawai atau tim kerja.
+              </p>
             </div>
           ) : (
-            <ul className="divide-y divide-[#E6E6E6]">
+            <div className="divide-y divide-[#EFEFEF]">
               {filteredItems.map((item) => {
-                const pBadge = PRIORITY_STYLE[item.priority];
-                const sBadge = STATUS_STYLE[item.status];
+                const statusMeta = STATUS_META[item.status];
+                const priorityMeta = PRIORITY_META[item.priority];
+                const totalRec = item.recipients_total ?? 0;
+                const doneRec = item.recipients_done ?? 0;
+                const inProgRec = item.recipients_in_progress ?? 0;
+                const pct = totalRec > 0 ? Math.round((doneRec / totalRec) * 100) : item.status === 'done' ? 100 : 0;
+                const isOverdue =
+                  item.due_date &&
+                  item.status !== 'done' &&
+                  new Date(item.due_date + 'T23:59:59') < new Date();
+
                 return (
-                  <li
+                  <div
                     key={item.id}
-                    className="px-5 py-4 hover:bg-[#F5F9F8] transition-colors flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+                    className="p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 hover:bg-[#FAFAFA] transition-colors"
                   >
                     <div className="min-w-0 flex-1 space-y-2">
                       <div className="flex flex-wrap items-center gap-1.5">
                         <span
-                          className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${sBadge.cls}`}
+                          className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${statusMeta.badge}`}
                         >
-                          {sBadge.label}
+                          {statusMeta.label}
                         </span>
                         <span
-                          className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${pBadge.cls}`}
+                          className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${priorityMeta.badge}`}
                         >
-                          {pBadge.label}
+                          {priorityMeta.label}
                         </span>
                         {renderTargetBadge(item)}
-                        <span className="inline-flex items-center gap-1 text-[11.5px] text-[#6B6B6B] tabular-nums">
-                          <CalendarDaysIcon aria-hidden="true" className="size-3.5" />
-                          {formatShortDate(item.due_date)}
-                        </span>
-                      </div>
-
-                      <div className="space-y-0.5">
-                        <h3
-                          className={`text-[15px] font-semibold leading-snug break-words ${
-                            item.status === 'done'
-                              ? 'text-[#6B6B6B] line-through decoration-[#9B9B9B]'
-                              : 'text-[#1C1C1C]'
-                          }`}
-                        >
-                          {item.title}
-                        </h3>
-                        {item.description && (
-                          <p className="text-[12.5px] text-[#3D3D3D] line-clamp-2 leading-relaxed">
-                            {item.description}
-                          </p>
+                        {item.closed_manually && (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-neutral-100 px-2.5 py-0.5 text-[11px] font-medium text-[#525252] ring-1 ring-black/6">
+                            <LockClosedIcon className="size-3" aria-hidden="true" />
+                            Ditutup Manual
+                          </span>
                         )}
                       </div>
+
+                      <h3 className="text-[15px] font-semibold text-[#1C1C1C] leading-snug">
+                        {item.title}
+                      </h3>
+
+                      {item.description && (
+                        <p className="text-[13px] text-[#525252] line-clamp-2 whitespace-pre-line">
+                          {item.description}
+                        </p>
+                      )}
+
+                      {/* Progress bar per penerima */}
+                      {totalRec > 0 && (
+                        <div className="max-w-md pt-0.5">
+                          <div className="flex items-center justify-between text-[12px] mb-1">
+                            <span className="font-semibold text-[#0A6E61] tabular-nums">
+                              {doneRec} / {totalRec} selesai ({pct}%)
+                            </span>
+                            {inProgRec > 0 && (
+                              <span className="text-amber-700 tabular-nums">
+                                {inProgRec} sedang dikerjakan
+                              </span>
+                            )}
+                          </div>
+                          <div className="h-1.5 w-full rounded-full bg-[#ECECEC] overflow-hidden">
+                            <div
+                              className="h-full rounded-full bg-[#0A6E61] transition-all duration-300"
+                              style={{ width: `${pct}%` }}
+                            />
+                          </div>
+                        </div>
+                      )}
 
                       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-[#6B6B6B]">
+                        <span>Dibuat oleh {item.creator_name}</span>
+                        {item.due_date && (
+                          <span
+                            className={`inline-flex items-center gap-1 ${
+                              isOverdue ? 'text-red-700 font-semibold' : ''
+                            }`}
+                          >
+                            <CalendarDaysIcon className="size-3.5" aria-hidden="true" />
+                            Tenggat {formatDate(item.due_date)}
+                            {isOverdue ? ' (Lewat)' : ''}
+                          </span>
+                        )}
                         <span className="inline-flex items-center gap-1">
-                          <ClockIcon aria-hidden="true" className="size-3.5" />
-                          Pemberi: <strong className="font-medium text-[#3D3D3D]">{item.creator_name}</strong>
+                          <ClockIcon className="size-3.5" aria-hidden="true" />
+                          {formatDate(item.created_at)}
                         </span>
-                        {item.status === 'done' && item.completed_by_name && (
-                          <span className="inline-flex items-center gap-1 font-semibold text-[#0A6E61]">
-                            <CheckCircleIcon aria-hidden="true" className="size-3.5" />
-                            Diselesaikan oleh {item.completed_by_name}
-                            {item.completed_at ? ` (${formatShortDate(item.completed_at)})` : ''}
-                          </span>
-                        )}
-                        {item.progress_note && (
-                          <span className="text-[#3D3D3D] truncate max-w-xl" title={item.progress_note}>
-                            Catatan: <em>{item.progress_note}</em>
-                          </span>
-                        )}
                       </div>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                    <div className="flex flex-wrap items-center gap-2 shrink-0">
+                      <Button
+                        size="sm"
+                        onClick={() => setProgressActivity(item)}
+                        className="min-h-10"
+                      >
+                        <CheckCircleIcon className="size-4" aria-hidden="true" />
+                        <span>Lihat Progres</span>
+                      </Button>
+
+                      {item.status !== 'done' ? (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          disabled={togglingCloseId === item.id}
+                          onClick={() => handleToggleClose(item, true)}
+                          className="min-h-10"
+                          title="Tutup penugasan secara manual meskipun ada penerima yang belum klik selesai"
+                        >
+                          <LockClosedIcon className="size-4" aria-hidden="true" />
+                          <span>Tutup</span>
+                        </Button>
+                      ) : item.closed_manually ? (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          disabled={togglingCloseId === item.id}
+                          onClick={() => handleToggleClose(item, false)}
+                          className="min-h-10"
+                        >
+                          <LockOpenIcon className="size-4" aria-hidden="true" />
+                          <span>Buka Kembali</span>
+                        </Button>
+                      ) : null}
+
                       <Button
                         size="sm"
                         variant="outline"
-                        onClick={() => openStatusModal(item)}
-                        className="h-9 text-xs"
-                      >
-                        <CheckCircleIcon className="size-3.5" aria-hidden="true" />
-                        <span>Status</span>
-                      </Button>
-                      <Button
-                        size="icon"
-                        variant="ghost"
-                        aria-label={`Edit ${item.title}`}
                         onClick={() => openEdit(item)}
+                        className="min-h-10"
+                        aria-label={`Edit ${item.title}`}
                       >
-                        <PencilSquareIcon className="size-4 text-[#3D3D3D]" aria-hidden="true" />
+                        <PencilSquareIcon className="size-4" aria-hidden="true" />
                       </Button>
                       <Button
-                        size="icon"
-                        variant="ghost"
-                        aria-label={`Hapus ${item.title}`}
+                        size="sm"
+                        variant="outline"
                         onClick={() => handleDelete(item)}
-                        className="text-red-700 hover:bg-red-50"
+                        className="min-h-10 text-red-700 hover:bg-red-50 hover:text-red-800 border-red-200"
+                        aria-label={`Hapus ${item.title}`}
                       >
                         <TrashIcon className="size-4" aria-hidden="true" />
                       </Button>
                     </div>
-                  </li>
+                  </div>
                 );
               })}
-            </ul>
+            </div>
           )}
         </CardContent>
       </Card>
 
       {/* Dialog Buat / Edit Penugasan */}
       <Dialog
-        open={modal !== null}
+        open={!!modal}
         onClose={() => setModal(null)}
         title={modal?.mode === 'edit' ? 'Edit Penugasan' : 'Buat Penugasan Baru'}
-        description="Kirim arahan atau penugasan ke seluruh tim, satu tim kerja, atau pegawai tertentu."
+        description="Pilih tujuan penugasan. Untuk Seluruh Pegawai dan Pegawai Tertentu, tiap individu memiliki status progres masing-masing."
       >
         <form onSubmit={handleSave} className="space-y-4">
-          <div className="space-y-1.5">
-            <Label htmlFor="adm-act-title">Judul Penugasan</Label>
-            <Input
-              id="adm-act-title"
-              required
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              placeholder="Contoh: Finalisasi Dokumen LKE ZI Triwulan IV"
-            />
-          </div>
+              <div>
+                <Label htmlFor="admin-act-title">Judul Penugasan</Label>
+                <Input
+                  id="admin-act-title"
+                  required
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  placeholder="Contoh: Pengisian Survei Internal Pegawai Triwulan IV"
+                />
+              </div>
 
-          <div className="space-y-1.5">
-            <Label htmlFor="adm-act-desc">Instruksi / Keterangan (Opsional)</Label>
-            <textarea
-              id="adm-act-desc"
-              rows={3}
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="Tuliskan detail target, dokumen, atau arahan pelaksanaan..."
-              className="w-full rounded-xl border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A6E61]"
-            />
-          </div>
+              <div>
+                <Label htmlFor="admin-act-desc">Instruksi / Detail Kegiatan</Label>
+                <Textarea
+                  id="admin-act-desc"
+                  rows={3}
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  placeholder="Tuliskan arahan, tautan formulir/dokumen, atau output yang diharapkan..."
+                />
+              </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="space-y-1.5">
-              <Label htmlFor="adm-act-target">Tujuan Penugasan</Label>
-              <select
-                id="adm-act-target"
-                value={targetType}
-                onChange={(e) => setTargetType(e.target.value as ActivityTargetType)}
-                className="w-full h-11 rounded-xl border border-input bg-background px-3 text-sm cursor-pointer"
-              >
-                <option value="all">Semua Tim &amp; Pegawai</option>
-                <option value="team">Satu Tim Kerja</option>
-                <option value="user">Pegawai Tertentu</option>
-              </select>
+              {/* Tujuan Penugasan */}
+              <div className="space-y-2.5">
+                <Label>Tujuan Penugasan</Label>
+                {editHasProgress ? (
+                  <p className="rounded-xl bg-amber-50 px-3 py-2 text-[12px] text-amber-800 ring-1 ring-amber-200">
+                    Tujuan penugasan dikunci karena sudah ada penerima yang memulai atau menyelesaikan tugas ini. Anda tetap dapat mengubah judul, instruksi, prioritas, dan tenggat.
+                  </p>
+                ) : (
+                  <>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                      {(
+                        [
+                          { id: 'all', label: 'Seluruh Pegawai', sub: 'Progres per individu' },
+                          { id: 'teams', label: 'Tim Kerja', sub: 'Progres per tim' },
+                          { id: 'user', label: 'Pegawai Tertentu', sub: '1 atau beberapa orang' },
+                        ] as const
+                      ).map((opt) => (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => setTargetMode(opt.id)}
+                          className={`rounded-xl px-3 py-2.5 text-left transition-colors cursor-pointer ring-1 ${
+                            targetMode === opt.id
+                              ? 'bg-[#DDF1EC] text-[#0A6E61] ring-[#0A6E61] font-semibold'
+                              : 'bg-[#F5F5F5] text-[#3D3D3D] ring-[#E6E6E6] hover:bg-[#EFEFEF]'
+                          }`}
+                        >
+                          <div className="text-[13px] leading-tight">{opt.label}</div>
+                          <div className="text-[11px] opacity-80 mt-0.5 font-normal">{opt.sub}</div>
+                        </button>
+                      ))}
+                    </div>
+
+                    {targetMode === 'all' && (
+                      <p className="text-[12px] text-[#6B6B6B]">
+                        Dikirim ke seluruh pegawai aktif ({users.length} orang). Akun Kepala BPS dan Super Admin otomatis dikecualikan.
+                      </p>
+                    )}
+
+                    {targetMode === 'teams' && (
+                      <div className="rounded-xl border border-[#E6E6E6] p-3 space-y-2.5 bg-[#FAFAFA]">
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => setAllTeamsSelected(true)}
+                            className={`rounded-lg px-3 py-1.5 text-[12px] font-medium cursor-pointer transition-colors ${
+                              allTeamsSelected
+                                ? 'bg-[#0A6E61] text-white'
+                                : 'bg-white text-[#525252] ring-1 ring-[#E6E6E6]'
+                            }`}
+                          >
+                            Semua Tim Kerja ({teams.length})
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setAllTeamsSelected(false)}
+                            className={`rounded-lg px-3 py-1.5 text-[12px] font-medium cursor-pointer transition-colors ${
+                              !allTeamsSelected
+                                ? 'bg-[#0A6E61] text-white'
+                                : 'bg-white text-[#525252] ring-1 ring-[#E6E6E6]'
+                            }`}
+                          >
+                            Pilih Tim Tertentu ({selectedTeamIds.length})
+                          </button>
+                        </div>
+
+                        {!allTeamsSelected && (
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-44 overflow-y-auto pt-1">
+                            {teams.map((t) => {
+                              const checked = selectedTeamIds.includes(t.id);
+                              return (
+                                <label
+                                  key={t.id}
+                                  className={`flex items-center gap-2 rounded-lg px-2.5 py-2 text-[12px] cursor-pointer transition-colors ring-1 ${
+                                    checked
+                                      ? 'bg-[#DDF1EC]/60 text-[#0A6E61] ring-[#0A6E61]/40 font-medium'
+                                      : 'bg-white text-[#3D3D3D] ring-[#E6E6E6] hover:bg-[#F5F5F5]'
+                                  }`}
+                                >
+                                  <Checkbox
+                                    checked={checked}
+                                    onCheckedChange={() => toggleTeamSelection(t.id)}
+                                  />
+                                  <span className="truncate">{t.name}</span>
+                                </label>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    {targetMode === 'user' && (
+                      <div className="rounded-xl border border-[#E6E6E6] p-3 space-y-2 bg-[#FAFAFA]">
+                        <div className="flex items-center justify-between gap-2">
+                          <Input
+                            type="search"
+                            value={userSearch}
+                            onChange={(e) => setUserSearch(e.target.value)}
+                            placeholder="Cari nama atau NIP pegawai..."
+                            className="h-9 text-[12px] bg-white"
+                          />
+                          <span className="text-[11px] font-semibold text-[#0A6E61] shrink-0">
+                            {selectedUserIds.length} dipilih
+                          </span>
+                        </div>
+                        <div className="max-h-44 overflow-y-auto space-y-1">
+                          {filteredModalUsers.map((u) => {
+                            const checked = selectedUserIds.includes(u.id);
+                            return (
+                              <label
+                                key={u.id}
+                                className={`flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[12px] cursor-pointer transition-colors ring-1 ${
+                                  checked
+                                    ? 'bg-[#DDF1EC]/60 text-[#0A6E61] ring-[#0A6E61]/40 font-medium'
+                                    : 'bg-white text-[#1C1C1C] ring-[#E6E6E6] hover:bg-[#F5F5F5]'
+                                }`}
+                              >
+                                <Checkbox
+                                  checked={checked}
+                                  onCheckedChange={() => toggleUserSelection(u.id)}
+                                />
+                                <div className="min-w-0 flex-1">
+                                  <div className="truncate">{u.name}</div>
+                                  {u.position && (
+                                    <div className="text-[11px] text-[#6B6B6B] truncate">
+                                      {u.position}
+                                    </div>
+                                  )}
+                                </div>
+                              </label>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+                  </>
+                )}
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <Label htmlFor="admin-act-priority">Prioritas</Label>
+                  <SelectField
+                    id="admin-act-priority"
+                    value={priority}
+                    onValueChange={(v) => setPriority(v as ActivityPriority)}
+                    className="h-10 text-[13px]"
+                    options={[
+                      { value: 'normal', label: 'Normal' },
+                      { value: 'tinggi', label: 'Tinggi' },
+                      { value: 'mendesak', label: 'Mendesak' },
+                    ]}
+                  />
+                </div>
+
+                <div>
+                  <Label htmlFor="admin-act-due">Tenggat Waktu (Opsional)</Label>
+                  <Input
+                    id="admin-act-due"
+                    type="date"
+                    value={dueDate}
+                    onChange={(e) => setDueDate(e.target.value)}
+                  />
+                </div>
+              </div>
+            <div className="flex justify-end gap-2 pt-3 border-t border-[#E6E6E6]">
+              <Button type="button" variant="outline" onClick={() => setModal(null)}>
+                Batal
+              </Button>
+              <Button type="submit" disabled={saving}>
+                {saving ? 'Menyimpan...' : modal?.mode === 'edit' ? 'Simpan Perubahan' : 'Kirim Penugasan'}
+              </Button>
             </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="adm-act-priority">Prioritas</Label>
-              <select
-                id="adm-act-priority"
-                value={priority}
-                onChange={(e) => setPriority(e.target.value as ActivityPriority)}
-                className="w-full h-11 rounded-xl border border-input bg-background px-3 text-sm cursor-pointer"
-              >
-                <option value="normal">Normal</option>
-                <option value="tinggi">Tinggi</option>
-                <option value="mendesak">Mendesak</option>
-              </select>
-            </div>
-          </div>
-
-          {targetType === 'team' && (
-            <div className="space-y-1.5">
-              <Label htmlFor="adm-act-team">Pilih Tim Kerja</Label>
-              <select
-                id="adm-act-team"
-                required
-                value={targetTeamId}
-                onChange={(e) => setTargetTeamId(e.target.value)}
-                className="w-full h-11 rounded-xl border border-input bg-background px-3 text-sm cursor-pointer"
-              >
-                <option value="">-- Pilih Tim Kerja --</option>
-                {(assigneesRes.data?.teams ?? []).map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-          )}
-
-          {targetType === 'user' && (
-            <div className="space-y-1.5">
-              <Label htmlFor="adm-act-user">Pilih Pegawai</Label>
-              <select
-                id="adm-act-user"
-                required
-                value={targetUserId}
-                onChange={(e) => setTargetUserId(e.target.value)}
-                className="w-full h-11 rounded-xl border border-input bg-background px-3 text-sm cursor-pointer"
-              >
-                <option value="">-- Pilih Pegawai --</option>
-                {(assigneesRes.data?.users ?? []).map((u) => (
-                  <option key={u.id} value={u.id}>
-                    {u.name} {u.position ? `(${u.position})` : ''}
-                  </option>
-                ))}
-              </select>
-            </div>
-          )}
-
-          <div className="space-y-1.5">
-            <Label htmlFor="adm-act-due">Tenggat Waktu (Opsional)</Label>
-            <Input
-              id="adm-act-due"
-              type="date"
-              value={dueDate}
-              onChange={(e) => setDueDate(e.target.value)}
-              className="h-11"
-            />
-          </div>
-
-          <div className="flex justify-end gap-2 pt-3 border-t border-[#E6E6E6]">
-            <Button type="button" variant="outline" onClick={() => setModal(null)}>
-              Batal
-            </Button>
-            <Button type="submit" disabled={saving}>
-              {saving ? 'Menyimpan...' : 'Simpan Penugasan'}
-            </Button>
-          </div>
         </form>
       </Dialog>
 
-      {/* Dialog Update Status */}
+      {/* Dialog Detail Progres Penerima & Minta Revisi */}
       <Dialog
-        open={statusModal !== null}
-        onClose={() => setStatusModal(null)}
-        title="Perbarui Status Penugasan"
-        description={statusModal?.title || ''}
+        open={!!progressActivity}
+        onClose={() => setProgressActivity(null)}
+        title="Progres Penerima Tugas"
+        description={progressActivity?.title || ''}
       >
-        <form onSubmit={handleUpdateStatus} className="space-y-4">
-          <div className="space-y-1.5">
-            <Label htmlFor="adm-act-status">Status Pengerjaan</Label>
-            <select
-              id="adm-act-status"
-              value={nextStatus}
-              onChange={(e) => setNextStatus(e.target.value as ActivityStatus)}
-              className="w-full h-11 rounded-xl border border-input bg-background px-3 text-sm cursor-pointer"
-            >
-              <option value="open">Baru (Belum Dikerjakan)</option>
-              <option value="in_progress">Sedang Dikerjakan</option>
-              <option value="done">Selesai</option>
-            </select>
-          </div>
+        <div className="space-y-4">
+            {/* Filter Status Penerima */}
+            <div className="flex flex-wrap items-center gap-1.5">
+              {(
+                [
+                  { key: 'all', label: `Semua (${recipientsMeta.total})` },
+                  { key: 'done', label: `Selesai (${recipientsMeta.done})` },
+                  { key: 'in_progress', label: `Dikerjakan (${recipientsMeta.in_progress})` },
+                  { key: 'open', label: `Belum (${recipientsMeta.open})` },
+                ] as const
+              ).map((tab) => (
+                <button
+                  key={tab.key}
+                  type="button"
+                  onClick={() => setRecipientTab(tab.key)}
+                  className={`rounded-full px-3 py-1.5 text-[12px] font-medium cursor-pointer transition-colors ${
+                    recipientTab === tab.key
+                      ? 'bg-[#0A6E61] text-white'
+                      : 'bg-[#F5F5F5] text-[#525252] hover:bg-[#EBEBEB]'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
 
-          <div className="space-y-1.5">
-            <Label htmlFor="adm-act-note">Catatan Tindak Lanjut (Opsional)</Label>
-            <textarea
-              id="adm-act-note"
-              rows={3}
-              value={progressNote}
-              onChange={(e) => setProgressNote(e.target.value)}
-              placeholder="Tuliskan catatan penyelesaian atau arahan lanjutan..."
-              className="w-full rounded-xl border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A6E61]"
-            />
-          </div>
+            {/* Daftar Penerima */}
+            {loadingRecipients ? (
+              <div className="space-y-2.5">
+                {[0, 1, 2].map((i) => (
+                  <Skeleton key={i} className="h-16 w-full rounded-xl" />
+                ))}
+              </div>
+            ) : filteredRecipients.length === 0 ? (
+              <div className="py-8 text-center text-[13px] text-[#6B6B6B]">
+                Tidak ada penerima pada status ini.
+              </div>
+            ) : (
+              <div className="max-h-[55vh] overflow-y-auto divide-y divide-[#EFEFEF] rounded-xl border border-[#E6E6E6]">
+                {filteredRecipients.map((r, idx) => {
+                  const sMeta = STATUS_META[r.status];
+                  const isRevising = revisingRecipientId === r.id;
+                  const doneRank =
+                    r.status === 'done'
+                      ? recipients
+                          .filter((x) => x.status === 'done')
+                          .findIndex((x) => x.id === r.id) + 1
+                      : null;
 
-          <div className="flex justify-end gap-2 pt-3 border-t border-[#E6E6E6]">
-            <Button type="button" variant="outline" onClick={() => setStatusModal(null)}>
-              Batal
-            </Button>
-            <Button type="submit" disabled={updatingStatus}>
-              {updatingStatus ? 'Menyimpan...' : 'Simpan Status'}
+                  return (
+                    <div key={r.id} className="p-3.5 space-y-2 bg-white">
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            {doneRank && (
+                              <span
+                                className={`inline-flex items-center justify-center rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums ${
+                                  doneRank === 1
+                                    ? 'bg-[#0A6E61] text-white'
+                                    : 'bg-[#DDF1EC] text-[#0A6E61]'
+                                }`}
+                              >
+                                #{doneRank}
+                              </span>
+                            )}
+                            <span className="text-[13.5px] font-semibold text-[#1C1C1C]" data-idx={idx}>
+                              {r.label}
+                            </span>
+                            <span
+                              className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold ${sMeta.badge}`}
+                            >
+                              {sMeta.label}
+                            </span>
+                            {r.status === 'done' && r.duration_seconds !== null && (
+                              <span className="text-[11px] font-medium text-[#0A6E61] bg-[#DDF1EC]/60 px-2 py-0.5 rounded-full">
+                                {formatDuration(r.duration_seconds)}
+                              </span>
+                            )}
+                          </div>
+                          <div className="text-[11.5px] text-[#6B6B6B] mt-0.5">
+                            {r.status === 'done' ? (
+                              <>
+                                Diselesaikan {formatDateTime(r.completed_at)}
+                                {r.recipient_type === 'team' && r.completed_by_name
+                                  ? ` oleh ${r.completed_by_name}`
+                                  : ''}
+                              </>
+                            ) : r.position ? (
+                              r.position
+                            ) : (
+                              'Menunggu tindak lanjut'
+                            )}
+                          </div>
+                        </div>
+
+                        {r.status === 'done' && !isRevising && (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => {
+                              setRevisingRecipientId(r.id);
+                              setRevisionNote('');
+                            }}
+                            className="shrink-0 h-9 text-[12px]"
+                          >
+                            <ArrowPathIcon className="size-3.5" aria-hidden="true" />
+                            <span>Minta Revisi</span>
+                          </Button>
+                        )}
+                      </div>
+
+                      {r.progress_note && (
+                        <p className="text-[12.5px] text-[#3D3D3D] bg-[#F7F7F7] rounded-lg px-3 py-2">
+                          {r.progress_note}
+                        </p>
+                      )}
+
+                      {(r.evidence_url || r.evidence_image_url) && (
+                        <div className="flex flex-wrap items-center gap-3 pt-0.5">
+                          {r.evidence_url && (
+                            <a
+                              href={r.evidence_url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#0A6E61] hover:underline"
+                            >
+                              <ArrowTopRightOnSquareIcon className="size-3.5" aria-hidden="true" />
+                              <span>Buka Tautan Bukti</span>
+                            </a>
+                          )}
+                          {r.evidence_image_url && (
+                            <a
+                              href={r.evidence_image_url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-2 text-[12px] font-semibold text-[#0A6E61] hover:underline"
+                            >
+                              <img
+                                src={r.evidence_image_url}
+                                alt={`Foto bukti ${r.label}`}
+                                loading="lazy"
+                                className="size-8 rounded-lg object-cover ring-1 ring-black/10"
+                              />
+                              <span className="inline-flex items-center gap-1">
+                                <PhotoIcon className="size-3.5" aria-hidden="true" />
+                                Buka Foto Bukti
+                              </span>
+                            </a>
+                          )}
+                        </div>
+                      )}
+
+                      {r.revision_note && (
+                        <div className="rounded-lg bg-amber-50 px-3 py-2 text-[12px] text-amber-900 ring-1 ring-amber-200">
+                          <span className="font-semibold">Catatan Revisi:</span> {r.revision_note}
+                        </div>
+                      )}
+
+                      {isRevising && (
+                        <div className="rounded-xl bg-[#F9F9F9] p-3 border border-[#E6E6E6] space-y-2">
+                          <Label htmlFor={`rev-note-${r.id}`} className="text-[12px]">
+                            Catatan Revisi untuk {r.label}
+                          </Label>
+                          <Textarea
+                            id={`rev-note-${r.id}`}
+                            rows={2}
+                            value={revisionNote}
+                            onChange={(e) => setRevisionNote(e.target.value)}
+                            placeholder="Jelaskan bagian yang perlu diperbaiki..."
+                            className="bg-white"
+                          />
+                          <div className="flex items-center justify-end gap-2">
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              type="button"
+                              onClick={() => setRevisingRecipientId(null)}
+                            >
+                              Batal
+                            </Button>
+                            <Button
+                              size="sm"
+                              type="button"
+                              disabled={submittingRevision}
+                              onClick={() => handleRequestRevision(r.id)}
+                            >
+                              {submittingRevision ? 'Mengirim...' : 'Kirim Permintaan Revisi'}
+                            </Button>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          <div className="flex justify-end pt-3 border-t border-[#E6E6E6]">
+            <Button variant="outline" onClick={() => setProgressActivity(null)}>
+              Tutup
             </Button>
           </div>
-        </form>
+        </div>
       </Dialog>
     </div>
   );
-}
+};

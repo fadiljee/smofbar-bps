@@ -9,6 +9,8 @@ import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
 import { Input } from '../../components/ui/input';
+import { SelectField } from '../../components/ui/select';
+import { Textarea } from '../../components/ui/textarea';
 import { Switch } from '../../components/ui/switch';
 import { Sheet } from '../../components/ui/sheet';
 import {
@@ -302,32 +304,30 @@ export function SuperAdminPagesPanel({
             <label htmlFor="pg-sub" className="text-xs font-semibold text-[#1C1C1C]">
               Subjudul
             </label>
-            <textarea
+            <Textarea
               id="pg-sub"
               rows={2}
               maxLength={255}
               value={subtitle}
               onChange={(e) => setSubtitle(e.target.value)}
-              className="w-full rounded-xl border border-[#E6E6E6] bg-[#F5F5F5] px-3.5 py-2 text-sm text-[#1C1C1C] focus-visible:outline-none focus-visible:border-[#0A6E61] focus-visible:bg-white"
             />
           </div>
           <div className="space-y-1.5">
             <label htmlFor="pg-team" className="text-xs font-semibold text-[#1C1C1C]">
               Tim Pemilik (opsional)
             </label>
-            <select
+            <SelectField
               id="pg-team"
               value={teamId}
-              onChange={(e) => setTeamId(e.target.value)}
-              className="w-full h-11 rounded-xl border border-[#E6E6E6] bg-[#F5F5F5] px-3 text-sm text-[#1C1C1C]"
-            >
-              <option value="">-- Tanpa Tim --</option>
-              {teams.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.name} ({t.code})
-                </option>
-              ))}
-            </select>
+              onValueChange={setTeamId}
+              options={[
+                { value: '', label: '-- Tanpa Tim --' },
+                ...teams.map((t) => ({
+                  value: String(t.id),
+                  label: `${t.name} (${t.code})`,
+                })),
+              ]}
+            />
           </div>
           <div className="flex flex-wrap gap-3 pt-1">
             <Switch

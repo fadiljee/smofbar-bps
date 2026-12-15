@@ -23,11 +23,13 @@
   --color-success-tint: #d6f5dc;
   --color-success-ink: #2e9e4f;
 
-  --radius-xs: 8px;
-  --radius-sm: 12px;
-  --radius-md: 20px;
-  --radius-lg: 28px;
-  --radius-xl: 40px;
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+  --radius-3xl: 24px;
   --radius-pill: 999px;
 
   --shadow-xs: 0 1px 2px rgba(20, 20, 20, 0.04);
@@ -197,14 +199,12 @@
 @keyframes pageEnter {
   0% {
     opacity: 0.01;
+    transform: translateY(6px);
   }
   100% {
     opacity: 1;
+    transform: translateY(0);
   }
-}
-
-.page-enter {
-  animation: pageEnter 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @keyframes tabEnter {
@@ -218,8 +218,132 @@
   }
 }
 
-.tab-enter {
-  animation: tabEnter 0.18s cubic-bezier(0.22, 1, 0.36, 1) both;
+@supports not (view-transition-name: none) {
+  .page-enter {
+    animation: pageEnter 0.22s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+
+  .tab-enter {
+    animation: tabEnter 0.18s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+}
+
+.smofbar-navbar-vt {
+  view-transition-name: smofbar-navbar;
+}
+
+@keyframes vtFadeOut {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes vtFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+::view-transition-old(root) {
+  animation: vtFadeOut 160ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+::view-transition-new(root) {
+  animation: vtFadeIn 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+::view-transition-old(smofbar-navbar),
+::view-transition-new(smofbar-navbar) {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+
+  .hero-ken-burns,
+  .hero-bg-parallax,
+  .hero-stagger,
+  .hero-float {
+    animation: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+}
+
+@keyframes heroKenBurns {
+  0% {
+    transform: scale(1.01) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: scale(1.045) translate3d(0, -0.6%, 0);
+  }
+}
+
+.hero-ken-burns {
+  animation: heroKenBurns 26s cubic-bezier(0.37, 0, 0.63, 1) infinite alternate;
+  will-change: transform;
+}
+
+@keyframes heroParallax {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 8%, 0);
+  }
+}
+
+@supports (animation-timeline: scroll()) {
+  .hero-bg-parallax {
+    animation: heroParallax linear both;
+    animation-timeline: scroll(root block);
+    animation-range: 0px 1000px;
+    will-change: transform;
+  }
+}
+
+@keyframes heroStaggerIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.hero-stagger {
+  animation: heroStaggerIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) var(--hero-delay, 0ms) backwards;
+}
+
+@keyframes heroCardReveal {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.hero-float {
+  animation: heroCardReveal 0.85s cubic-bezier(0.16, 1, 0.3, 1) 200ms backwards;
 }
 
 @keyframes toastEnter {

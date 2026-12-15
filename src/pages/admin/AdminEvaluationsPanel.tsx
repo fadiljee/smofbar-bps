@@ -10,6 +10,7 @@ import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
 import { Input } from '../../components/ui/input';
+import { SelectField } from '../../components/ui/select';
 import { Sheet } from '../../components/ui/sheet';
 import {
   Table,
@@ -199,19 +200,19 @@ export function AdminEvaluationsPanel({
 
           {subTab === 'responses' && (
             <div className="flex flex-wrap items-center gap-2">
-              <select
+              <SelectField
                 aria-label="Filter periode evaluasi"
                 value={filterPeriodId}
-                onChange={(e) => setFilterPeriodId(e.target.value)}
-                className="h-9 rounded-xl border border-[#E6E6E6] bg-[#F5F5F5] px-3 text-xs font-medium text-[#1C1C1C]"
-              >
-                <option value="">Semua Periode</option>
-                {periods.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name} ({p.year})
-                  </option>
-                ))}
-              </select>
+                onValueChange={setFilterPeriodId}
+                className="h-9 w-52 text-xs font-medium"
+                options={[
+                  { value: '', label: 'Semua Periode' },
+                  ...periods.map((p) => ({
+                    value: String(p.id),
+                    label: `${p.name} (${p.year})`,
+                  })),
+                ]}
+              />
               <a
                 href={`${API_BASE_URL}/api/admin/exports/evaluations${filterPeriodId ? `?evaluation_period_id=${filterPeriodId}` : ''}`}
                 className="inline-flex items-center gap-1.5 min-h-9 px-3 rounded-lg border border-[#E6E6E6] bg-white hover:bg-[#DDF1EC] text-xs font-semibold text-[#1C1C1C] hover:text-[#0A6E61] transition-colors"

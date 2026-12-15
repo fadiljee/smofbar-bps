@@ -12,6 +12,7 @@ import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
 import { Dialog } from '../../components/ui/dialog';
 import { Input } from '../../components/ui/input';
+import { Textarea } from '../../components/ui/textarea';
 import { Switch } from '../../components/ui/switch';
 import { clearApiQueryCache, useApiQuery } from '../../hooks';
 import { api, extractErrorMessage } from '../../lib/api';
@@ -327,14 +328,13 @@ export function SuperAdminHomeMatriksPanel({
             <label htmlFor="hm-desc" className="text-xs font-semibold text-[#1C1C1C]">
               Deskripsi Singkat
             </label>
-            <textarea
+            <Textarea
               id="hm-desc"
               rows={3}
               maxLength={255}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Jadwal induk kegiatan sensus, survei, pengolahan, dan diseminasi lintas fungsi..."
-              className="w-full rounded-xl border border-[#E6E6E6] bg-[#F5F5F5] px-3.5 py-2 text-sm text-[#1C1C1C] focus-visible:outline-none focus-visible:border-[#0A6E61] focus-visible:bg-white"
             />
           </div>
 
