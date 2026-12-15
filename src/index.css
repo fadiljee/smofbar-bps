@@ -277,6 +277,78 @@ html.vt-active .tab-enter {
   ::view-transition-new(*) {
     animation: none !important;
   }
+
+  .hero-ken-burns,
+  .hero-bg-parallax,
+  .hero-stagger,
+  .hero-float {
+    animation: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+}
+
+@keyframes heroKenBurns {
+  0% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: scale(1.055) translate3d(0, -1%, 0);
+  }
+}
+
+.hero-ken-burns {
+  animation: heroKenBurns 18s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@keyframes heroParallax {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 14%, 0);
+  }
+}
+
+@supports (animation-timeline: scroll()) {
+  .hero-bg-parallax {
+    animation: heroParallax linear both;
+    animation-timeline: scroll(root block);
+    animation-range: 0px 900px;
+    will-change: transform;
+  }
+}
+
+@keyframes heroStaggerIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.hero-stagger {
+  animation: heroStaggerIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) var(--hero-delay, 0ms) both;
+}
+
+@keyframes heroFloatGentle {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -6px, 0);
+  }
+}
+
+.hero-float {
+  animation:
+    heroStaggerIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) 240ms both,
+    heroFloatGentle 6s ease-in-out 0.9s infinite;
 }
 
 @keyframes toastEnter {
