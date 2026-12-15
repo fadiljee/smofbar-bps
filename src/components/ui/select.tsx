@@ -18,7 +18,7 @@ export const SelectTrigger = React.forwardRef<
   <SelectPrimitive.Trigger
     ref={ref}
     className={cn(
-      'flex h-11 w-full items-center justify-between gap-2 rounded-xl border border-[#E6E6E6] bg-[#F5F5F5] px-3.5 py-2 text-[13.5px] text-[#1C1C1C] transition cursor-pointer placeholder:text-[#6B6B6B] hover:bg-[#EFEFEF] focus:outline-none focus:border-[#0A6E61] focus:ring-4 focus:ring-[#DDF1EC] focus:bg-white disabled:cursor-not-allowed disabled:opacity-50 [&>span]:line-clamp-1 [&>span]:text-left',
+      'flex h-11 w-full items-center justify-between gap-2 rounded-[12px] border border-[#E6E6E6] bg-[#F5F5F5] px-3.5 py-2 text-[13.5px] text-[#1C1C1C] transition cursor-pointer placeholder:text-[#6B6B6B] hover:bg-[#EFEFEF] focus:outline-none focus:border-[#0A6E61] focus:ring-4 focus:ring-[#DDF1EC] focus:bg-white disabled:cursor-not-allowed disabled:opacity-50 [&>span]:line-clamp-1 [&>span]:text-left',
       className
     )}
     {...props}
@@ -62,15 +62,14 @@ SelectScrollDownButton.displayName = SelectPrimitive.ScrollDownButton.displayNam
 export const SelectContent = React.forwardRef<
   React.ComponentRef<typeof SelectPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof SelectPrimitive.Content>
->(({ className, children, position = 'popper', ...props }, ref) => (
+>(({ className, children, position = 'popper', sideOffset = 6, ...props }, ref) => (
   <SelectPrimitive.Portal>
     <SelectPrimitive.Content
       ref={ref}
       position={position}
+      sideOffset={sideOffset}
       className={cn(
-        'relative z-[70] max-h-72 min-w-[8rem] overflow-hidden rounded-xl border border-[#E6E6E6] bg-white text-[#1C1C1C] shadow-[0_12px_32px_-8px_rgba(20,20,20,0.18)]',
-        position === 'popper' &&
-          'data-[side=bottom]:translate-y-1 data-[side=top]:-translate-y-1',
+        'relative z-[70] max-h-72 min-w-[8rem] overflow-hidden rounded-[14px] border border-[#E6E6E6] bg-white text-[#1C1C1C] shadow-[0_12px_32px_-8px_rgba(20,20,20,0.16)]',
         className
       )}
       {...props}
@@ -110,7 +109,7 @@ export const SelectItem = React.forwardRef<
   <SelectPrimitive.Item
     ref={ref}
     className={cn(
-      'relative flex w-full cursor-pointer select-none items-center rounded-lg py-2 pl-3 pr-8 text-[13px] text-[#1C1C1C] outline-none transition-colors focus:bg-[#DDF1EC]/65 focus:text-[#0A6E61] data-[state=checked]:font-semibold data-[state=checked]:text-[#0A6E61] data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
+      'relative flex w-full cursor-pointer select-none items-center rounded-[8px] py-2 pl-3 pr-8 text-[13px] text-[#1C1C1C] outline-none transition-colors focus:bg-[#DDF1EC]/65 focus:text-[#0A6E61] data-[state=checked]:font-semibold data-[state=checked]:text-[#0A6E61] data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
       className
     )}
     {...props}
