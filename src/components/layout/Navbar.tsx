@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   ArrowRightStartOnRectangleIcon as LogOut,
   Bars3Icon as Menu,
@@ -7,9 +7,10 @@ import {
   ShieldCheckIcon as Shield,
 } from '@heroicons/react/24/outline';
 import { useAuth } from '../../context/AuthContext';
+import { usePortalPages } from '../../context/PortalContext';
 import { prefetchPageData, useApiQuery } from '../../hooks';
 import { MORE_PAGE_IDS, PAGES_META, PRIMARY_NAV_ITEMS } from '../../data/portalData';
-import { ApiActivityMySummary, PageId } from '../../types';
+import { ApiActivityMySummary, NavItem, PageId } from '../../types';
 import { BpsLogoBadge } from '../common/VisualAssets';
 import { ProfileModal } from '../common/ProfileModal';
 import { ConfirmDialog } from '../ui/confirm-dialog';
@@ -32,6 +33,7 @@ export function Navbar({
   onOpenMobileMenu,
 }: NavbarProps) {
   const { user, logout } = useAuth();
+  const { pages: portalPages } = usePortalPages();
   const [profileOpen, setProfileOpen] = useState(false);
   const [confirmLogoutOpen, setConfirmLogoutOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
@@ -45,8 +47,32 @@ export function Navbar({
     user ? '/api/activities/my-summary' : null
   );
   const activeAssignmentCount = activitySummaryRes.data?.active_count ?? 0;
+
+  const primaryNavItems = useMemo<NavItem[]>(() => {
+    if (portalPages.length === 0) return PRIMARY_NAV_ITEMS;
+    const pinned: NavItem[] = [
+      { id: '01', label: 'Beranda' },
+      { id: '15', label: 'Aktivitas' },
+    ];
+    const dynamicPrimary = portalPages
+      .filter((p) => !p.in_more_menu && p.code !== '01' && p.code !== '15' && Boolean(PAGES_META[p.code]))
+      .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))
+      .map((p) => ({
+        id: p.code as PageId,
+        label: p.title,
+      }));
+    return [...pinned, ...dynamicPrimary];
+  }, [portalPages]);
+
+  const morePageIds = useMemo<PageId[]>(() => {
+    if (portalPages.length === 0) return MORE_PAGE_IDS;
+    return portalPages
+      .filter((p) => p.in_more_menu && Boolean(PAGES_META[p.code]))
+      .map((p) => p.code as PageId);
+  }, [portalPages]);
+
   const currentMeta = PAGES_META[currentPage];
-  const isMorePage = MORE_PAGE_IDS.includes(currentPage);
+  const isMorePage = morePageIds.includes(currentPage);
 
   return (
     <header
@@ -79,7 +105,7 @@ export function Navbar({
           className="hidden xl:flex items-center justify-center gap-1 min-w-0"
           data-node-id="1:11"
         >
-          {PRIMARY_NAV_ITEMS.map((nav) => {
+          {primaryNavItems.map((nav) => {
             const active = currentPage === nav.id;
             return (
               <button

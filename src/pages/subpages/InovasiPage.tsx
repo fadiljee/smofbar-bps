@@ -25,6 +25,7 @@ import {
   InovasiIconKey,
   InovasiItem,
 } from '../../data/inovasiData';
+import { usePortalPages } from '../../context/PortalContext';
 import { useApiQuery } from '../../hooks';
 import { PageId, PageNavigationProps } from '../../types';
 
@@ -548,6 +549,11 @@ function StandardInovasiCard({
 }
 
 export function InovasiPage(props: PageNavigationProps) {
+  const { pages: portalPages } = usePortalPages();
+  const inovasiPageMeta = useMemo(
+    () => portalPages.find((p) => p.slug === 'inovasi') ?? null,
+    [portalPages]
+  );
   const innovationsRes = useApiQuery<{ data: ApiInnovationRow[] }>('/api/innovations');
   const [selectedCategory, setSelectedCategory] = useState<'Semua' | InovasiCategory>('Semua');
   const [searchQuery, setSearchQuery] = useState('');
@@ -566,8 +572,11 @@ export function InovasiPage(props: PageNavigationProps) {
   }, [selectedDetailItem]);
 
   const items: InovasiItem[] = useMemo(() => {
+    const apiLoaded = innovationsRes.data !== null && !innovationsRes.error;
     const rows = innovationsRes.data?.data;
-    if (!Array.isArray(rows) || rows.length === 0) return INOVASI_ITEMS;
+    if (!Array.isArray(rows) || rows.length === 0) {
+      return apiLoaded ? [] : INOVASI_ITEMS;
+    }
     return rows.map((row) => {
       const localMeta = INOVASI_ITEMS.find((item) => item.id === row.slug);
       return {
@@ -576,7 +585,7 @@ export function InovasiPage(props: PageNavigationProps) {
         name: row.name,
         category: row.category,
         description: row.description,
-        purpose: row.purpose || localMeta?.purpose || row.description,
+        purpose: row.purpose || row.description || localMeta?.purpose || '',
         functions:
           row.functions && row.functions.length > 0
             ? row.functions
@@ -584,14 +593,14 @@ export function InovasiPage(props: PageNavigationProps) {
         audience: row.audience || localMeta?.audience || 'Pegawai & pengguna data BPS Kabupaten Bangka Barat',
         href: row.href,
         internalPageId: row.internal_page_id ?? undefined,
-        logoSrc: row.logo_src || localMeta?.logoSrc || undefined,
+        logoSrc: row.logo_src ?? undefined,
         iconKey: row.icon_key,
         isFlagship: row.is_flagship,
         flagshipStyle: row.flagship_style ?? undefined,
         highlights: row.highlights ?? undefined,
       };
     });
-  }, [innovationsRes.data]);
+  }, [innovationsRes.data, innovationsRes.error]);
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
   const isDefaultView = selectedCategory === 'Semua' && normalizedQuery === '';
@@ -640,8 +649,11 @@ export function InovasiPage(props: PageNavigationProps) {
     <SubpageLayout
       pageId="13"
       badgeText="Inovasi Digital · BPS Kabupaten Bangka Barat"
-      title="Inovasi"
-      subtitle="Kumpulan tautan aplikasi dan inovasi layanan digital BPS Kabupaten Bangka Barat."
+      title={inovasiPageMeta?.title || 'Inovasi'}
+      subtitle={
+        inovasiPageMeta?.subtitle ||
+        'Kumpulan tautan aplikasi dan inovasi layanan digital BPS Kabupaten Bangka Barat.'
+      }
       headerRight={
         <div className="bg-white rounded-2xl px-4 py-2.5 ring-1 ring-black/5 shadow-xs flex items-center gap-3.5">
           <span className="font-display font-bold text-[26px] text-[#1C1C1C] leading-none tabular-nums">

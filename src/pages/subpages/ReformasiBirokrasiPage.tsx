@@ -8,8 +8,8 @@ import {
   TableCellsIcon as TableCells,
 } from '@heroicons/react/24/outline';
 import { ApiErrorCard, ApiLinkButton, CardGridSkeleton, SubpageLayout } from '../../components';
-import { formatSectionTitle } from '../../data/teamCards';
 import { useApiQuery } from '../../hooks';
+import { getCardMeta, resolvePageCards } from '../../lib/pageCards';
 import { ApiLink, ApiPageDetail, ApiZiPillar, PageNavigationProps } from '../../types';
 
 interface ZiArchiveSlot {
@@ -77,7 +77,7 @@ function ArchiveSlotRow({ slot, matched }: { slot: ZiArchiveSlot; matched: ApiLi
           </span>
           <div className="min-w-0">
             <p className="text-[14px] font-semibold text-[#1C1C1C] group-hover:text-[#0A6E61] truncate">
-              {slot.label}
+              {matched?.title || slot.label}
             </p>
             <p className="text-[12px] text-[#6B6B6B] line-clamp-2">{subtitle}</p>
           </div>
@@ -112,44 +112,65 @@ function ArchiveSlotRow({ slot, matched }: { slot: ZiArchiveSlot; matched: ApiLi
 }
 
 export function ReformasiBirokrasiPage(props: PageNavigationProps) {
-  const [selectedYear, setSelectedYear] = useState<number>(2027);
+  const currentCalendarYear = new Date().getFullYear();
+  const ziYearOptions = [
+    currentCalendarYear + 1,
+    currentCalendarYear,
+    currentCalendarYear - 1,
+    currentCalendarYear - 2,
+  ];
+  const [selectedYear, setSelectedYear] = useState<number>(currentCalendarYear);
 
   const pageRes = useApiQuery<ApiPageDetail>('/api/pages/reformasi-birokrasi');
   const pillarsRes = useApiQuery<{ data: ApiZiPillar[] }>(`/api/zi/pillars?year=${selectedYear}`);
 
+  const pageLoaded = pageRes.data !== null && !pageRes.error;
   const linksBySection = pageRes.data?.links ?? {};
   const pillars = pillarsRes.data?.data ?? [];
   const pemenuhan = pillars.filter((p) => p.type === 'pemenuhan');
   const reform = pillars.filter((p) => p.type === 'reform');
 
   // Pool tautan Card 1: ZI (Tahun Berjalan)
+  const ziCurrentMeta = getCardMeta(pageRes.data, 'zi_tahun_berjalan', 'ZI (Tahun Berjalan)');
   const ziCurrentLinks = [
     ...(linksBySection.zi_tahun_berjalan ?? []),
     ...(linksBySection.portal ?? []),
   ];
   const ziCurrentPrimaryUrl =
-    ziCurrentLinks[0]?.url || 'https://pssbabar.my.canva.site/monitoringzi';
+    ziCurrentLinks[0]?.url || (pageLoaded ? null : 'https://pssbabar.my.canva.site/monitoringzi');
 
   // Pool tautan Card 2: Arsip ZI
+  const arsipMeta = getCardMeta(pageRes.data, 'arsip_zi', 'Arsip ZI');
   const arsipPool = [
     ...(linksBySection.arsip_zi ?? []),
     ...(linksBySection.arsip_2025 ?? []),
     ...(linksBySection.arsip_2024 ?? []),
     ...(linksBySection.arsip_2026 ?? []),
   ];
+  const matchedArsipIds = new Set<number>();
+  const arsip2024Matches = ARSIP_2024_SLOTS.map((slot) => {
+    const m = resolveSlotMatch(arsipPool, slot);
+    if (m) matchedArsipIds.add(m.id);
+    return { slot, matched: m };
+  });
+  const arsip2025Matches = ARSIP_2025_SLOTS.map((slot) => {
+    const m = resolveSlotMatch(arsipPool, slot);
+    if (m) matchedArsipIds.add(m.id);
+    return { slot, matched: m };
+  });
+  const unmatchedArsipLinks = arsipPool.filter((l) => !matchedArsipIds.has(l.id));
 
   // Card tambahan/kustom yang dibuat Ketua Tim RB & ZI (termasuk presizi, ziapp, link_penting, dll.)
-  const handledSections = new Set([
-    'zi_tahun_berjalan',
-    'portal',
-    'arsip_zi',
-    'arsip_2025',
-    'arsip_2024',
-    'arsip_2026',
-  ]);
-  const customSections = Object.entries(linksBySection).filter(
-    ([key, items]) => !handledSections.has(key) && items.length > 0
-  );
+  const customCards = resolvePageCards(pageRes.data, {
+    excludeSections: [
+      'zi_tahun_berjalan',
+      'portal',
+      'arsip_zi',
+      'arsip_2025',
+      'arsip_2024',
+      'arsip_2026',
+    ],
+  });
 
   return (
     <SubpageLayout
@@ -181,24 +202,29 @@ export function ReformasiBirokrasiPage(props: PageNavigationProps) {
               <span className="chip shrink-0">Tahun Berjalan</span>
             </div>
             <h2 className="text-[22px] font-semibold tracking-tight text-[#1C1C1C]">
-              {ziCurrentLinks[0]?.title || 'ZI (Tahun Berjalan)'}
+              {ziCurrentLinks[0]?.title || ziCurrentMeta.title}
             </h2>
             <p className="text-[14px] text-[#3D3D3D] leading-relaxed">
               {ziCurrentLinks[0]?.description ||
+                ziCurrentMeta.description ||
                 'Akses tautan utama Monitoring Zona Integritas tahun berjalan BPS Kabupaten Bangka Barat.'}
             </p>
           </div>
 
           <div className="pt-2 flex flex-wrap gap-2.5">
-            <a
-              href={ziCurrentPrimaryUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="btn-brand w-full sm:w-auto"
-            >
-              <span>Buka Portal ZI</span>
-              <ExternalLink aria-hidden="true" className="size-4" />
-            </a>
+            {ziCurrentPrimaryUrl ? (
+              <a
+                href={ziCurrentPrimaryUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="btn-brand w-full sm:w-auto"
+              >
+                <span>Buka Portal ZI</span>
+                <ExternalLink aria-hidden="true" className="size-4" />
+              </a>
+            ) : (
+              <p className="text-[13px] text-[#6B6B6B]">Belum ada tautan Portal ZI aktif.</p>
+            )}
             {ziCurrentLinks.slice(1).map((link) => (
               <ApiLinkButton key={link.id} link={link} variant="sunken" />
             ))}
@@ -214,7 +240,7 @@ export function ReformasiBirokrasiPage(props: PageNavigationProps) {
                 <span>02 · Repositori Arsip</span>
               </p>
               <h2 className="text-[22px] font-semibold tracking-tight text-[#1C1C1C]">
-                Arsip ZI
+                {arsipMeta.title}
               </h2>
             </div>
             <span className="chip shrink-0">TA 2024 &amp; 2025</span>
@@ -226,11 +252,11 @@ export function ReformasiBirokrasiPage(props: PageNavigationProps) {
               <p className="text-[11px] font-semibold uppercase tracking-wider text-[#0A6E61] px-1">
                 Arsip Tahun 2024
               </p>
-              {ARSIP_2024_SLOTS.map((slot) => (
+              {arsip2024Matches.map(({ slot, matched }) => (
                 <ArchiveSlotRow
                   key={slot.label}
                   slot={slot}
-                  matched={resolveSlotMatch(arsipPool, slot)}
+                  matched={matched}
                 />
               ))}
             </div>
@@ -240,15 +266,22 @@ export function ReformasiBirokrasiPage(props: PageNavigationProps) {
               <p className="text-[11px] font-semibold uppercase tracking-wider text-[#0A6E61] px-1">
                 Arsip Tahun 2025
               </p>
-              {ARSIP_2025_SLOTS.map((slot) => (
+              {arsip2025Matches.map(({ slot, matched }) => (
                 <ArchiveSlotRow
                   key={slot.label}
                   slot={slot}
-                  matched={resolveSlotMatch(arsipPool, slot)}
+                  matched={matched}
                 />
               ))}
             </div>
           </div>
+          {unmatchedArsipLinks.length > 0 && (
+            <div className="flex flex-wrap gap-2.5 pt-2 border-t border-[#E6E6E6]">
+              {unmatchedArsipLinks.map((link) => (
+                <ApiLinkButton key={link.id} link={link} variant="sunken" />
+              ))}
+            </div>
+          )}
         </article>
       </div>
 
@@ -265,8 +298,8 @@ export function ReformasiBirokrasiPage(props: PageNavigationProps) {
             </h2>
           </div>
 
-          <div className="flex gap-2">
-            {[2027, 2026].map((yr) => (
+          <div className="flex flex-wrap gap-2">
+            {ziYearOptions.map((yr) => (
               <button
                 key={yr}
                 type="button"
@@ -328,54 +361,63 @@ export function ReformasiBirokrasiPage(props: PageNavigationProps) {
         </div>
       </article>
 
-      {customSections.length > 0 && (
+      {customCards.length > 0 && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 w-full">
-          {customSections.map(([sectionKey, items]) => (
+          {customCards.map((card) => (
             <article
-              key={sectionKey}
+              key={card.section}
               className={`card flex flex-col gap-4 h-full min-w-0 hover:shadow-[0_12px_32px_-8px_rgba(20,20,20,0.10),0_2px_6px_rgba(20,20,20,0.04)] transition-shadow ${
-                customSections.length === 1 ? 'lg:col-span-2' : ''
+                customCards.length === 1 ? 'lg:col-span-2' : ''
               }`}
             >
               <div className="flex items-center justify-between gap-3">
-                <p className="label-kartu">{sectionKey.replace(/_/g, ' ')}</p>
-                <span className="chip tabular-nums">{items.length} tautan</span>
+                <p className="label-kartu">{card.section.replace(/_/g, ' ')}</p>
+                <span className="chip tabular-nums">{card.links.length} tautan</span>
               </div>
-              <h2 className="text-[20px] font-semibold tracking-tight text-[#1C1C1C]">
-                {formatSectionTitle(sectionKey)}
-              </h2>
+              <div className="space-y-1">
+                <h2 className="text-[20px] font-semibold tracking-tight text-[#1C1C1C]">
+                  {card.title}
+                </h2>
+                {card.description && (
+                  <p className="text-[13px] text-[#6B6B6B]">{card.description}</p>
+                )}
+              </div>
               <div className="mt-auto pt-1 flex flex-col gap-2.5">
-                {items.map((link) => (
-                  <a
-                    key={link.id}
-                    href={link.url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="group rounded-2xl bg-[#F5F5F5] hover:bg-[#DDF1EC]/60 px-4 py-3 ring-1 ring-black/5 hover:ring-[#0A6E61]/25 flex items-center justify-between gap-3 transition min-h-[44px]"
-                  >
-                    <div className="min-w-0 space-y-0.5">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-[14px] font-semibold text-[#1C1C1C] group-hover:text-[#0A6E61] break-words">
-                          {link.title}
-                        </span>
-                        {link.badge && (
-                          <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white text-[#0A6E61] ring-1 ring-black/6 uppercase">
-                            {link.badge}
+                {card.links.length > 0 ? (
+                  card.links.map((link) => (
+                    <a
+                      key={link.id}
+                      href={link.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="group rounded-2xl bg-[#F5F5F5] hover:bg-[#DDF1EC]/60 px-4 py-3 ring-1 ring-black/5 hover:ring-[#0A6E61]/25 flex items-center justify-between gap-3 transition min-h-[44px]"
+                    >
+                      <div className="min-w-0 space-y-0.5">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="text-[14px] font-semibold text-[#1C1C1C] group-hover:text-[#0A6E61] break-words">
+                            {link.title}
                           </span>
+                          {link.badge && (
+                            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white text-[#0A6E61] ring-1 ring-black/6 uppercase">
+                              {link.badge}
+                            </span>
+                          )}
+                        </div>
+                        {link.description && (
+                          <p className="text-[12.5px] text-[#6B6B6B] leading-relaxed break-words">
+                            {link.description}
+                          </p>
                         )}
                       </div>
-                      {link.description && (
-                        <p className="text-[12.5px] text-[#6B6B6B] leading-relaxed break-words">
-                          {link.description}
-                        </p>
-                      )}
-                    </div>
-                    <ArrowUpRight
-                      aria-hidden="true"
-                      className="size-4 text-[#0A6E61] shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                    />
-                  </a>
-                ))}
+                      <ArrowUpRight
+                        aria-hidden="true"
+                        className="size-4 text-[#0A6E61] shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                      />
+                    </a>
+                  ))
+                ) : (
+                  <p className="text-[13px] text-[#6B6B6B]">Belum ada tautan pada kartu ini.</p>
+                )}
               </div>
             </article>
           ))}

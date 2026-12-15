@@ -28,8 +28,8 @@ import {
   PTI_LINKS,
   PtiSpreadsheetId,
 } from '../../data/ptiData';
-import { TEAM_CARD_CONFIGS, formatSectionTitle } from '../../data/teamCards';
 import { useApiQuery } from '../../hooks';
+import { resolvePageCards } from '../../lib/pageCards';
 import { ApiPageDetail, PageNavigationProps } from '../../types';
 
 export function PtiPage(props: PageNavigationProps) {
@@ -38,20 +38,18 @@ export function PtiPage(props: PageNavigationProps) {
   const viewerRef = useRef<HTMLDivElement>(null);
 
   const linksBySection = pageRes.data?.links ?? {};
-  const pengolahanPetaLink = linksBySection.pengolahan_peta?.[0];
-  const perangkatItLink = linksBySection.perangkat_it?.[0];
+  const pageLoaded = pageRes.data !== null && !pageRes.error;
+  const pengolahanPetaLinks = linksBySection.pengolahan_peta ?? [];
+  const pengolahanPetaLink = pengolahanPetaLinks[0];
+  const pengolahanPetaExtras = pengolahanPetaLinks.slice(1);
+  const perangkatItLink = linksBySection.layanan_it?.[0] ?? linksBySection.perangkat_it?.[0];
 
-  const dynamicEntries = useMemo(
+  const dynamicCards = useMemo(
     () =>
-      Object.entries(linksBySection).filter(
-        ([section, list]) => section !== 'pengolahan_peta' && list.length > 0
-      ),
-    [linksBySection]
-  );
-  const cardMetaMap = useMemo(
-    () =>
-      Object.fromEntries((TEAM_CARD_CONFIGS.pti?.cards ?? []).map((c) => [c.section, c])),
-    []
+      resolvePageCards(pageRes.data, {
+        excludeSections: ['pengolahan_peta'],
+      }),
+    [pageRes.data]
   );
 
   const handleOpenSpreadsheet = (sheetId: PtiSpreadsheetId) => {
@@ -658,36 +656,45 @@ export function PtiPage(props: PageNavigationProps) {
           </div>
 
           {/* 5th Item: Pengolahan Peta (Link Site) Full-Width Bottom Bar */}
-          <a
-            href={pengolahanPetaLink?.url || 'https://bangkabaratkab.bps.go.id/'}
-            target="_blank"
-            rel="noreferrer"
-            className="group bg-[#1C1C1C] hover:bg-[#0F9D8A] border-t border-[#3D3D3D] px-5 py-3.5 flex items-center justify-between gap-3 text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#4DB6AC]"
-          >
-            <div className="flex items-center gap-3 min-w-0">
-              <div className="size-8 rounded-xl bg-[#0F9D8A] border border-[#3D3D3D] flex items-center justify-center text-[#4DB6AC] shrink-0">
-                <FolderKanban className="size-4" aria-hidden="true" />
-              </div>
-              <div className="min-w-0">
-                <div className="flex items-center gap-2">
-                  <span className="font-jakarta font-extrabold text-[14px] text-white">
-                    {pengolahanPetaLink?.title || 'Pengolahan Peta'}
-                  </span>
-                  <span className="font-fira font-bold text-[9.5px] bg-[#4DB6AC] text-[#1C1C1C] px-2 py-0.5 rounded-[5px]">
-                    {pengolahanPetaLink?.badge || 'LINK SITE'}
-                  </span>
+          {(pengolahanPetaLink || !pageLoaded) && (
+            <a
+              href={pengolahanPetaLink?.url || 'https://bangkabaratkab.bps.go.id/'}
+              target="_blank"
+              rel="noreferrer"
+              className="group bg-[#1C1C1C] hover:bg-[#0F9D8A] border-t border-[#3D3D3D] px-5 py-3.5 flex items-center justify-between gap-3 text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#4DB6AC]"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="size-8 rounded-xl bg-[#0F9D8A] border border-[#3D3D3D] flex items-center justify-center text-[#4DB6AC] shrink-0">
+                  <FolderKanban className="size-4" aria-hidden="true" />
                 </div>
-                <p className="font-jakarta text-[11.5px] text-[#DDF1EC] truncate">
-                  {pengolahanPetaLink?.description ||
-                    'Portal Google Site panduan, alat bantu & dokumentasi pengolahan peta wilkerstat'}
-                </p>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <span className="font-jakarta font-extrabold text-[14px] text-white">
+                      {pengolahanPetaLink?.title || 'Pengolahan Peta'}
+                    </span>
+                    <span className="font-fira font-bold text-[9.5px] bg-[#4DB6AC] text-[#1C1C1C] px-2 py-0.5 rounded-[5px]">
+                      {pengolahanPetaLink?.badge || 'LINK SITE'}
+                    </span>
+                  </div>
+                  <p className="font-jakarta text-[11.5px] text-[#DDF1EC] truncate">
+                    {pengolahanPetaLink?.description ||
+                      'Portal Google Site panduan, alat bantu & dokumentasi pengolahan peta wilkerstat'}
+                  </p>
+                </div>
               </div>
+              <ArrowRight
+                className="size-4 text-[#4DB6AC] shrink-0 transition-transform duration-150 group-hover:translate-x-0.5"
+                aria-hidden="true"
+              />
+            </a>
+          )}
+          {pengolahanPetaExtras.length > 0 && (
+            <div className="bg-[#F5F5F5] border-t border-[#E6E6E6] px-5 py-3 flex flex-wrap gap-2">
+              {pengolahanPetaExtras.map((link) => (
+                <ApiLinkButton key={link.id} link={link} variant="sunken" />
+              ))}
             </div>
-            <ArrowRight
-              className="size-4 text-[#4DB6AC] shrink-0 transition-transform duration-150 group-hover:translate-x-0.5"
-              aria-hidden="true"
-            />
-          </a>
+          )}
         </div>
       </div>
 
@@ -805,35 +812,38 @@ export function PtiPage(props: PageNavigationProps) {
       </div>
 
       {/* Tautan & Card Dinamis dari Database (CRUD Ketua Tim PTI) */}
-      {dynamicEntries.length > 0 && (
+      {dynamicCards.length > 0 && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 w-full">
-          {dynamicEntries.map(([sectionKey, items]) => {
-            const meta = cardMetaMap[sectionKey];
-            return (
-              <article
-                key={sectionKey}
-                className="card flex flex-col gap-4 h-full min-w-0 hover:shadow-[0_12px_32px_-8px_rgba(20,20,20,0.10),0_2px_6px_rgba(20,20,20,0.04)] transition-shadow"
-              >
-                <div className="flex items-center justify-between gap-3">
-                  <p className="label-kartu">{sectionKey.replace(/_/g, ' ')}</p>
-                  <span className="chip tabular-nums shrink-0">{items.length} tautan</span>
-                </div>
-                <div className="space-y-1">
-                  <h2 className="text-[20px] font-semibold tracking-tight text-[#1C1C1C] leading-snug">
-                    {meta?.title || formatSectionTitle(sectionKey)}
-                  </h2>
-                  {meta?.description && (
-                    <p className="text-[13px] text-[#6B6B6B]">{meta.description}</p>
-                  )}
-                </div>
-                <div className="mt-auto pt-2 flex flex-wrap gap-2.5">
-                  {items.map((link) => (
+          {dynamicCards.map((card) => (
+            <article
+              key={card.section}
+              className={`card flex flex-col gap-4 h-full min-w-0 hover:shadow-[0_12px_32px_-8px_rgba(20,20,20,0.10),0_2px_6px_rgba(20,20,20,0.04)] transition-shadow ${
+                dynamicCards.length === 1 ? 'lg:col-span-2' : ''
+              }`}
+            >
+              <div className="flex items-center justify-between gap-3">
+                <p className="label-kartu">{card.section.replace(/_/g, ' ')}</p>
+                <span className="chip tabular-nums shrink-0">{card.links.length} tautan</span>
+              </div>
+              <div className="space-y-1">
+                <h2 className="text-[20px] font-semibold tracking-tight text-[#1C1C1C] leading-snug">
+                  {card.title}
+                </h2>
+                {card.description && (
+                  <p className="text-[13px] text-[#6B6B6B]">{card.description}</p>
+                )}
+              </div>
+              <div className="mt-auto pt-2 flex flex-wrap gap-2.5">
+                {card.links.length > 0 ? (
+                  card.links.map((link) => (
                     <ApiLinkButton key={link.id} link={link} variant="sunken" />
-                  ))}
-                </div>
-              </article>
-            );
-          })}
+                  ))
+                ) : (
+                  <p className="text-[13px] text-[#6B6B6B]">Belum ada tautan pada kartu ini.</p>
+                )}
+              </div>
+            </article>
+          ))}
         </div>
       )}
     </SubpageLayout>

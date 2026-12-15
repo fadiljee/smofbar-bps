@@ -6,8 +6,8 @@ import {
   MegaphoneIcon as Megaphone,
 } from '@heroicons/react/24/outline';
 import { ApiLinkButton, SocialIconBadge, SubpageLayout } from '../../components';
-import { TEAM_CARD_CONFIGS, formatSectionTitle } from '../../data/teamCards';
 import { useApiQuery } from '../../hooks';
+import { resolvePageCards } from '../../lib/pageCards';
 import { ApiPageDetail, PageNavigationProps } from '../../types';
 
 const SIPALINK_HUMAS_URL = 'https://s.bps.go.id/Sipalink-Humas1903';
@@ -50,45 +50,34 @@ export function TimHumasPage(props: PageNavigationProps) {
   const pageRes = useApiQuery<ApiPageDetail>('/api/pages/humas');
   const [copied, setCopied] = useState(false);
 
+  const pageLoaded = pageRes.data !== null && !pageRes.error;
   const linksBySection = pageRes.data?.links ?? {};
   const portalLinks = linksBySection.portal ?? [];
   const sosmedLinks = linksBySection.sosmed ?? [];
-  const customEntries = useMemo(
+  const customCards = useMemo(
     () =>
-      Object.entries(linksBySection).filter(
-        ([key, list]) => key !== 'portal' && key !== 'sosmed' && list.length > 0
-      ),
-    [linksBySection]
-  );
-  const cardMetaMap = useMemo(
-    () => new Map((TEAM_CARD_CONFIGS.humas?.cards ?? []).map((c) => [c.section, c])),
-    []
+      resolvePageCards(pageRes.data, {
+        excludeSections: ['portal', 'sosmed'],
+      }),
+    [pageRes.data]
   );
   const primaryPortal = portalLinks[0];
-  const primaryPortalUrl = primaryPortal?.url || SIPALINK_HUMAS_URL;
+  const primaryPortalUrl = primaryPortal?.url || (pageLoaded ? '' : SIPALINK_HUMAS_URL);
   const extraPortalLinks = portalLinks.slice(1);
 
   const socialChannels = useMemo(() => {
-    if (sosmedLinks.length === 0) return HUMAS_SOCIAL_CHANNELS;
+    if (sosmedLinks.length === 0) return pageLoaded ? [] : HUMAS_SOCIAL_CHANNELS;
     return sosmedLinks.map((link) => {
       const detected = detectSocialType(link.title, link.url);
-      const platform =
-        detected === 'ig'
-          ? 'Instagram'
-          : detected === 'yt'
-          ? 'YouTube'
-          : detected === 'fb'
-          ? 'Facebook'
-          : link.title;
       return {
         id: String(link.id),
         type: detected,
-        platform,
-        handle: link.description || link.title,
+        platform: link.title,
+        handle: link.description || link.url.replace(/^https?:\/\//, ''),
         href: link.url,
       };
     });
-  }, [sosmedLinks]);
+  }, [sosmedLinks, pageLoaded]);
 
   const handleCopyUrl = async () => {
     try {
@@ -222,35 +211,38 @@ export function TimHumasPage(props: PageNavigationProps) {
       </div>
 
       {/* Card Kustom Tambahan dari Database (CRUD Ketua Tim Humas) */}
-      {customEntries.length > 0 && (
+      {customCards.length > 0 && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 w-full">
-          {customEntries.map(([sectionKey, items]) => {
-            const meta = cardMetaMap.get(sectionKey);
-            return (
-              <article
-                key={sectionKey}
-                className="card flex flex-col gap-4 h-full min-w-0 hover:shadow-[0_12px_32px_-8px_rgba(20,20,20,0.10),0_2px_6px_rgba(20,20,20,0.04)] transition-shadow"
-              >
-                <div className="flex items-center justify-between gap-3">
-                  <p className="label-kartu">{sectionKey.replace(/_/g, ' ')}</p>
-                  <span className="chip tabular-nums shrink-0">{items.length} tautan</span>
-                </div>
-                <div className="space-y-1">
-                  <h2 className="text-[20px] font-semibold tracking-tight text-[#1C1C1C] leading-snug">
-                    {meta?.title || formatSectionTitle(sectionKey)}
-                  </h2>
-                  {meta?.description && (
-                    <p className="text-[13px] text-[#6B6B6B]">{meta.description}</p>
-                  )}
-                </div>
-                <div className="mt-auto pt-2 flex flex-wrap gap-2.5">
-                  {items.map((link) => (
+          {customCards.map((card) => (
+            <article
+              key={card.section}
+              className={`card flex flex-col gap-4 h-full min-w-0 hover:shadow-[0_12px_32px_-8px_rgba(20,20,20,0.10),0_2px_6px_rgba(20,20,20,0.04)] transition-shadow ${
+                customCards.length === 1 ? 'lg:col-span-2' : ''
+              }`}
+            >
+              <div className="flex items-center justify-between gap-3">
+                <p className="label-kartu">{card.section.replace(/_/g, ' ')}</p>
+                <span className="chip tabular-nums shrink-0">{card.links.length} tautan</span>
+              </div>
+              <div className="space-y-1">
+                <h2 className="text-[20px] font-semibold tracking-tight text-[#1C1C1C] leading-snug">
+                  {card.title}
+                </h2>
+                {card.description && (
+                  <p className="text-[13px] text-[#6B6B6B]">{card.description}</p>
+                )}
+              </div>
+              <div className="mt-auto pt-2 flex flex-wrap gap-2.5">
+                {card.links.length > 0 ? (
+                  card.links.map((link) => (
                     <ApiLinkButton key={link.id} link={link} variant="sunken" />
-                  ))}
-                </div>
-              </article>
-            );
-          })}
+                  ))
+                ) : (
+                  <p className="text-[13px] text-[#6B6B6B]">Belum ada tautan pada kartu ini.</p>
+                )}
+              </div>
+            </article>
+          ))}
         </div>
       )}
     </SubpageLayout>

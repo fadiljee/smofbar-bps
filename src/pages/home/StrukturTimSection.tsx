@@ -17,7 +17,8 @@ export function StrukturTimSection() {
     return list[0] ?? null;
   }, [slidesRes.data]);
 
-  const imageSrc = activeSlide?.image_url || FALLBACK_STRUKTUR_IMAGE_SRC;
+  const apiLoaded = slidesRes.data !== null && !slidesRes.error;
+  const imageSrc = activeSlide?.image_url || (apiLoaded ? '' : FALLBACK_STRUKTUR_IMAGE_SRC);
   const imageTitle = activeSlide?.title || 'Struktur Tim Kerja BPS Kabupaten Bangka Barat';
   const imageCaption = activeSlide?.caption || '';
 
@@ -43,11 +44,11 @@ export function StrukturTimSection() {
               className="font-display font-bold text-[#1C1C1C] leading-[1.15]"
               style={{ fontSize: 'var(--fs-section)' }}
             >
-              Struktur Tim Kerja BPS Kabupaten Bangka Barat
+              {imageTitle}
             </h2>
           </div>
 
-          {!imageError && (
+          {imageSrc && !imageError && (
             <button
               type="button"
               onClick={() => setIsZoomOpen(true)}
@@ -63,7 +64,7 @@ export function StrukturTimSection() {
           className="card overflow-hidden w-full p-4 sm:p-6"
           data-node-id="1:1722"
         >
-          {!imageError ? (
+          {imageSrc && !imageError ? (
             <button
               type="button"
               onClick={() => setIsZoomOpen(true)}

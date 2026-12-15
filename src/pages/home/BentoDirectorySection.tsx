@@ -124,6 +124,7 @@ const ALL_UNITS: UnitCardItem[] = [
   {
     id: '13',
     code: '13',
+    slug: 'inovasi',
     title: 'Inovasi',
     desc: 'Katalog inovasi daerah: ISTIMEWA, All in 1 PST, SOPACAK, SIMORAT, dan SIGAP-NR.',
     icon: LightBulbIcon,
@@ -139,10 +140,12 @@ const ALL_UNITS: UnitCardItem[] = [
 ];
 
 export function BentoDirectorySection({ onNavigate }: BentoDirectorySectionProps) {
-  const { pages } = usePortalPages();
+  const { pages, loading, error } = usePortalPages();
 
   const units = useMemo(() => {
-    if (pages.length === 0) return ALL_UNITS;
+    if (pages.length === 0) {
+      return loading || error ? ALL_UNITS : [];
+    }
     const bySlug = new Map(pages.map((p) => [p.slug, p]));
     return ALL_UNITS.filter((unit) => !unit.slug || bySlug.has(unit.slug))
       .map((unit, idx) => {
@@ -155,7 +158,7 @@ export function BentoDirectorySection({ onNavigate }: BentoDirectorySectionProps
         };
       })
       .sort((a, b) => a.sortOrder - b.sortOrder);
-  }, [pages]);
+  }, [pages, loading, error]);
 
   return (
     <section
