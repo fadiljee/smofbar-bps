@@ -119,18 +119,18 @@ export function MobileBerandaPage({
           <a
             href="https://www.instagram.com/bpskabbangkabarat/"
             target="_blank"
-            rel="noreferrer"
+            rel="noopener noreferrer"
           >
             <SocialIconBadge type="ig" />
           </a>
           <a
             href="https://www.youtube.com/channel/UCGAZVY1p74KlQbs1L1KhGtg"
             target="_blank"
-            rel="noreferrer"
+            rel="noopener noreferrer"
           >
             <SocialIconBadge type="yt" />
           </a>
-          <a href="https://www.facebook.com/bpsbabar/" target="_blank" rel="noreferrer">
+          <a href="https://www.facebook.com/bpsbabar/" target="_blank" rel="noopener noreferrer">
             <SocialIconBadge type="fb" />
           </a>
         </div>

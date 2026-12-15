@@ -122,7 +122,7 @@ export function MatrixEvaluasiSection() {
                   <span>{card.buttonLabel}</span>
                   <ArrowUpRightIcon
                     aria-hidden="true"
-                    className={`size-4 ${idx % 2 === 0 ? '' : 'text-[#0F9D8A]'}`}
+                    className={`size-4 ${idx % 2 === 0 ? '' : 'text-[#0A6E61]'}`}
                   />
                 </a>
               </div>

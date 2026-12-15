@@ -65,10 +65,10 @@ export function ApiLinkButton({
   const isExternal = /^https?:\/\//i.test(safeHref);
   const cls =
     variant === 'gold'
-      ? 'inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[#DDF1EC] hover:bg-[#4DB6AC] px-4 py-2 text-[13px] font-semibold text-[#0F9D8A] hover:text-white transition-colors'
+      ? 'inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#DDF1EC] hover:bg-[#4DB6AC] px-4 py-2 text-[13px] font-semibold text-[#0A6E61] hover:text-white transition-colors'
       : variant === 'sunken'
-      ? 'btn-white min-h-[42px] px-4 py-2 text-[13px] font-medium'
-      : 'btn-brand min-h-[42px] px-4 py-2 text-[13px]';
+      ? 'btn-white min-h-11 px-4 py-2 text-[13px] font-medium'
+      : 'btn-brand min-h-11 px-4 py-2 text-[13px]';
 
   return (
     <a

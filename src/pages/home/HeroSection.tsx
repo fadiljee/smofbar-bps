@@ -38,7 +38,7 @@ export function HeroSection({ onScrollToSection }: HeroSectionProps) {
       >
         <img
           src="/images/header-kantor.jpg"
-          alt="Gedung Kantor Badan Pusat Statistik Kabupaten Bangka Barat di Mentok"
+          alt=""
           width={1920}
           height={928}
           fetchPriority="high"
@@ -126,7 +126,7 @@ export function HeroSection({ onScrollToSection }: HeroSectionProps) {
           {/* Floating Liquid Glass Card (Top-Right, matching reference) */}
           <div className={`${floatCls} hidden lg:block shrink-0 mt-4`}>
             <aside className="flex flex-col gap-3 w-[216px] rounded-[24px] bg-white/48 backdrop-blur-xl p-5 ring-1 ring-white/75 shadow-[0_12px_32px_-8px_rgba(20,20,20,0.12),inset_0_1px_0_rgba(255,255,255,0.92)] text-left transition-all duration-300 ease-out hover:-translate-y-1 hover:bg-white/60 hover:ring-white hover:shadow-[0_18px_36px_-10px_rgba(20,20,20,0.16)]">
-              <span className="size-10 rounded-2xl bg-[#DDF1EC]/90 text-[#0F9D8A] flex items-center justify-center">
+              <span className="size-10 rounded-2xl bg-[#DDF1EC]/90 text-[#0A6E61] flex items-center justify-center">
                 <UsersIcon aria-hidden="true" className="size-5 stroke-[1.75]" />
               </span>
               <p className="text-[13.5px] leading-snug text-[#3D3D3D]">
@@ -144,7 +144,7 @@ export function HeroSection({ onScrollToSection }: HeroSectionProps) {
               className={`${staggerCls} lg:col-span-3 rounded-[22px] bg-white/48 backdrop-blur-xl p-4 sm:p-5 ring-1 ring-white/75 shadow-[0_12px_28px_-8px_rgba(20,20,20,0.12),inset_0_1px_0_rgba(255,255,255,0.92)] flex items-center gap-3.5 text-left transition-all duration-300 ease-out hover:-translate-y-0.5 hover:ring-white hover:shadow-[0_18px_36px_-10px_rgba(20,20,20,0.16)]`}
               style={{ '--hero-delay': '260ms' } as React.CSSProperties}
             >
-              <span className="size-11 rounded-full bg-[#0F9D8A] text-white flex items-center justify-center shrink-0 shadow-xs">
+              <span className="size-11 rounded-full bg-[#0A6E61] text-white flex items-center justify-center shrink-0 shadow-xs">
                 <DocumentTextIcon aria-hidden="true" className="size-5" />
               </span>
               <div className="min-w-0">
@@ -161,7 +161,7 @@ export function HeroSection({ onScrollToSection }: HeroSectionProps) {
               className={`${staggerCls} lg:col-span-3 rounded-[22px] bg-white/48 backdrop-blur-xl p-4 sm:p-5 ring-1 ring-white/75 shadow-[0_12px_28px_-8px_rgba(20,20,20,0.12),inset_0_1px_0_rgba(255,255,255,0.92)] flex items-center gap-3.5 text-left transition-all duration-300 ease-out hover:-translate-y-0.5 hover:ring-white hover:shadow-[0_18px_36px_-10px_rgba(20,20,20,0.16)]`}
               style={{ '--hero-delay': '320ms' } as React.CSSProperties}
             >
-              <span className="size-11 rounded-full bg-[#0F9D8A] text-white flex items-center justify-center shrink-0 shadow-xs">
+              <span className="size-11 rounded-full bg-[#0A6E61] text-white flex items-center justify-center shrink-0 shadow-xs">
                 <BuildingOffice2Icon aria-hidden="true" className="size-5" />
               </span>
               <div className="min-w-0">
@@ -178,7 +178,7 @@ export function HeroSection({ onScrollToSection }: HeroSectionProps) {
               className={`${staggerCls} lg:col-span-3 rounded-[22px] bg-white/48 backdrop-blur-xl p-4 sm:p-5 ring-1 ring-white/75 shadow-[0_12px_28px_-8px_rgba(20,20,20,0.12),inset_0_1px_0_rgba(255,255,255,0.92)] flex items-center gap-3.5 text-left transition-all duration-300 ease-out hover:-translate-y-0.5 hover:ring-white hover:shadow-[0_18px_36px_-10px_rgba(20,20,20,0.16)]`}
               style={{ '--hero-delay': '380ms' } as React.CSSProperties}
             >
-              <span className="size-11 rounded-full bg-[#0F9D8A] text-white flex items-center justify-center shrink-0 shadow-xs">
+              <span className="size-11 rounded-full bg-[#0A6E61] text-white flex items-center justify-center shrink-0 shadow-xs">
                 <CalendarDaysIcon aria-hidden="true" className="size-5" />
               </span>
               <div className="min-w-0">

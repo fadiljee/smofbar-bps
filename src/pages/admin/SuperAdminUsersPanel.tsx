@@ -352,7 +352,7 @@ export function SuperAdminUsersPanel({
             <div className="relative w-full sm:w-[220px]">
               <Search
                 aria-hidden="true"
-                className="size-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"
+                className="size-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"
               />
               <Input
                 value={search}
@@ -475,7 +475,7 @@ export function SuperAdminUsersPanel({
                             );
                           })}
                           {!u.is_super_admin && !u.is_head && userTeams.length === 0 && (
-                            <span className="text-xs text-slate-400">Belum ada tim</span>
+                            <span className="text-xs text-slate-500">Belum ada tim</span>
                           )}
                         </div>
                       </TableCell>
@@ -852,7 +852,7 @@ export function SuperAdminUsersPanel({
                   >
                     <div className="min-w-0">
                       <p className="text-sm font-medium text-slate-900 truncate">{tm.name}</p>
-                      <p className="text-[11px] font-mono text-slate-400 uppercase">{tm.code}</p>
+                      <p className="text-[11px] font-mono text-slate-500 uppercase">{tm.code}</p>
                     </div>
                     <SelectField
                       aria-label={`Role untuk ${tm.name}`}

@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { safeHref } from '../../lib/utils';
 import {
   ArrowTopRightOnSquareIcon as ExternalLink,
   PencilSquareIcon as Pencil,
@@ -239,9 +240,9 @@ export function SuperAdminHomeMatriksPanel({
                     <p className="text-xs text-[#6B6B6B] line-clamp-2">{item.description}</p>
                   )}
                   <a
-                    href={item.url}
+                    href={safeHref(item.url)}
                     target="_blank"
-                    rel="noreferrer"
+                    rel="noopener noreferrer"
                     className="inline-flex items-center gap-1 font-mono text-[11.5px] text-[#0A6E61] hover:underline truncate max-w-full pt-1"
                   >
                     <span className="truncate">{item.url}</span>

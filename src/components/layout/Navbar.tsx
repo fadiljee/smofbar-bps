@@ -173,7 +173,7 @@ export function Navbar({
             <ChevronDown
               aria-hidden="true"
               className={`size-3.5 transition-transform duration-200 ${
-                isMoreOpen ? 'rotate-180 text-[#0F9D8A]' : 'rotate-0 opacity-75'
+                isMoreOpen ? 'rotate-180 text-[#0A6E61]' : 'rotate-0 opacity-75'
               }`}
             />
           </button>

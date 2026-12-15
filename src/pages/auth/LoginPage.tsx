@@ -160,13 +160,13 @@ export function LoginPage() {
                 <label
                   htmlFor="portal-login-id"
                   className={`text-[13px] font-semibold transition-colors duration-200 ${
-                    focusedField === 'id' ? 'text-[#0F9D8A]' : 'text-[#1C1C1C]'
+                    focusedField === 'id' ? 'text-[#0A6E61]' : 'text-[#1C1C1C]'
                   }`}
                 >
                   NIP atau Email Dinas
                 </label>
                 {loginId.length > 0 && (
-                  <span className="text-[11px] font-medium text-[#0F9D8A] tabular-nums transition-opacity">
+                  <span className="text-[11px] font-medium text-[#0A6E61] tabular-nums transition-opacity">
                     {loginId.length} karakter
                   </span>
                 )}
@@ -183,9 +183,9 @@ export function LoginPage() {
                   aria-hidden="true"
                   className={`size-[18px] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none transition-all duration-200 ${
                     typingField === 'id'
-                      ? 'text-[#0F9D8A] scale-115'
+                      ? 'text-[#0A6E61] scale-115'
                       : focusedField === 'id'
-                      ? 'text-[#0F9D8A] scale-105'
+                      ? 'text-[#0A6E61] scale-105'
                       : 'text-[#6B6B6B]'
                   }`}
                 />
@@ -196,7 +196,7 @@ export function LoginPage() {
                     className="pointer-events-none absolute inset-y-0 left-11 right-4 flex items-center text-[14px] text-[#6B6B6B] select-none overflow-hidden"
                   >
                     <span className="truncate">{animatedPlaceholder}</span>
-                    <span className="animate-typing-caret ml-0.5 inline-block h-4 w-[1.5px] bg-[#0F9D8A] rounded-full shrink-0" />
+                    <span className="animate-typing-caret ml-0.5 inline-block h-4 w-[1.5px] bg-[#0A6E61] rounded-full shrink-0" />
                   </div>
                 )}
 
@@ -241,7 +241,7 @@ export function LoginPage() {
                 <label
                   htmlFor="portal-login-password"
                   className={`text-[13px] font-semibold transition-colors duration-200 ${
-                    focusedField === 'password' ? 'text-[#0F9D8A]' : 'text-[#1C1C1C]'
+                    focusedField === 'password' ? 'text-[#0A6E61]' : 'text-[#1C1C1C]'
                   }`}
                 >
                   Kata Sandi
@@ -253,7 +253,7 @@ export function LoginPage() {
                         key={idx}
                         className={`h-1.5 w-3 rounded-full transition-all duration-200 ${
                           password.length >= (idx + 1) * 3
-                            ? 'bg-[#0F9D8A] scale-100'
+                            ? 'bg-[#0A6E61] scale-100'
                             : 'bg-[#E6E6E6] scale-95'
                         }`}
                       />
@@ -273,9 +273,9 @@ export function LoginPage() {
                   aria-hidden="true"
                   className={`size-[18px] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none transition-all duration-200 ${
                     typingField === 'password'
-                      ? 'text-[#0F9D8A] scale-115'
+                      ? 'text-[#0A6E61] scale-115'
                       : focusedField === 'password'
-                      ? 'text-[#0F9D8A] scale-105'
+                      ? 'text-[#0A6E61] scale-105'
                       : 'text-[#6B6B6B]'
                   }`}
                 />

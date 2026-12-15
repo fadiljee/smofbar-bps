@@ -60,7 +60,7 @@ export function PaginationBar({
             <Button size="sm" variant="outline" onClick={() => onPageChange(1)}>
               1
             </Button>
-            {pageNumbers[0] > 2 && <span className="px-1 text-xs text-slate-400">...</span>}
+            {pageNumbers[0] > 2 && <span className="px-1 text-xs text-slate-500">...</span>}
           </>
         )}
 
@@ -79,7 +79,7 @@ export function PaginationBar({
         {pageNumbers[pageNumbers.length - 1] < lastPage && (
           <>
             {pageNumbers[pageNumbers.length - 1] < lastPage - 1 && (
-              <span className="px-1 text-xs text-slate-400">...</span>
+              <span className="px-1 text-xs text-slate-500">...</span>
             )}
             <Button size="sm" variant="outline" onClick={() => onPageChange(lastPage)}>
               {lastPage}

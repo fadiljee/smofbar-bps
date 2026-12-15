@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { safeHref } from '../../lib/utils';
 import {
   ArchiveBoxIcon as ArchiveBox,
   ArrowPathIcon as ResetIcon,
@@ -505,9 +506,9 @@ export function HarianEkonomiNeracaSection({
                     Ringkasan
                   </button>
                   <a
-                    href={item.url}
+                    href={safeHref(item.url)}
                     target="_blank"
-                    rel="noreferrer"
+                    rel="noopener noreferrer"
                     className="inline-flex items-center gap-1 font-semibold text-[12.5px] text-[#0A6E61] hover:underline min-h-[32px]"
                   >
                     <span>Baca Sumber</span>
@@ -595,9 +596,9 @@ export function HarianEkonomiNeracaSection({
                   {selectedNews.source}
                 </span>
                 <a
-                  href={selectedNews.url}
+                  href={safeHref(selectedNews.url)}
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                   className="btn-brand px-4 py-2 text-[13px] shrink-0"
                 >
                   <span>Buka Artikel Sumber</span>

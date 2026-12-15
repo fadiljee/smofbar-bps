@@ -26,7 +26,7 @@ function getStatusPillClass(value: string): string | null {
   if (
     ['proses', 'terjadwal', 'perawatan', 'pemeliharaan', 'verifikasi batas'].includes(normalized)
   ) {
-    return 'bg-[#DDF1EC] text-[#0F9D8A] border-[#86CDB9]';
+    return 'bg-[#DDF1EC] text-[#0A6E61] border-[#86CDB9]';
   }
   return null;
 }
@@ -58,7 +58,7 @@ export function PtiSpreadsheetViewer({
       {/* Top Toolbar */}
       <div className="bg-[#1C1C1C] px-5 sm:px-6 py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[#3D3D3D]">
         <div className="flex items-start gap-3">
-          <div className="size-10 rounded-xl bg-[#0F9D8A] border border-[#3D3D3D] flex items-center justify-center text-[#4DB6AC] shrink-0 mt-0.5">
+          <div className="size-10 rounded-xl bg-[#0A6E61] border border-[#3D3D3D] flex items-center justify-center text-[#4DB6AC] shrink-0 mt-0.5">
             <Table2 className="size-5" aria-hidden="true" />
           </div>
           <div className="space-y-0.5">
@@ -66,7 +66,7 @@ export function PtiSpreadsheetViewer({
               <span className="font-fira font-bold text-[10px] text-[#4DB6AC] uppercase tracking-wider">
                 LIVE SPREADSHEET • TAMPIL LANGSUNG DI HALAMAN
               </span>
-              <span className="font-fira text-[10px] bg-[#0F9D8A] border border-[#3D3D3D] text-[#DDF1EC] px-2 py-0.5 rounded">
+              <span className="font-fira text-[10px] bg-[#0A6E61] border border-[#3D3D3D] text-[#DDF1EC] px-2 py-0.5 rounded">
                 {activeSheet.pilar}
               </span>
             </div>
@@ -92,14 +92,14 @@ export function PtiSpreadsheetViewer({
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Filter isi tabel..."
                 aria-label="Filter isi tabel spreadsheet"
-                className="w-full min-h-[40px] bg-[#262626]/85 border border-[#3D3D3D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4DB6AC] rounded-xl pl-8 pr-8 py-1.5 text-[12.5px] font-jakarta text-white placeholder:text-[#9B9B9B]"
+                className="w-full min-h-[40px] bg-[#262626]/85 border border-[#3D3D3D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4DB6AC] rounded-xl pl-8 pr-8 py-1.5 text-[12.5px] font-jakarta text-white placeholder:text-[#6B6B6B]"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery('')}
                   aria-label="Hapus filter tabel"
-                  className="absolute right-1.5 top-1/2 -translate-y-1/2 size-7 rounded-[6px] flex items-center justify-center text-[#DDF1EC] hover:text-white hover:bg-[#0F9D8A] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4DB6AC]"
+                  className="absolute right-1.5 top-1/2 -translate-y-1/2 size-7 rounded-[6px] flex items-center justify-center text-[#DDF1EC] hover:text-white hover:bg-[#0A6E61] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4DB6AC]"
                 >
                   <X className="size-3.5" />
                 </button>
@@ -110,7 +110,7 @@ export function PtiSpreadsheetViewer({
           <button
             type="button"
             onClick={() => setExpanded((prev) => !prev)}
-            className="min-h-[40px] bg-[#0F9D8A] hover:bg-[#0F9D8A] border border-[#3D3D3D] text-white rounded-xl px-3.5 py-1.5 font-jakarta font-bold text-[12px] flex items-center gap-1.5 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4DB6AC]"
+            className="min-h-[40px] bg-[#0A6E61] hover:bg-[#0A6E61] border border-[#3D3D3D] text-white rounded-xl px-3.5 py-1.5 font-jakarta font-bold text-[12px] flex items-center gap-1.5 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4DB6AC]"
           >
             {expanded ? (
               <>
@@ -147,12 +147,12 @@ export function PtiSpreadsheetViewer({
               }}
               className={`shrink-0 min-h-[40px] rounded-xl px-3.5 py-2 font-jakarta font-bold text-[12px] flex items-center gap-2 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F9D8A] ${
                 isActive
-                  ? 'bg-[#0F9D8A] text-white'
+                  ? 'bg-[#0A6E61] text-white'
                   : 'bg-white hover:bg-[#F0F0F0] text-[#3D3D3D] border border-[#E6E6E6]'
               }`}
             >
               <FileSpreadsheet
-                className={`size-3.5 shrink-0 ${isActive ? 'text-[#4DB6AC]' : 'text-[#0F9D8A]'}`}
+                className={`size-3.5 shrink-0 ${isActive ? 'text-[#4DB6AC]' : 'text-[#0A6E61]'}`}
                 aria-hidden="true"
               />
               <span>{sheet.tabLabel}</span>
@@ -206,7 +206,7 @@ export function PtiSpreadsheetViewer({
                       <button
                         type="button"
                         onClick={() => setSearchQuery('')}
-                        className="min-h-[40px] bg-[#0F9D8A] hover:bg-[#1C1C1C] text-white font-jakarta font-bold text-[12px] px-4 py-2 rounded-xl cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F9D8A]"
+                        className="min-h-[40px] bg-[#0A6E61] hover:bg-[#1C1C1C] text-white font-jakarta font-bold text-[12px] px-4 py-2 rounded-xl cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F9D8A]"
                       >
                         Reset filter
                       </button>
@@ -257,10 +257,10 @@ export function PtiSpreadsheetViewer({
       {/* Footer Status Bar */}
       <div className="bg-[#F5F5F5] border-t border-[#E6E6E6] px-5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11.5px] font-jakarta text-[#3D3D3D]">
         <div className="flex items-center gap-3">
-          <span className="font-fira font-bold text-[#0F9D8A] tabular-nums">
+          <span className="font-fira font-bold text-[#0A6E61] tabular-nums">
             {filteredRows.length} BARIS DITAMPILKAN
           </span>
-          <span className="text-[#9B9B9B]" aria-hidden="true">
+          <span className="text-[#6B6B6B]" aria-hidden="true">
             •
           </span>
           <span>{activeSheet.lastUpdated}</span>

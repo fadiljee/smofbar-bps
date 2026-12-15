@@ -100,7 +100,7 @@ export function SubpageLayout({
           <div className="flex flex-col gap-1.5 items-center lg:items-start text-center lg:text-left min-w-0">
             <p className="font-semibold text-[#1C1C1C] text-[13px] whitespace-nowrap">
               BPS Kabupaten Bangka Barat ·{' '}
-              <span className="text-[#0F9D8A] tabular-nums">
+              <span className="text-[#0A6E61] tabular-nums">
                 {currentMeta?.code || pageId}/{ORDERED_PAGE_IDS.length}
               </span>{' '}
               {currentMeta?.shortTitle || title}
@@ -139,7 +139,7 @@ export function SubpageLayout({
               title="Kembali ke Atas"
               className="btn-white px-3.5"
             >
-              <ArrowUp className="size-4 text-[#0F9D8A]" aria-hidden="true" />
+              <ArrowUp className="size-4 text-[#0A6E61]" aria-hidden="true" />
               <span>Atas</span>
             </button>
             <button

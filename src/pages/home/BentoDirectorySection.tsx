@@ -201,7 +201,7 @@ export function BentoDirectorySection({ onNavigate }: BentoDirectorySectionProps
                 className="card group flex h-full min-w-0 flex-col text-left transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_34px_-8px_rgba(20,20,20,0.12),0_2px_6px_rgba(20,20,20,0.05)] active:scale-[0.99]"
               >
                 <div className="flex items-center justify-between w-full">
-                  <span className="grid size-11 place-items-center rounded-2xl bg-[#DDF1EC] text-[#0F9D8A]">
+                  <span className="grid size-11 place-items-center rounded-2xl bg-[#DDF1EC] text-[#0A6E61]">
                     <Icon aria-hidden="true" className="size-5 stroke-[1.75]" />
                   </span>
                   <span className="rounded-full bg-[#F0F0F0] px-2.5 py-1 text-[12px] font-medium text-[#3D3D3D] tabular-nums">
@@ -216,7 +216,7 @@ export function BentoDirectorySection({ onNavigate }: BentoDirectorySectionProps
                   {unit.desc}
                 </p>
 
-                <div className="mt-auto pt-6 flex items-center gap-1.5 text-[13px] font-semibold text-[#0F9D8A]">
+                <div className="mt-auto pt-6 flex items-center gap-1.5 text-[13px] font-semibold text-[#0A6E61]">
                   <span>Buka halaman</span>
                   <ArrowRightIcon
                     aria-hidden="true"

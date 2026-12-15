@@ -540,7 +540,7 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
 
   return (
     <div className="admin-shell min-h-screen bg-[#F5F5F5] flex text-[#1C1C1C]">
-      {/* Desktop Collapsible Seamless Sidebar */}
+      {/* Desktop Collapsible Sidebar */}
       <aside
         className={`hidden lg:flex flex-col shrink-0 sticky top-0 h-screen transition-[width] duration-200 ${
           sidebarCollapsed ? 'w-[68px]' : 'w-[252px]'

@@ -555,7 +555,7 @@ export function AdminSlidesPanel({
                       imageDims.height > imageDims.width) ? (
                       <span className="text-amber-700 font-medium">
                         {imageDims.height > imageDims.width
-                          ? 'Orientasi portrait terdeteksi — disarankan landscape 16:9 agar tidak terpotong.'
+                          ? 'Orientasi portrait terdeteksi: disarankan landscape 16:9 agar tidak terpotong.'
                           : `Resolusi (${imageDims.width}×${imageDims.height} px) di bawah saran (${SLIDE_SIZE_GUIDE[context].recommended}).`}
                       </span>
                     ) : (

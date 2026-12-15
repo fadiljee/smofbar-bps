@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { safeHref } from '../../lib/utils';
 import {
   ArrowRightIcon as ArrowRight,
   MagnifyingGlassIcon as Search,
@@ -74,9 +75,9 @@ export function LapanganMitraPage(props: PageNavigationProps) {
       <article className="card w-full flex flex-col gap-4" data-node-id="1:1031">
         {primaryMitbarUrl ? (
           <a
-            href={primaryMitbarUrl}
+            href={safeHref(primaryMitbarUrl)}
             target="_blank"
-            rel="noreferrer"
+            rel="noopener noreferrer"
             className="rounded-[20px] bg-[#F5F5F5] hover:bg-[#DDF1EC]/60 ring-1 ring-black/5 min-h-[240px] w-full px-6 py-8 flex flex-col gap-2 items-center justify-center text-center transition-colors"
           >
             <span className="chip mb-1">{primaryMitbar?.badge || 'Spreadsheet Embed'}</span>
@@ -113,9 +114,9 @@ export function LapanganMitraPage(props: PageNavigationProps) {
             databaseMitraLinks.map((link, idx) => (
               <a
                 key={link.id}
-                href={link.url}
+                href={safeHref(link.url)}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 title={link.description || link.title}
                 className={`${idx % 2 === 0 ? 'btn-brand' : 'btn-white'} min-h-12 w-full justify-center`}
               >
@@ -124,7 +125,7 @@ export function LapanganMitraPage(props: PageNavigationProps) {
                   <span className="text-[11px] font-semibold opacity-80">({link.badge})</span>
                 )}
                 <ArrowRight
-                  className={`size-4 ${idx % 2 === 0 ? '' : 'text-[#0F9D8A]'}`}
+                  className={`size-4 ${idx % 2 === 0 ? '' : 'text-[#0A6E61]'}`}
                   aria-hidden="true"
                 />
               </a>
@@ -136,7 +137,7 @@ export function LapanganMitraPage(props: PageNavigationProps) {
               <a
                 href="https://docs.google.com/spreadsheets/d/15t9MCYsaYiFdshz1qSRFgyuGXAGAf93mN3Hoqe5NHoE/edit?gid=0#gid=0"
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="btn-brand min-h-12 w-full justify-center"
               >
                 <span>Database Mitra KEPKA 2026</span>
@@ -145,11 +146,11 @@ export function LapanganMitraPage(props: PageNavigationProps) {
               <a
                 href="https://docs.google.com/spreadsheets/d/1D72OdyrJknI2kpoC1MMsMoHDHV5LG_prE4Mc3wnAbrM/edit?usp=sharing"
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="btn-white min-h-12 w-full justify-center"
               >
                 <span>Penilaian Kinerja Mitra</span>
-                <ArrowRight className="size-4 text-[#0F9D8A]" aria-hidden="true" />
+                <ArrowRight className="size-4 text-[#0A6E61]" aria-hidden="true" />
               </a>
             </>
           )}
@@ -202,9 +203,9 @@ export function LapanganMitraPage(props: PageNavigationProps) {
         <article className="card w-full flex flex-col gap-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="space-y-1">
-              <div className="flex items-center gap-2 text-[#0F9D8A]">
+              <div className="flex items-center gap-2 text-[#0A6E61]">
                 <Users className="size-4" aria-hidden="true" />
-                <p className="label-kartu text-[#0F9D8A]">Direktori Mitra Statistik Aktif</p>
+                <p className="label-kartu text-[#0A6E61]">Direktori Mitra Statistik Aktif</p>
               </div>
               <h2 className="text-[20px] font-semibold tracking-tight text-[#1C1C1C]">
                 Daftar Mitra Lapangan ({partners.length})
