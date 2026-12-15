@@ -21,6 +21,7 @@ import {
 } from '../../components/ui/card';
 import { Input } from '../../components/ui/input';
 import { PaginationBar } from '../../components/ui/pagination';
+import { SelectField } from '../../components/ui/select';
 import {
   Table,
   TableBody,
@@ -327,21 +328,19 @@ export function ActivityLogsPanel() {
             <label htmlFor="activity-logs-per-page" className="text-[12px] font-medium text-[#6B6B6B]">
               Tampilkan
             </label>
-            <select
+            <SelectField
               id="activity-logs-per-page"
-              value={perPage}
-              onChange={(e) => {
-                setPerPage(Number(e.target.value));
+              value={String(perPage)}
+              onValueChange={(v) => {
+                setPerPage(Number(v));
                 setPage(1);
               }}
-              className="h-8 rounded-lg bg-[#F5F5F5] px-2.5 text-[12px] font-semibold text-[#1C1C1C] ring-1 ring-[#E6E6E6] focus:ring-2 focus:ring-[#0F9D8A] focus:bg-white focus:outline-none"
-            >
-              {PER_PAGE_OPTIONS.map((size) => (
-                <option key={size} value={size}>
-                  {size} baris
-                </option>
-              ))}
-            </select>
+              className="h-8 w-[108px] rounded-lg px-2.5 text-[12px] font-semibold"
+              options={PER_PAGE_OPTIONS.map((size) => ({
+                value: String(size),
+                label: `${size} baris`,
+              }))}
+            />
           </div>
         </div>
 
@@ -370,43 +369,40 @@ export function ActivityLogsPanel() {
           <div className={`relative ${datePreset === 'custom' ? 'md:col-span-3' : 'md:col-span-4'}`}>
             <Filter
               aria-hidden="true"
-              className="size-3.5 text-[#6B6B6B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+              className="size-3.5 text-[#6B6B6B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none z-10"
             />
             {isHeadView ? (
-              <select
+              <SelectField
                 aria-label="Filter tim tujuan"
                 value={teamFilter}
-                onChange={(e) => {
-                  setTeamFilter(e.target.value);
+                onValueChange={(v) => {
+                  setTeamFilter(v);
                   setPage(1);
                 }}
-                className="w-full h-10 rounded-xl bg-[#F5F5F5] pl-9 pr-3 text-[13px] text-[#1C1C1C] ring-1 ring-[#E6E6E6] focus:ring-2 focus:ring-[#0F9D8A] focus:bg-white focus:outline-none cursor-pointer"
-              >
-                <option value="">Semua Tim / Tujuan</option>
-                <option value="Seluruh Pegawai">Seluruh Pegawai</option>
-                {(assigneesRes.data?.teams ?? []).map((t) => (
-                  <option key={t.id} value={t.name}>
-                    {t.name}
-                  </option>
-                ))}
-              </select>
+                className="h-10 pl-9 text-[13px]"
+                options={[
+                  { value: '', label: 'Semua Tim / Tujuan' },
+                  { value: 'Seluruh Pegawai', label: 'Seluruh Pegawai' },
+                  ...(assigneesRes.data?.teams ?? []).map((t) => ({
+                    value: t.name,
+                    label: t.name,
+                  })),
+                ]}
+              />
             ) : (
-              <select
+              <SelectField
                 aria-label="Filter jenis aksi"
                 value={actionFilter}
-                onChange={(e) => {
-                  setActionFilter(e.target.value);
+                onValueChange={(v) => {
+                  setActionFilter(v);
                   setPage(1);
                 }}
-                className="w-full h-10 rounded-xl bg-[#F5F5F5] pl-9 pr-3 text-[13px] text-[#1C1C1C] ring-1 ring-[#E6E6E6] focus:ring-2 focus:ring-[#0F9D8A] focus:bg-white focus:outline-none cursor-pointer"
-              >
-                <option value="">Semua Aksi</option>
-                {availableActions.map((act) => (
-                  <option key={act} value={act}>
-                    {act}
-                  </option>
-                ))}
-              </select>
+                className="h-10 pl-9 text-[13px]"
+                options={[
+                  { value: '', label: 'Semua Aksi' },
+                  ...availableActions.map((act) => ({ value: act, label: act })),
+                ]}
+              />
             )}
           </div>
 

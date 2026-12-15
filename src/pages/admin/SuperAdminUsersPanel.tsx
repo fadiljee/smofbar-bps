@@ -14,6 +14,7 @@ import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
 import { Input } from '../../components/ui/input';
+import { SelectField } from '../../components/ui/select';
 import { Switch } from '../../components/ui/switch';
 import { Label } from '../../components/ui/label';
 import { PaginationBar } from '../../components/ui/pagination';
@@ -253,22 +254,19 @@ export function SuperAdminUsersPanel({
               <Download className="size-4" aria-hidden="true" />
               <span>Ekspor CSV</span>
             </a>
-            <select
+            <SelectField
+              aria-label="Filter berdasarkan tim"
               value={teamFilter}
-              onChange={(e) => {
-                setTeamFilter(e.target.value);
+              onValueChange={(v) => {
+                setTeamFilter(v);
                 setPage(1);
               }}
-              aria-label="Filter berdasarkan tim"
-              className="h-10 rounded-md border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700"
-            >
-              <option value="">Semua Tim ({teams.length})</option>
-              {teams.map((t) => (
-                <option key={t.id} value={t.code}>
-                  {t.name}
-                </option>
-              ))}
-            </select>
+              className="h-10 w-52 text-xs font-medium"
+              options={[
+                { value: '', label: `Semua Tim (${teams.length})` },
+                ...teams.map((t) => ({ value: t.code, label: t.name })),
+              ]}
+            />
             <Button onClick={openCreateDrawer}>
               <UserPlus className="size-4" />
               <span>Tambah Akun</span>
@@ -465,19 +463,20 @@ export function SuperAdminUsersPanel({
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="u-status">Status Kepegawaian</Label>
-              <select
+              <SelectField
                 id="u-status"
                 value={empStatus}
-                onChange={(e) =>
-                  setEmpStatus(e.target.value as 'pns' | 'pppk' | 'ppnpn' | 'tenaga_ahli')
+                onValueChange={(v) =>
+                  setEmpStatus(v as 'pns' | 'pppk' | 'ppnpn' | 'tenaga_ahli')
                 }
-                className="flex h-10 w-full rounded-md border border-slate-200 bg-white px-3 text-sm"
-              >
-                <option value="pns">PNS</option>
-                <option value="pppk">PPPK</option>
-                <option value="ppnpn">PPNPN</option>
-                <option value="tenaga_ahli">Tenaga Ahli Daya</option>
-              </select>
+                className="h-10 text-sm"
+                options={[
+                  { value: 'pns', label: 'PNS' },
+                  { value: 'pppk', label: 'PPPK' },
+                  { value: 'ppnpn', label: 'PPNPN' },
+                  { value: 'tenaga_ahli', label: 'Tenaga Ahli Daya' },
+                ]}
+              />
             </div>
           </div>
 
@@ -564,21 +563,22 @@ export function SuperAdminUsersPanel({
                       <p className="text-sm font-medium text-slate-900 truncate">{tm.name}</p>
                       <p className="text-[11px] font-mono text-slate-400 uppercase">{tm.code}</p>
                     </div>
-                    <select
+                    <SelectField
                       aria-label={`Role untuk ${tm.name}`}
                       value={currentRole}
-                      onChange={(e) =>
+                      onValueChange={(v) =>
                         setTeamRoles((prev) => ({
                           ...prev,
-                          [tm.id]: e.target.value as TeamRoleChoice,
+                          [tm.id]: v as TeamRoleChoice,
                         }))
                       }
-                      className="h-8 rounded-md border border-slate-200 bg-slate-50 px-2.5 text-xs font-medium text-slate-900"
-                    >
-                      <option value="none">Tidak di tim</option>
-                      <option value="member">Anggota Tim</option>
-                      <option value="admin">Ketua Tim</option>
-                    </select>
+                      className="h-8 w-36 rounded-lg px-2.5 text-xs font-medium"
+                      options={[
+                        { value: 'none', label: 'Tidak di tim' },
+                        { value: 'member', label: 'Anggota Tim' },
+                        { value: 'admin', label: 'Ketua Tim' },
+                      ]}
+                    />
                   </div>
                 );
               })}

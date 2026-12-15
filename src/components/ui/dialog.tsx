@@ -1,8 +1,73 @@
-import React, { useEffect, useId, useRef } from 'react';
+import * as React from 'react';
+import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { XMarkIcon as X } from '@heroicons/react/24/outline';
 import { cn } from '../../lib/utils';
 
-interface DialogProps {
+export const DialogRoot = DialogPrimitive.Root;
+export const DialogTrigger = DialogPrimitive.Trigger;
+export const DialogPortal = DialogPrimitive.Portal;
+export const DialogClose = DialogPrimitive.Close;
+
+export const DialogOverlay = React.forwardRef<
+  React.ComponentRef<typeof DialogPrimitive.Overlay>,
+  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Overlay>
+>(({ className, ...props }, ref) => (
+  <DialogPrimitive.Overlay
+    ref={ref}
+    className={cn(
+      'fixed inset-0 z-50 bg-black/45 backdrop-blur-[2px] data-[state=open]:animate-in data-[state=closed]:animate-out',
+      className
+    )}
+    {...props}
+  />
+));
+DialogOverlay.displayName = DialogPrimitive.Overlay.displayName;
+
+export const DialogContent = React.forwardRef<
+  React.ComponentRef<typeof DialogPrimitive.Content>,
+  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content>
+>(({ className, children, ...props }, ref) => (
+  <DialogPortal>
+    <DialogOverlay />
+    <DialogPrimitive.Content
+      ref={ref}
+      className={cn(
+        'fixed left-1/2 top-1/2 z-50 -translate-x-1/2 -translate-y-1/2 w-[calc(100%-2rem)] max-w-2xl max-h-[88vh] bg-white rounded-2xl shadow-2xl border border-[#E6E6E6] overflow-hidden flex flex-col focus:outline-none',
+        className
+      )}
+      {...props}
+    >
+      {children}
+    </DialogPrimitive.Content>
+  </DialogPortal>
+));
+DialogContent.displayName = DialogPrimitive.Content.displayName;
+
+export const DialogTitle = React.forwardRef<
+  React.ComponentRef<typeof DialogPrimitive.Title>,
+  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Title>
+>(({ className, ...props }, ref) => (
+  <DialogPrimitive.Title
+    ref={ref}
+    className={cn('text-base font-semibold text-[#1C1C1C] truncate', className)}
+    {...props}
+  />
+));
+DialogTitle.displayName = DialogPrimitive.Title.displayName;
+
+export const DialogDescription = React.forwardRef<
+  React.ComponentRef<typeof DialogPrimitive.Description>,
+  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Description>
+>(({ className, ...props }, ref) => (
+  <DialogPrimitive.Description
+    ref={ref}
+    className={cn('text-xs sm:text-sm text-[#6B6B6B]', className)}
+    {...props}
+  />
+));
+DialogDescription.displayName = DialogPrimitive.Description.displayName;
+
+export interface DialogProps {
   open: boolean;
   onClose: () => void;
   title?: string;
@@ -19,88 +84,32 @@ export function Dialog({
   children,
   className,
 }: DialogProps) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  const titleId = useId();
-  const descId = useId();
-
-  useEffect(() => {
-    const el = dialogRef.current;
-    if (!el) return;
-
-    if (open) {
-      if (!el.open) el.showModal();
-    } else if (el.open) {
-      el.close();
-    }
-  }, [open]);
-
-  // Fallback light-dismiss untuk browser tanpa dukungan closedby (Safari)
-  useEffect(() => {
-    const el = dialogRef.current;
-    if (!el || !open || 'closedBy' in HTMLDialogElement.prototype) return;
-
-    const isOutside = (e: PointerEvent) => {
-      const r = el.getBoundingClientRect();
-      return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
-    };
-
-    let pressedOutside = false;
-    const onDown = (e: PointerEvent) => {
-      pressedOutside = isOutside(e);
-    };
-    const onUp = (e: PointerEvent) => {
-      if (pressedOutside && isOutside(e)) el.close();
-    };
-
-    el.addEventListener('pointerdown', onDown);
-    el.addEventListener('pointerup', onUp);
-    return () => {
-      el.removeEventListener('pointerdown', onDown);
-      el.removeEventListener('pointerup', onUp);
-    };
-  }, [open]);
-
   return (
-    <dialog
-      ref={dialogRef}
-      {...({ closedby: 'any' } as Record<string, string>)}
-      aria-labelledby={title ? titleId : undefined}
-      aria-describedby={description ? descId : undefined}
-      aria-label={!title ? 'Dialog' : undefined}
-      onClose={() => {
-        if (dialogRef.current) dialogRef.current.returnValue = '';
-        onClose();
-      }}
-      className={cn(
-        'm-auto p-0 bg-white w-[calc(100%-2rem)] max-w-2xl max-h-[88vh] rounded-2xl shadow-2xl border border-slate-200 overflow-hidden open:flex flex-col',
-        className
-      )}
-    >
-      {(title || description) && (
-        <div className="px-6 py-4 border-b border-slate-200 flex items-start justify-between gap-3 shrink-0">
-          <div className="space-y-0.5 min-w-0">
-            {title && (
-              <h1 id={titleId} className="text-base font-semibold text-slate-950 truncate">
-                {title}
-              </h1>
-            )}
-            {description && (
-              <p id={descId} className="text-xs sm:text-sm text-slate-600">
-                {description}
-              </p>
-            )}
+    <DialogRoot open={open} onOpenChange={(next) => !next && onClose()}>
+      <DialogContent className={className} aria-describedby={description ? undefined : undefined}>
+        {(title || description) ? (
+          <div className="px-6 py-4 border-b border-[#E6E6E6] flex items-start justify-between gap-3 shrink-0">
+            <div className="space-y-0.5 min-w-0">
+              {title ? (
+                <DialogTitle>{title}</DialogTitle>
+              ) : (
+                <DialogTitle className="sr-only">Dialog</DialogTitle>
+              )}
+              {description && <DialogDescription>{description}</DialogDescription>}
+            </div>
+            <DialogClose
+              type="button"
+              aria-label="Tutup dialog"
+              className="rounded-lg p-1.5 text-[#525252] hover:bg-[#F5F5F5] hover:text-[#1C1C1C] shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A6E61]"
+            >
+              <X aria-hidden="true" className="size-4" />
+            </DialogClose>
           </div>
-          <button
-            type="button"
-            onClick={() => dialogRef.current?.close()}
-            aria-label="Tutup dialog"
-            className="rounded-lg p-1.5 text-slate-600 hover:bg-slate-100 hover:text-slate-950 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A6E61]"
-          >
-            <X aria-hidden="true" className="size-4" />
-          </button>
-        </div>
-      )}
-      <div className="flex-1 overflow-y-auto p-6">{children}</div>
-    </dialog>
+        ) : (
+          <DialogTitle className="sr-only">Dialog</DialogTitle>
+        )}
+        <div className="flex-1 overflow-y-auto p-6">{children}</div>
+      </DialogContent>
+    </DialogRoot>
   );
 }

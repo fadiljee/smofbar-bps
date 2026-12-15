@@ -12,6 +12,7 @@ import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
 import { Input } from '../../components/ui/input';
+import { SelectField } from '../../components/ui/select';
 import { Switch } from '../../components/ui/switch';
 import { Sheet } from '../../components/ui/sheet';
 import {
@@ -384,30 +385,31 @@ export function SuperAdminTeamsPanel({
               <span>Tambah / Ubah Anggota</span>
             </p>
             <div className="space-y-2">
-              <select
+              <SelectField
                 required
                 aria-label="Pilih pegawai"
                 value={selectedUserId}
-                onChange={(e) => setSelectedUserId(e.target.value)}
-                className="w-full h-11 rounded-xl border border-[#E6E6E6] bg-white px-3 text-sm text-[#1C1C1C]"
-              >
-                <option value="">-- Pilih Pegawai --</option>
-                {sortedUsers.map((u) => (
-                  <option key={u.id} value={u.id}>
-                    {u.employee?.name || u.email} ({u.employee?.nip || u.email})
-                  </option>
-                ))}
-              </select>
+                onValueChange={setSelectedUserId}
+                placeholder="-- Pilih Pegawai --"
+                options={[
+                  { value: '', label: '-- Pilih Pegawai --' },
+                  ...sortedUsers.map((u) => ({
+                    value: String(u.id),
+                    label: `${u.employee?.name || u.email} (${u.employee?.nip || u.email})`,
+                  })),
+                ]}
+              />
               <div className="flex flex-wrap items-center gap-3">
-                <select
+                <SelectField
                   aria-label="Pilih peran"
                   value={selectedRole}
-                  onChange={(e) => setSelectedRole(e.target.value as 'admin' | 'member')}
-                  className="h-10 rounded-xl border border-[#E6E6E6] bg-white px-3 text-xs font-medium text-[#1C1C1C]"
-                >
-                  <option value="member">Anggota Tim (member)</option>
-                  <option value="admin">Ketua Tim (admin)</option>
-                </select>
+                  onValueChange={(v) => setSelectedRole(v as 'admin' | 'member')}
+                  className="h-10 w-52 text-xs font-medium"
+                  options={[
+                    { value: 'member', label: 'Anggota Tim (member)' },
+                    { value: 'admin', label: 'Ketua Tim (admin)' },
+                  ]}
+                />
                 <Switch
                   checked={isPrimary}
                   onCheckedChange={setIsPrimary}

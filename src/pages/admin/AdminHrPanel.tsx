@@ -5,6 +5,7 @@ import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
 import { Input } from '../../components/ui/input';
+import { SelectField } from '../../components/ui/select';
 import { Sheet } from '../../components/ui/sheet';
 import {
   Table,
@@ -404,20 +405,20 @@ export function AdminHrPanel({ onNotify, onError, onRequestConfirm }: AdminHrPan
             <label htmlFor="hr-emp" className="text-xs font-semibold text-[#1C1C1C]">
               Pegawai
             </label>
-            <select
+            <SelectField
               id="hr-emp"
               required
               value={employeeId}
-              onChange={(e) => setEmployeeId(e.target.value)}
-              className="w-full h-11 rounded-xl border border-[#E6E6E6] bg-[#F5F5F5] px-3 text-sm text-[#1C1C1C]"
-            >
-              <option value="">-- Pilih Pegawai --</option>
-              {employees.map((emp) => (
-                <option key={emp.id} value={emp.id}>
-                  {emp.name} ({emp.nip})
-                </option>
-              ))}
-            </select>
+              onValueChange={setEmployeeId}
+              placeholder="-- Pilih Pegawai --"
+              options={[
+                { value: '', label: '-- Pilih Pegawai --' },
+                ...employees.map((emp) => ({
+                  value: String(emp.id),
+                  label: `${emp.name} (${emp.nip})`,
+                })),
+              ]}
+            />
           </div>
 
           {subTab === 'discipline' && (
@@ -452,17 +453,17 @@ export function AdminHrPanel({ onNotify, onError, onRequestConfirm }: AdminHrPan
                 <label htmlFor="hr-type" className="text-xs font-semibold text-[#1C1C1C]">
                   Jenis Pelanggaran
                 </label>
-                <select
+                <SelectField
                   id="hr-type"
                   value={discType}
-                  onChange={(e) => setDiscType(e.target.value as typeof discType)}
-                  className="w-full h-11 rounded-xl border border-[#E6E6E6] bg-[#F5F5F5] px-3 text-sm text-[#1C1C1C]"
-                >
-                  <option value="terlambat">Terlambat</option>
-                  <option value="tidak_hadir">Tidak Hadir</option>
-                  <option value="pulang_cepat">Pulang Cepat</option>
-                  <option value="lainnya">Lainnya</option>
-                </select>
+                  onValueChange={(v) => setDiscType(v as typeof discType)}
+                  options={[
+                    { value: 'terlambat', label: 'Terlambat' },
+                    { value: 'tidak_hadir', label: 'Tidak Hadir' },
+                    { value: 'pulang_cepat', label: 'Pulang Cepat' },
+                    { value: 'lainnya', label: 'Lainnya' },
+                  ]}
+                />
               </div>
               <div className="space-y-1.5">
                 <label htmlFor="hr-notes" className="text-xs font-semibold text-[#1C1C1C]">

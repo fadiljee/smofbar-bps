@@ -21,6 +21,7 @@ import { ConfirmDialog } from '../../components/ui/confirm-dialog';
 import { Dialog } from '../../components/ui/dialog';
 import { Input } from '../../components/ui/input';
 import { Label } from '../../components/ui/label';
+import { SelectField } from '../../components/ui/select';
 import { FloatingToast } from '../../components/ui/toast';
 import { useAuth } from '../../context/AuthContext';
 import { useApiQuery } from '../../hooks';
@@ -763,71 +764,71 @@ export function AktivitasPage(props: PageNavigationProps) {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="space-y-1.5">
               <Label htmlFor="act-target-type">Tujuan Penugasan</Label>
-              <select
+              <SelectField
                 id="act-target-type"
                 value={targetType}
-                onChange={(e) => setTargetType(e.target.value as ActivityTargetType)}
-                className="w-full h-11 rounded-xl border border-input bg-background px-3 text-sm cursor-pointer"
-              >
-                <option value="all">Seluruh Pegawai (Per Individu)</option>
-                <option value="all_teams">Seluruh Tim Kerja (Per Tim)</option>
-                <option value="team">Satu Tim Kerja</option>
-                <option value="user">Pegawai Tertentu</option>
-              </select>
+                onValueChange={(v) => setTargetType(v as ActivityTargetType)}
+                options={[
+                  { value: 'all', label: 'Seluruh Pegawai (Per Individu)' },
+                  { value: 'all_teams', label: 'Seluruh Tim Kerja (Per Tim)' },
+                  { value: 'team', label: 'Satu Tim Kerja' },
+                  { value: 'user', label: 'Pegawai Tertentu' },
+                ]}
+              />
             </div>
 
             <div className="space-y-1.5">
               <Label htmlFor="act-priority">Prioritas</Label>
-              <select
+              <SelectField
                 id="act-priority"
                 value={priority}
-                onChange={(e) => setPriority(e.target.value as ActivityPriority)}
-                className="w-full h-11 rounded-xl border border-input bg-background px-3 text-sm cursor-pointer"
-              >
-                <option value="normal">Normal</option>
-                <option value="tinggi">Tinggi</option>
-                <option value="mendesak">Mendesak</option>
-              </select>
+                onValueChange={(v) => setPriority(v as ActivityPriority)}
+                options={[
+                  { value: 'normal', label: 'Normal' },
+                  { value: 'tinggi', label: 'Tinggi' },
+                  { value: 'mendesak', label: 'Mendesak' },
+                ]}
+              />
             </div>
           </div>
 
           {targetType === 'team' && (
             <div className="space-y-1.5">
               <Label htmlFor="act-team">Pilih Tim Kerja</Label>
-              <select
+              <SelectField
                 id="act-team"
                 required
                 value={targetTeamId}
-                onChange={(e) => setTargetTeamId(e.target.value)}
-                className="w-full h-11 rounded-xl border border-input bg-background px-3 text-sm cursor-pointer"
-              >
-                <option value="">-- Pilih Tim Kerja --</option>
-                {(assigneesRes.data?.teams ?? []).map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.name}
-                  </option>
-                ))}
-              </select>
+                onValueChange={setTargetTeamId}
+                placeholder="-- Pilih Tim Kerja --"
+                options={[
+                  { value: '', label: '-- Pilih Tim Kerja --' },
+                  ...(assigneesRes.data?.teams ?? []).map((t) => ({
+                    value: String(t.id),
+                    label: t.name,
+                  })),
+                ]}
+              />
             </div>
           )}
 
           {targetType === 'user' && (
             <div className="space-y-1.5">
               <Label htmlFor="act-user">Pilih Pegawai</Label>
-              <select
+              <SelectField
                 id="act-user"
                 required
                 value={targetUserId}
-                onChange={(e) => setTargetUserId(e.target.value)}
-                className="w-full h-11 rounded-xl border border-input bg-background px-3 text-sm cursor-pointer"
-              >
-                <option value="">-- Pilih Pegawai --</option>
-                {(assigneesRes.data?.users ?? []).map((u) => (
-                  <option key={u.id} value={u.id}>
-                    {u.name} {u.position ? `(${u.position})` : ''}
-                  </option>
-                ))}
-              </select>
+                onValueChange={setTargetUserId}
+                placeholder="-- Pilih Pegawai --"
+                options={[
+                  { value: '', label: '-- Pilih Pegawai --' },
+                  ...(assigneesRes.data?.users ?? []).map((u) => ({
+                    value: String(u.id),
+                    label: `${u.name}${u.position ? ` (${u.position})` : ''}`,
+                  })),
+                ]}
+              />
             </div>
           )}
 
@@ -863,16 +864,16 @@ export function AktivitasPage(props: PageNavigationProps) {
         <form onSubmit={handleUpdateStatus} className="space-y-4">
           <div className="space-y-1.5">
             <Label htmlFor="act-status">Status Pengerjaan</Label>
-            <select
+            <SelectField
               id="act-status"
               value={nextStatus}
-              onChange={(e) => setNextStatus(e.target.value as ActivityStatus)}
-              className="w-full h-11 rounded-xl border border-input bg-background px-3 text-sm cursor-pointer"
-            >
-              <option value="open">Baru (Belum Dikerjakan)</option>
-              <option value="in_progress">Sedang Dikerjakan</option>
-              <option value="done">Selesai</option>
-            </select>
+              onValueChange={(v) => setNextStatus(v as ActivityStatus)}
+              options={[
+                { value: 'open', label: 'Baru (Belum Dikerjakan)' },
+                { value: 'in_progress', label: 'Sedang Dikerjakan' },
+                { value: 'done', label: 'Selesai' },
+              ]}
+            />
           </div>
 
           <div className="space-y-1.5">

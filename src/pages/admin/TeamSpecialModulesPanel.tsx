@@ -7,6 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../..
 import { Input } from '../../components/ui/input';
 import { Label } from '../../components/ui/label';
 import { PaginationBar } from '../../components/ui/pagination';
+import { SelectField } from '../../components/ui/select';
 import {
   Table,
   TableBody,
@@ -345,17 +346,16 @@ export function ZiEvidencesCrudCard({ onNotify, onError, onRequestConfirm }: Mod
       </CardHeader>
       <CardContent className="space-y-4">
         <form onSubmit={handleAdd} className="grid grid-cols-1 md:grid-cols-5 gap-3 items-end">
-          <select
+          <SelectField
+            aria-label="Pilih pilar ZI"
             value={pillarId}
-            onChange={(e) => setPillarId(e.target.value)}
-            className="h-10 rounded-md border border-slate-200 bg-white px-2.5 text-xs"
-          >
-            {pillars.map((p) => (
-              <option key={p.id} value={p.id}>
-                [{p.type.toUpperCase()}] {p.name}
-              </option>
-            ))}
-          </select>
+            onValueChange={setPillarId}
+            className="h-10 text-xs"
+            options={pillars.map((p) => ({
+              value: String(p.id),
+              label: `[${p.type.toUpperCase()}] ${p.name}`,
+            }))}
+          />
           <Input type="number" value={year} onChange={(e) => setYear(e.target.value)} placeholder="Tahun" />
           <Input required value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Judul Bukti Dukung" />
           <Input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="URL Drive" />
@@ -458,17 +458,16 @@ export function ProductionSurveysCrudCard({ onNotify, onError, onRequestConfirm 
       </CardHeader>
       <CardContent className="space-y-4">
         <form onSubmit={handleAdd} className="grid grid-cols-1 md:grid-cols-5 gap-3 items-end">
-          <select
+          <SelectField
+            aria-label="Pilih pilar produksi"
             value={pillarId}
-            onChange={(e) => setPillarId(e.target.value)}
-            className="h-10 rounded-md border border-slate-200 bg-white px-2.5 text-xs"
-          >
-            {pillars.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.name}
-              </option>
-            ))}
-          </select>
+            onValueChange={setPillarId}
+            className="h-10 text-xs"
+            options={pillars.map((p) => ({
+              value: String(p.id),
+              label: p.name,
+            }))}
+          />
           <Input value={code} onChange={(e) => setCode(e.target.value)} placeholder="Kode (KSA-PADI)" />
           <Input required value={name} onChange={(e) => setName(e.target.value)} placeholder="Nama Survei" />
           <Input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="URL Webentry" />
