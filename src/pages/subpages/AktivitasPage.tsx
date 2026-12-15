@@ -1,9 +1,11 @@
 import React, { useMemo, useState } from 'react';
 import {
+  ArrowTopRightOnSquareIcon,
   BellAlertIcon,
   CalendarDaysIcon,
   CheckCircleIcon,
   ClockIcon,
+  ExclamationTriangleIcon,
   PencilSquareIcon,
   PlusIcon,
   TrashIcon,
@@ -69,7 +71,7 @@ export function AktivitasPage(props: PageNavigationProps) {
   const { isHead, isSuperAdmin } = useAuth();
   const canManage = isHead || isSuperAdmin;
 
-  const [scopeTab, setScopeTab] = useState<'all' | 'mine'>('all');
+  const [scopeTab, setScopeTab] = useState<'all' | 'mine'>(canManage ? 'all' : 'mine');
   const [statusFilter, setStatusFilter] = useState<'all' | ActivityStatus>('all');
   const [search, setSearch] = useState('');
 
@@ -83,6 +85,7 @@ export function AktivitasPage(props: PageNavigationProps) {
   );
   const [statusModal, setStatusModal] = useState<ApiActivity | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<ApiActivity | null>(null);
+  const [quickBusyId, setQuickBusyId] = useState<number | null>(null);
 
   // Create / Edit form state
   const [title, setTitle] = useState('');
@@ -97,15 +100,23 @@ export function AktivitasPage(props: PageNavigationProps) {
   // Progress update modal state
   const [nextStatus, setNextStatus] = useState<ActivityStatus>('in_progress');
   const [progressNote, setProgressNote] = useState('');
+  const [evidenceUrl, setEvidenceUrl] = useState('');
   const [updatingStatus, setUpdatingStatus] = useState(false);
 
   const allItems = activitiesRes.data?.data ?? [];
   const myActiveCount = activitiesRes.data?.meta?.my_active_count ?? 0;
 
+  const getEffectiveStatus = (item: ApiActivity): ActivityStatus => {
+    if (item.closed_manually) return 'done';
+    if (item.my_recipient) return item.my_recipient.status;
+    return item.status;
+  };
+
   const filteredItems = useMemo(() => {
     const q = search.trim().toLowerCase();
     return allItems.filter((item) => {
-      if (statusFilter !== 'all' && item.status !== statusFilter) return false;
+      const effective = getEffectiveStatus(item);
+      if (statusFilter !== 'all' && effective !== statusFilter) return false;
       if (!q) return true;
       return (
         item.title.toLowerCase().includes(q) ||
@@ -139,9 +150,36 @@ export function AktivitasPage(props: PageNavigationProps) {
   };
 
   const openStatusModal = (item: ApiActivity, preferred?: ActivityStatus) => {
+    const current = getEffectiveStatus(item);
     setStatusModal(item);
-    setNextStatus(preferred ?? (item.status === 'open' ? 'in_progress' : 'done'));
-    setProgressNote(item.progress_note ?? '');
+    setNextStatus(preferred ?? (current === 'open' ? 'in_progress' : current));
+    setProgressNote(item.my_recipient?.progress_note ?? item.progress_note ?? '');
+    setEvidenceUrl(item.my_recipient?.evidence_url ?? item.evidence_url ?? '');
+  };
+
+  const handleQuickStatus = async (item: ApiActivity, targetStatus: ActivityStatus) => {
+    setQuickBusyId(item.id);
+    try {
+      await api(`/api/activities/${item.id}/status`, {
+        method: 'PATCH',
+        body: JSON.stringify({
+          status: targetStatus,
+          recipient_id: item.my_recipient?.id ?? undefined,
+        }),
+      });
+      setToast({
+        kind: 'success',
+        message:
+          targetStatus === 'done'
+            ? `Tugas "${item.title}" ditandai selesai.`
+            : `Tugas "${item.title}" ditandai sedang dikerjakan.`,
+      });
+      activitiesRes.refetch();
+    } catch (err) {
+      setToast({ kind: 'error', message: extractErrorMessage(err, 'Gagal memperbarui status.') });
+    } finally {
+      setQuickBusyId(null);
+    }
   };
 
   const handleSaveAssignment = async (e: React.FormEvent) => {
@@ -188,6 +226,8 @@ export function AktivitasPage(props: PageNavigationProps) {
         body: JSON.stringify({
           status: nextStatus,
           progress_note: progressNote.trim() || null,
+          evidence_url: evidenceUrl.trim() || null,
+          recipient_id: statusModal.my_recipient?.id ?? undefined,
         }),
       });
       setToast({ kind: 'success', message: 'Status tindak lanjut berhasil diperbarui.' });
@@ -221,18 +261,30 @@ export function AktivitasPage(props: PageNavigationProps) {
         </span>
       );
     }
-    if (item.target_type === 'team') {
+    if (item.target_type === 'all_teams') {
       return (
         <span className="inline-flex items-center gap-1.5 rounded-full bg-[#DDF1EC]/70 px-2.5 py-1 text-[11.5px] font-semibold text-[#0A6E61]">
           <UserGroupIcon aria-hidden="true" className="size-3.5" />
-          Tim {item.target_team?.name ?? '-'}
+          Seluruh Tim Kerja
         </span>
       );
     }
+    if (item.target_type === 'team') {
+      const label = item.target_team?.name
+        ? `Tim ${item.target_team.name}`
+        : `${item.recipients_total ?? 1} Tim Kerja`;
+      return (
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#DDF1EC]/70 px-2.5 py-1 text-[11.5px] font-semibold text-[#0A6E61]">
+          <UserGroupIcon aria-hidden="true" className="size-3.5" />
+          {label}
+        </span>
+      );
+    }
+    const label = item.target_user?.name ?? `${item.recipients_total ?? 1} Pegawai`;
     return (
       <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F5F5F5] px-2.5 py-1 text-[11.5px] font-medium text-[#1C1C1C] ring-1 ring-black/6">
         <UserIcon aria-hidden="true" className="size-3.5 text-[#0A6E61]" />
-        {item.target_user?.name ?? 'Pegawai'}
+        {label}
       </span>
     );
   };
@@ -242,7 +294,7 @@ export function AktivitasPage(props: PageNavigationProps) {
       pageId="15"
       badgeText="Monitoring Kegiatan & Penugasan Pimpinan"
       title="Aktivitas"
-      subtitle="Pantau arahan, penugasan kegiatan dari Kepala BPS, dan progres tindak lanjut seluruh tim kerja."
+      subtitle="Pantau arahan, penugasan kegiatan dari Kepala BPS, dan progres tindak lanjut Anda maupun tim kerja."
       headerRight={
         canManage ? (
           <Button onClick={openCreate} className="min-h-11 px-5">
@@ -277,8 +329,7 @@ export function AktivitasPage(props: PageNavigationProps) {
                 Anda memiliki {myActiveCount} penugasan aktif
               </p>
               <p className="text-[13px] text-[#3D3D3D] leading-relaxed">
-                Terdapat arahan kegiatan dari pimpinan yang ditujukan kepada Anda atau tim kerja Anda.
-                Silakan perbarui status tindak lanjut setelah dikerjakan.
+                Status progres dicatat tersendiri untuk akun atau tim Anda. Tandai Dikerjakan saat mulai atau langsung klik Tandai Selesai jika sudah beres.
               </p>
             </div>
           </div>
@@ -308,19 +359,6 @@ export function AktivitasPage(props: PageNavigationProps) {
             <button
               type="button"
               role="tab"
-              aria-selected={scopeTab === 'all'}
-              onClick={() => setScopeTab('all')}
-              className={`min-h-10 px-3.5 rounded-lg text-[13px] font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A6E61] ${
-                scopeTab === 'all'
-                  ? 'bg-[#1C1C1C] text-white'
-                  : 'text-[#3D3D3D] hover:text-[#1C1C1C]'
-              }`}
-            >
-              Semua Aktivitas
-            </button>
-            <button
-              type="button"
-              role="tab"
               aria-selected={scopeTab === 'mine'}
               onClick={() => setScopeTab('mine')}
               className={`min-h-10 px-3.5 rounded-lg text-[13px] font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A6E61] ${
@@ -339,6 +377,19 @@ export function AktivitasPage(props: PageNavigationProps) {
                   {myActiveCount}
                 </span>
               )}
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={scopeTab === 'all'}
+              onClick={() => setScopeTab('all')}
+              className={`min-h-10 px-3.5 rounded-lg text-[13px] font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A6E61] ${
+                scopeTab === 'all'
+                  ? 'bg-[#1C1C1C] text-white'
+                  : 'text-[#3D3D3D] hover:text-[#1C1C1C]'
+              }`}
+            >
+              Semua Aktivitas
             </button>
           </div>
 
@@ -394,7 +445,7 @@ export function AktivitasPage(props: PageNavigationProps) {
           </p>
           <p className="text-[13px] text-[#6B6B6B] max-w-md mx-auto">
             {canManage
-              ? 'Klik tombol Buat Penugasan untuk memberikan arahan ke seluruh pegawai, satu tim kerja, atau pegawai tertentu.'
+              ? 'Klik tombol Buat Penugasan untuk memberikan arahan ke seluruh pegawai, tim kerja, atau pegawai tertentu.'
               : 'Penugasan dari Kepala BPS akan langsung muncul di halaman ini.'}
           </p>
           {canManage && (
@@ -418,17 +469,24 @@ export function AktivitasPage(props: PageNavigationProps) {
               Daftar Penugasan ({filteredItems.length})
             </p>
             <span className="text-[12px] text-[#6B6B6B] tabular-nums">
-              {filteredItems.filter((i) => i.status !== 'done').length} aktif ·{' '}
-              {filteredItems.filter((i) => i.status === 'done').length} selesai
+              {filteredItems.filter((i) => getEffectiveStatus(i) !== 'done').length} aktif ·{' '}
+              {filteredItems.filter((i) => getEffectiveStatus(i) === 'done').length} selesai
             </span>
           </div>
 
           <ul className="divide-y divide-[#E6E6E6]">
             {filteredItems.map((item) => {
+              const effectiveStatus = getEffectiveStatus(item);
               const pBadge = PRIORITY_STYLE[item.priority];
-              const sBadge = STATUS_STYLE[item.status];
-              const canUpdateProgress = canManage || item.is_assigned_to_me;
-              const isActiveForMe = item.is_assigned_to_me && item.status !== 'done';
+              const sBadge = STATUS_STYLE[effectiveStatus];
+              const myRec = item.my_recipient;
+              const isAssigned = item.is_assigned_to_me && !item.closed_manually;
+              const isActiveForMe = isAssigned && effectiveStatus !== 'done';
+              const totalRec = item.recipients_total ?? 0;
+              const doneRec = item.recipients_done ?? 0;
+              const displayNote = myRec?.progress_note ?? item.progress_note;
+              const displayEvidence = myRec?.evidence_url ?? item.evidence_url;
+              const isBusy = quickBusyId === item.id;
 
               return (
                 <li
@@ -458,6 +516,16 @@ export function AktivitasPage(props: PageNavigationProps) {
                         </span>
                       )}
                       {renderTargetBadge(item)}
+                      {totalRec > 1 && (
+                        <span className="inline-flex items-center rounded-full bg-[#F0F0F0] px-2.5 py-0.5 text-[11px] font-semibold text-[#3D3D3D] tabular-nums">
+                          Progres: {doneRec}/{totalRec} selesai
+                        </span>
+                      )}
+                      {item.closed_manually && (
+                        <span className="inline-flex items-center rounded-full bg-neutral-200 px-2.5 py-0.5 text-[11px] font-semibold text-[#3D3D3D]">
+                          Ditutup Pimpinan
+                        </span>
+                      )}
                       <span className="inline-flex items-center gap-1 text-[11.5px] font-medium text-[#6B6B6B] tabular-nums ml-0.5">
                         <CalendarDaysIcon aria-hidden="true" className="size-3.5 shrink-0" />
                         {formatShortDate(item.due_date)}
@@ -467,7 +535,7 @@ export function AktivitasPage(props: PageNavigationProps) {
                     <div className="space-y-1">
                       <h2
                         className={`text-[15.5px] font-semibold leading-snug break-words ${
-                          item.status === 'done'
+                          effectiveStatus === 'done'
                             ? 'text-[#6B6B6B] line-through decoration-[#9B9B9B]'
                             : 'text-[#1C1C1C]'
                         }`}
@@ -481,57 +549,92 @@ export function AktivitasPage(props: PageNavigationProps) {
                       )}
                     </div>
 
+                    {myRec?.revision_note && (
+                      <div className="rounded-xl bg-amber-50 px-3 py-2 text-[12.5px] text-amber-900 ring-1 ring-amber-200 flex items-start gap-2">
+                        <ExclamationTriangleIcon className="size-4 shrink-0 mt-0.5 text-amber-700" aria-hidden="true" />
+                        <span>
+                          <strong className="font-semibold">Perlu Revisi Pimpinan:</strong>{' '}
+                          {myRec.revision_note}
+                        </span>
+                      </div>
+                    )}
+
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-[#6B6B6B]">
                       <span className="inline-flex items-center gap-1">
                         <ClockIcon aria-hidden="true" className="size-3.5 shrink-0" />
                         Pemberi: <strong className="font-medium text-[#3D3D3D]">{item.creator_name}</strong>
                       </span>
 
-                      {item.status === 'done' && item.completed_by_name && (
+                      {effectiveStatus === 'done' && (myRec?.completed_by_name || item.completed_by_name) && (
                         <span className="inline-flex items-center gap-1 font-semibold text-[#0A6E61]">
                           <CheckCircleIcon aria-hidden="true" className="size-3.5 shrink-0" />
-                          Diselesaikan oleh {item.completed_by_name}
-                          {item.completed_at ? ` (${formatShortDate(item.completed_at)})` : ''}
+                          Diselesaikan oleh {myRec?.completed_by_name ?? item.completed_by_name}
+                          {(myRec?.completed_at ?? item.completed_at)
+                            ? ` (${formatShortDate(myRec?.completed_at ?? item.completed_at)})`
+                            : ''}
                         </span>
                       )}
 
-                      {item.progress_note && (
-                        <span className="text-[#3D3D3D] truncate max-w-xl" title={item.progress_note}>
-                          Catatan: <em>{item.progress_note}</em>
+                      {displayNote && (
+                        <span className="text-[#3D3D3D] truncate max-w-xl" title={displayNote}>
+                          Catatan: <em>{displayNote}</em>
                         </span>
+                      )}
+
+                      {displayEvidence && (
+                        <a
+                          href={displayEvidence}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 font-semibold text-[#0A6E61] hover:underline"
+                        >
+                          <ArrowTopRightOnSquareIcon className="size-3.5" aria-hidden="true" />
+                          <span>Lihat Bukti</span>
+                        </a>
                       )}
                     </div>
                   </div>
 
                   {/* Kanan: Aksi */}
                   <div className="flex flex-wrap items-center gap-2 shrink-0">
-                    {canUpdateProgress && (
+                    {isAssigned && (
                       <>
-                        {item.status === 'open' && (
+                        {effectiveStatus === 'open' && (
                           <button
                             type="button"
-                            onClick={() => openStatusModal(item, 'in_progress')}
-                            className="btn-white min-h-11 px-3.5 text-[12.5px] cursor-pointer"
+                            disabled={isBusy}
+                            onClick={() => handleQuickStatus(item, 'in_progress')}
+                            className="btn-white min-h-11 px-3.5 text-[12.5px] cursor-pointer disabled:opacity-60"
                           >
-                            Mulai Kerjakan
+                            Dikerjakan
                           </button>
                         )}
-                        {item.status !== 'done' ? (
-                          <button
-                            type="button"
-                            onClick={() => openStatusModal(item, 'done')}
-                            className="inline-flex items-center gap-1.5 min-h-11 px-3.5 rounded-xl bg-[#0A6E61] hover:bg-[#085A4F] text-white text-[12.5px] font-semibold cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A6E61] focus-visible:ring-offset-2"
-                          >
-                            <CheckCircleIcon aria-hidden="true" className="size-4" />
-                            <span>Selesai</span>
-                          </button>
+                        {effectiveStatus !== 'done' ? (
+                          <>
+                            <button
+                              type="button"
+                              disabled={isBusy}
+                              onClick={() => handleQuickStatus(item, 'done')}
+                              className="inline-flex items-center gap-1.5 min-h-11 px-3.5 rounded-xl bg-[#0A6E61] hover:bg-[#085A4F] text-white text-[12.5px] font-semibold cursor-pointer transition-colors disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A6E61] focus-visible:ring-offset-2"
+                            >
+                              <CheckCircleIcon aria-hidden="true" className="size-4" />
+                              <span>{isBusy ? 'Menyimpan...' : 'Tandai Selesai'}</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => openStatusModal(item, effectiveStatus === 'open' ? 'done' : 'done')}
+                              className="btn-white min-h-11 px-3 text-[12.5px] cursor-pointer"
+                            >
+                              Catatan &amp; Bukti
+                            </button>
+                          </>
                         ) : (
                           <button
                             type="button"
-                            onClick={() => openStatusModal(item, 'in_progress')}
+                            onClick={() => openStatusModal(item, 'done')}
                             className="btn-white min-h-11 px-3.5 text-[12.5px] cursor-pointer"
                           >
-                            Ubah Catatan
+                            Ubah Catatan / Bukti
                           </button>
                         )}
                       </>
@@ -570,7 +673,7 @@ export function AktivitasPage(props: PageNavigationProps) {
         open={modal !== null}
         onClose={() => setModal(null)}
         title={modal?.mode === 'edit' ? 'Edit Penugasan Monitoring' : 'Buat Penugasan Baru'}
-        description="Berikan arahan atau penugasan ke seluruh pegawai, satu tim kerja, atau pegawai tertentu."
+        description="Berikan arahan atau penugasan ke seluruh pegawai, tim kerja, atau pegawai tertentu."
       >
         <form onSubmit={handleSaveAssignment} className="space-y-4">
           <div className="space-y-1.5">
@@ -580,7 +683,7 @@ export function AktivitasPage(props: PageNavigationProps) {
               required
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="Contoh: Finalisasi Dokumen LKE ZI Triwulan IV"
+              placeholder="Contoh: Pengisian Survei Internal Pegawai Triwulan IV"
             />
           </div>
 
@@ -605,7 +708,8 @@ export function AktivitasPage(props: PageNavigationProps) {
                 onChange={(e) => setTargetType(e.target.value as ActivityTargetType)}
                 className="w-full h-11 rounded-xl border border-input bg-background px-3 text-sm cursor-pointer"
               >
-                <option value="all">Seluruh Pegawai BPS</option>
+                <option value="all">Seluruh Pegawai (Per Individu)</option>
+                <option value="all_teams">Seluruh Tim Kerja (Per Tim)</option>
                 <option value="team">Satu Tim Kerja</option>
                 <option value="user">Pegawai Tertentu</option>
               </select>
@@ -688,11 +792,11 @@ export function AktivitasPage(props: PageNavigationProps) {
         </form>
       </Dialog>
 
-      {/* Dialog Update Status Tindak Lanjut */}
+      {/* Dialog Update Status, Catatan & Tautan Bukti */}
       <Dialog
         open={statusModal !== null}
         onClose={() => setStatusModal(null)}
-        title="Perbarui Tindak Lanjut"
+        title="Perbarui Progres & Bukti Tindak Lanjut"
         description={statusModal?.title || ''}
       >
         <form onSubmit={handleUpdateStatus} className="space-y-4">
@@ -717,8 +821,20 @@ export function AktivitasPage(props: PageNavigationProps) {
               rows={3}
               value={progressNote}
               onChange={(e) => setProgressNote(e.target.value)}
-              placeholder="Contoh: Dokumen sudah diunggah ke folder Drive ZI 2026..."
+              placeholder="Contoh: Survei sudah diisi / dokumen sudah diunggah ke folder Drive ZI 2026..."
               className="w-full rounded-xl border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A6E61]"
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="act-evidence">Tautan Bukti / Dokumen (Opsional)</Label>
+            <Input
+              id="act-evidence"
+              type="url"
+              value={evidenceUrl}
+              onChange={(e) => setEvidenceUrl(e.target.value)}
+              placeholder="https://drive.google.com/..."
+              className="h-11"
             />
           </div>
 
@@ -727,7 +843,7 @@ export function AktivitasPage(props: PageNavigationProps) {
               Batal
             </Button>
             <Button type="submit" disabled={updatingStatus}>
-              {updatingStatus ? 'Menyimpan...' : 'Simpan Status'}
+              {updatingStatus ? 'Menyimpan...' : 'Simpan Progres'}
             </Button>
           </div>
         </form>
@@ -736,7 +852,7 @@ export function AktivitasPage(props: PageNavigationProps) {
       <ConfirmDialog
         open={deleteTarget !== null}
         title={`Hapus Penugasan "${deleteTarget?.title ?? ''}"?`}
-        description="Penugasan ini akan dihapus permanen dari daftar monitoring aktivitas."
+        description="Penugasan ini beserta progres seluruh penerima akan dihapus permanen."
         confirmLabel="Ya, Hapus"
         onConfirm={handleDelete}
         onCancel={() => setDeleteTarget(null)}
