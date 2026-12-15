@@ -14,8 +14,8 @@ import {
   VideoCameraIcon as Video,
 } from '@heroicons/react/24/outline';
 import { ApiErrorCard, ApiLinkButton, CardGridSkeleton, SubpageLayout } from '../../components';
-import { formatSectionTitle } from '../../data/teamCards';
 import { useApiQuery } from '../../hooks';
+import { getCardMeta, resolvePageCards } from '../../lib/pageCards';
 import { ApiLink, ApiPageDetail, ApiSektoralResponse, PageNavigationProps } from '../../types';
 
 function formatDate(iso: string | null): string {
@@ -36,12 +36,13 @@ interface PssSlotItem {
   fallbackUrl?: string;
 }
 
-function resolveSlotUrl(pool: ApiLink[], slot: PssSlotItem): string | null {
-  const matched = pool.find((item) => {
-    const title = item.title.toLowerCase();
-    return slot.matchKeywords.some((kw) => title.includes(kw.toLowerCase()));
-  });
-  return matched?.url || slot.fallbackUrl || null;
+function resolveSlotLink(pool: ApiLink[], slot: PssSlotItem): ApiLink | null {
+  return (
+    pool.find((item) => {
+      const title = item.title.toLowerCase();
+      return slot.matchKeywords.some((kw) => title.includes(kw.toLowerCase()));
+    }) ?? null
+  );
 }
 
 function SlotLinkRow({
@@ -158,22 +159,28 @@ export function PembinaanSektoralPage(props: PageNavigationProps) {
   const pageRes = useApiQuery<ApiPageDetail>('/api/pages/pembinaan-sektoral');
   const sektoralRes = useApiQuery<ApiSektoralResponse>('/api/sektoral');
 
+  const pageLoaded = pageRes.data !== null && !pageRes.error;
   const agendas = sektoralRes.data?.agendas ?? [];
   const modules = sektoralRes.data?.modules ?? [];
   const archives = sektoralRes.data?.bimtek_archives ?? [];
   const linksBySection = pageRes.data?.links ?? {};
 
   // Pool tautan per card (dukung section baru maupun section lama dari seeder)
+  const webPssMeta = getCardMeta(pageRes.data, 'web_pss', 'Web PSS');
   const webPssLinks = [...(linksBySection.web_pss ?? []), ...(linksBySection.portal ?? [])];
-  const webPssUrl = webPssLinks[0]?.url || 'https://pssbabar.my.canva.site/';
+  const webPssPrimary = webPssLinks[0] ?? null;
+  const webPssUrl = webPssPrimary?.url || (pageLoaded ? null : 'https://pssbabar.my.canva.site/');
 
+  const spkMeta = getCardMeta(pageRes.data, 'kumpulan_spk', 'Kumpulan SPK');
   const spkLinks = linksBySection.kumpulan_spk ?? [];
-  const spkOpdUrl =
-    resolveSlotUrl(spkLinks, {
+  const spkOpdLink =
+    resolveSlotLink(spkLinks, {
       label: 'OPD',
       matchKeywords: ['opd', 'spk'],
-    }) || spkLinks[0]?.url || null;
+    }) ?? spkLinks[0] ?? null;
+  const spkExtraLinks = spkLinks.filter((l) => l.id !== spkOpdLink?.id);
 
+  const kumpulanLinkMeta = getCardMeta(pageRes.data, 'kumpulan_link', 'Kumpulan Link');
   const kumpulanLinks =
     (linksBySection.kumpulan_link?.length ?? 0) > 0
       ? linksBySection.kumpulan_link
@@ -183,38 +190,59 @@ export function PembinaanSektoralPage(props: PageNavigationProps) {
     ...(linksBySection.romantik_metadata_spesial ?? []),
     ...(linksBySection.romantik ?? []),
   ];
+  const matchedRmsIds = new Set<number>();
+  const matchRms = (slot: PssSlotItem) => {
+    const found = resolveSlotLink(rmsPool, slot);
+    if (found) matchedRmsIds.add(found.id);
+    return found;
+  };
+  const romantikMatched = ROMANTIK_SLOTS.map((slot) => ({ slot, link: matchRms(slot) }));
+  const metadataMatched = METADATA_SLOTS.map((slot) => ({ slot, link: matchRms(slot) }));
+  const spesialMatched = SPESIAL_SLOTS.map((slot) => ({ slot, link: matchRms(slot) }));
+  const unmatchedRmsLinks = rmsPool.filter((l) => !matchedRmsIds.has(l.id));
 
+  const kegiatanMeta = getCardMeta(pageRes.data, 'kegiatan_pembinaan', 'Kegiatan Pembinaan');
   const kegiatanLinks = linksBySection.kegiatan_pembinaan ?? [];
-  const kegiatanSpreadsheetUrl =
-    resolveSlotUrl(kegiatanLinks, {
+  const kegiatanPrimary =
+    resolveSlotLink(kegiatanLinks, {
       label: 'Spreadsheet Rancangan Pembinaan',
       matchKeywords: ['rancangan', 'spreadsheet', 'pembinaan'],
-    }) || kegiatanLinks[0]?.url || null;
+    }) ?? kegiatanLinks[0] ?? null;
+  const kegiatanExtraLinks = kegiatanLinks.filter((l) => l.id !== kegiatanPrimary?.id);
 
+  const aliranMeta = getCardMeta(pageRes.data, 'aliran_data', 'Aliran Data');
   const aliranDataLinks = linksBySection.aliran_data ?? [];
-  const lkAliranDataUrl =
-    resolveSlotUrl(aliranDataLinks, {
+  const aliranPrimary =
+    resolveSlotLink(aliranDataLinks, {
       label: 'LK Aliran Data',
       matchKeywords: ['aliran', 'lk'],
-    }) || aliranDataLinks[0]?.url || null;
+    }) ?? aliranDataLinks[0] ?? null;
+  const aliranExtraLinks = aliranDataLinks.filter((l) => l.id !== aliranPrimary?.id);
 
+  const epssMeta = getCardMeta(pageRes.data, 'epss', 'EPSS (Evaluasi Pembinaan Statistik Sektoral)');
   const epssLinks = linksBySection.epss ?? [];
+  const matchedEpssIds = new Set<number>();
+  const epssMatched = EPSS_SLOTS.map((slot) => {
+    const found = resolveSlotLink(epssLinks, slot);
+    if (found) matchedEpssIds.add(found.id);
+    return { slot, link: found };
+  });
+  const unmatchedEpssLinks = epssLinks.filter((l) => !matchedEpssIds.has(l.id));
 
-  const handledSections = new Set([
-    'web_pss',
-    'portal',
-    'kumpulan_spk',
-    'kumpulan_link',
-    'berkas_2026',
-    'romantik_metadata_spesial',
-    'romantik',
-    'kegiatan_pembinaan',
-    'aliran_data',
-    'epss',
-  ]);
-  const customSections = Object.entries(linksBySection).filter(
-    ([key, items]) => !handledSections.has(key) && items.length > 0
-  );
+  const customCards = resolvePageCards(pageRes.data, {
+    excludeSections: [
+      'web_pss',
+      'portal',
+      'kumpulan_spk',
+      'kumpulan_link',
+      'berkas_2026',
+      'romantik_metadata_spesial',
+      'romantik',
+      'kegiatan_pembinaan',
+      'aliran_data',
+      'epss',
+    ],
+  });
 
   return (
     <SubpageLayout
@@ -248,23 +276,29 @@ export function PembinaanSektoralPage(props: PageNavigationProps) {
               <span className="chip shrink-0">Web PSS</span>
             </div>
             <h2 className="text-[22px] font-semibold tracking-tight text-[#1C1C1C]">
-              Web PSS
+              {webPssMeta.title}
             </h2>
             <p className="text-[14px] text-[#3D3D3D] leading-relaxed">
-              Akses situs utama Pembinaan Statistik Sektoral BPS Kabupaten Bangka Barat.
+              {webPssMeta.description ||
+                webPssPrimary?.description ||
+                'Akses situs utama Pembinaan Statistik Sektoral BPS Kabupaten Bangka Barat.'}
             </p>
           </div>
 
           <div className="pt-2 flex flex-wrap gap-2.5">
-            <a
-              href={webPssUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="btn-brand w-full sm:w-auto"
-            >
-              <span>Buka Web PSS</span>
-              <ExternalLink aria-hidden="true" className="size-4" />
-            </a>
+            {webPssUrl ? (
+              <a
+                href={webPssUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="btn-brand w-full sm:w-auto"
+              >
+                <span>{webPssPrimary?.title || 'Buka Web PSS'}</span>
+                <ExternalLink aria-hidden="true" className="size-4" />
+              </a>
+            ) : (
+              <p className="text-[13px] text-[#6B6B6B]">Belum ada tautan Web PSS aktif.</p>
+            )}
             {webPssLinks.slice(1).map((link) => (
               <ApiLinkButton key={link.id} link={link} variant="sunken" />
             ))}
@@ -282,20 +316,21 @@ export function PembinaanSektoralPage(props: PageNavigationProps) {
               <span className="chip shrink-0">OPD</span>
             </div>
             <h2 className="text-[22px] font-semibold tracking-tight text-[#1C1C1C]">
-              Kumpulan SPK
+              {spkMeta.title}
             </h2>
             <p className="text-[14px] text-[#3D3D3D] leading-relaxed">
-              Direktori kumpulan Surat Perintah Kerja (SPK) untuk Organisasi Perangkat Daerah (OPD).
+              {spkMeta.description ||
+                'Direktori kumpulan Surat Perintah Kerja (SPK) untuk Organisasi Perangkat Daerah (OPD).'}
             </p>
           </div>
 
           <div className="pt-1 flex flex-col gap-2.5">
             <SlotLinkRow
-              label="OPD"
-              subtitle="Kumpulan SPK Organisasi Perangkat Daerah"
-              url={spkOpdUrl}
+              label={spkOpdLink?.title || 'OPD'}
+              subtitle={spkOpdLink?.description || 'Kumpulan SPK Organisasi Perangkat Daerah'}
+              url={spkOpdLink?.url || null}
             />
-            {spkLinks.slice(1).map((link) => (
+            {spkExtraLinks.map((link) => (
               <ApiLinkButton key={link.id} link={link} variant="sunken" />
             ))}
           </div>
@@ -312,7 +347,7 @@ export function PembinaanSektoralPage(props: PageNavigationProps) {
               <span className="chip tabular-nums shrink-0">{kumpulanLinks.length} tautan</span>
             </div>
             <h2 className="text-[22px] font-semibold tracking-tight text-[#1C1C1C]">
-              Kumpulan Link
+              {kumpulanLinkMeta.title}
             </h2>
             <p className="text-[14px] text-[#3D3D3D] leading-relaxed">
               Kumpulan tautan berkas, formulir, dan referensi pendukung Pembinaan Statistik Sektoral.
@@ -358,12 +393,12 @@ export function PembinaanSektoralPage(props: PageNavigationProps) {
               <h3 className="text-[17px] font-semibold text-[#1C1C1C] mt-0.5">Romantik</h3>
             </div>
             <div className="flex flex-col gap-2 mt-auto">
-              {ROMANTIK_SLOTS.map((slot) => (
+              {romantikMatched.map(({ slot, link }) => (
                 <SlotLinkRow
                   key={slot.label}
-                  label={slot.label}
-                  subtitle={slot.subtitle}
-                  url={resolveSlotUrl(rmsPool, slot)}
+                  label={link?.title || slot.label}
+                  subtitle={link?.description || slot.subtitle}
+                  url={link?.url || (pageLoaded ? null : (slot.fallbackUrl ?? null))}
                 />
               ))}
             </div>
@@ -378,12 +413,12 @@ export function PembinaanSektoralPage(props: PageNavigationProps) {
               <h3 className="text-[17px] font-semibold text-[#1C1C1C] mt-0.5">Metadata</h3>
             </div>
             <div className="flex flex-col gap-2 mt-auto">
-              {METADATA_SLOTS.map((slot) => (
+              {metadataMatched.map(({ slot, link }) => (
                 <SlotLinkRow
                   key={slot.label}
-                  label={slot.label}
-                  subtitle={slot.subtitle}
-                  url={resolveSlotUrl(rmsPool, slot)}
+                  label={link?.title || slot.label}
+                  subtitle={link?.description || slot.subtitle}
+                  url={link?.url || null}
                 />
               ))}
             </div>
@@ -398,17 +433,24 @@ export function PembinaanSektoralPage(props: PageNavigationProps) {
               <h3 className="text-[17px] font-semibold text-[#1C1C1C] mt-0.5">Spesial</h3>
             </div>
             <div className="flex flex-col gap-2 mt-auto">
-              {SPESIAL_SLOTS.map((slot) => (
+              {spesialMatched.map(({ slot, link }) => (
                 <SlotLinkRow
                   key={slot.label}
-                  label={slot.label}
-                  subtitle={slot.subtitle}
-                  url={resolveSlotUrl(rmsPool, slot)}
+                  label={link?.title || slot.label}
+                  subtitle={link?.description || slot.subtitle}
+                  url={link?.url || null}
                 />
               ))}
             </div>
           </div>
         </div>
+        {unmatchedRmsLinks.length > 0 && (
+          <div className="flex flex-wrap gap-2.5 pt-2 border-t border-[#E6E6E6]">
+            {unmatchedRmsLinks.map((link) => (
+              <ApiLinkButton key={link.id} link={link} variant="sunken" />
+            ))}
+          </div>
+        )}
       </article>
 
       {/* Baris 3: Card 5 (Kegiatan Pembinaan) & Card 6 (Aliran Data) */}
@@ -424,20 +466,21 @@ export function PembinaanSektoralPage(props: PageNavigationProps) {
               <span className="chip shrink-0">Spreadsheet</span>
             </div>
             <h2 className="text-[22px] font-semibold tracking-tight text-[#1C1C1C]">
-              Kegiatan Pembinaan
+              {kegiatanMeta.title}
             </h2>
             <p className="text-[14px] text-[#3D3D3D] leading-relaxed">
-              Matriks jadwal dan rancangan pelaksanaan kegiatan pembinaan statistik sektoral.
+              {kegiatanMeta.description ||
+                'Matriks jadwal dan rancangan pelaksanaan kegiatan pembinaan statistik sektoral.'}
             </p>
           </div>
 
           <div className="flex flex-col gap-2.5">
             <SlotLinkRow
-              label="Spreadsheet Rancangan Pembinaan"
-              subtitle="Dokumen kerja rancangan pembinaan PSS"
-              url={kegiatanSpreadsheetUrl}
+              label={kegiatanPrimary?.title || 'Spreadsheet Rancangan Pembinaan'}
+              subtitle={kegiatanPrimary?.description || 'Dokumen kerja rancangan pembinaan PSS'}
+              url={kegiatanPrimary?.url || null}
             />
-            {kegiatanLinks.slice(1).map((link) => (
+            {kegiatanExtraLinks.map((link) => (
               <ApiLinkButton key={link.id} link={link} variant="sunken" />
             ))}
           </div>
@@ -454,20 +497,21 @@ export function PembinaanSektoralPage(props: PageNavigationProps) {
               <span className="chip shrink-0">Lembar Kerja</span>
             </div>
             <h2 className="text-[22px] font-semibold tracking-tight text-[#1C1C1C]">
-              Aliran Data
+              {aliranMeta.title}
             </h2>
             <p className="text-[14px] text-[#3D3D3D] leading-relaxed">
-              Lembar kerja pemantauan aliran data statistik sektoral antar OPD dan BPS.
+              {aliranMeta.description ||
+                'Lembar kerja pemantauan aliran data statistik sektoral antar OPD dan BPS.'}
             </p>
           </div>
 
           <div className="flex flex-col gap-2.5">
             <SlotLinkRow
-              label="LK Aliran Data"
-              subtitle="Lembar Kerja Aliran Data Sektoral"
-              url={lkAliranDataUrl}
+              label={aliranPrimary?.title || 'LK Aliran Data'}
+              subtitle={aliranPrimary?.description || 'Lembar Kerja Aliran Data Sektoral'}
+              url={aliranPrimary?.url || null}
             />
-            {aliranDataLinks.slice(1).map((link) => (
+            {aliranExtraLinks.map((link) => (
               <ApiLinkButton key={link.id} link={link} variant="sunken" />
             ))}
           </div>
@@ -483,34 +527,35 @@ export function PembinaanSektoralPage(props: PageNavigationProps) {
               <span>07 · Evaluasi Pembinaan Statistik Sektoral</span>
             </p>
             <h2 className="text-[22px] font-semibold tracking-tight text-[#1C1C1C]">
-              EPSS (Evaluasi Pembinaan Statistik Sektoral)
+              {epssMeta.title}
             </h2>
           </div>
-          <span className="chip bg-white tabular-nums shrink-0">5 kanal kerja</span>
+          <span className="chip bg-white tabular-nums shrink-0">
+            {epssLinks.length > 0 ? `${epssLinks.length} kanal kerja` : '5 kanal kerja'}
+          </span>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
-          {EPSS_SLOTS.map((slot) => {
-            const url = resolveSlotUrl(epssLinks, slot);
-            if (url) {
+          {epssMatched.map(({ slot, link }) => {
+            if (link?.url) {
               return (
                 <a
                   key={slot.label}
-                  href={url}
+                  href={link.url}
                   target="_blank"
                   rel="noreferrer"
                   className="group rounded-[20px] bg-white p-5 shadow-sm ring-1 ring-black/5 hover:shadow-[0_12px_32px_-8px_rgba(20,20,20,0.10),0_2px_6px_rgba(20,20,20,0.04)] flex flex-col justify-between gap-4 transition-shadow h-full"
                 >
                   <div className="space-y-1.5">
                     <span className="inline-flex rounded-full bg-[#DDF1EC] px-2.5 py-0.5 text-[11px] font-semibold text-[#0A6E61]">
-                      {slot.tag}
+                      {link.badge || slot.tag}
                     </span>
                     <h3 className="font-semibold text-[15px] text-[#1C1C1C] leading-snug group-hover:text-[#0A6E61]">
-                      {slot.label}
+                      {link.title}
                     </h3>
-                    {slot.subtitle && (
+                    {(link.description || slot.subtitle) && (
                       <p className="text-[12.5px] text-[#6B6B6B] leading-relaxed">
-                        {slot.subtitle}
+                        {link.description || slot.subtitle}
                       </p>
                     )}
                   </div>
@@ -547,6 +592,13 @@ export function PembinaanSektoralPage(props: PageNavigationProps) {
             );
           })}
         </div>
+        {unmatchedEpssLinks.length > 0 && (
+          <div className="flex flex-wrap gap-2.5 pt-2 border-t border-[#4DB6AC]/30">
+            {unmatchedEpssLinks.map((link) => (
+              <ApiLinkButton key={link.id} link={link} variant="sunken" />
+            ))}
+          </div>
+        )}
       </article>
 
       {/* Seksi Tambahan API Sektoral (Agenda, Modul, Arsip Bimtek) */}
@@ -685,26 +737,35 @@ export function PembinaanSektoralPage(props: PageNavigationProps) {
         </article>
       )}
 
-      {customSections.length > 0 && (
+      {customCards.length > 0 && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 w-full">
-          {customSections.map(([sectionKey, items]) => (
+          {customCards.map((card) => (
             <article
-              key={sectionKey}
+              key={card.section}
               className={`card flex flex-col gap-4 h-full min-w-0 hover:shadow-[0_12px_32px_-8px_rgba(20,20,20,0.10),0_2px_6px_rgba(20,20,20,0.04)] transition-shadow ${
-                customSections.length === 1 ? 'lg:col-span-2' : ''
+                customCards.length === 1 ? 'lg:col-span-2' : ''
               }`}
             >
               <div className="flex items-center justify-between gap-3">
-                <p className="label-kartu">{sectionKey.replace(/_/g, ' ')}</p>
-                <span className="chip tabular-nums">{items.length} tautan</span>
+                <p className="label-kartu">{card.section.replace(/_/g, ' ')}</p>
+                <span className="chip tabular-nums">{card.links.length} tautan</span>
               </div>
-              <h2 className="text-[20px] font-semibold tracking-tight text-[#1C1C1C]">
-                {formatSectionTitle(sectionKey)}
-              </h2>
+              <div className="space-y-1">
+                <h2 className="text-[20px] font-semibold tracking-tight text-[#1C1C1C]">
+                  {card.title}
+                </h2>
+                {card.description && (
+                  <p className="text-[13px] text-[#6B6B6B]">{card.description}</p>
+                )}
+              </div>
               <div className="mt-auto pt-2 flex flex-wrap gap-2.5">
-                {items.map((link) => (
-                  <ApiLinkButton key={link.id} link={link} variant="sunken" />
-                ))}
+                {card.links.length > 0 ? (
+                  card.links.map((link) => (
+                    <ApiLinkButton key={link.id} link={link} variant="sunken" />
+                  ))
+                ) : (
+                  <p className="text-[13px] text-[#6B6B6B]">Belum ada tautan pada kartu ini.</p>
+                )}
               </div>
             </article>
           ))}

@@ -36,7 +36,6 @@ export function PotretStatistikSection() {
     const rows = indicatorsRes.data?.data;
     if (!Array.isArray(rows)) return DEFAULT_MACRO_INDICATORS;
     const active = rows.filter((item) => item.is_active !== false);
-    if (active.length === 0) return DEFAULT_MACRO_INDICATORS;
     return active.map((item) => ({
       id: item.id,
       code: item.code,
@@ -65,6 +64,9 @@ export function PotretStatistikSection() {
         fromApi: true,
       }));
     }
+    if (slidesRes.data !== null && !slidesRes.error) {
+      return [];
+    }
     return POTRET_SLIDES.map((s) => ({
       slide: s.slide,
       code: s.code,
@@ -73,7 +75,7 @@ export function PotretStatistikSection() {
       imageUrl: '',
       fromApi: false,
     }));
-  }, [apiSlides]);
+  }, [apiSlides, slidesRes.data, slidesRes.error]);
 
   const { index, setIndex, next, prev } = useAutoSlide({
     total: slides.length,
@@ -109,6 +111,7 @@ export function PotretStatistikSection() {
         </div>
 
         {/* 4 Metric Cards (§6.7) */}
+        {indicators.length > 0 && (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {indicators.map((item) => {
             const safeUrl = item.sourceUrl ? sanitizeHref(item.sourceUrl) : null;
@@ -172,8 +175,10 @@ export function PotretStatistikSection() {
             );
           })}
         </div>
+        )}
 
         {/* Slider Card (§7: rounded-[28px] with white ring + soft shadow) */}
+        {currentPotret && (
         <div
           className="rounded-[28px] bg-white p-4 sm:p-5 shadow-[0_12px_32px_-8px_rgba(20,20,20,0.10),0_2px_6px_rgba(20,20,20,0.04)] ring-4 ring-white flex flex-col gap-4 w-full"
           data-node-id="1:1775"
@@ -264,6 +269,7 @@ export function PotretStatistikSection() {
             </div>
           </div>
         </div>
+        )}
       </div>
     </section>
   );

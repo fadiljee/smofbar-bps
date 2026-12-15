@@ -1,7 +1,7 @@
 import React from 'react';
 import { ApiErrorCard, ApiLinkButton, CardGridSkeleton, SubpageLayout } from '../../components';
-import { formatSectionTitle } from '../../data/teamCards';
 import { useApiQuery } from '../../hooks';
+import { resolvePageCards } from '../../lib/pageCards';
 import { ApiPageDetail, PageNavigationProps } from '../../types';
 
 const SECTION_META: Record<string, { kicker: string; title: string; subtitle?: string }> = {
@@ -47,9 +47,16 @@ const SECTION_META: Record<string, { kicker: string; title: string; subtitle?: s
 export function SubbagianUmumPage(props: PageNavigationProps) {
   const { data, loading, error, refetch } = useApiQuery<ApiPageDetail>('/api/pages/subbagian-umum');
 
-  const linksBySection = data?.links ?? {};
-  const sectionKeys = Object.keys(linksBySection).filter((k) => k !== 'home_matriks');
-  const totalLinks = sectionKeys.reduce((acc, k) => acc + (linksBySection[k]?.length ?? 0), 0);
+  const cards = resolvePageCards(data, {
+    excludeSections: ['home_matriks'],
+    fallbackMeta: Object.fromEntries(
+      Object.entries(SECTION_META).map(([k, v]) => [
+        k,
+        { title: v.title, description: v.subtitle ?? null },
+      ])
+    ),
+  });
+  const totalLinks = cards.reduce((acc, c) => acc + c.links.length, 0);
 
   return (
     <SubpageLayout
@@ -62,26 +69,23 @@ export function SubbagianUmumPage(props: PageNavigationProps) {
       {loading && <CardGridSkeleton count={6} cols={2} pills={3} />}
       {error && <ApiErrorCard message={error} onRetry={refetch} />}
 
-      {!loading && !error && sectionKeys.length === 0 && (
+      {!loading && !error && cards.length === 0 && (
         <div className="card text-[#3D3D3D] text-[14px]">
-          Belum ada tautan aktif untuk Subbagian Umum.
+          Belum ada kartu atau tautan aktif untuk Subbagian Umum.
         </div>
       )}
 
-      {!loading && !error && sectionKeys.length > 0 && (
+      {!loading && !error && cards.length > 0 && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 w-full">
-          {sectionKeys.map((sectionKey) => {
-            const meta = SECTION_META[sectionKey] ?? {
-              kicker: sectionKey.replace(/_/g, ' '),
-              title: formatSectionTitle(sectionKey),
-            };
-            const items = linksBySection[sectionKey] ?? [];
-            const isFullWidth = sectionKey === 'persuratan' || sectionKey === 'anggaran_emonev';
-            const isHighlighted = sectionKey === 'apel';
+          {cards.map((card) => {
+            const kicker = SECTION_META[card.section]?.kicker ?? card.section.replace(/_/g, ' ');
+            const items = card.links;
+            const isFullWidth = card.section === 'persuratan' || card.section === 'anggaran_emonev';
+            const isHighlighted = card.section === 'apel';
 
             return (
               <article
-                key={sectionKey}
+                key={card.section}
                 className={`rounded-[28px] p-6 sm:p-7 flex flex-col gap-4 h-full min-w-0 transition-shadow duration-200 ${
                   isHighlighted
                     ? 'bg-[#DDF1EC]/65 shadow-sm ring-1 ring-[#4DB6AC]/30 hover:shadow-[0_12px_32px_-8px_rgba(20,20,20,0.10),0_2px_6px_rgba(20,20,20,0.04)]'
@@ -89,27 +93,31 @@ export function SubbagianUmumPage(props: PageNavigationProps) {
                 } ${isFullWidth ? 'lg:col-span-2' : ''}`}
               >
                 <div className="flex items-center justify-between gap-3">
-                  <p className="label-kartu">{meta.kicker}</p>
+                  <p className="label-kartu">{kicker}</p>
                   <span className="chip tabular-nums shrink-0">{items.length} tautan</span>
                 </div>
 
                 <div className="space-y-1.5">
                   <h2 className="text-[20px] font-semibold tracking-tight text-[#1C1C1C] leading-snug">
-                    {meta.title}
+                    {card.title}
                   </h2>
-                  {meta.subtitle && (
-                    <p className="text-[14px] text-[#3D3D3D] leading-relaxed">{meta.subtitle}</p>
+                  {card.description && (
+                    <p className="text-[14px] text-[#3D3D3D] leading-relaxed">{card.description}</p>
                   )}
                 </div>
 
                 <div className="mt-auto pt-2 flex flex-wrap gap-2.5 items-start w-full">
-                  {items.map((link) => (
-                    <ApiLinkButton
-                      key={link.id}
-                      link={link}
-                      variant={link.badge === 'AKTIF' ? 'gold' : 'sunken'}
-                    />
-                  ))}
+                  {items.length > 0 ? (
+                    items.map((link) => (
+                      <ApiLinkButton
+                        key={link.id}
+                        link={link}
+                        variant={link.badge === 'AKTIF' ? 'gold' : 'sunken'}
+                      />
+                    ))
+                  ) : (
+                    <p className="text-[13px] text-[#6B6B6B]">Belum ada tautan pada kartu ini.</p>
+                  )}
                 </div>
               </article>
             );
