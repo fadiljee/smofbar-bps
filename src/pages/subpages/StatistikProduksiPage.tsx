@@ -268,6 +268,7 @@ export function StatistikProduksiPage(props: PageNavigationProps) {
   const isGroupedView = selectedSubGroup === 'ALL' && normalizedQuery === '';
 
   const filteredItems = useMemo(() => {
+    if (!currentCategoryObj) return [];
     return currentCategoryObj.items.filter((item) => {
       const matchesGroup = selectedSubGroup === 'ALL' || item.subGroup === selectedSubGroup;
       const matchesQuery =
@@ -281,7 +282,7 @@ export function StatistikProduksiPage(props: PageNavigationProps) {
   }, [currentCategoryObj, selectedSubGroup, normalizedQuery]);
 
   const groupedSections = useMemo(() => {
-    if (!isGroupedView) return [];
+    if (!isGroupedView || !currentCategoryObj) return [];
     return currentCategoryObj.subGroups
       .map((groupName) => ({
         groupName,
@@ -397,6 +398,7 @@ export function StatistikProduksiPage(props: PageNavigationProps) {
           </div>
 
           {/* Integrated Expandable Mega Menu Panel */}
+          {currentCategoryObj && (
           <div
             onMouseEnter={handleMouseEnterMegaPanel}
             className={`grid transition-[grid-template-rows,opacity] duration-350 ease-[cubic-bezier(0.16,1,0.3,1)] ${
@@ -616,6 +618,7 @@ export function StatistikProduksiPage(props: PageNavigationProps) {
               </div>
             </div>
           </div>
+          )}
         </div>
       </section>
 
