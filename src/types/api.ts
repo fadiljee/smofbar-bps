@@ -389,6 +389,7 @@ export interface ApiFastestCompletion {
   recipient_type?: 'user' | 'team';
   completed_by_name: string;
   completed_by_nip: string | null;
+  completed_by_avatar_url?: string | null;
   target_team_name: string | null;
   progress_note?: string | null;
   evidence_url?: string | null;

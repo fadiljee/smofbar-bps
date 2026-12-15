@@ -2,7 +2,6 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowTopRightOnSquareIcon,
   CheckCircleIcon,
-  ClockIcon,
   PhotoIcon,
   TrophyIcon,
 } from '@heroicons/react/24/outline';
@@ -33,38 +32,22 @@ interface LightboxState {
   completedAt: string | null;
 }
 
-const MEDAL_STYLE: Record<
-  1 | 2 | 3,
-  {
-    label: string;
-    badge: string;
-    avatar: string;
-    card: string;
-    desktopOrder: string;
+const AVATAR_PALETTE = [
+  'bg-[#0A6E61] text-white',
+  'bg-[#7C3AED] text-white',
+  'bg-[#D97706] text-white',
+  'bg-[#2563EB] text-white',
+  'bg-[#BE185D] text-white',
+  'bg-[#334155] text-white',
+];
+
+function avatarFallbackColor(name: string): string {
+  let hash = 0;
+  for (let i = 0; i < name.length; i += 1) {
+    hash = (hash * 31 + name.charCodeAt(i)) | 0;
   }
-> = {
-  1: {
-    label: 'Juara #1',
-    badge: 'bg-amber-100 text-amber-900 ring-1 ring-amber-300',
-    avatar: 'bg-[#0A6E61] text-white ring-4 ring-amber-200/80',
-    card: 'bg-gradient-to-b from-[#DDF1EC]/85 to-white border-[#0A6E61]/45 shadow-sm sm:min-h-[212px]',
-    desktopOrder: 'sm:order-2',
-  },
-  2: {
-    label: 'Juara #2',
-    badge: 'bg-slate-100 text-slate-800 ring-1 ring-slate-300',
-    avatar: 'bg-slate-700 text-white ring-4 ring-slate-200',
-    card: 'bg-[#FAFAFA] border-[#E2E8F0] sm:mt-5 sm:min-h-[192px]',
-    desktopOrder: 'sm:order-1',
-  },
-  3: {
-    label: 'Juara #3',
-    badge: 'bg-orange-100 text-orange-900 ring-1 ring-orange-300',
-    avatar: 'bg-amber-800 text-white ring-4 ring-orange-200',
-    card: 'bg-[#FAFAFA] border-orange-200/80 sm:mt-7 sm:min-h-[184px]',
-    desktopOrder: 'sm:order-3',
-  },
-};
+  return AVATAR_PALETTE[Math.abs(hash) % AVATAR_PALETTE.length];
+}
 
 function getInitials(name: string): string {
   return (
@@ -108,6 +91,19 @@ function formatDateTime(iso: string | null): string {
   });
 }
 
+function CrownSvg({ className = 'size-5' }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden="true"
+      className={className}
+    >
+      <path d="M3 18h18v2H3v-2Zm0-2L1.5 7.5 7 11l5-6 5 6 5.5-3.5L21 16H3Z" />
+    </svg>
+  );
+}
+
 export const HeadProgressPanel: React.FC = () => {
   const activitiesRes = useApiQuery<ActivitiesResponse>('/api/activities');
   const activities = activitiesRes.data?.data ?? [];
@@ -144,8 +140,12 @@ export const HeadProgressPanel: React.FC = () => {
   const items = res.data?.data ?? [];
   const teamOptions = res.data?.filters?.teams ?? [];
 
-  const topThree = items.slice(0, 3);
-  const firstDuration = items[0]?.duration_seconds ?? 0;
+  const first = items[0] ?? null;
+  const second = items[1] ?? null;
+  const third = items[2] ?? null;
+  const restItems = items.slice(3);
+  const firstDuration = first?.duration_seconds ?? 0;
+
   const totalRec = selectedActivity?.recipients_total ?? 0;
   const doneRec = selectedActivity?.recipients_done ?? 0;
   const pct = totalRec > 0 ? Math.round((doneRec / totalRec) * 100) : 0;
@@ -160,6 +160,163 @@ export const HeadProgressPanel: React.FC = () => {
     });
   };
 
+  const renderPodiumColumn = (
+    item: ApiFastestCompletion | null,
+    rank: 1 | 2 | 3
+  ) => {
+    const config = {
+      1: {
+        pedestalLabel: '1st',
+        pedestalCls: 'h-14 bg-gradient-to-b from-[#FACC15] to-[#EAB308] text-[#422006]',
+        cardCls:
+          'bg-gradient-to-b from-[#FFFBEB] via-white to-[#FEF9C3]/40 border-[#FDE68A] pt-5 pb-4',
+        avatarRing: 'ring-4 ring-[#FACC15] size-16 sm:size-20',
+        avatarBg: 'bg-[#F59E0B] text-white',
+        scoreCls: 'text-[#B45309]',
+        badgeBg: '',
+      },
+      2: {
+        pedestalLabel: '2nd',
+        pedestalCls: 'h-10 bg-gradient-to-b from-[#CBD5E1] to-[#94A3B8] text-[#1E293B]',
+        cardCls:
+          'bg-gradient-to-b from-[#F8FAFC] to-white border-[#E2E8F0] pt-5 pb-4',
+        avatarRing: 'ring-4 ring-[#CBD5E1] size-14 sm:size-16',
+        avatarBg: 'bg-[#0A6E61] text-white',
+        scoreCls: 'text-[#475569]',
+        badgeBg: 'bg-[#64748B] text-white ring-2 ring-white',
+      },
+      3: {
+        pedestalLabel: '3rd',
+        pedestalCls: 'h-8 bg-gradient-to-b from-[#D99B66] to-[#B46936] text-white',
+        cardCls:
+          'bg-gradient-to-b from-[#FFF7ED] to-white border-[#FED7AA] pt-5 pb-4',
+        avatarRing: 'ring-4 ring-[#FDBA74] size-14 sm:size-16',
+        avatarBg: 'bg-[#B91C1C] text-white',
+        scoreCls: 'text-[#9A3412]',
+        badgeBg: 'bg-[#B45309] text-white ring-2 ring-white',
+      },
+    }[rank];
+
+    if (!item) {
+      return (
+        <div key={`empty-${rank}`} className="flex flex-col justify-end">
+          <div className="rounded-t-2xl border border-dashed border-[#E6E6E6] bg-[#FAFAFA]/70 px-3 py-8 text-center">
+            <div className="size-12 mx-auto rounded-full bg-[#EFEFEF] flex items-center justify-center text-[12px] font-bold text-[#9B9B9B]">
+              #{rank}
+            </div>
+            <p className="mt-2 text-[12px] text-[#9B9B9B]">Menunggu</p>
+          </div>
+          <div
+            className={`rounded-b-xl flex items-center justify-center font-bold text-[13px] tracking-wide ${config.pedestalCls} opacity-45`}
+          >
+            {config.pedestalLabel}
+          </div>
+        </div>
+      );
+    }
+
+    const delta =
+      rank > 1 ? formatDeltaFromFirst(item.duration_seconds, firstDuration) : null;
+
+    return (
+      <div key={item.id} className="flex flex-col justify-end min-w-0">
+        <div
+          className={`rounded-t-2xl border border-b-0 px-2.5 sm:px-4 flex flex-col items-center text-center gap-2 shadow-2xs ${config.cardCls}`}
+        >
+          {rank === 1 && (
+            <CrownSvg className="size-5 sm:size-6 text-[#EAB308] -mb-1" />
+          )}
+
+          {/* Avatar Foto Profil User */}
+          <div className="relative">
+            <div
+              className={`rounded-full overflow-hidden font-bold text-base sm:text-lg flex items-center justify-center shrink-0 ${config.avatarRing} ${config.avatarBg}`}
+            >
+              {item.completed_by_avatar_url ? (
+                <img
+                  src={item.completed_by_avatar_url}
+                  alt={item.completed_by_name}
+                  className="size-full object-cover"
+                />
+              ) : (
+                getInitials(item.completed_by_name)
+              )}
+            </div>
+            {rank > 1 && (
+              <span
+                className={`absolute -top-1 -left-1 size-6 rounded-full text-[11px] font-bold flex items-center justify-center tabular-nums ${config.badgeBg}`}
+              >
+                {rank}
+              </span>
+            )}
+          </div>
+
+          <div className="min-w-0 w-full space-y-0.5">
+            <p
+              className="text-[13px] sm:text-[14.5px] font-bold text-[#1C1C1C] truncate"
+              title={item.completed_by_name}
+            >
+              {item.completed_by_name}
+            </p>
+            <p className="text-[11px] text-[#6B6B6B] truncate">
+              {item.target_team_name
+                ? `Tim ${item.target_team_name}`
+                : item.completed_by_nip
+                  ? `NIP ${item.completed_by_nip}`
+                  : 'Pegawai BPS'}
+            </p>
+          </div>
+
+          {/* Bukti ringkas */}
+          {(item.evidence_url || item.evidence_image_url) && (
+            <div className="flex items-center justify-center gap-1.5 flex-wrap">
+              {item.evidence_url && (
+                <a
+                  href={item.evidence_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title="Buka tautan bukti"
+                  className="inline-flex items-center gap-1 rounded-full bg-white px-2 py-0.5 text-[10.5px] font-semibold text-[#0A6E61] ring-1 ring-black/8 hover:bg-[#DDF1EC]/60"
+                >
+                  <ArrowTopRightOnSquareIcon className="size-3" aria-hidden="true" />
+                  <span>Link</span>
+                </a>
+              )}
+              {item.evidence_image_url && (
+                <button
+                  type="button"
+                  onClick={() => openLightbox(item)}
+                  title="Lihat foto bukti"
+                  className="inline-flex items-center gap-1 rounded-full bg-white px-2 py-0.5 text-[10.5px] font-semibold text-[#0A6E61] ring-1 ring-black/8 hover:bg-[#DDF1EC]/60 cursor-pointer"
+                >
+                  <PhotoIcon className="size-3" aria-hidden="true" />
+                  <span>Foto</span>
+                </button>
+              )}
+            </div>
+          )}
+
+          {/* Durasi */}
+          <div className="pt-0.5">
+            <p className={`text-[13px] sm:text-[14px] font-extrabold tabular-nums ${config.scoreCls}`}>
+              {formatDuration(item.duration_seconds)}
+            </p>
+            {delta && (
+              <p className="text-[10px] text-[#6B6B6B] tabular-nums">{delta}</p>
+            )}
+          </div>
+        </div>
+
+        {/* Pedestal Bar */}
+        <div
+          className={`rounded-b-xl flex items-center justify-center font-extrabold text-[13px] sm:text-[14px] tracking-wide shadow-2xs ${config.pedestalCls}`}
+        >
+          {config.pedestalLabel}
+        </div>
+      </div>
+    );
+  };
+
   return (
     <div className="space-y-5">
       <Card>
@@ -171,7 +328,7 @@ export const HeadProgressPanel: React.FC = () => {
                 <span>Papan Peringkat Penyelesaian Tugas</span>
               </CardTitle>
               <CardDescription>
-                Pilih 1 penugasan untuk melihat podium dan urutan penyelesaian tercepat.
+                Pilih 1 penugasan untuk melihat podium pemenang dan peringkat penyelesaian tercepat.
               </CardDescription>
             </div>
             {selectedActivity && totalRec > 0 && (
@@ -234,17 +391,17 @@ export const HeadProgressPanel: React.FC = () => {
           </div>
         </CardHeader>
 
-        <CardContent className="p-5 space-y-6">
+        <CardContent className="p-5 sm:p-6 space-y-6 bg-[#FAFAFA]/60">
           {activitiesRes.loading || res.loading ? (
-            <div className="space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
-                <Skeleton className="h-44 rounded-2xl" />
+            <div className="space-y-4 max-w-3xl mx-auto">
+              <div className="grid grid-cols-3 gap-3 items-end">
                 <Skeleton className="h-52 rounded-2xl" />
-                <Skeleton className="h-40 rounded-2xl" />
+                <Skeleton className="h-60 rounded-2xl" />
+                <Skeleton className="h-48 rounded-2xl" />
               </div>
               <div className="space-y-2.5">
                 {[0, 1, 2].map((i) => (
-                  <Skeleton key={i} className="h-16 rounded-xl" />
+                  <Skeleton key={i} className="h-16 rounded-2xl" />
                 ))}
               </div>
             </div>
@@ -265,220 +422,118 @@ export const HeadProgressPanel: React.FC = () => {
                 Belum ada yang menyelesaikan tugas ini
               </p>
               <p className="mt-1 text-xs text-[#6B6B6B]">
-                Peringkat otomatis terisi begitu pegawai atau tim menandai selesai.
+                Podium dan peringkat otomatis terisi begitu pegawai atau tim menandai selesai.
               </p>
             </div>
           ) : (
-            <>
-              {/* Podium Bertingkat 2-1-3 (Desktop) / 1-2-3 (Mobile) */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 items-stretch">
-                {topThree.map((item, idx) => {
-                  const rank = (idx + 1) as 1 | 2 | 3;
-                  const medal = MEDAL_STYLE[rank];
-                  const delta =
-                    rank > 1 ? formatDeltaFromFirst(item.duration_seconds, firstDuration) : null;
+            <div className="max-w-3xl mx-auto space-y-5">
+              {/* Podium 2nd - 1st - 3rd */}
+              <div className="space-y-3">
+                <div className="flex items-center gap-2">
+                  <TrophyIcon className="size-4 text-[#D97706]" aria-hidden="true" />
+                  <h3 className="text-[13.5px] font-bold text-[#1C1C1C]">
+                    Tercepat Menyelesaikan Tugas
+                  </h3>
+                </div>
 
-                  return (
-                    <div
-                      key={item.id}
-                      className={`rounded-2xl p-4 border flex flex-col justify-between gap-3.5 transition-shadow ${medal.card} ${medal.desktopOrder}`}
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <span
-                          className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11.5px] font-bold tabular-nums ${medal.badge}`}
-                        >
-                          {medal.label}
-                        </span>
-                        <div className="text-right">
-                          <span className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-0.5 text-[12px] font-bold text-[#0A6E61] ring-1 ring-[#0A6E61]/20 tabular-nums">
-                            <ClockIcon className="size-3.5" aria-hidden="true" />
-                            {formatDuration(item.duration_seconds)}
-                          </span>
-                          {delta && (
-                            <p className="text-[10.5px] text-[#6B6B6B] mt-0.5 tabular-nums">
-                              {delta}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-3 min-w-0">
-                        <div
-                          aria-hidden="true"
-                          className={`size-11 rounded-full font-bold text-[13px] flex items-center justify-center shrink-0 ${medal.avatar}`}
-                        >
-                          {getInitials(item.completed_by_name)}
-                        </div>
-                        <div className="min-w-0">
-                          <p className="text-[15px] font-bold text-[#1C1C1C] truncate">
-                            {item.completed_by_name}
-                          </p>
-                          <p className="text-[12px] text-[#525252] truncate">
-                            {item.target_team_name
-                              ? `Tim ${item.target_team_name}`
-                              : item.completed_by_nip
-                                ? `NIP ${item.completed_by_nip}`
-                                : formatDateTime(item.completed_at)}
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center justify-between gap-2 pt-2 border-t border-black/5 text-[11.5px]">
-                        <span className="text-[#6B6B6B] truncate">
-                          {formatDateTime(item.completed_at)}
-                        </span>
-                        {(item.evidence_url || item.evidence_image_url) && (
-                          <div className="flex items-center gap-2.5 shrink-0">
-                            {item.evidence_url && (
-                              <a
-                                href={item.evidence_url}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1 font-semibold text-[#0A6E61] hover:underline"
-                              >
-                                <ArrowTopRightOnSquareIcon className="size-3.5" aria-hidden="true" />
-                                <span>Tautan</span>
-                              </a>
-                            )}
-                            {item.evidence_image_url && (
-                              <button
-                                type="button"
-                                onClick={() => openLightbox(item)}
-                                className="inline-flex items-center gap-1 font-semibold text-[#0A6E61] hover:underline cursor-pointer"
-                              >
-                                <PhotoIcon className="size-3.5" aria-hidden="true" />
-                                <span>Foto</span>
-                              </button>
-                            )}
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  );
-                })}
+                <div className="grid grid-cols-3 gap-2.5 sm:gap-4 items-end">
+                  {renderPodiumColumn(second, 2)}
+                  {renderPodiumColumn(first, 1)}
+                  {renderPodiumColumn(third, 3)}
+                </div>
               </div>
 
-              {/* Daftar Peringkat Lengkap */}
-              <div className="rounded-2xl border border-[#E6E6E6] overflow-hidden divide-y divide-[#EFEFEF]">
-                {items.map((item, idx) => {
-                  const rank = idx + 1;
-                  const delta =
-                    rank > 1 ? formatDeltaFromFirst(item.duration_seconds, firstDuration) : null;
-                  const rankBadgeClass =
-                    rank === 1
-                      ? 'bg-amber-100 text-amber-900 ring-1 ring-amber-300'
-                      : rank === 2
-                        ? 'bg-slate-100 text-slate-800 ring-1 ring-slate-300'
-                        : rank === 3
-                          ? 'bg-orange-100 text-orange-900 ring-1 ring-orange-300'
-                          : 'bg-[#F0F0F0] text-[#525252]';
+              {/* Daftar Peringkat #4 dst. */}
+              {restItems.length > 0 && (
+                <div className="space-y-2.5">
+                  {restItems.map((item, idx) => {
+                    const rank = idx + 4;
+                    const delta = formatDeltaFromFirst(item.duration_seconds, firstDuration);
 
-                  return (
-                    <div
-                      key={item.id}
-                      className="p-3.5 sm:px-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white hover:bg-[#FAFAFA] transition-colors"
-                    >
-                      <div className="flex items-start gap-3 min-w-0 flex-1">
-                        <div className="flex items-center gap-2 shrink-0 mt-0.5">
-                          <span
-                            className={`size-8 rounded-full font-bold text-[11.5px] tabular-nums flex items-center justify-center ${rankBadgeClass}`}
-                          >
+                    return (
+                      <div
+                        key={item.id}
+                        className="rounded-2xl bg-white px-4 py-3 ring-1 ring-black/6 shadow-2xs flex items-center justify-between gap-3 hover:ring-[#0A6E61]/30 transition-all"
+                      >
+                        <div className="flex items-center gap-3 min-w-0 flex-1">
+                          <span className="w-8 text-[14px] font-bold text-[#1C1C1C] tabular-nums shrink-0">
                             #{rank}
                           </span>
-                          <span
-                            aria-hidden="true"
-                            className="size-9 rounded-full bg-[#DDF1EC] text-[#0A6E61] font-semibold text-[12px] flex items-center justify-center"
-                          >
-                            {getInitials(item.completed_by_name)}
-                          </span>
-                        </div>
 
-                        <div className="min-w-0 flex-1 space-y-1">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <p className="text-[14px] font-semibold text-[#1C1C1C]">
-                              {item.completed_by_name}
-                            </p>
-                            {item.completed_by_nip && (
-                              <span className="text-[11.5px] font-mono text-[#6B6B6B]">
-                                NIP {item.completed_by_nip}
-                              </span>
-                            )}
-                            {item.target_team_name && (
-                              <span className="inline-flex items-center rounded-full bg-[#DDF1EC]/70 px-2 py-0.5 text-[11px] font-semibold text-[#0A6E61]">
-                                Tim {item.target_team_name}
-                              </span>
+                          <div
+                            className={`size-10 rounded-full overflow-hidden font-bold text-[12.5px] flex items-center justify-center shrink-0 ring-1 ring-black/8 ${avatarFallbackColor(
+                              item.completed_by_name
+                            )}`}
+                          >
+                            {item.completed_by_avatar_url ? (
+                              <img
+                                src={item.completed_by_avatar_url}
+                                alt={item.completed_by_name}
+                                className="size-full object-cover"
+                              />
+                            ) : (
+                              getInitials(item.completed_by_name)
                             )}
                           </div>
 
-                          {item.progress_note && (
-                            <p className="text-[12.5px] text-[#525252]">
-                              {item.progress_note}
-                            </p>
-                          )}
+                          <div className="min-w-0 flex-1 space-y-0.5">
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <p className="text-[14px] font-semibold text-[#1C1C1C] truncate">
+                                {item.completed_by_name}
+                              </p>
+                              {item.target_team_name && (
+                                <span className="inline-flex items-center rounded-full bg-[#DDF1EC]/70 px-2 py-0.5 text-[10.5px] font-semibold text-[#0A6E61]">
+                                  Tim {item.target_team_name}
+                                </span>
+                              )}
+                            </div>
 
-                          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11.5px] text-[#6B6B6B]">
-                            <span className="inline-flex items-center gap-1">
-                              <CheckCircleIcon className="size-3.5 text-[#0A6E61]" aria-hidden="true" />
-                              Selesai {formatDateTime(item.completed_at)}
-                            </span>
-                            {item.evidence_url && (
-                              <a
-                                href={item.evidence_url}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1 font-semibold text-[#0A6E61] hover:underline"
-                              >
-                                <ArrowTopRightOnSquareIcon className="size-3.5" aria-hidden="true" />
-                                <span>Tautan Bukti</span>
-                              </a>
-                            )}
-                            {item.evidence_image_url && (
-                              <button
-                                type="button"
-                                onClick={() => openLightbox(item)}
-                                className="inline-flex items-center gap-1 font-semibold text-[#0A6E61] hover:underline cursor-pointer"
-                              >
-                                <PhotoIcon className="size-3.5" aria-hidden="true" />
-                                <span>Lihat Foto Bukti</span>
-                              </button>
-                            )}
+                            <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11.5px] text-[#6B6B6B]">
+                              <span className="inline-flex items-center gap-1">
+                                <CheckCircleIcon className="size-3.5 text-[#0A6E61]" aria-hidden="true" />
+                                {formatDateTime(item.completed_at)}
+                              </span>
+                              {item.evidence_url && (
+                                <a
+                                  href={item.evidence_url}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-1 font-semibold text-[#0A6E61] hover:underline"
+                                >
+                                  <ArrowTopRightOnSquareIcon className="size-3" aria-hidden="true" />
+                                  <span>Tautan</span>
+                                </a>
+                              )}
+                              {item.evidence_image_url && (
+                                <button
+                                  type="button"
+                                  onClick={() => openLightbox(item)}
+                                  className="inline-flex items-center gap-1 font-semibold text-[#0A6E61] hover:underline cursor-pointer"
+                                >
+                                  <PhotoIcon className="size-3" aria-hidden="true" />
+                                  <span>Foto</span>
+                                </button>
+                              )}
+                            </div>
                           </div>
                         </div>
-                      </div>
 
-                      <div className="flex items-center gap-3 shrink-0 self-end sm:self-center">
-                        {item.evidence_image_url && (
-                          <button
-                            type="button"
-                            onClick={() => openLightbox(item)}
-                            aria-label={`Perbesar foto bukti ${item.completed_by_name}`}
-                            className="block size-11 rounded-xl overflow-hidden ring-1 ring-black/10 hover:ring-2 hover:ring-[#0A6E61] transition-all shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A6E61]"
-                          >
-                            <img
-                              src={item.evidence_image_url}
-                              alt={`Bukti ${item.completed_by_name}`}
-                              loading="lazy"
-                              className="size-full object-cover"
-                            />
-                          </button>
-                        )}
-                        <div className="text-right">
-                          <span className="inline-flex items-center gap-1 rounded-full bg-[#DDF1EC] text-[#0A6E61] px-3 py-1 text-[12px] font-bold tabular-nums">
-                            <ClockIcon className="size-3.5" aria-hidden="true" />
+                        <div className="text-right shrink-0">
+                          <p className="text-[14px] font-extrabold text-[#0A6E61] tabular-nums leading-tight">
                             {formatDuration(item.duration_seconds)}
-                          </span>
+                          </p>
                           {delta && (
-                            <p className="text-[11px] text-[#6B6B6B] mt-0.5 tabular-nums">
+                            <p className="text-[10.5px] text-[#6B6B6B] tabular-nums mt-0.5">
                               {delta}
                             </p>
                           )}
                         </div>
                       </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
           )}
         </CardContent>
       </Card>
