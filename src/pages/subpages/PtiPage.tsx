@@ -37,9 +37,16 @@ export function PtiPage(props: PageNavigationProps) {
   const [activeSheetId, setActiveSheetId] = useState<PtiSpreadsheetId>('perangkat-it');
   const viewerRef = useRef<HTMLDivElement>(null);
 
+  const linksBySection = pageRes.data?.links ?? {};
+  const pengolahanPetaLink = linksBySection.pengolahan_peta?.[0];
+  const perangkatItLink = linksBySection.perangkat_it?.[0];
+
   const dynamicEntries = useMemo(
-    () => Object.entries(pageRes.data?.links ?? {}).filter(([, list]) => list.length > 0),
-    [pageRes.data]
+    () =>
+      Object.entries(linksBySection).filter(
+        ([section, list]) => section !== 'pengolahan_peta' && list.length > 0
+      ),
+    [linksBySection]
   );
   const cardMetaMap = useMemo(
     () =>
@@ -102,21 +109,37 @@ export function PtiPage(props: PageNavigationProps) {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-3 border-t border-[#F0F0F0]">
-              <button
-                type="button"
-                onClick={() => handleOpenSpreadsheet('perangkat-it')}
-                className={`group rounded-xl min-h-[44px] px-4 py-2.5 font-jakarta font-bold text-[12.5px] text-white flex items-center justify-between gap-2 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#0F9D8A] ${
-                  activeSheetId === 'perangkat-it'
-                    ? 'bg-[#1C1C1C] ring-2 ring-[#0F9D8A]/40'
-                    : 'bg-[#0F9D8A] hover:bg-[#1C1C1C]'
-                }`}
-              >
-                <span className="flex items-center gap-2 min-w-0">
-                  <FileSpreadsheet className="size-4 text-[#4DB6AC] shrink-0" aria-hidden="true" />
-                  <span className="truncate">Lihat Spreadsheet IT</span>
-                </span>
-                <Table2 className="size-3.5 text-[#4DB6AC] shrink-0" aria-hidden="true" />
-              </button>
+              {perangkatItLink?.url &&
+              perangkatItLink.url !== 'https://docs.google.com/spreadsheets/' ? (
+                <a
+                  href={perangkatItLink.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="group rounded-xl min-h-[44px] px-4 py-2.5 font-jakarta font-bold text-[12.5px] text-white bg-[#0F9D8A] hover:bg-[#1C1C1C] flex items-center justify-between gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#0F9D8A]"
+                >
+                  <span className="flex items-center gap-2 min-w-0">
+                    <FileSpreadsheet className="size-4 text-[#4DB6AC] shrink-0" aria-hidden="true" />
+                    <span className="truncate">{perangkatItLink.title || 'Lihat Spreadsheet IT'}</span>
+                  </span>
+                  <ArrowUpRight className="size-3.5 text-[#4DB6AC] shrink-0" aria-hidden="true" />
+                </a>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => handleOpenSpreadsheet('perangkat-it')}
+                  className={`group rounded-xl min-h-[44px] px-4 py-2.5 font-jakarta font-bold text-[12.5px] text-white flex items-center justify-between gap-2 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#0F9D8A] ${
+                    activeSheetId === 'perangkat-it'
+                      ? 'bg-[#1C1C1C] ring-2 ring-[#0F9D8A]/40'
+                      : 'bg-[#0F9D8A] hover:bg-[#1C1C1C]'
+                  }`}
+                >
+                  <span className="flex items-center gap-2 min-w-0">
+                    <FileSpreadsheet className="size-4 text-[#4DB6AC] shrink-0" aria-hidden="true" />
+                    <span className="truncate">Lihat Spreadsheet IT</span>
+                  </span>
+                  <Table2 className="size-3.5 text-[#4DB6AC] shrink-0" aria-hidden="true" />
+                </button>
+              )}
               <a
                 href={PTI_LINKS.webMania}
                 target="_blank"
@@ -636,7 +659,7 @@ export function PtiPage(props: PageNavigationProps) {
 
           {/* 5th Item: Pengolahan Peta (Link Site) Full-Width Bottom Bar */}
           <a
-            href="https://bangkabaratkab.bps.go.id/"
+            href={pengolahanPetaLink?.url || 'https://bangkabaratkab.bps.go.id/'}
             target="_blank"
             rel="noreferrer"
             className="group bg-[#1C1C1C] hover:bg-[#0F9D8A] border-t border-[#3D3D3D] px-5 py-3.5 flex items-center justify-between gap-3 text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#4DB6AC]"
@@ -648,14 +671,15 @@ export function PtiPage(props: PageNavigationProps) {
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
                   <span className="font-jakarta font-extrabold text-[14px] text-white">
-                    Pengolahan Peta
+                    {pengolahanPetaLink?.title || 'Pengolahan Peta'}
                   </span>
                   <span className="font-fira font-bold text-[9.5px] bg-[#4DB6AC] text-[#1C1C1C] px-2 py-0.5 rounded-[5px]">
-                    LINK SITE
+                    {pengolahanPetaLink?.badge || 'LINK SITE'}
                   </span>
                 </div>
                 <p className="font-jakarta text-[11.5px] text-[#DDF1EC] truncate">
-                  Portal Google Site panduan, alat bantu &amp; dokumentasi pengolahan peta wilkerstat
+                  {pengolahanPetaLink?.description ||
+                    'Portal Google Site panduan, alat bantu & dokumentasi pengolahan peta wilkerstat'}
                 </p>
               </div>
             </div>

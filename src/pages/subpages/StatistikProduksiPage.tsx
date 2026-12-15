@@ -18,7 +18,7 @@ import {
 } from '../../data/produksiData';
 import { formatSectionTitle } from '../../data/teamCards';
 import { useApiQuery } from '../../hooks';
-import { ApiPageDetail, ApiProductionPillar, PageNavigationProps } from '../../types';
+import { ApiPageDetail, ApiProductionPillar, ApiSlide, PageNavigationProps } from '../../types';
 
 function CategoryIcon({ id, className }: { id: ProduksiCategoryId; className?: string }) {
   if (id === 'hayati') return <Sprout className={className} />;
@@ -61,6 +61,9 @@ function SurveyDirectoryRow({ item }: { item: SurveySubItem }) {
 export function StatistikProduksiPage(props: PageNavigationProps) {
   const pageRes = useApiQuery<ApiPageDetail>('/api/pages/statistik-produksi');
   const pillarsRes = useApiQuery<{ data: ApiProductionPillar[] }>('/api/production/pillars');
+  const galleryRes = useApiQuery<{ data: ApiSlide[] }>(
+    '/api/slides?contexts=produksi_hayati,produksi_mineral,produksi_industri'
+  );
 
   const cardMetaMap = useMemo(
     () => new Map((pageRes.data?.cards ?? []).map((c) => [c.section, c])),
@@ -73,7 +76,33 @@ export function StatistikProduksiPage(props: PageNavigationProps) {
 
   const categories: ProduksiCategory[] = useMemo(() => {
     const apiPillars = pillarsRes.data?.data ?? [];
-    if (apiPillars.length === 0) return PRODUKSI_CATEGORIES;
+    const apiSlides = (galleryRes.data?.data ?? []).filter((s) => s.is_active !== false);
+    const contextByCat: Record<ProduksiCategoryId, string> = {
+      hayati: 'produksi_hayati',
+      mineral: 'produksi_mineral',
+      industri: 'produksi_industri',
+    };
+
+    const resolvePhotos = (
+      catId: ProduksiCategoryId,
+      fallbackPhotos: ProduksiPillarPhoto[]
+    ): ProduksiPillarPhoto[] => {
+      const matched = apiSlides.filter((s) => s.context === contextByCat[catId]);
+      if (matched.length === 0) return fallbackPhotos;
+      return matched.map((s) => ({
+        src: s.image_url,
+        alt: s.title,
+        title: s.title,
+        caption: s.caption || s.title,
+      }));
+    };
+
+    if (apiPillars.length === 0) {
+      return PRODUKSI_CATEGORIES.map((cat) => ({
+        ...cat,
+        photos: resolvePhotos(cat.id, cat.photos),
+      }));
+    }
 
     const idOrder: ProduksiCategoryId[] = ['hayati', 'mineral', 'industri'];
     return apiPillars.map((pillar, idx) => {
@@ -96,9 +125,10 @@ export function StatistikProduksiPage(props: PageNavigationProps) {
         shortTitle: pillar.name,
         subGroups: items.length > 0 ? [pillar.name] : base.subGroups,
         items,
+        photos: resolvePhotos(catId, base.photos),
       };
     });
-  }, [pillarsRes.data]);
+  }, [pillarsRes.data, galleryRes.data]);
 
   const [activeCategory, setActiveCategory] = useState<ProduksiCategoryId | null>(null);
   const [renderedCategory, setRenderedCategory] = useState<ProduksiCategoryId>('hayati');

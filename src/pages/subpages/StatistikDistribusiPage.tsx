@@ -86,6 +86,13 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
   const hargaLinks = linksBySection.harga ?? [];
   const pariwisataLinks = linksBySection.pariwisata ?? [];
   const operasionalLinks = linksBySection.operasional ?? [];
+  const dokumentasiLinks = linksBySection.dokumentasi_distribusi ?? [];
+
+  const driveDocLink =
+    dokumentasiLinks.find((l) => /drive|dokumentasi/i.test(l.title)) ?? dokumentasiLinks[0];
+  const brsInflasiLink =
+    dokumentasiLinks.find((l) => /inflasi|brs/i.test(l.title) && l !== driveDocLink) ??
+    dokumentasiLinks[1];
 
   const resolveLinkUrl = (url: string | undefined, fallback: string) =>
     url && /^https?:\/\//i.test(url) ? url : fallback;
@@ -123,7 +130,13 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
   const sampelUrl = resolveLinkUrl(sampelLink?.url, 'https://docs.google.com/spreadsheets/');
   const anggaranUrl = resolveLinkUrl(anggaranLink?.url, 'https://docs.google.com/spreadsheets/');
 
-  const handledSections = new Set(['brs', 'harga', 'pariwisata', 'operasional']);
+  const handledSections = new Set([
+    'brs',
+    'harga',
+    'pariwisata',
+    'operasional',
+    'dokumentasi_distribusi',
+  ]);
   const customEntries = Object.entries(linksBySection).filter(
     ([key, list]) => !handledSections.has(key) && list.length > 0
   );
@@ -464,12 +477,12 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
               </h2>
             </div>
             <a
-              href="https://drive.google.com/"
+              href={resolveLinkUrl(driveDocLink?.url, 'https://drive.google.com/')}
               target="_blank"
               rel="noreferrer"
               className="group bg-[#F0F0F0] hover:bg-[#0F9D8A] border border-[#E6E6E6] text-[#1C1C1C] hover:text-white min-h-[38px] rounded-xl px-3 py-1.5 font-jakarta font-bold text-[12px] flex items-center gap-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F9D8A]"
             >
-              <span>Folder Drive</span>
+              <span>{driveDocLink?.title || 'Folder Drive'}</span>
               <ArrowUpRight
                 className="size-3.5 text-[#0F9D8A] group-hover:text-[#86CDB9]"
                 aria-hidden="true"
@@ -564,12 +577,12 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
               </h2>
             </div>
             <a
-              href="https://bangkabaratkab.bps.go.id"
+              href={resolveLinkUrl(brsInflasiLink?.url, 'https://bangkabaratkab.bps.go.id')}
               target="_blank"
               rel="noreferrer"
               className="group bg-white hover:bg-[#1C1C1C] border border-[#4DB6AC] text-[#1C1C1C] hover:text-white min-h-[38px] rounded-xl px-3 py-1.5 font-jakarta font-bold text-[12px] flex items-center gap-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C1C1C]"
             >
-              <span>Data BRS Inflasi</span>
+              <span>{brsInflasiLink?.title || 'Data BRS Inflasi'}</span>
               <ArrowUpRight
                 className="size-3.5 text-[#0F9D8A] group-hover:text-[#86CDB9]"
                 aria-hidden="true"

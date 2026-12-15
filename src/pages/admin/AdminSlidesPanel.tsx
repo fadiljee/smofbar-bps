@@ -19,7 +19,14 @@ import { Sheet } from '../../components/ui/sheet';
 import { clearApiQueryCache, useApiQuery } from '../../hooks';
 import { api, extractErrorMessage } from '../../lib/api';
 
-type SlideContext = 'potret' | 'distribusi_dokumentasi' | 'distribusi_inflasi' | 'struktur_tim';
+type SlideContext =
+  | 'potret'
+  | 'distribusi_dokumentasi'
+  | 'distribusi_inflasi'
+  | 'struktur_tim'
+  | 'produksi_hayati'
+  | 'produksi_mineral'
+  | 'produksi_industri';
 
 interface ApiSlideRow {
   id: number;
@@ -36,6 +43,9 @@ const CONTEXT_LABELS: Record<SlideContext, string> = {
   struktur_tim: 'Struktur Tim Kerja (Home)',
   distribusi_dokumentasi: 'Distribusi: Dokumentasi',
   distribusi_inflasi: 'Distribusi: Inflasi',
+  produksi_hayati: 'Produksi: Pilar Hayati & Pangan',
+  produksi_mineral: 'Produksi: Pilar Mineral & Konstruksi',
+  produksi_industri: 'Produksi: Pilar Industri Manufaktur',
 };
 
 const SLIDE_SIZE_GUIDE: Record<
@@ -68,6 +78,27 @@ const SLIDE_SIZE_GUIDE: Record<
     minWidth: 960,
     minHeight: 540,
     ratio: '16:9 (Landscape)',
+    maxMb: 2,
+  },
+  produksi_hayati: {
+    recommended: '1200 × 800 px',
+    minWidth: 800,
+    minHeight: 533,
+    ratio: '3:2 (Landscape)',
+    maxMb: 2,
+  },
+  produksi_mineral: {
+    recommended: '1200 × 800 px',
+    minWidth: 800,
+    minHeight: 533,
+    ratio: '3:2 (Landscape)',
+    maxMb: 2,
+  },
+  produksi_industri: {
+    recommended: '1200 × 800 px',
+    minWidth: 800,
+    minHeight: 533,
+    ratio: '3:2 (Landscape)',
     maxMb: 2,
   },
 };

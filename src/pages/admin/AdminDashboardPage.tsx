@@ -176,12 +176,20 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
         });
       }
       if (team.code === 'produksi') {
-        items.push({
-          id: 'mod:produksi',
-          label: 'Pilar & Survei Produksi',
-          group: 'Konten Tim Kerja',
-          icon: <Factory className="size-4 shrink-0" />,
-        });
+        items.push(
+          {
+            id: 'mod:produksi',
+            label: 'Pilar & Survei Produksi',
+            group: 'Konten Tim Kerja',
+            icon: <Factory className="size-4 shrink-0" />,
+          },
+          {
+            id: 'mod:slides-produksi',
+            label: 'Galeri Foto Produksi',
+            group: 'Konten Tim Kerja',
+            icon: <PhotoIcon className="size-4 shrink-0" />,
+          }
+        );
       }
       if (team.code === 'lapangan') {
         items.push({
@@ -937,6 +945,25 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
           {/* MODUL EVALUASI SMOFBAR (PERIODE & RESPONDEN) — KHUSUS KETUA TIM EVALUASI */}
           {isTeamAdmin('evaluasi') && activeTab === 'mod:evaluations' && (
             <AdminEvaluationsPanel
+              onNotify={(msg) => {
+                setActionErr(null);
+                setFeedback(msg);
+              }}
+              onError={(msg) => {
+                setFeedback(null);
+                setActionErr(msg);
+              }}
+              onRequestConfirm={requestConfirm}
+            />
+          )}
+
+          {/* KETUA TIM PRODUKSI: GALERI FOTO KEGIATAN & PILAR */}
+          {isTeamAdmin('produksi') && activeTab === 'mod:slides-produksi' && (
+            <AdminSlidesPanel
+              key="slides-produksi"
+              allowedContexts={['produksi_hayati', 'produksi_mineral', 'produksi_industri']}
+              title="Galeri Foto Pilar & Kegiatan Produksi"
+              description="Kelola foto dokumentasi pada 3 pilar Statistik Produksi (Hayati, Mineral/Konstruksi, dan Industri)."
               onNotify={(msg) => {
                 setActionErr(null);
                 setFeedback(msg);
