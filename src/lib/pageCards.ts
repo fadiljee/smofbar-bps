@@ -9,8 +9,8 @@ export interface ResolvedTeamCard {
   fromDbCard: boolean;
 }
 
-export function formatSectionTitle(section: string): string {
-  return section
+export function formatSectionTitle(section: string | null | undefined): string {
+  return String(section ?? '')
     .replace(/[_-]+/g, ' ')
     .replace(/\b\w/g, (c) => c.toUpperCase());
 }
@@ -25,7 +25,8 @@ export function getCardMeta(
   fallbackTitle?: string,
   fallbackDescription?: string | null
 ): { title: string; description: string | null; card: ApiTeamCard | null } {
-  const card = (data?.cards ?? []).find((c) => c.section === section) ?? null;
+  const card =
+    (Array.isArray(data?.cards) ? data.cards : []).find((c) => c?.section === section) ?? null;
   return {
     title: card?.title || fallbackTitle || formatSectionTitle(section),
     description: card ? card.description : (fallbackDescription ?? null),
@@ -58,7 +59,9 @@ export function resolvePageCards(
   const fallbackMeta = options?.fallbackMeta ?? {};
 
   const linksBySection = data?.links ?? {};
-  const dbCards = (data?.cards ?? []).filter((c) => c.is_active !== false);
+  const dbCards = (Array.isArray(data?.cards) ? data.cards : []).filter(
+    (c) => c && typeof c.section === 'string' && c.section !== '' && c.is_active !== false
+  );
 
   const result: ResolvedTeamCard[] = [];
   const seen = new Set<string>();

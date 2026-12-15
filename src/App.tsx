@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { Component, useEffect, useRef } from 'react';
 import {
   AppShellSkeleton,
   BackToTopButton,
@@ -22,6 +22,59 @@ import { PAGE_REGISTRY } from './pages';
 import { ChangePasswordPage } from './pages/auth/ChangePasswordPage';
 import { LoginPage } from './pages/auth/LoginPage';
 import { PageNavigationProps } from './types';
+
+class PageErrorBoundary extends Component<
+  { resetKey: string; onGoHome: () => void; children: React.ReactNode },
+  { hasError: boolean; message: string }
+> {
+  constructor(props: { resetKey: string; onGoHome: () => void; children: React.ReactNode }) {
+    super(props);
+    this.state = { hasError: false, message: '' };
+  }
+
+  static getDerivedStateFromError(error: Error) {
+    return { hasError: true, message: error?.message || 'Terjadi kesalahan saat memuat halaman.' };
+  }
+
+  componentDidUpdate(prevProps: { resetKey: string }) {
+    if (prevProps.resetKey !== this.props.resetKey && this.state.hasError) {
+      this.setState({ hasError: false, message: '' });
+    }
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="container-smofbar py-16">
+          <div className="card max-w-xl mx-auto p-6 space-y-4">
+            <h2 className="text-lg font-semibold text-[#1C1C1C]">Halaman gagal ditampilkan</h2>
+            <p className="text-sm text-[#525252]">{this.state.message}</p>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => this.setState({ hasError: false, message: '' })}
+                className="btn-brand"
+              >
+                Coba Muat Ulang
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  this.setState({ hasError: false, message: '' });
+                  this.props.onGoHome();
+                }}
+                className="btn-white"
+              >
+                Kembali ke Beranda
+              </button>
+            </div>
+          </div>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
 
 function AuthenticatedPortal({ intendedPath }: { intendedPath?: string | null }) {
   const { user } = useAuth();
@@ -102,7 +155,9 @@ function AuthenticatedPortal({ intendedPath }: { intendedPath?: string | null })
           />
 
           <div key={effectivePage} className="page-enter relative z-10 w-full flex-1 flex flex-col">
-            <ActivePage {...navigationProps} />
+            <PageErrorBoundary resetKey={effectivePage} onGoHome={() => handleNavigate('01')}>
+              <ActivePage {...navigationProps} />
+            </PageErrorBoundary>
           </div>
 
           <BackToTopButton />

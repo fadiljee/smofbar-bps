@@ -97,7 +97,7 @@ export function SearchModalOverlay({
             type="button"
             onClick={onClose}
             aria-label="Tutup pencarian"
-            className="bg-[#F0F0F0]/90 hover:bg-[#DDF1EC] text-[#3D3D3D] hover:text-[#0A6E61] cursor-pointer rounded-full px-[12px] py-[6px] min-h-[32px] shrink-0 flex items-center gap-1 ring-1 ring-black/5 transition-colors"
+            className="bg-[#F0F0F0]/90 hover:bg-[#DDF1EC] text-[#3D3D3D] hover:text-[#0A6E61] cursor-pointer rounded-full px-3.5 py-2 min-h-11 sm:min-h-9 shrink-0 flex items-center gap-1 ring-1 ring-black/5 transition-colors"
           >
             <span className="font-mono font-semibold text-[10px] whitespace-nowrap">
               ESC

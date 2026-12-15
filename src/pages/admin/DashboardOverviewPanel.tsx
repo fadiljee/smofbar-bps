@@ -244,10 +244,10 @@ export function DashboardOverviewPanel({
           tint: 'bg-[#DDF1EC] text-[#0A6E61]',
         },
         {
-          id: 'imports',
-          title: 'Impor CSV Pegawai',
-          subtitle: 'Pratinjau & terapkan batch',
-          icon: Upload,
+          id: 'pages',
+          title: 'Halaman Portal',
+          subtitle: 'Kelola direktori & navigasi',
+          icon: DocumentText,
           tint: 'bg-[#DDF1EC] text-[#0A6E61]',
         },
         {

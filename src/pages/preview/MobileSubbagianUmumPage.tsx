@@ -48,7 +48,7 @@ export function MobileSubbagianUmumPage({
           <a
             href="http://srikandi.arsip.go.id"
             target="_blank"
-            rel="noreferrer"
+            rel="noopener noreferrer"
             className="bg-[#134f5c] rounded-[8px] py-[10px] text-center font-jakarta font-bold text-[12px] text-white flex items-center justify-center gap-1.5"
           >
             <span>AKSES SRIKANDI</span>

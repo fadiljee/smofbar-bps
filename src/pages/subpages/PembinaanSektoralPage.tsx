@@ -1,4 +1,5 @@
 import React from 'react';
+import { safeHref } from '../../lib/utils';
 import {
   ArrowTopRightOnSquareIcon as ExternalLink,
   ArrowUpRightIcon as ArrowUpRight,
@@ -57,9 +58,9 @@ function SlotLinkRow({
   if (url) {
     return (
       <a
-        href={url}
+        href={safeHref(url)}
         target="_blank"
-        rel="noreferrer"
+        rel="noopener noreferrer"
         className="group rounded-2xl bg-white px-4 py-3 ring-1 ring-black/6 hover:bg-[#DDF1EC]/60 hover:ring-[#0A6E61]/25 flex items-center justify-between gap-3 transition min-h-[44px]"
       >
         <div className="min-w-0">
@@ -288,9 +289,9 @@ export function PembinaanSektoralPage(props: PageNavigationProps) {
           <div className="pt-2 flex flex-wrap gap-2.5">
             {webPssUrl ? (
               <a
-                href={webPssUrl}
+                href={safeHref(webPssUrl)}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="btn-brand w-full sm:w-auto"
               >
                 <span>{webPssPrimary?.title || 'Buka Web PSS'}</span>
@@ -541,9 +542,9 @@ export function PembinaanSektoralPage(props: PageNavigationProps) {
               return (
                 <a
                   key={slot.label}
-                  href={link.url}
+                  href={safeHref(link.url)}
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                   className="group rounded-[20px] bg-white p-5 shadow-sm ring-1 ring-black/5 hover:shadow-[0_12px_32px_-8px_rgba(20,20,20,0.10),0_2px_6px_rgba(20,20,20,0.04)] flex flex-col justify-between gap-4 transition-shadow h-full"
                 >
                   <div className="space-y-1.5">
@@ -628,9 +629,9 @@ export function PembinaanSektoralPage(props: PageNavigationProps) {
                 <div className="flex flex-wrap gap-2">
                   {agenda.zoom_url && (
                     <a
-                      href={agenda.zoom_url}
+                      href={safeHref(agenda.zoom_url)}
                       target="_blank"
-                      rel="noreferrer"
+                      rel="noopener noreferrer"
                       className="btn-brand min-h-11 sm:min-h-9 px-3.5 text-[12px]"
                     >
                       <Video aria-hidden="true" className="size-3.5" />
@@ -639,9 +640,9 @@ export function PembinaanSektoralPage(props: PageNavigationProps) {
                   )}
                   {agenda.attendance_url && (
                     <a
-                      href={agenda.attendance_url}
+                      href={safeHref(agenda.attendance_url)}
                       target="_blank"
-                      rel="noreferrer"
+                      rel="noopener noreferrer"
                       className="btn-white min-h-11 sm:min-h-9 px-3.5 text-[12px]"
                     >
                       <span>Daftar Hadir</span>
@@ -650,9 +651,9 @@ export function PembinaanSektoralPage(props: PageNavigationProps) {
                   )}
                   {agenda.certificate_url && (
                     <a
-                      href={agenda.certificate_url}
+                      href={safeHref(agenda.certificate_url)}
                       target="_blank"
-                      rel="noreferrer"
+                      rel="noopener noreferrer"
                       className="btn-white min-h-11 sm:min-h-9 px-3.5 text-[12px]"
                     >
                       <span>Sertifikat</span>
@@ -679,7 +680,7 @@ export function PembinaanSektoralPage(props: PageNavigationProps) {
             {modules.map((mod) => (
               <a
                 key={mod.id}
-                href={mod.url || '#'}
+                href={safeHref(mod.url || '#')}
                 target={mod.url ? '_blank' : undefined}
                 rel={mod.url ? 'noreferrer' : undefined}
                 className="group rounded-[20px] bg-[#F5F5F5] hover:bg-white p-5 ring-1 ring-black/5 hover:shadow-sm flex flex-col justify-between gap-3 transition h-full"
@@ -714,7 +715,7 @@ export function PembinaanSektoralPage(props: PageNavigationProps) {
             {archives.map((item) => (
               <a
                 key={item.id}
-                href={item.url || '#'}
+                href={safeHref(item.url || '#')}
                 target={item.url ? '_blank' : undefined}
                 rel={item.url ? 'noreferrer' : undefined}
                 className="rounded-[20px] bg-[#F5F5F5] hover:bg-white p-5 ring-1 ring-black/5 hover:shadow-sm flex flex-col justify-between gap-3 transition"

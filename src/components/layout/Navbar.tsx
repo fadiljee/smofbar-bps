@@ -48,6 +48,24 @@ export function Navbar({
   );
   const activeAssignmentCount = activitySummaryRes.data?.active_count ?? 0;
 
+  const SLUG_TO_PAGE_ID: Record<string, PageId> = {
+    beranda: '01',
+    'subbagian-umum': '02',
+    'manajemen-sdm': '03',
+    'statistik-sosial': '04',
+    'statistik-produksi': '05',
+    'statistik-distribusi': '06',
+    nerwilis: '07',
+    pti: '08',
+    'manajemen-lapangan-dan-mitra': '09',
+    'pembinaan-sektoral': '10',
+    'reformasi-birokrasi': '11',
+    humas: '12',
+    inovasi: '13',
+    'analisis-evaluasi': '14',
+    aktivitas: '15',
+  };
+
   const primaryNavItems = useMemo<NavItem[]>(() => {
     if (portalPages.length === 0) return PRIMARY_NAV_ITEMS;
     const pinned: NavItem[] = [
@@ -55,10 +73,10 @@ export function Navbar({
       { id: '15', label: 'Aktivitas' },
     ];
     const dynamicPrimary = portalPages
-      .filter((p) => !p.in_more_menu && p.code !== '01' && p.code !== '15' && Boolean(PAGES_META[p.code]))
+      .filter((p) => !p.in_more_menu && p.slug !== 'beranda' && p.slug !== 'aktivitas' && Boolean(SLUG_TO_PAGE_ID[p.slug]))
       .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))
       .map((p) => ({
-        id: p.code as PageId,
+        id: SLUG_TO_PAGE_ID[p.slug],
         label: p.title,
       }));
     return [...pinned, ...dynamicPrimary];
@@ -66,9 +84,11 @@ export function Navbar({
 
   const morePageIds = useMemo<PageId[]>(() => {
     if (portalPages.length === 0) return MORE_PAGE_IDS;
-    return portalPages
-      .filter((p) => p.in_more_menu && Boolean(PAGES_META[p.code]))
-      .map((p) => p.code as PageId);
+    const ids = portalPages
+      .filter((p) => p.in_more_menu && Boolean(SLUG_TO_PAGE_ID[p.slug]))
+      .map((p) => SLUG_TO_PAGE_ID[p.slug]);
+    if (!ids.includes('13')) ids.push('13');
+    return ids;
   }, [portalPages]);
 
   const currentMeta = PAGES_META[currentPage];
@@ -153,7 +173,7 @@ export function Navbar({
             <ChevronDown
               aria-hidden="true"
               className={`size-3.5 transition-transform duration-200 ${
-                isMoreOpen ? 'rotate-180 text-[#0F9D8A]' : 'rotate-0 opacity-75'
+                isMoreOpen ? 'rotate-180 text-[#0A6E61]' : 'rotate-0 opacity-75'
               }`}
             />
           </button>

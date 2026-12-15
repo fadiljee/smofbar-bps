@@ -100,7 +100,6 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
     if (isSuperAdmin) {
       items.push(
         { id: 'users', label: 'Pengguna & Peran Tim', group: 'Administrasi', icon: <Users className="size-4 shrink-0" /> },
-        { id: 'imports', label: 'Impor CSV Pegawai', group: 'Administrasi', icon: <Upload className="size-4 shrink-0" /> },
         { id: 'teams', label: 'Tim Kerja & Anggota', group: 'Administrasi', icon: <Layers className="size-4 shrink-0" /> },
         { id: 'pages', label: 'Halaman Portal', group: 'Administrasi', icon: <DocumentText className="size-4 shrink-0" /> },
         { id: 'home-matriks', label: 'Matriks Kegiatan (Home)', group: 'Administrasi', icon: <ClipboardCheck className="size-4 shrink-0" /> },
@@ -540,7 +539,7 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
 
   return (
     <div className="admin-shell min-h-screen bg-[#F5F5F5] flex text-[#1C1C1C]">
-      {/* Desktop Collapsible Seamless Sidebar */}
+      {/* Desktop Collapsible Sidebar */}
       <aside
         className={`hidden lg:flex flex-col shrink-0 sticky top-0 h-screen transition-[width] duration-200 ${
           sidebarCollapsed ? 'w-[68px]' : 'w-[252px]'

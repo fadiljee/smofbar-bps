@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { safeHref } from '../../lib/utils';
 import {
   ArchiveBoxIcon as ArchiveBox,
   ArrowTopRightOnSquareIcon as ExternalLink,
@@ -66,9 +67,9 @@ function ArchiveSlotRow({ slot, matched }: { slot: ZiArchiveSlot; matched: ApiLi
   if (url) {
     return (
       <a
-        href={url}
+        href={safeHref(url)}
         target="_blank"
-        rel="noreferrer"
+        rel="noopener noreferrer"
         className="group rounded-2xl bg-white px-4 py-3.5 ring-1 ring-black/6 hover:bg-[#DDF1EC]/60 hover:ring-[#0A6E61]/25 flex items-center justify-between gap-3 transition min-h-[44px]"
       >
         <div className="flex items-center gap-3 min-w-0">
@@ -214,9 +215,9 @@ export function ReformasiBirokrasiPage(props: PageNavigationProps) {
           <div className="pt-2 flex flex-wrap gap-2.5">
             {ziCurrentPrimaryUrl ? (
               <a
-                href={ziCurrentPrimaryUrl}
+                href={safeHref(ziCurrentPrimaryUrl)}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="btn-brand w-full sm:w-auto"
               >
                 <span>Buka Portal ZI</span>
@@ -340,7 +341,7 @@ export function ReformasiBirokrasiPage(props: PageNavigationProps) {
                       {pilar.evidences.map((ev) => (
                         <a
                           key={ev.id}
-                          href={ev.url || '#'}
+                          href={safeHref(ev.url || '#')}
                           target={ev.url ? '_blank' : undefined}
                           rel={ev.url ? 'noreferrer' : undefined}
                           className="rounded-xl bg-white hover:bg-[#F5F5F5] ring-1 ring-black/5 px-3.5 py-2.5 flex items-center justify-between gap-2 text-[13px] font-medium text-[#1C1C1C] transition-colors"
@@ -387,9 +388,9 @@ export function ReformasiBirokrasiPage(props: PageNavigationProps) {
                   card.links.map((link) => (
                     <a
                       key={link.id}
-                      href={link.url}
+                      href={safeHref(link.url)}
                       target="_blank"
-                      rel="noreferrer"
+                      rel="noopener noreferrer"
                       className="group rounded-2xl bg-[#F5F5F5] hover:bg-[#DDF1EC]/60 px-4 py-3 ring-1 ring-black/5 hover:ring-[#0A6E61]/25 flex items-center justify-between gap-3 transition min-h-[44px]"
                     >
                       <div className="min-w-0 space-y-0.5">

@@ -31,12 +31,12 @@ function SurveyDirectoryRow({ item }: { item: SurveySubItem }) {
     <a
       href={item.href}
       target="_blank"
-      rel="noreferrer"
+      rel="noopener noreferrer"
       className="group flex items-start justify-between gap-3 px-4 py-3.5 hover:bg-[#F5F5F5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#0F9D8A] transition-colors duration-150"
     >
       <div className="min-w-0 space-y-1">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="font-fira font-semibold text-[11px] text-[#0F9D8A] tracking-tight">
+          <span className="font-fira font-semibold text-[11px] text-[#0A6E61] tracking-tight">
             {item.code}
           </span>
           <span className="text-[#6B6B6B]" aria-hidden="true">
@@ -46,12 +46,12 @@ function SurveyDirectoryRow({ item }: { item: SurveySubItem }) {
             {item.period}
           </span>
         </div>
-        <p className="font-jakarta font-semibold text-[13.5px] text-[#1C1C1C] group-hover:text-[#0F9D8A] leading-snug transition-colors">
+        <p className="font-jakarta font-semibold text-[13.5px] text-[#1C1C1C] group-hover:text-[#0A6E61] leading-snug transition-colors">
           {item.title}
         </p>
       </div>
       <ArrowUpRight
-        className="size-4 text-[#6B6B6B] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 group-hover:text-[#0F9D8A] shrink-0 mt-1 transition-all duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+        className="size-4 text-[#6B6B6B] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 group-hover:text-[#0A6E61] shrink-0 mt-1 transition-all duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
         aria-hidden="true"
       />
     </a>
@@ -268,6 +268,7 @@ export function StatistikProduksiPage(props: PageNavigationProps) {
   const isGroupedView = selectedSubGroup === 'ALL' && normalizedQuery === '';
 
   const filteredItems = useMemo(() => {
+    if (!currentCategoryObj) return [];
     return currentCategoryObj.items.filter((item) => {
       const matchesGroup = selectedSubGroup === 'ALL' || item.subGroup === selectedSubGroup;
       const matchesQuery =
@@ -281,7 +282,7 @@ export function StatistikProduksiPage(props: PageNavigationProps) {
   }, [currentCategoryObj, selectedSubGroup, normalizedQuery]);
 
   const groupedSections = useMemo(() => {
-    if (!isGroupedView) return [];
+    if (!isGroupedView || !currentCategoryObj) return [];
     return currentCategoryObj.subGroups
       .map((groupName) => ({
         groupName,
@@ -313,7 +314,7 @@ export function StatistikProduksiPage(props: PageNavigationProps) {
           {/* Editorial Header */}
           <div className="px-5 sm:px-7 py-5 border-b border-[#E6E6E6] flex flex-col sm:flex-row sm:items-end justify-between gap-3">
             <div className="space-y-1">
-              <p className="font-fira font-bold text-[11px] text-[#0F9D8A] tracking-wide uppercase">
+              <p className="font-fira font-bold text-[11px] text-[#0A6E61] tracking-wide uppercase">
                 DIREKTORI SURVEI PRODUKSI ({totalSurveys} INSTRUMEN)
               </p>
               <h2 className="font-jakarta font-extrabold text-[22px] sm:text-[24px] text-[#1C1C1C] tracking-tight">
@@ -344,7 +345,7 @@ export function StatistikProduksiPage(props: PageNavigationProps) {
                 >
                   <div className="flex items-start justify-between gap-4 w-full">
                     <div className="space-y-1.5 min-w-0">
-                      <div className="flex items-center gap-2 text-[#0F9D8A]">
+                      <div className="flex items-center gap-2 text-[#0A6E61]">
                         <CategoryIcon id={category.id} className="size-4 shrink-0" />
                         <span className="font-fira font-bold text-[10.5px] tracking-wide uppercase">
                           PILAR {category.number}
@@ -368,7 +369,7 @@ export function StatistikProduksiPage(props: PageNavigationProps) {
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between w-full pt-2 text-[12.5px] font-jakarta font-bold text-[#0F9D8A]">
+                  <div className="flex items-center justify-between w-full pt-2 text-[12.5px] font-jakarta font-bold text-[#0A6E61]">
                     <span>
                       {isOpen
                         ? isPinned
@@ -388,7 +389,7 @@ export function StatistikProduksiPage(props: PageNavigationProps) {
                   <span
                     aria-hidden="true"
                     className={`absolute bottom-0 left-0 right-0 h-[3px] transition-opacity duration-200 ${
-                      isOpen ? 'bg-[#0F9D8A] opacity-100' : 'opacity-0'
+                      isOpen ? 'bg-[#0A6E61] opacity-100' : 'opacity-0'
                     }`}
                   />
                 </button>
@@ -397,6 +398,7 @@ export function StatistikProduksiPage(props: PageNavigationProps) {
           </div>
 
           {/* Integrated Expandable Mega Menu Panel */}
+          {currentCategoryObj && (
           <div
             onMouseEnter={handleMouseEnterMegaPanel}
             className={`grid transition-[grid-template-rows,opacity] duration-350 ease-[cubic-bezier(0.16,1,0.3,1)] ${
@@ -444,7 +446,7 @@ export function StatistikProduksiPage(props: PageNavigationProps) {
                         type="button"
                         onClick={() => setSearchQuery('')}
                         aria-label="Hapus kata kunci pencarian"
-                        className="absolute right-2 top-1/2 -translate-y-1/2 size-7 rounded-[6px] flex items-center justify-center text-[#3D3D3D] hover:text-[#1C1C1C] hover:bg-[#F0F0F0] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F9D8A]"
+                        className="absolute right-2 top-1/2 -translate-y-1/2 size-9 sm:size-7 rounded-[6px] flex items-center justify-center text-[#3D3D3D] hover:text-[#1C1C1C] hover:bg-[#F0F0F0] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F9D8A]"
                       >
                         <X className="size-3.5" />
                       </button>
@@ -470,7 +472,7 @@ export function StatistikProduksiPage(props: PageNavigationProps) {
                 <button
                   type="button"
                   onClick={() => setSelectedSubGroup('ALL')}
-                  className={`min-h-[38px] font-jakarta font-bold text-[12px] px-3 py-1.5 rounded-xl cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F9D8A] ${
+                  className={`min-h-11 sm:min-h-9 font-jakarta font-bold text-[12px] px-3 py-1.5 rounded-xl cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F9D8A] ${
                     selectedSubGroup === 'ALL'
                       ? 'bg-[#1C1C1C] text-white'
                       : 'bg-[#F5F5F5] text-[#3D3D3D] border border-[#E6E6E6] hover:bg-[#F0F0F0]'
@@ -488,7 +490,7 @@ export function StatistikProduksiPage(props: PageNavigationProps) {
                       key={group}
                       type="button"
                       onClick={() => setSelectedSubGroup(group)}
-                      className={`min-h-[38px] font-jakarta font-semibold text-[12px] px-3 py-1.5 rounded-xl cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F9D8A] ${
+                      className={`min-h-11 sm:min-h-9 font-jakarta font-semibold text-[12px] px-3 py-1.5 rounded-xl cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F9D8A] ${
                         active
                           ? 'bg-[#1C1C1C] text-white'
                           : 'bg-[#F5F5F5] text-[#3D3D3D] border border-[#E6E6E6] hover:bg-[#F0F0F0]'
@@ -521,7 +523,7 @@ export function StatistikProduksiPage(props: PageNavigationProps) {
                         setSelectedSubGroup('ALL');
                         setSearchQuery('');
                       }}
-                      className="min-h-[44px] bg-[#0F9D8A] hover:bg-[#1C1C1C] text-white font-jakarta font-bold text-[12.5px] px-4 py-2 rounded-xl cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#0F9D8A]"
+                      className="min-h-[44px] bg-[#0A6E61] hover:bg-[#1C1C1C] text-white font-jakarta font-bold text-[12.5px] px-4 py-2 rounded-xl cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#0F9D8A]"
                     >
                       Reset filter
                     </button>
@@ -616,6 +618,7 @@ export function StatistikProduksiPage(props: PageNavigationProps) {
               </div>
             </div>
           </div>
+          )}
         </div>
       </section>
 
@@ -640,7 +643,7 @@ export function StatistikProduksiPage(props: PageNavigationProps) {
                 role="tab"
                 aria-selected={docFilter === 'ALL'}
                 onClick={() => setDocFilter('ALL')}
-                className={`min-h-[38px] rounded-xl px-3.5 py-1.5 text-[12.5px] font-semibold inline-flex items-center gap-2 cursor-pointer transition-colors ${
+                className={`min-h-11 sm:min-h-9 rounded-xl px-3.5 py-1.5 text-[12.5px] font-semibold inline-flex items-center gap-2 cursor-pointer transition-colors ${
                   docFilter === 'ALL'
                     ? 'bg-[#1C1C1C] text-white'
                     : 'bg-[#F5F5F5] hover:bg-[#EBEBEB] text-[#3D3D3D]'
@@ -668,7 +671,7 @@ export function StatistikProduksiPage(props: PageNavigationProps) {
                     role="tab"
                     aria-selected={active}
                     onClick={() => setDocFilter(cat.id)}
-                    className={`min-h-[38px] rounded-xl px-3.5 py-1.5 text-[12.5px] font-semibold inline-flex items-center gap-2 cursor-pointer transition-colors ${
+                    className={`min-h-11 sm:min-h-9 rounded-xl px-3.5 py-1.5 text-[12.5px] font-semibold inline-flex items-center gap-2 cursor-pointer transition-colors ${
                       active
                         ? 'bg-[#1C1C1C] text-white'
                         : 'bg-[#F5F5F5] hover:bg-[#EBEBEB] text-[#3D3D3D]'
@@ -755,7 +758,7 @@ export function StatistikProduksiPage(props: PageNavigationProps) {
                 type="button"
                 onClick={() => setLightboxItem(null)}
                 aria-label="Tutup pratinjau foto"
-                className="absolute top-3 right-3 size-9 rounded-full bg-white/92 hover:bg-white text-[#1C1C1C] ring-1 ring-black/10 shadow-xs flex items-center justify-center cursor-pointer transition-colors"
+                className="absolute top-3 right-3 size-11 sm:size-9 rounded-full bg-white/92 hover:bg-white text-[#1C1C1C] ring-1 ring-black/10 shadow-xs flex items-center justify-center cursor-pointer transition-colors"
               >
                 <X className="size-4" aria-hidden="true" />
               </button>

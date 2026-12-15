@@ -135,7 +135,7 @@ export function PotretStatistikSection() {
                     className={`inline-flex rounded-full px-2.5 py-0.5 text-[12px] font-medium ${
                       item.tone === 'success'
                         ? 'bg-[#D6F5DC] text-[#2E9E4F]'
-                        : 'bg-[#DDF1EC] text-[#0F9D8A]'
+                        : 'bg-[#DDF1EC] text-[#0A6E61]'
                     }`}
                   >
                     {item.label}
@@ -240,7 +240,7 @@ export function PotretStatistikSection() {
                     className={`${
                       active
                         ? 'bg-[#1C1C1C] text-white font-semibold'
-                        : 'bg-[#F0F0F0] hover:bg-[#DDF1EC] text-[#3D3D3D] hover:text-[#0F9D8A] font-medium'
+                        : 'bg-[#F0F0F0] hover:bg-[#DDF1EC] text-[#3D3D3D] hover:text-[#0A6E61] font-medium'
                     } cursor-pointer rounded-full min-h-9 min-w-9 px-2 flex items-center justify-center text-[12px] tabular-nums transition-colors`}
                   >
                     {slideItem.slide}

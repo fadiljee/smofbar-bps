@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { safeHref } from '../../lib/utils';
 import {
   ArrowPathIcon,
   ArrowTopRightOnSquareIcon,
@@ -1055,7 +1056,7 @@ export const AdminActivitiesPanel: React.FC<AdminActivitiesPanelProps> = ({
                         <div className="flex flex-wrap items-center gap-3 pt-0.5">
                           {r.evidence_url && (
                             <a
-                              href={r.evidence_url}
+                              href={safeHref(r.evidence_url)}
                               target="_blank"
                               rel="noopener noreferrer"
                               className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#0A6E61] hover:underline"
@@ -1066,7 +1067,7 @@ export const AdminActivitiesPanel: React.FC<AdminActivitiesPanelProps> = ({
                           )}
                           {r.evidence_image_url && (
                             <a
-                              href={r.evidence_image_url}
+                              href={safeHref(r.evidence_image_url)}
                               target="_blank"
                               rel="noopener noreferrer"
                               className="inline-flex items-center gap-2 text-[12px] font-semibold text-[#0A6E61] hover:underline"

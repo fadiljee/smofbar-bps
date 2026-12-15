@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { safeHref } from '../../lib/utils';
 import {
   ArrowTopRightOnSquareIcon,
   CheckCircleIcon,
@@ -201,10 +202,10 @@ export const HeadProgressPanel: React.FC = () => {
       return (
         <div key={`empty-${rank}`} className="flex flex-col justify-end">
           <div className="rounded-t-2xl border border-dashed border-[#E6E6E6] bg-[#FAFAFA]/70 px-3 py-8 text-center">
-            <div className="size-12 mx-auto rounded-full bg-[#EFEFEF] flex items-center justify-center text-[12px] font-bold text-[#9B9B9B]">
+            <div className="size-12 mx-auto rounded-full bg-[#EFEFEF] flex items-center justify-center text-[12px] font-bold text-[#6B6B6B]">
               #{rank}
             </div>
-            <p className="mt-2 text-[12px] text-[#9B9B9B]">Menunggu</p>
+            <p className="mt-2 text-[12px] text-[#6B6B6B]">Menunggu</p>
           </div>
           <div
             className={`rounded-b-xl flex items-center justify-center font-bold text-[13px] tracking-wide ${config.pedestalCls} opacity-45`}
@@ -272,7 +273,7 @@ export const HeadProgressPanel: React.FC = () => {
             <div className="flex items-center justify-center gap-1.5 flex-wrap">
               {item.evidence_url && (
                 <a
-                  href={item.evidence_url}
+                  href={safeHref(item.evidence_url)}
                   target="_blank"
                   rel="noopener noreferrer"
                   title="Buka tautan bukti"
@@ -490,7 +491,7 @@ export const HeadProgressPanel: React.FC = () => {
                               </span>
                               {item.evidence_url && (
                                 <a
-                                  href={item.evidence_url}
+                                  href={safeHref(item.evidence_url)}
                                   target="_blank"
                                   rel="noopener noreferrer"
                                   className="inline-flex items-center gap-1 font-semibold text-[#0A6E61] hover:underline"
@@ -555,7 +556,7 @@ export const HeadProgressPanel: React.FC = () => {
             </div>
             <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#E6E6E6]">
               <a
-                href={lightbox.url}
+                href={safeHref(lightbox.url)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#0A6E61] hover:underline"
