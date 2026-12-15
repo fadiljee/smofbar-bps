@@ -147,7 +147,9 @@ export function BentoDirectorySection({ onNavigate }: BentoDirectorySectionProps
       return loading || error ? ALL_UNITS : [];
     }
     const bySlug = new Map(pages.map((p) => [p.slug, p]));
-    return ALL_UNITS.filter((unit) => !unit.slug || bySlug.has(unit.slug))
+    return ALL_UNITS.filter(
+      (unit) => !unit.slug || unit.id === '13' || bySlug.has(unit.slug)
+    )
       .map((unit, idx) => {
         const live = unit.slug ? bySlug.get(unit.slug) : undefined;
         return {
