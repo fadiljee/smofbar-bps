@@ -61,6 +61,7 @@ import { AdminEvaluationsPanel } from './AdminEvaluationsPanel';
 import { AdminHrPanel } from './AdminHrPanel';
 import { AdminSlidesPanel } from './AdminSlidesPanel';
 import { DashboardOverviewPanel } from './DashboardOverviewPanel';
+import { HeadProgressPanel } from './HeadProgressPanel';
 import { SuperAdminHomeMatriksPanel } from './SuperAdminHomeMatriksPanel';
 import { SuperAdminInnovationsPanel } from './SuperAdminInnovationsPanel';
 import { SuperAdminNewsSyncPanel } from './SuperAdminNewsSyncPanel';
@@ -111,8 +112,8 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
     if (isHead && !isSuperAdmin) {
       items.push(
         { id: 'activities', label: 'Aktivitas & Penugasan', group: 'Monitoring Kepala BPS', icon: <BellAlert className="size-4 shrink-0" /> },
-        { id: 'evaluations', label: 'Evaluasi SMOFBAR', group: 'Monitoring Kepala BPS', icon: <ClipboardCheck className="size-4 shrink-0" /> },
-        { id: 'logs', label: 'Log Aktivitas', group: 'Monitoring Kepala BPS', icon: <Activity className="size-4 shrink-0" /> }
+        { id: 'progress', label: 'Progres & Tercepat', group: 'Monitoring Kepala BPS', icon: <Activity className="size-4 shrink-0" /> },
+        { id: 'evaluations', label: 'Evaluasi SMOFBAR', group: 'Monitoring Kepala BPS', icon: <ClipboardCheck className="size-4 shrink-0" /> }
       );
     }
 
@@ -878,7 +879,8 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
           )}
 
           {/* SUPER ADMIN & KEPALA BPS: LOG AKTIVITAS */}
-          {(isSuperAdmin || isHead) && activeTab === 'logs' && <ActivityLogsPanel />}
+          {isSuperAdmin && activeTab === 'logs' && <ActivityLogsPanel />}
+          {(isHead || isSuperAdmin) && activeTab === 'progress' && <HeadProgressPanel />}
 
           {/* KETUA TIM NERWILIS: KONTROL BERITA & SYNC */}
           {isTeamAdmin('nerwilis') && activeTab === 'mod:news-sync' && (

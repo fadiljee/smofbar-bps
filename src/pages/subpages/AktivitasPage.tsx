@@ -7,11 +7,13 @@ import {
   ClockIcon,
   ExclamationTriangleIcon,
   PencilSquareIcon,
+  PhotoIcon,
   PlusIcon,
   TrashIcon,
   UserGroupIcon,
   UserIcon,
   UsersIcon,
+  XMarkIcon,
 } from '@heroicons/react/24/outline';
 import { ApiErrorCard, CardGridSkeleton, SubpageLayout } from '../../components';
 import { Button } from '../../components/ui/button';
@@ -23,6 +25,7 @@ import { FloatingToast } from '../../components/ui/toast';
 import { useAuth } from '../../context/AuthContext';
 import { useApiQuery } from '../../hooks';
 import { api, extractErrorMessage } from '../../lib/api';
+import { compressImageFile, formatFileSize } from '../../lib/imageCompress';
 import {
   ActivityPriority,
   ActivityStatus,
@@ -101,6 +104,11 @@ export function AktivitasPage(props: PageNavigationProps) {
   const [nextStatus, setNextStatus] = useState<ActivityStatus>('in_progress');
   const [progressNote, setProgressNote] = useState('');
   const [evidenceUrl, setEvidenceUrl] = useState('');
+  const [evidenceFile, setEvidenceFile] = useState<File | null>(null);
+  const [evidencePreviewUrl, setEvidencePreviewUrl] = useState<string | null>(null);
+  const [evidenceCompressInfo, setEvidenceCompressInfo] = useState<string | null>(null);
+  const [removeExistingImage, setRemoveExistingImage] = useState(false);
+  const [compressingImage, setCompressingImage] = useState(false);
   const [updatingStatus, setUpdatingStatus] = useState(false);
 
   const allItems = activitiesRes.data?.data ?? [];
@@ -155,6 +163,34 @@ export function AktivitasPage(props: PageNavigationProps) {
     setNextStatus(preferred ?? (current === 'open' ? 'in_progress' : current));
     setProgressNote(item.my_recipient?.progress_note ?? item.progress_note ?? '');
     setEvidenceUrl(item.my_recipient?.evidence_url ?? item.evidence_url ?? '');
+    setEvidenceFile(null);
+    setEvidencePreviewUrl(item.my_recipient?.evidence_image_url ?? item.evidence_image_url ?? null);
+    setEvidenceCompressInfo(null);
+    setRemoveExistingImage(false);
+  };
+
+  const handleSelectEvidencePhoto = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const rawFile = e.target.files?.[0];
+    e.target.value = '';
+    if (!rawFile) return;
+    if (!rawFile.type.startsWith('image/')) {
+      setToast({ kind: 'error', message: 'File bukti harus berupa gambar (JPG, PNG, atau WebP).' });
+      return;
+    }
+    setCompressingImage(true);
+    try {
+      const result = await compressImageFile(rawFile, 1280, 0.78);
+      setEvidenceFile(result.file);
+      setRemoveExistingImage(false);
+      setEvidencePreviewUrl(URL.createObjectURL(result.file));
+      setEvidenceCompressInfo(
+        `Dioptimasi otomatis: ${formatFileSize(result.originalBytes)} → ${formatFileSize(result.compressedBytes)} (${result.width}x${result.height}px)`
+      );
+    } catch (err) {
+      setToast({ kind: 'error', message: extractErrorMessage(err, 'Gagal memproses foto bukti.') });
+    } finally {
+      setCompressingImage(false);
+    }
   };
 
   const handleQuickStatus = async (item: ApiActivity, targetStatus: ActivityStatus) => {
@@ -221,16 +257,24 @@ export function AktivitasPage(props: PageNavigationProps) {
     if (!statusModal) return;
     setUpdatingStatus(true);
     try {
+      const formData = new FormData();
+      formData.append('status', nextStatus);
+      formData.append('progress_note', progressNote.trim());
+      formData.append('evidence_url', evidenceUrl.trim());
+      if (statusModal.my_recipient?.id) {
+        formData.append('recipient_id', String(statusModal.my_recipient.id));
+      }
+      if (evidenceFile) {
+        formData.append('evidence_image', evidenceFile);
+      } else if (removeExistingImage) {
+        formData.append('remove_evidence_image', '1');
+      }
+
       await api(`/api/activities/${statusModal.id}/status`, {
-        method: 'PATCH',
-        body: JSON.stringify({
-          status: nextStatus,
-          progress_note: progressNote.trim() || null,
-          evidence_url: evidenceUrl.trim() || null,
-          recipient_id: statusModal.my_recipient?.id ?? undefined,
-        }),
+        method: 'POST',
+        body: formData,
       });
-      setToast({ kind: 'success', message: 'Status tindak lanjut berhasil diperbarui.' });
+      setToast({ kind: 'success', message: 'Status & bukti tindak lanjut berhasil diperbarui.' });
       setStatusModal(null);
       activitiesRes.refetch();
     } catch (err) {
@@ -486,6 +530,7 @@ export function AktivitasPage(props: PageNavigationProps) {
               const doneRec = item.recipients_done ?? 0;
               const displayNote = myRec?.progress_note ?? item.progress_note;
               const displayEvidence = myRec?.evidence_url ?? item.evidence_url;
+              const displayEvidenceImage = myRec?.evidence_image_url ?? item.evidence_image_url;
               const isBusy = quickBusyId === item.id;
 
               return (
@@ -589,7 +634,19 @@ export function AktivitasPage(props: PageNavigationProps) {
                           className="inline-flex items-center gap-1 font-semibold text-[#0A6E61] hover:underline"
                         >
                           <ArrowTopRightOnSquareIcon className="size-3.5" aria-hidden="true" />
-                          <span>Lihat Bukti</span>
+                          <span>Tautan Bukti</span>
+                        </a>
+                      )}
+
+                      {displayEvidenceImage && (
+                        <a
+                          href={displayEvidenceImage}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 font-semibold text-[#0A6E61] hover:underline"
+                        >
+                          <PhotoIcon className="size-3.5" aria-hidden="true" />
+                          <span>Foto Bukti</span>
                         </a>
                       )}
                     </div>
@@ -838,11 +895,79 @@ export function AktivitasPage(props: PageNavigationProps) {
             />
           </div>
 
+          <div className="space-y-2">
+            <Label htmlFor="act-evidence-photo">Foto Bukti (Opsional, Otomatis Dikompresi)</Label>
+            {evidencePreviewUrl ? (
+              <div className="relative rounded-xl border border-[#E6E6E6] bg-[#FAFAFA] p-2.5 flex items-center gap-3">
+                <a
+                  href={evidencePreviewUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="block size-16 rounded-lg overflow-hidden ring-1 ring-black/10 shrink-0"
+                >
+                  <img
+                    src={evidencePreviewUrl}
+                    alt="Pratinjau foto bukti"
+                    className="size-full object-cover"
+                  />
+                </a>
+                <div className="min-w-0 flex-1 space-y-1">
+                  <p className="text-[12.5px] font-semibold text-[#1C1C1C] truncate">
+                    {evidenceFile ? evidenceFile.name : 'Foto bukti terlampir'}
+                  </p>
+                  {evidenceCompressInfo ? (
+                    <p className="text-[11.5px] text-[#0A6E61] font-medium">
+                      {evidenceCompressInfo}
+                    </p>
+                  ) : (
+                    <p className="text-[11.5px] text-[#6B6B6B]">
+                      Format terkompresi ringan (maks 1280px WebP)
+                    </p>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEvidenceFile(null);
+                    setEvidencePreviewUrl(null);
+                    setEvidenceCompressInfo(null);
+                    setRemoveExistingImage(true);
+                  }}
+                  aria-label="Hapus foto bukti"
+                  className="size-9 rounded-lg hover:bg-red-50 text-red-700 flex items-center justify-center shrink-0 cursor-pointer"
+                >
+                  <XMarkIcon className="size-4" aria-hidden="true" />
+                </button>
+              </div>
+            ) : (
+              <label
+                htmlFor="act-evidence-photo"
+                className="flex flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-[#CCCCCC] bg-[#FAFAFA] hover:bg-[#F3F8F7] hover:border-[#0A6E61] px-4 py-4 text-center cursor-pointer transition-colors"
+              >
+                <PhotoIcon className="size-6 text-[#0A6E61]" aria-hidden="true" />
+                <span className="text-[13px] font-semibold text-[#1C1C1C]">
+                  {compressingImage ? 'Mengompresi foto...' : 'Pilih Foto Bukti (JPG / PNG / WebP)'}
+                </span>
+                <span className="text-[11.5px] text-[#6B6B6B]">
+                  Foto otomatis diperkecil &amp; dikompresi WebP agar hemat ruang server
+                </span>
+                <input
+                  id="act-evidence-photo"
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={handleSelectEvidencePhoto}
+                  disabled={compressingImage}
+                  className="sr-only"
+                />
+              </label>
+            )}
+          </div>
+
           <div className="flex justify-end gap-2 pt-3 border-t border-[#E6E6E6]">
             <Button type="button" variant="outline" onClick={() => setStatusModal(null)}>
               Batal
             </Button>
-            <Button type="submit" disabled={updatingStatus}>
+            <Button type="submit" disabled={updatingStatus || compressingImage}>
               {updatingStatus ? 'Menyimpan...' : 'Simpan Progres'}
             </Button>
           </div>
