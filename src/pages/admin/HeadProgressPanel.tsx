@@ -332,7 +332,7 @@ export const HeadProgressPanel: React.FC = () => {
               </CardDescription>
             </div>
             {selectedActivity && totalRec > 0 && (
-              <div className="shrink-0 rounded-xl bg-[#DDF1EC]/75 px-3.5 py-2 text-right ring-1 ring-[#0A6E61]/15">
+              <div className="shrink-0 rounded-[14px] bg-[#DDF1EC]/75 px-3.5 py-2 text-right ring-1 ring-[#0A6E61]/15">
                 <p className="text-[11px] font-medium text-[#0A6E61]">Progres Tugas</p>
                 <p className="text-[15px] font-bold text-[#0A6E61] tabular-nums">
                   {doneRec} / {totalRec} selesai ({pct}%)
@@ -546,7 +546,7 @@ export const HeadProgressPanel: React.FC = () => {
       >
         {lightbox && (
           <div className="space-y-4">
-            <div className="rounded-xl bg-[#F5F5F5] border border-[#E6E6E6] overflow-hidden flex items-center justify-center">
+            <div className="rounded-[14px] bg-[#F5F5F5] border border-[#E6E6E6] overflow-hidden flex items-center justify-center">
               <img
                 src={lightbox.url}
                 alt={`Foto bukti ${lightbox.name}`}

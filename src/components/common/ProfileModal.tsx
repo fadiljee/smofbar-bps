@@ -167,7 +167,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
         <div
           role="tablist"
           aria-label="Menu profil akun"
-          className="grid grid-cols-2 rounded-xl bg-[#F0F0F0] p-1 gap-1"
+          className="grid grid-cols-2 rounded-[12px] bg-[#F0F0F0] p-1 gap-1"
         >
           <button
             type="button"
@@ -177,7 +177,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
               setTab('profile');
               setNotice(null);
             }}
-            className={`min-h-10 rounded-lg text-[13px] font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+            className={`min-h-10 rounded-[8px] text-[13px] font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
               tab === 'profile'
                 ? 'bg-[#0A6E61] text-white shadow-xs'
                 : 'text-[#3D3D3D] hover:text-[#1C1C1C]'
@@ -194,7 +194,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
               setTab('password');
               setNotice(null);
             }}
-            className={`min-h-10 rounded-lg text-[13px] font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+            className={`min-h-10 rounded-[8px] text-[13px] font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
               tab === 'password'
                 ? 'bg-[#0A6E61] text-white shadow-xs'
                 : 'text-[#3D3D3D] hover:text-[#1C1C1C]'
@@ -208,7 +208,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
         {notice && (
           <div
             role="status"
-            className={`rounded-xl px-3.5 py-2.5 text-[12.5px] font-medium ring-1 ${
+            className={`rounded-[12px] px-3.5 py-2.5 text-[12.5px] font-medium ring-1 ${
               notice.kind === 'success'
                 ? 'bg-[#DDF1EC] text-[#0A6E61] ring-[#0A6E61]/25'
                 : 'bg-red-50 text-red-800 ring-red-200'
@@ -238,7 +238,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                 <div className="flex flex-wrap items-center gap-2">
                   <label
                     htmlFor="profile-avatar-input"
-                    className="inline-flex items-center gap-1.5 min-h-10 px-3.5 rounded-xl bg-white hover:bg-[#F5F5F5] text-[#1C1C1C] text-[12.5px] font-semibold ring-1 ring-[#D4D4D4] cursor-pointer transition-colors"
+                    className="inline-flex items-center gap-1.5 min-h-10 px-3.5 rounded-[10px] bg-white hover:bg-[#F5F5F5] text-[#1C1C1C] text-[12.5px] font-semibold ring-1 ring-[#D4D4D4] cursor-pointer transition-colors"
                   >
                     <CameraIcon className="size-4 text-[#0A6E61]" aria-hidden="true" />
                     <span>{compressing ? 'Memproses...' : 'Upload Foto'}</span>
@@ -261,7 +261,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                         setRemoveAvatar(true);
                         setCompressInfo(null);
                       }}
-                      className="inline-flex items-center gap-1 min-h-10 px-3 rounded-xl text-[12.5px] font-medium text-red-700 hover:bg-red-50 cursor-pointer transition-colors"
+                      className="inline-flex items-center gap-1 min-h-10 px-3 rounded-[10px] text-[12.5px] font-medium text-red-700 hover:bg-red-50 cursor-pointer transition-colors"
                     >
                       <TrashIcon className="size-4" aria-hidden="true" />
                       <span>Hapus</span>
@@ -290,7 +290,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
             </div>
 
             {/* Info Akun Read-Only */}
-            <div className="rounded-xl bg-[#F7F7F7] px-3.5 py-3 text-[12px] text-[#525252] grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div className="rounded-[12px] bg-[#F7F7F7] px-3.5 py-3 text-[12px] text-[#525252] grid grid-cols-1 sm:grid-cols-2 gap-2">
               <div>
                 <span className="text-[#737373] block text-[11px]">NIP</span>
                 <span className="font-mono font-medium text-[#1C1C1C]">{user.nip || '-'}</span>
@@ -337,7 +337,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                   type="button"
                   onClick={() => setShowCurrent((v) => !v)}
                   aria-label={showCurrent ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
-                  className="absolute right-1.5 top-1/2 -translate-y-1/2 size-9 rounded-lg text-[#6B6B6B] hover:text-[#1C1C1C] flex items-center justify-center cursor-pointer"
+                  className="absolute right-1.5 top-1/2 -translate-y-1/2 size-9 rounded-[8px] text-[#6B6B6B] hover:text-[#1C1C1C] flex items-center justify-center cursor-pointer"
                 >
                   {showCurrent ? <EyeSlashIcon className="size-4" /> : <EyeIcon className="size-4" />}
                 </button>
@@ -362,7 +362,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                   type="button"
                   onClick={() => setShowNew((v) => !v)}
                   aria-label={showNew ? 'Sembunyikan kata sandi baru' : 'Tampilkan kata sandi baru'}
-                  className="absolute right-1.5 top-1/2 -translate-y-1/2 size-9 rounded-lg text-[#6B6B6B] hover:text-[#1C1C1C] flex items-center justify-center cursor-pointer"
+                  className="absolute right-1.5 top-1/2 -translate-y-1/2 size-9 rounded-[8px] text-[#6B6B6B] hover:text-[#1C1C1C] flex items-center justify-center cursor-pointer"
                 >
                   {showNew ? <EyeSlashIcon className="size-4" /> : <EyeIcon className="size-4" />}
                 </button>
