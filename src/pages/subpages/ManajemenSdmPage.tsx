@@ -173,8 +173,8 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
               type="text"
               value={empQuery}
               onChange={(e) => setEmpQuery(e.target.value)}
-              placeholder="Cari nama pegawai..."
-              className="w-full h-11 bg-[#F5F5F5] ring-1 ring-[#E6E6E6] focus:ring-2 focus:ring-[#0F9D8A] focus:bg-white focus:outline-none rounded-xl pl-10 pr-4 text-[14px] text-[#1C1C1C] placeholder:text-[#6B6B6B] transition"
+              placeholder="Cari nama, NIP, jabatan, atau fungsi..."
+              className="w-full h-11 bg-[#F5F5F5] ring-1 ring-[#E6E6E6] focus:ring-2 focus:ring-[#0A6E61] focus:bg-white focus:outline-none rounded-xl pl-10 pr-4 text-[14px] text-[#1C1C1C] placeholder:text-[#6B6B6B] transition"
             />
           </div>
         </div>
@@ -187,36 +187,66 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
           </p>
         ) : (
           <div className="overflow-x-auto rounded-[20px] ring-1 ring-[#E6E6E6]">
-            <table className="w-full text-left border-collapse text-[14px]">
-              <thead className="border-b border-[#E6E6E6] text-[#6B6B6B] font-semibold text-[12px] uppercase tracking-wide">
+            <table className="w-full min-w-[1650px] text-left border-collapse text-[13px]">
+              <thead className="border-b border-[#E6E6E6] bg-[#FAFAFA] text-[#525252] font-semibold text-[11.5px] uppercase tracking-wide">
                 <tr>
-                  <th className="px-4 py-3.5">Nama</th>
-                  <th className="px-4 py-3.5">Jabatan</th>
-                  <th className="px-4 py-3.5">Golongan</th>
-                  <th className="px-4 py-3.5">Status</th>
-                  {canManageSdm && <th className="px-4 py-3.5">NIP</th>}
-                  {canManageSdm && <th className="px-4 py-3.5">Email</th>}
+                  <th className="sticky left-0 z-10 bg-[#FAFAFA] px-4 py-3.5 whitespace-nowrap shadow-[1px_0_0_#E6E6E6]">Nama</th>
+                  <th className="px-4 py-3.5 whitespace-nowrap">Jabatan</th>
+                  <th className="px-4 py-3.5 whitespace-nowrap">Fungsi/Subbag</th>
+                  <th className="px-4 py-3.5 whitespace-nowrap">NIP</th>
+                  <th className="px-4 py-3.5 whitespace-nowrap">NIP BPS</th>
+                  <th className="px-4 py-3.5 whitespace-nowrap">Golongan</th>
+                  <th className="px-4 py-3.5 whitespace-nowrap">Pangkat</th>
+                  <th className="px-4 py-3.5 whitespace-nowrap">Pangkat/Gol Ruang</th>
+                  <th className="px-4 py-3.5 whitespace-nowrap">Nama Bank</th>
+                  <th className="px-4 py-3.5 whitespace-nowrap">Nomor Rekening</th>
+                  <th className="px-4 py-3.5 whitespace-nowrap">Kendaraan Dinas</th>
+                  <th className="px-4 py-3.5 whitespace-nowrap">Nomor Plat</th>
+                  <th className="px-4 py-3.5 whitespace-nowrap">NPWP</th>
+                  <th className="px-4 py-3.5 whitespace-nowrap">Email BPS</th>
+                  <th className="px-4 py-3.5 whitespace-nowrap">Gmail</th>
+                  <th className="px-4 py-3.5 whitespace-nowrap">NIK</th>
+                  <th className="px-4 py-3.5 whitespace-nowrap">TMT BPS Babar</th>
+                  <th className="px-4 py-3.5 whitespace-nowrap">No. HP</th>
+                  <th className="px-4 py-3.5 whitespace-nowrap">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E6E6E6]">
-                {employees.map((emp) => (
-                  <tr key={emp.id} className="hover:bg-[#F5F5F5] transition-colors">
-                    <td className="px-4 py-3 font-semibold text-[#1C1C1C]">{emp.name}</td>
-                    <td className="px-4 py-3 text-[#3D3D3D]">{emp.position || '-'}</td>
-                    <td className="px-4 py-3 text-[13px] tabular-nums">{emp.grade || '-'}</td>
-                    <td className="px-4 py-3">
-                      <span className="rounded-full bg-[#D6F5DC] px-2.5 py-0.5 text-[12px] font-medium text-[#2E9E4F]">
-                        {emp.status}
-                      </span>
-                    </td>
-                    {canManageSdm && (
-                      <td className="px-4 py-3 text-[13px] tabular-nums">{emp.nip || '-'}</td>
-                    )}
-                    {canManageSdm && (
-                      <td className="px-4 py-3 text-[13px]">{emp.email || '-'}</td>
-                    )}
-                  </tr>
-                ))}
+              <tbody className="divide-y divide-[#E6E6E6] bg-white">
+                {employees.map((emp) => {
+                  const rankGrade =
+                    emp.rank_grade ||
+                    [emp.rank, emp.grade].filter(Boolean).join(' / ') ||
+                    '-';
+                  return (
+                    <tr key={emp.id} className="group hover:bg-[#F5F5F5] transition-colors">
+                      <td className="sticky left-0 z-10 bg-white group-hover:bg-[#F5F5F5] px-4 py-3 font-semibold text-[#1C1C1C] whitespace-nowrap shadow-[1px_0_0_#E6E6E6]">
+                        {emp.name}
+                      </td>
+                      <td className="px-4 py-3 text-[#3D3D3D] whitespace-nowrap">{emp.position || '-'}</td>
+                      <td className="px-4 py-3 text-[#3D3D3D] whitespace-nowrap">{emp.division || '-'}</td>
+                      <td className="px-4 py-3 font-mono text-[12.5px] tabular-nums whitespace-nowrap">{emp.nip || '-'}</td>
+                      <td className="px-4 py-3 font-mono text-[12.5px] tabular-nums whitespace-nowrap">{emp.nip_bps || '-'}</td>
+                      <td className="px-4 py-3 tabular-nums whitespace-nowrap">{emp.grade || '-'}</td>
+                      <td className="px-4 py-3 whitespace-nowrap">{emp.rank || '-'}</td>
+                      <td className="px-4 py-3 whitespace-nowrap">{rankGrade}</td>
+                      <td className="px-4 py-3 whitespace-nowrap">{emp.bank_name || '-'}</td>
+                      <td className="px-4 py-3 font-mono text-[12.5px] tabular-nums whitespace-nowrap">{emp.bank_account_number || '-'}</td>
+                      <td className="px-4 py-3 whitespace-nowrap">{emp.official_vehicle || '-'}</td>
+                      <td className="px-4 py-3 font-mono text-[12.5px] whitespace-nowrap">{emp.vehicle_plate || '-'}</td>
+                      <td className="px-4 py-3 font-mono text-[12.5px] tabular-nums whitespace-nowrap">{emp.npwp || '-'}</td>
+                      <td className="px-4 py-3 whitespace-nowrap">{emp.email || '-'}</td>
+                      <td className="px-4 py-3 whitespace-nowrap">{emp.personal_email || '-'}</td>
+                      <td className="px-4 py-3 font-mono text-[12.5px] tabular-nums whitespace-nowrap">{emp.nik || '-'}</td>
+                      <td className="px-4 py-3 tabular-nums whitespace-nowrap">{emp.tmt_bps_babar || '-'}</td>
+                      <td className="px-4 py-3 font-mono text-[12.5px] tabular-nums whitespace-nowrap">{emp.phone || '-'}</td>
+                      <td className="px-4 py-3 whitespace-nowrap">
+                        <span className="rounded-full bg-[#D6F5DC] px-2.5 py-0.5 text-[11.5px] font-semibold uppercase text-[#146C2E]">
+                          {emp.status}
+                        </span>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
