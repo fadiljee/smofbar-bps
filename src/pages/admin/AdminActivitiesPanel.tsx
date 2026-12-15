@@ -971,16 +971,33 @@ export const AdminActivitiesPanel: React.FC<AdminActivitiesPanelProps> = ({
               </div>
             ) : (
               <div className="max-h-[55vh] overflow-y-auto divide-y divide-[#EFEFEF] rounded-xl border border-[#E6E6E6]">
-                {filteredRecipients.map((r) => {
+                {filteredRecipients.map((r, idx) => {
                   const sMeta = STATUS_META[r.status];
                   const isRevising = revisingRecipientId === r.id;
+                  const doneRank =
+                    r.status === 'done'
+                      ? recipients
+                          .filter((x) => x.status === 'done')
+                          .findIndex((x) => x.id === r.id) + 1
+                      : null;
 
                   return (
                     <div key={r.id} className="p-3.5 space-y-2 bg-white">
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="text-[13.5px] font-semibold text-[#1C1C1C]">
+                            {doneRank && (
+                              <span
+                                className={`inline-flex items-center justify-center rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums ${
+                                  doneRank === 1
+                                    ? 'bg-[#0A6E61] text-white'
+                                    : 'bg-[#DDF1EC] text-[#0A6E61]'
+                                }`}
+                              >
+                                #{doneRank}
+                              </span>
+                            )}
+                            <span className="text-[13.5px] font-semibold text-[#1C1C1C]" data-idx={idx}>
                               {r.label}
                             </span>
                             <span
