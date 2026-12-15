@@ -13,6 +13,7 @@ import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
 import { Dialog } from '../../components/ui/dialog';
 import { Input } from '../../components/ui/input';
+import { SelectField } from '../../components/ui/select';
 import { Switch } from '../../components/ui/switch';
 import { clearApiQueryCache, useApiQuery } from '../../hooks';
 import { api, extractErrorMessage } from '../../lib/api';
@@ -400,15 +401,15 @@ export function SuperAdminPotretHomePanel({
                   <label htmlFor="mi-tone" className="text-xs font-semibold text-[#1C1C1C]">
                     Warna Pill
                   </label>
-                  <select
+                  <SelectField
                     id="mi-tone"
                     value={tone}
-                    onChange={(e) => setTone(e.target.value === 'success' ? 'success' : 'brand')}
-                    className="w-full h-11 rounded-xl border border-[#E6E6E6] bg-[#F5F5F5] px-3 text-sm text-[#1C1C1C]"
-                  >
-                    <option value="success">Hijau / Positif</option>
-                    <option value="brand">Mint / Netral</option>
-                  </select>
+                    onValueChange={(v) => setTone(v === 'success' ? 'success' : 'brand')}
+                    options={[
+                      { value: 'success', label: 'Hijau / Positif' },
+                      { value: 'brand', label: 'Mint / Netral' },
+                    ]}
+                  />
                 </div>
                 <div className="space-y-1.5 sm:col-span-1">
                   <label htmlFor="mi-sort" className="text-xs font-semibold text-[#1C1C1C]">

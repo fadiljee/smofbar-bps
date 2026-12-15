@@ -30,6 +30,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../..
 import { Dialog } from '../../components/ui/dialog';
 import { Input } from '../../components/ui/input';
 import { Label } from '../../components/ui/label';
+import { SelectField } from '../../components/ui/select';
 import { Skeleton } from '../../components/ui/skeleton';
 
 interface ActivitiesResponse {
@@ -491,44 +492,47 @@ export const AdminActivitiesPanel: React.FC<AdminActivitiesPanelProps> = ({
               />
             </div>
             <div className="md:col-span-2">
-              <select
+              <SelectField
                 aria-label="Filter status tugas"
                 value={statusFilter}
-                onChange={(e) => setStatusFilter(e.target.value as 'all' | ActivityStatus)}
-                className="w-full h-10 rounded-xl bg-[#F5F5F5] px-3 text-[13px] text-[#1C1C1C] ring-1 ring-[#E6E6E6] focus:ring-2 focus:ring-[#0A6E61] focus:bg-white focus:outline-none cursor-pointer"
-              >
-                <option value="all">Semua Status</option>
-                <option value="open">Baru</option>
-                <option value="in_progress">Dikerjakan</option>
-                <option value="done">Selesai</option>
-              </select>
+                onValueChange={(v) => setStatusFilter(v as 'all' | ActivityStatus)}
+                className="h-10 text-[13px]"
+                options={[
+                  { value: 'all', label: 'Semua Status' },
+                  { value: 'open', label: 'Baru' },
+                  { value: 'in_progress', label: 'Dikerjakan' },
+                  { value: 'done', label: 'Selesai' },
+                ]}
+              />
             </div>
             <div className="md:col-span-2">
-              <select
+              <SelectField
                 aria-label="Filter prioritas tugas"
                 value={priorityFilter}
-                onChange={(e) => setPriorityFilter(e.target.value as 'all' | ActivityPriority)}
-                className="w-full h-10 rounded-xl bg-[#F5F5F5] px-3 text-[13px] text-[#1C1C1C] ring-1 ring-[#E6E6E6] focus:ring-2 focus:ring-[#0A6E61] focus:bg-white focus:outline-none cursor-pointer"
-              >
-                <option value="all">Semua Prioritas</option>
-                <option value="mendesak">Mendesak</option>
-                <option value="tinggi">Tinggi</option>
-                <option value="normal">Normal</option>
-              </select>
+                onValueChange={(v) => setPriorityFilter(v as 'all' | ActivityPriority)}
+                className="h-10 text-[13px]"
+                options={[
+                  { value: 'all', label: 'Semua Prioritas' },
+                  { value: 'mendesak', label: 'Mendesak' },
+                  { value: 'tinggi', label: 'Tinggi' },
+                  { value: 'normal', label: 'Normal' },
+                ]}
+              />
             </div>
             <div className="md:col-span-3">
-              <select
+              <SelectField
                 aria-label="Filter tujuan penugasan"
                 value={targetFilter}
-                onChange={(e) => setTargetFilter(e.target.value as 'any' | ActivityTargetType)}
-                className="w-full h-10 rounded-xl bg-[#F5F5F5] px-3 text-[13px] text-[#1C1C1C] ring-1 ring-[#E6E6E6] focus:ring-2 focus:ring-[#0A6E61] focus:bg-white focus:outline-none cursor-pointer"
-              >
-                <option value="any">Semua Tujuan</option>
-                <option value="all">Seluruh Pegawai (Individu)</option>
-                <option value="all_teams">Seluruh Tim Kerja</option>
-                <option value="team">Tim Kerja Tertentu</option>
-                <option value="user">Pegawai Tertentu</option>
-              </select>
+                onValueChange={(v) => setTargetFilter(v as 'any' | ActivityTargetType)}
+                className="h-10 text-[13px]"
+                options={[
+                  { value: 'any', label: 'Semua Tujuan' },
+                  { value: 'all', label: 'Seluruh Pegawai (Individu)' },
+                  { value: 'all_teams', label: 'Seluruh Tim Kerja' },
+                  { value: 'team', label: 'Tim Kerja Tertentu' },
+                  { value: 'user', label: 'Pegawai Tertentu' },
+                ]}
+              />
             </div>
           </div>
         </CardHeader>
@@ -892,16 +896,17 @@ export const AdminActivitiesPanel: React.FC<AdminActivitiesPanelProps> = ({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <Label htmlFor="admin-act-priority">Prioritas</Label>
-                  <select
+                  <SelectField
                     id="admin-act-priority"
                     value={priority}
-                    onChange={(e) => setPriority(e.target.value as ActivityPriority)}
-                    className="w-full h-10 rounded-xl bg-[#F5F5F5] px-3 text-[13px] text-[#1C1C1C] ring-1 ring-[#E6E6E6] focus:ring-2 focus:ring-[#0A6E61] focus:bg-white focus:outline-none"
-                  >
-                    <option value="normal">Normal</option>
-                    <option value="tinggi">Tinggi</option>
-                    <option value="mendesak">Mendesak</option>
-                  </select>
+                    onValueChange={(v) => setPriority(v as ActivityPriority)}
+                    className="h-10 text-[13px]"
+                    options={[
+                      { value: 'normal', label: 'Normal' },
+                      { value: 'tinggi', label: 'Tinggi' },
+                      { value: 'mendesak', label: 'Mendesak' },
+                    ]}
+                  />
                 </div>
 
                 <div>

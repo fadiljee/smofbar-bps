@@ -14,6 +14,7 @@ import {
 import { CardGridSkeleton, TableRowsSkeleton } from '../../components/common/PageSkeletons';
 import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
+import { SelectField } from '../../components/ui/select';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
 import { Dialog } from '../../components/ui/dialog';
 import { Input } from '../../components/ui/input';
@@ -567,31 +568,23 @@ export function SuperAdminInnovationsPanel({
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-medium mb-1">Kategori</label>
-              <select
+              <SelectField
+                aria-label="Kategori inovasi"
                 value={category}
-                onChange={(e) => setCategory(e.target.value as InovasiCategory)}
-                className="w-full h-9 rounded-md border border-input bg-background px-3 text-sm cursor-pointer"
-              >
-                {CATEGORIES.map((c) => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
-                ))}
-              </select>
+                onValueChange={(v) => setCategory(v as InovasiCategory)}
+                className="h-9 text-sm"
+                options={CATEGORIES.map((c) => ({ value: c, label: c }))}
+              />
             </div>
             <div>
               <label className="block text-xs font-medium mb-1">Ikon</label>
-              <select
+              <SelectField
+                aria-label="Ikon bawaan"
                 value={iconKey}
-                onChange={(e) => setIconKey(e.target.value as InovasiIconKey)}
-                className="w-full h-9 rounded-md border border-input bg-background px-3 text-sm cursor-pointer"
-              >
-                {ICON_KEYS.map((k) => (
-                  <option key={k} value={k}>
-                    {k}
-                  </option>
-                ))}
-              </select>
+                onValueChange={(v) => setIconKey(v as InovasiIconKey)}
+                className="h-9 text-sm"
+                options={ICON_KEYS.map((k) => ({ value: k, label: k }))}
+              />
             </div>
           </div>
 
@@ -770,14 +763,16 @@ export function SuperAdminInnovationsPanel({
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-medium mb-1">Gaya Kartu Unggulan</label>
-                <select
+                <SelectField
+                  aria-label="Gaya kartu flagship"
                   value={flagshipStyle || 'dark'}
-                  onChange={(e) => setFlagshipStyle(e.target.value as 'dark' | 'mint')}
-                  className="w-full h-9 rounded-md border border-input bg-background px-3 text-sm cursor-pointer"
-                >
-                  <option value="dark">Dark (Gelap)</option>
-                  <option value="mint">Mint (Hijau Muda)</option>
-                </select>
+                  onValueChange={(v) => setFlagshipStyle(v as 'dark' | 'mint')}
+                  className="h-9 text-sm"
+                  options={[
+                    { value: 'dark', label: 'Dark (Gelap)' },
+                    { value: 'mint', label: 'Mint (Hijau Muda)' },
+                  ]}
+                />
               </div>
               <div>
                 <label className="block text-xs font-medium mb-1">Highlights (pisah koma)</label>

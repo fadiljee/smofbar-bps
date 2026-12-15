@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ArrowRightIcon as ArrowRight } from '@heroicons/react/24/outline';
 import { SubpageLayout } from '../../components';
+import { SelectField } from '../../components/ui/select';
 import { PageNavigationProps } from '../../types';
 
 export function DataDeletionPage(props: PageNavigationProps) {
@@ -90,15 +91,16 @@ export function DataDeletionPage(props: PageNavigationProps) {
                 <label className="block font-jakarta font-bold text-[13px] text-[#0e1d21] mb-1">
                   Kategori Direktori Data
                 </label>
-                <select
+                <SelectField
+                  aria-label="Kategori Direktori Data"
                   value={category}
-                  onChange={(e) => setCategory(e.target.value)}
-                  className="w-full bg-[#f7f9f8] border border-[#d6e0de] rounded-[8px] px-3.5 py-2.5 font-jakarta text-[14px] text-[#0e1d21] focus-visible:outline-none focus-visible:border-[#0A6E61] focus-visible:ring-4 focus-visible:ring-[#DDF1EC]"
-                >
-                  <option>Mitra Statistik (KEPKA / MITBAR)</option>
-                  <option>Pegawai Organik / PPNPN (Pindah Satker / Purna Tugas)</option>
-                  <option>Dokumentasi Foto POTD / Angket Evaluasi</option>
-                </select>
+                  onValueChange={setCategory}
+                  options={[
+                    { value: 'Mitra Statistik (KEPKA / MITBAR)', label: 'Mitra Statistik (KEPKA / MITBAR)' },
+                    { value: 'Pegawai Organik / PPNPN (Pindah Satker / Purna Tugas)', label: 'Pegawai Organik / PPNPN (Pindah Satker / Purna Tugas)' },
+                    { value: 'Dokumentasi Foto POTD / Angket Evaluasi', label: 'Dokumentasi Foto POTD / Angket Evaluasi' },
+                  ]}
+                />
               </div>
             </div>
 

@@ -11,6 +11,7 @@ import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
 import { Dialog } from '../../components/ui/dialog';
 import { Input } from '../../components/ui/input';
+import { SelectField } from '../../components/ui/select';
 import { Switch } from '../../components/ui/switch';
 import {
   Table,
@@ -298,15 +299,17 @@ export function NewsSourcesCard({
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-medium mb-1">Jenis Sumber</label>
-              <select
+              <SelectField
+                aria-label="Jenis sumber berita"
                 value={type}
-                onChange={(e) => setType(e.target.value as SourceType)}
-                className="w-full h-9 rounded-md border border-input bg-background px-3 text-sm cursor-pointer"
-              >
-                <option value="portal">Portal Berita</option>
-                <option value="rss">RSS / Atom Feed</option>
-                <option value="social">Sosmed Publik (IG/FB/YT/X)</option>
-              </select>
+                onValueChange={(v) => setType(v as SourceType)}
+                className="h-9 text-sm"
+                options={[
+                  { value: 'portal', label: 'Portal Berita' },
+                  { value: 'rss', label: 'RSS / Atom Feed' },
+                  { value: 'social', label: 'Sosmed Publik (IG/FB/YT/X)' },
+                ]}
+              />
             </div>
             <div className="flex items-end">
               <Switch

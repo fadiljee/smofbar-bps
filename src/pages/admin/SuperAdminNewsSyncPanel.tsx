@@ -12,6 +12,7 @@ import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
 import { Input } from '../../components/ui/input';
 import { PaginationBar } from '../../components/ui/pagination';
+import { SelectField } from '../../components/ui/select';
 import {
   Table,
   TableBody,
@@ -239,34 +240,40 @@ export function SuperAdminNewsSyncPanel({ onNotify, onError, onRequestConfirm }:
               />
             </div>
 
-            <select
-              aria-label="Filter status sync"
-              value={statusFilter}
-              onChange={(e) => {
-                setStatusFilter(e.target.value);
-                setPage(1);
-              }}
-              className="md:col-span-2 h-10 rounded-xl border border-[#E6E6E6] bg-[#F5F5F5] px-3 text-xs font-medium text-[#1C1C1C]"
-            >
-              <option value="">Semua Status</option>
-              <option value="success">Berhasil (success)</option>
-              <option value="failed">Gagal (failed)</option>
-              <option value="running">Berjalan (running)</option>
-            </select>
+            <div className="md:col-span-2">
+              <SelectField
+                aria-label="Filter status sync"
+                value={statusFilter}
+                onValueChange={(v) => {
+                  setStatusFilter(v);
+                  setPage(1);
+                }}
+                className="h-10 text-xs font-medium"
+                options={[
+                  { value: '', label: 'Semua Status' },
+                  { value: 'success', label: 'Berhasil (success)' },
+                  { value: 'failed', label: 'Gagal (failed)' },
+                  { value: 'running', label: 'Berjalan (running)' },
+                ]}
+              />
+            </div>
 
-            <select
-              aria-label="Filter pemicu sync"
-              value={triggerFilter}
-              onChange={(e) => {
-                setTriggerFilter(e.target.value);
-                setPage(1);
-              }}
-              className="md:col-span-2 h-10 rounded-xl border border-[#E6E6E6] bg-[#F5F5F5] px-3 text-xs font-medium text-[#1C1C1C]"
-            >
-              <option value="">Semua Pemicu</option>
-              <option value="manual">Manual</option>
-              <option value="schedule">Schedule</option>
-            </select>
+            <div className="md:col-span-2">
+              <SelectField
+                aria-label="Filter pemicu sync"
+                value={triggerFilter}
+                onValueChange={(v) => {
+                  setTriggerFilter(v);
+                  setPage(1);
+                }}
+                className="h-10 text-xs font-medium"
+                options={[
+                  { value: '', label: 'Semua Pemicu' },
+                  { value: 'manual', label: 'Manual' },
+                  { value: 'schedule', label: 'Schedule' },
+                ]}
+              />
+            </div>
 
             <input
               type="date"

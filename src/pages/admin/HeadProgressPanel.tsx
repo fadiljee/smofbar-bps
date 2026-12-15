@@ -11,6 +11,7 @@ import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
 import { Dialog } from '../../components/ui/dialog';
 import { Input } from '../../components/ui/input';
+import { SelectField } from '../../components/ui/select';
 import { Skeleton } from '../../components/ui/skeleton';
 
 interface ActivitiesResponse {
@@ -342,39 +343,34 @@ export const HeadProgressPanel: React.FC = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5">
             <div className="md:col-span-6">
-              <select
+              <SelectField
                 aria-label="Pilih penugasan untuk papan peringkat"
                 value={selectedActivityId}
-                onChange={(e) => setSelectedActivityId(e.target.value)}
+                onValueChange={setSelectedActivityId}
                 disabled={activitiesRes.loading || activities.length === 0}
-                className="w-full h-11 rounded-xl bg-[#F5F5F5] px-3 text-[13.5px] font-medium text-[#1C1C1C] ring-1 ring-[#E6E6E6] focus:ring-2 focus:ring-[#0A6E61] focus:bg-white focus:outline-none cursor-pointer"
-              >
-                {activities.length === 0 ? (
-                  <option value="">Belum ada penugasan</option>
-                ) : (
-                  activities.map((a) => (
-                    <option key={a.id} value={a.id}>
-                      {a.title} ({a.recipients_done ?? 0}/{a.recipients_total ?? 0} selesai)
-                    </option>
-                  ))
-                )}
-              </select>
+                placeholder="Belum ada penugasan"
+                options={
+                  activities.length === 0
+                    ? [{ value: '', label: 'Belum ada penugasan' }]
+                    : activities.map((a) => ({
+                        value: String(a.id),
+                        label: `${a.title} (${a.recipients_done ?? 0}/${a.recipients_total ?? 0} selesai)`,
+                      }))
+                }
+                className="font-medium"
+              />
             </div>
 
             <div className="md:col-span-3">
-              <select
+              <SelectField
                 aria-label="Filter tim kerja"
                 value={teamId}
-                onChange={(e) => setTeamId(e.target.value)}
-                className="w-full h-11 rounded-xl bg-[#F5F5F5] px-3 text-[13px] text-[#1C1C1C] ring-1 ring-[#E6E6E6] focus:ring-2 focus:ring-[#0A6E61] focus:bg-white focus:outline-none cursor-pointer"
-              >
-                <option value="">Semua Tim Kerja</option>
-                {teamOptions.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.name}
-                  </option>
-                ))}
-              </select>
+                onValueChange={setTeamId}
+                options={[
+                  { value: '', label: 'Semua Tim Kerja' },
+                  ...teamOptions.map((t) => ({ value: String(t.id), label: t.name })),
+                ]}
+              />
             </div>
 
             <div className="md:col-span-3">

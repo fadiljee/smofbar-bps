@@ -13,6 +13,7 @@ import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
 import { Input } from '../../components/ui/input';
+import { SelectField } from '../../components/ui/select';
 import { Switch } from '../../components/ui/switch';
 import { Sheet } from '../../components/ui/sheet';
 import { clearApiQueryCache, useApiQuery } from '../../hooks';
@@ -405,18 +406,15 @@ export function AdminSlidesPanel({
               <label htmlFor="sl-ctx" className="text-xs font-semibold text-[#1C1C1C]">
                 Konteks Carousel
               </label>
-              <select
+              <SelectField
                 id="sl-ctx"
                 value={context}
-                onChange={(e) => setContext(e.target.value as SlideContext)}
-                className="w-full h-11 rounded-xl border border-[#E6E6E6] bg-[#F5F5F5] px-3 text-sm text-[#1C1C1C]"
-              >
-                {contexts.map((c) => (
-                  <option key={c} value={c}>
-                    {CONTEXT_LABELS[c]}
-                  </option>
-                ))}
-              </select>
+                onValueChange={(v) => setContext(v as SlideContext)}
+                options={contexts.map((c) => ({
+                  value: c,
+                  label: CONTEXT_LABELS[c],
+                }))}
+              />
             </div>
           )}
           <div className="space-y-1.5">

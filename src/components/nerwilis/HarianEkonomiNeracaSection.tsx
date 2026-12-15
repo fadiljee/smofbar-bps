@@ -16,6 +16,7 @@ import { useApiQuery } from '../../hooks';
 import { api } from '../../lib/api';
 import { ApiNewsItem, PaginatedResponse } from '../../types';
 import { ApiErrorCard } from '../common/ApiStateFeedback';
+import { SelectField } from '../ui/select';
 import { NewsGridSkeleton } from '../common/PageSkeletons';
 
 const NEWS_CATEGORIES = [
@@ -344,28 +345,23 @@ export function HarianEkonomiNeracaSection({
 
         {/* Filter Waktu (Preset + Rentang Tanggal) & Wilayah */}
         <div className="flex flex-wrap items-center gap-2">
-          <div className="relative">
+          <div className="relative min-w-[165px]">
             <CalendarDays
               aria-hidden="true"
-              className="size-4 text-[#6B6B6B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+              className="size-4 text-[#6B6B6B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none z-10"
             />
-            <select
+            <SelectField
               aria-label="Filter rentang waktu berita"
               value={timePreset}
-              onChange={(e) => {
-                setTimePreset(e.target.value);
+              onValueChange={(v) => {
+                setTimePreset(v);
                 setDateFrom('');
                 setDateTo('');
                 setPage(1);
               }}
-              className="min-h-11 sm:min-h-9 rounded-xl bg-[#F5F5F5] ring-1 ring-[#E6E6E6] pl-9 pr-8 text-[12.5px] font-medium text-[#1C1C1C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A6E61]"
-            >
-              {timePresets.map((opt) => (
-                <option key={opt.value || 'default-time'} value={opt.value}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
+              className="h-11 sm:h-9 pl-9 pr-3 text-[12.5px] font-medium"
+              options={timePresets.map((opt) => ({ value: opt.value, label: opt.label }))}
+            />
           </div>
 
           <input
@@ -392,26 +388,21 @@ export function HarianEkonomiNeracaSection({
             className="min-h-11 sm:min-h-9 rounded-xl bg-[#F5F5F5] ring-1 ring-[#E6E6E6] px-3 text-[12.5px] text-[#1C1C1C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A6E61]"
           />
 
-          <div className="relative">
+          <div className="relative min-w-[165px]">
             <MapPin
               aria-hidden="true"
-              className="size-4 text-[#6B6B6B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+              className="size-4 text-[#6B6B6B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none z-10"
             />
-            <select
+            <SelectField
               aria-label="Filter wilayah berita"
               value={region}
-              onChange={(e) => {
-                setRegion(e.target.value);
+              onValueChange={(v) => {
+                setRegion(v);
                 setPage(1);
               }}
-              className="min-h-11 sm:min-h-9 rounded-xl bg-[#F5F5F5] ring-1 ring-[#E6E6E6] pl-9 pr-8 text-[12.5px] font-medium text-[#1C1C1C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A6E61]"
-            >
-              {NEWS_REGIONS.map((reg) => (
-                <option key={reg.value || 'all-region'} value={reg.value}>
-                  {reg.label}
-                </option>
-              ))}
-            </select>
+              className="h-11 sm:h-9 pl-9 pr-3 text-[12.5px] font-medium"
+              options={NEWS_REGIONS.map((reg) => ({ value: reg.value, label: reg.label }))}
+            />
           </div>
 
           {hasActiveFilter && (

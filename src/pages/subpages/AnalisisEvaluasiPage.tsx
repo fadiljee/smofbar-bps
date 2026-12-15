@@ -2,10 +2,10 @@ import React, { useState } from 'react';
 import {
   CalendarDaysIcon,
   CheckCircleIcon as CheckCircle2,
-  ChevronDownIcon,
   LockClosedIcon,
   PaperAirplaneIcon as Send,
 } from '@heroicons/react/24/outline';
+import { SelectField } from '../../components/ui/select';
 import {
   ApiErrorCard,
   ApiLinkButton,
@@ -245,29 +245,22 @@ export function AnalisisEvaluasiPage(props: PageNavigationProps) {
                     >
                       Periode Evaluasi
                     </label>
-                    <div className="relative">
-                      <select
-                        id="eval-period"
-                        value={effectivePeriodId}
-                        onChange={(e) => {
-                          setPeriodId(Number(e.target.value));
-                          setSubmitErr(null);
-                          setSubmitMsg(null);
-                        }}
-                        className="w-full appearance-none h-11 rounded-xl bg-[#F5F5F5] pl-4 pr-10 text-[14px] font-medium text-[#1C1C1C] ring-1 ring-[#E6E6E6] focus-visible:ring-2 focus-visible:ring-[#0A6E61] focus-visible:bg-white focus-visible:outline-none transition cursor-pointer"
-                      >
-                        {periods.map((p) => (
-                          <option key={p.id} value={p.id}>
-                            {p.name} (TA {p.year})
-                            {p.has_submitted ? ' · Sudah Diisi' : p.is_open === false ? ' · Ditutup' : ''}
-                          </option>
-                        ))}
-                      </select>
-                      <ChevronDownIcon
-                        aria-hidden="true"
-                        className="pointer-events-none size-4 text-[#6B6B6B] absolute right-3.5 top-1/2 -translate-y-1/2"
-                      />
-                    </div>
+                    <SelectField
+                      id="eval-period"
+                      value={String(effectivePeriodId)}
+                      onValueChange={(v) => {
+                        setPeriodId(Number(v));
+                        setSubmitErr(null);
+                        setSubmitMsg(null);
+                      }}
+                      className="text-[14px] font-medium"
+                      options={periods.map((p) => ({
+                        value: String(p.id),
+                        label: `${p.name} (TA ${p.year})${
+                          p.has_submitted ? ' · Sudah Diisi' : p.is_open === false ? ' · Ditutup' : ''
+                        }`,
+                      }))}
+                    />
                   </>
                 )}
               </div>
