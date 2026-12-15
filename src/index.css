@@ -335,20 +335,19 @@ html.vt-active .tab-enter {
   animation: heroStaggerIn 0.85s cubic-bezier(0.16, 1, 0.3, 1) var(--hero-delay, 0ms) both;
 }
 
-@keyframes heroFloatGentle {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0);
+@keyframes heroCardReveal {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(0.98);
   }
-  50% {
-    transform: translate3d(0, -4px, 0);
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
   }
 }
 
 .hero-float {
-  animation:
-    heroStaggerIn 0.9s cubic-bezier(0.16, 1, 0.3, 1) 240ms both,
-    heroFloatGentle 8s cubic-bezier(0.37, 0, 0.63, 1) 1.15s infinite;
+  animation: heroCardReveal 0.95s cubic-bezier(0.16, 1, 0.3, 1) 220ms both;
 }
 
 @keyframes toastEnter {

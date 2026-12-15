@@ -113,11 +113,17 @@ export function HeroSection({ onScrollToSection }: HeroSectionProps) {
           </div>
 
           {/* Floating Liquid Glass Card (Top-Right, matching reference) */}
-          <aside className="hero-float hidden lg:flex flex-col gap-3 w-[216px] rounded-[24px] bg-white/48 backdrop-blur-xl p-5 ring-1 ring-white/75 shadow-[0_12px_32px_-8px_rgba(20,20,20,0.12),inset_0_1px_0_rgba(255,255,255,0.92)] text-left shrink-0 mt-4">
-            <span className="size-10 rounded-2xl bg-[#DDF1EC]/90 text-[#0F9D8A] flex items-center justify-center">
+          <aside className="hero-float hidden lg:flex flex-col gap-3 w-[216px] rounded-[24px] bg-white/48 backdrop-blur-xl p-5 ring-1 ring-white/75 shadow-[0_12px_32px_-8px_rgba(20,20,20,0.12),inset_0_1px_0_rgba(255,255,255,0.92)] text-left shrink-0 mt-4 transition-all duration-300 ease-out hover:-translate-y-0.5 hover:bg-white/60 hover:ring-white hover:shadow-[0_18px_36px_-10px_rgba(20,20,20,0.16)]">
+            <span
+              className="hero-stagger size-10 rounded-2xl bg-[#DDF1EC]/90 text-[#0F9D8A] flex items-center justify-center"
+              style={{ '--hero-delay': '300ms' } as React.CSSProperties}
+            >
               <UsersIcon aria-hidden="true" className="size-5 stroke-[1.75]" />
             </span>
-            <p className="text-[13.5px] leading-snug text-[#3D3D3D]">
+            <p
+              className="hero-stagger text-[13.5px] leading-snug text-[#3D3D3D]"
+              style={{ '--hero-delay': '370ms' } as React.CSSProperties}
+            >
               Lebih dari <strong className="font-bold text-[#1C1C1C]">13 unit kerja</strong>{' '}
               terhubung aktif dalam satu portal.
             </p>
