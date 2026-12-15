@@ -10,7 +10,9 @@ export interface AuthUser {
   id: number;
   name: string;
   nip: string;
+  position?: string | null;
   email: string | null;
+  avatar_url?: string | null;
   is_super_admin: boolean;
   is_head?: boolean;
   must_change_password: boolean;

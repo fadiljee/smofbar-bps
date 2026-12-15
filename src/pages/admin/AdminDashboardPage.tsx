@@ -25,6 +25,7 @@ import {
 } from '@heroicons/react/24/outline';
 import { BatchPreviewSkeleton } from '../../components/common/PageSkeletons';
 import { BpsLogoBadge } from '../../components/common/VisualAssets';
+import { ProfileModal } from '../../components/common/ProfileModal';
 import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
@@ -83,6 +84,7 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
 
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
 
   const navItems = useMemo(() => {
     const items: { id: string; label: string; group: string; icon: React.ReactNode }[] = [
@@ -453,15 +455,28 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
               ))}
             </div>
             <p className="text-[11px] text-[var(--adm-muted)] tabular-nums">
-              {navItems.length} modul aktif · {isSuperAdmin ? 'Admin Super' : 'Ketua Tim'}
+              {navItems.length} modul aktif · {isSuperAdmin ? 'Admin Super' : isHead ? 'Kepala BPS' : 'Ketua Tim'}
             </p>
           </div>
         )}
 
         <div className="flex items-center justify-between gap-2 px-1">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="size-8 rounded-full bg-[var(--adm-accent-soft)] text-[var(--adm-accent-ink)] font-semibold text-xs flex items-center justify-center shrink-0">
-              {userInitials}
+          <button
+            type="button"
+            onClick={() => setProfileOpen(true)}
+            title="Edit Profil & Kata Sandi"
+            className="flex items-center gap-2.5 min-w-0 text-left rounded-xl p-1 -m-1 hover:bg-[var(--adm-hover)] transition-colors cursor-pointer"
+          >
+            <div className="size-8 rounded-full overflow-hidden bg-[var(--adm-accent-soft)] text-[var(--adm-accent-ink)] font-semibold text-xs flex items-center justify-center shrink-0">
+              {user?.avatar_url ? (
+                <img
+                  src={user.avatar_url}
+                  alt={user.name}
+                  className="size-full object-cover"
+                />
+              ) : (
+                userInitials
+              )}
             </div>
             {!collapsed && (
               <div className="min-w-0">
@@ -471,7 +486,7 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
                 </p>
               </div>
             )}
-          </div>
+          </button>
           {!collapsed && (
             <div className="flex items-center gap-1 shrink-0">
               <button
@@ -1175,6 +1190,8 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
           setFeedback(null);
         }}
       />
+
+      <ProfileModal open={profileOpen} onClose={() => setProfileOpen(false)} />
 
       <ConfirmDialog
         open={Boolean(confirmState?.open)}
