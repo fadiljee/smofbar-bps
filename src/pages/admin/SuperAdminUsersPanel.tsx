@@ -6,6 +6,7 @@ import {
   KeyIcon as KeyRound,
   MagnifyingGlassIcon as Search,
   PencilSquareIcon as Pencil,
+  TrashIcon as Trash2,
   UserPlusIcon as UserPlus,
 } from '@heroicons/react/24/outline';
 import { Alert, AlertDescription, AlertTitle } from '../../components/ui/alert';
@@ -421,6 +422,29 @@ export function SuperAdminUsersPanel({
                           >
                             {u.is_active ? 'Nonaktifkan' : 'Aktifkan'}
                           </Button>
+                          {u.id !== currentUser?.id && (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              title="Hapus Akun Permanen"
+                              aria-label={`Hapus akun ${displayName}`}
+                              className="border-destructive/30 text-destructive hover:bg-destructive/10 hover:text-destructive"
+                              onClick={() =>
+                                onRequestConfirm({
+                                  title: 'Hapus Akun Permanen?',
+                                  description: `Akun ${displayName} beserta seluruh log aktivitas, sesi, dan data keanggotaannya akan dihapus permanen. Tindakan ini tidak dapat dibatalkan.`,
+                                  confirmLabel: 'Ya, Hapus Permanen',
+                                  onConfirm: async () => {
+                                    await api(`/api/admin/users/${u.id}`, { method: 'DELETE' });
+                                    usersRes.refetch();
+                                    onNotify(`Akun ${displayName} berhasil dihapus permanen.`);
+                                  },
+                                })
+                              }
+                            >
+                              <Trash2 className="size-3.5" />
+                            </Button>
+                          )}
                         </div>
                       </TableCell>
                     </TableRow>
