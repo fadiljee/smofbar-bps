@@ -313,9 +313,27 @@ export interface ApiActivityLog {
   user?: { id: number; email: string | null; employee?: { name: string; nip?: string | null } };
 }
 
-export type ActivityTargetType = 'all' | 'team' | 'user';
+export type ActivityTargetType = 'all' | 'all_teams' | 'team' | 'user';
 export type ActivityPriority = 'normal' | 'tinggi' | 'mendesak';
 export type ActivityStatus = 'open' | 'in_progress' | 'done';
+
+export interface ApiActivityRecipient {
+  id: number;
+  recipient_type: 'user' | 'team';
+  user_id: number | null;
+  team_id: number | null;
+  label: string;
+  nip: string | null;
+  position: string | null;
+  team_name: string | null;
+  status: ActivityStatus;
+  progress_note: string | null;
+  evidence_url: string | null;
+  revision_note: string | null;
+  completed_by_name: string | null;
+  completed_at: string | null;
+  duration_seconds: number | null;
+}
 
 export interface ApiActivity {
   id: number;
@@ -328,13 +346,20 @@ export interface ApiActivity {
   target_user: { id: number; name: string; nip: string | null; position: string | null } | null;
   priority: ActivityPriority;
   status: ActivityStatus;
+  closed_manually?: boolean;
   due_date: string | null;
   progress_note: string | null;
+  evidence_url?: string | null;
   completed_at: string | null;
   completed_by_name: string | null;
   creator_name: string;
   creator_position: string | null;
+  recipients_total?: number;
+  recipients_done?: number;
+  recipients_in_progress?: number;
+  recipients_open?: number;
   is_assigned_to_me: boolean;
+  my_recipient?: ApiActivityRecipient | null;
   created_at: string;
   updated_at: string;
 }
