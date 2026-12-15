@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import {
   ArrowDownTrayIcon as Download,
+  ArrowUpTrayIcon as Upload,
   CheckIcon as Save,
   ClipboardDocumentIcon as Copy,
   KeyIcon as KeyRound,
@@ -14,6 +15,7 @@ import { TableSkeleton } from '../../components/common/PageSkeletons';
 import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
+import { Dialog } from '../../components/ui/dialog';
 import { Input } from '../../components/ui/input';
 import { SelectField } from '../../components/ui/select';
 import { Switch } from '../../components/ui/switch';
@@ -68,14 +70,42 @@ export function SuperAdminUsersPanel({
 
   // Form states
   const [nip, setNip] = useState('');
+  const [nipBps, setNipBps] = useState('');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
+  const [personalEmail, setPersonalEmail] = useState('');
   const [position, setPosition] = useState('');
+  const [division, setDivision] = useState('');
+  const [grade, setGrade] = useState('');
+  const [rank, setRank] = useState('');
+  const [phone, setPhone] = useState('');
+  const [bankName, setBankName] = useState('');
+  const [bankAccountNumber, setBankAccountNumber] = useState('');
+  const [officialVehicle, setOfficialVehicle] = useState('');
+  const [vehiclePlate, setVehiclePlate] = useState('');
+  const [npwp, setNpwp] = useState('');
+  const [nik, setNik] = useState('');
+  const [tmtBpsBabar, setTmtBpsBabar] = useState('');
   const [empStatus, setEmpStatus] = useState<'pns' | 'pppk' | 'ppnpn' | 'tenaga_ahli'>('pns');
   const [isSuper, setIsSuper] = useState(false);
   const [isHead, setIsHead] = useState(false);
   const [teamRoles, setTeamRoles] = useState<Record<number, TeamRoleChoice>>({});
   const [saving, setSaving] = useState(false);
+
+  // Import CSV dialog state
+  const [importOpen, setImportOpen] = useState(false);
+  const [importFile, setImportFile] = useState<File | null>(null);
+  const [importPreview, setImportPreview] = useState<{
+    batchId: number;
+    total: number;
+    newCount: number;
+    updateCount: number;
+    unchangedCount: number;
+    errors: Array<{ line: number; nip: string; messages: string[] }>;
+    applied?: boolean;
+    hasCredentials?: boolean;
+  } | null>(null);
+  const [importing, setImporting] = useState(false);
 
   const queryPath = `/api/admin/users?per_page=10&page=${page}${
     search.trim() ? `&q=${encodeURIComponent(search.trim())}` : ''
@@ -90,9 +120,22 @@ export function SuperAdminUsersPanel({
   const openCreateDrawer = () => {
     setEditingUser(null);
     setNip('');
+    setNipBps('');
     setName('');
     setEmail('');
+    setPersonalEmail('');
     setPosition('');
+    setDivision('');
+    setGrade('');
+    setRank('');
+    setPhone('');
+    setBankName('');
+    setBankAccountNumber('');
+    setOfficialVehicle('');
+    setVehiclePlate('');
+    setNpwp('');
+    setNik('');
+    setTmtBpsBabar('');
     setEmpStatus('pns');
     setIsSuper(false);
     setIsHead(false);
@@ -103,9 +146,22 @@ export function SuperAdminUsersPanel({
   const openEditDrawer = (u: ApiAdminUser) => {
     setEditingUser(u);
     setNip(u.nip || u.employee?.nip || '');
+    setNipBps(u.nip_bps || u.employee?.nip_bps || '');
     setName(u.name || u.employee?.name || '');
     setEmail(u.email || '');
+    setPersonalEmail(u.personal_email || u.employee?.personal_email || '');
     setPosition(u.position || u.employee?.position || '');
+    setDivision(u.division || u.employee?.division || '');
+    setGrade(u.grade || u.employee?.grade || '');
+    setRank(u.rank || u.employee?.rank || '');
+    setPhone(u.phone || u.employee?.phone || '');
+    setBankName(u.bank_name || u.employee?.bank_name || '');
+    setBankAccountNumber(u.bank_account_number || u.employee?.bank_account_number || '');
+    setOfficialVehicle(u.official_vehicle || u.employee?.official_vehicle || '');
+    setVehiclePlate(u.vehicle_plate || u.employee?.vehicle_plate || '');
+    setNpwp(u.npwp || u.employee?.npwp || '');
+    setNik(u.nik || u.employee?.nik || '');
+    setTmtBpsBabar(u.tmt_bps_babar || u.employee?.tmt_bps_babar || '');
     setEmpStatus((u.status || u.employee?.status || 'pns') as 'pns' | 'pppk' | 'ppnpn' | 'tenaga_ahli');
     setIsSuper(Boolean(u.is_super_admin));
     setIsHead(Boolean(u.is_head));
@@ -117,6 +173,57 @@ export function SuperAdminUsersPanel({
     }
     setTeamRoles(map);
     setDrawerOpen(true);
+  };
+
+  const handlePreviewImport = async () => {
+    if (!importFile) return;
+    setImporting(true);
+    try {
+      const fd = new FormData();
+      fd.append('file', importFile);
+      const res = await api<{
+        batch: { id: number };
+        summary: {
+          total: number;
+          new: number;
+          update: number;
+          unchanged: number;
+          errors: Array<{ line: number; nip: string; messages: string[] }>;
+        };
+      }>('/api/admin/imports', { method: 'POST', body: fd });
+      setImportPreview({
+        batchId: res.batch.id,
+        total: res.summary.total,
+        newCount: res.summary.new,
+        updateCount: res.summary.update,
+        unchangedCount: res.summary.unchanged,
+        errors: res.summary.errors ?? [],
+      });
+    } catch (err) {
+      onError(extractErrorMessage(err, 'Gagal membaca file CSV.'));
+    } finally {
+      setImporting(false);
+    }
+  };
+
+  const handleApplyImport = async () => {
+    if (!importPreview) return;
+    setImporting(true);
+    try {
+      const res = await api<{ data: { has_credentials: boolean } }>(
+        `/api/admin/imports/${importPreview.batchId}/apply`,
+        { method: 'POST' }
+      );
+      setImportPreview((prev) =>
+        prev ? { ...prev, applied: true, hasCredentials: res.data.has_credentials } : null
+      );
+      usersRes.refetch();
+      onNotify('Impor data pegawai berhasil diterapkan.');
+    } catch (err) {
+      onError(extractErrorMessage(err, 'Gagal menerapkan impor pegawai.'));
+    } finally {
+      setImporting(false);
+    }
   };
 
   const handleSave = async (e: React.FormEvent) => {
@@ -133,18 +240,33 @@ export function SuperAdminUsersPanel({
               is_primary: idx === 0,
             }));
 
+      const profilePayload = {
+        nip: nip.trim(),
+        nip_bps: nipBps.trim() || null,
+        name: name.trim(),
+        email: email.trim() || null,
+        personal_email: personalEmail.trim() || null,
+        position: position.trim() || null,
+        division: division.trim() || null,
+        grade: grade.trim() || null,
+        rank: rank.trim() || null,
+        phone: phone.trim() || null,
+        bank_name: bankName.trim() || null,
+        bank_account_number: bankAccountNumber.trim() || null,
+        official_vehicle: officialVehicle.trim() || null,
+        vehicle_plate: vehiclePlate.trim() || null,
+        npwp: npwp.trim() || null,
+        nik: nik.trim() || null,
+        tmt_bps_babar: tmtBpsBabar.trim() || null,
+        status: empStatus,
+        is_head: isHead,
+        teams: assignedTeams,
+      };
+
       if (editingUser) {
         await api(`/api/admin/users/${editingUser.id}`, {
           method: 'PUT',
-          body: JSON.stringify({
-            nip: nip.trim(),
-            name: name.trim(),
-            email: email.trim() || null,
-            position: position.trim() || null,
-            status: empStatus,
-            is_head: isHead,
-            teams: assignedTeams,
-          }),
+          body: JSON.stringify(profilePayload),
         });
 
         if (Boolean(editingUser.is_super_admin) !== isSuper) {
@@ -165,14 +287,8 @@ export function SuperAdminUsersPanel({
           {
             method: 'POST',
             body: JSON.stringify({
-              nip: nip.trim(),
-              name: name.trim(),
-              email: email.trim() || null,
-              position: position.trim() || null,
-              status: empStatus,
+              ...profilePayload,
               is_super_admin: isSuper,
-              is_head: isHead,
-              teams: assignedTeams,
             }),
           }
         );
@@ -248,6 +364,18 @@ export function SuperAdminUsersPanel({
                 className="pl-9"
               />
             </div>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                setImportFile(null);
+                setImportPreview(null);
+                setImportOpen(true);
+              }}
+            >
+              <Upload className="size-4" aria-hidden="true" />
+              <span>Impor CSV</span>
+            </Button>
             <a
               href={`${API_BASE_URL}/api/admin/exports/users`}
               className="inline-flex items-center gap-1.5 min-h-11 sm:min-h-10 px-3.5 rounded-xl border border-[#E6E6E6] bg-white hover:bg-[#DDF1EC] text-xs font-semibold text-[#1C1C1C] hover:text-[#0A6E61] transition-colors"
@@ -476,13 +604,35 @@ export function SuperAdminUsersPanel({
         <form onSubmit={handleSave} className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <Label htmlFor="u-nip">NIP</Label>
+              <Label htmlFor="u-nip">NIP (18 Digit)</Label>
               <Input
                 id="u-nip"
                 required
                 value={nip}
                 onChange={(e) => setNip(e.target.value)}
                 placeholder="199001012015011001"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="u-nip-bps">NIP BPS</Label>
+              <Input
+                id="u-nip-bps"
+                value={nipBps}
+                onChange={(e) => setNipBps(e.target.value)}
+                placeholder="34005xxxx"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <Label htmlFor="u-name">Nama Lengkap</Label>
+              <Input
+                id="u-name"
+                required
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Nama lengkap beserta gelar"
               />
             </div>
             <div className="space-y-1.5">
@@ -504,20 +654,30 @@ export function SuperAdminUsersPanel({
             </div>
           </div>
 
-          <div className="space-y-1.5">
-            <Label htmlFor="u-name">Nama Lengkap</Label>
-            <Input
-              id="u-name"
-              required
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Nama lengkap beserta gelar"
-            />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <Label htmlFor="u-pos">Jabatan</Label>
+              <Input
+                id="u-pos"
+                value={position}
+                onChange={(e) => setPosition(e.target.value)}
+                placeholder="Statistisi Ahli Pertama"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="u-division">Fungsi / Subbag</Label>
+              <Input
+                id="u-division"
+                value={division}
+                onChange={(e) => setDivision(e.target.value)}
+                placeholder="Subbagian Umum / IPDS / Distribusi"
+              />
+            </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <Label htmlFor="u-email">Email Dinas (Opsional)</Label>
+              <Label htmlFor="u-email">Email BPS</Label>
               <Input
                 id="u-email"
                 type="email"
@@ -527,13 +687,120 @@ export function SuperAdminUsersPanel({
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="u-pos">Jabatan (Opsional)</Label>
+              <Label htmlFor="u-gmail">Gmail</Label>
               <Input
-                id="u-pos"
-                value={position}
-                onChange={(e) => setPosition(e.target.value)}
-                placeholder="Statistisi Ahli Pertama"
+                id="u-gmail"
+                type="email"
+                value={personalEmail}
+                onChange={(e) => setPersonalEmail(e.target.value)}
+                placeholder="nama@gmail.com"
               />
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-3">
+            <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">
+              Kepegawaian &amp; Kendaraan Dinas
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <Label htmlFor="u-rank">Pangkat</Label>
+                <Input
+                  id="u-rank"
+                  value={rank}
+                  onChange={(e) => setRank(e.target.value)}
+                  placeholder="Penata Muda"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="u-grade">Golongan / Ruang</Label>
+                <Input
+                  id="u-grade"
+                  value={grade}
+                  onChange={(e) => setGrade(e.target.value)}
+                  placeholder="III/a"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="u-tmt">TMT BPS Babar</Label>
+                <Input
+                  id="u-tmt"
+                  type="date"
+                  value={tmtBpsBabar}
+                  onChange={(e) => setTmtBpsBabar(e.target.value)}
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="u-phone">No. HP / Telepon</Label>
+                <Input
+                  id="u-phone"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="08xxxxxxxxxx"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="u-vehicle">Kendaraan Dinas</Label>
+                <Input
+                  id="u-vehicle"
+                  value={officialVehicle}
+                  onChange={(e) => setOfficialVehicle(e.target.value)}
+                  placeholder="Honda Vario / Tidak Ada"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="u-plate">Nomor Plat</Label>
+                <Input
+                  id="u-plate"
+                  value={vehiclePlate}
+                  onChange={(e) => setVehiclePlate(e.target.value)}
+                  placeholder="BN 1234 XX"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-3">
+            <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">
+              Keuangan &amp; Identitas Pribadi
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <Label htmlFor="u-nik">NIK</Label>
+                <Input
+                  id="u-nik"
+                  value={nik}
+                  onChange={(e) => setNik(e.target.value)}
+                  placeholder="1905xxxxxxxxxxxx"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="u-npwp">NPWP</Label>
+                <Input
+                  id="u-npwp"
+                  value={npwp}
+                  onChange={(e) => setNpwp(e.target.value)}
+                  placeholder="xx.xxx.xxx.x-xxx.xxx"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="u-bank">Nama Bank</Label>
+                <Input
+                  id="u-bank"
+                  value={bankName}
+                  onChange={(e) => setBankName(e.target.value)}
+                  placeholder="BRI / BNI / Mandiri"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="u-rek">Nomor Rekening</Label>
+                <Input
+                  id="u-rek"
+                  value={bankAccountNumber}
+                  onChange={(e) => setBankAccountNumber(e.target.value)}
+                  placeholder="Nomor rekening aktif"
+                />
+              </div>
             </div>
           </div>
 
@@ -621,6 +888,94 @@ export function SuperAdminUsersPanel({
           </div>
         </form>
       </Sheet>
+
+      {/* Dialog Impor Pegawai via CSV */}
+      <Dialog
+        open={importOpen}
+        onClose={() => setImportOpen(false)}
+        title="Impor Data Pegawai (CSV)"
+        description="Unggah file CSV hasil ekspor atau dari Excel (Save As CSV). Mendukung kolom Nama, Jabatan, Fungsi/Subbag, NIP, NIP BPS, Golongan, Pangkat, Nama Bank, Nomor Rekening, Kendaraan Dinas, Nomor Plat, NPWP, Email BPS, Gmail, NIK, dan TMT BPS Babar."
+      >
+        <div className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="csv-import-file">Pilih File CSV</Label>
+            <Input
+              id="csv-import-file"
+              type="file"
+              accept=".csv,text/csv"
+              onChange={(e) => {
+                setImportFile(e.target.files?.[0] ?? null);
+                setImportPreview(null);
+              }}
+            />
+            <p className="text-[11.5px] text-slate-500">
+              Tips: klik <strong>Ekspor CSV</strong> terlebih dahulu untuk mengunduh template header
+              kolom yang sesuai.
+            </p>
+          </div>
+
+          {importPreview && (
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 space-y-2 text-xs">
+              <div className="flex flex-wrap gap-2">
+                <Badge variant="default">Total: {importPreview.total}</Badge>
+                <Badge variant="success">Baru: {importPreview.newCount}</Badge>
+                <Badge variant="secondary">Diperbarui: {importPreview.updateCount}</Badge>
+                <Badge variant="outline">Sama: {importPreview.unchangedCount}</Badge>
+                {importPreview.errors.length > 0 && (
+                  <Badge variant="destructive">Error: {importPreview.errors.length}</Badge>
+                )}
+              </div>
+
+              {importPreview.errors.length > 0 && (
+                <div className="max-h-36 overflow-y-auto space-y-1 text-red-700 pt-1">
+                  {importPreview.errors.slice(0, 15).map((err, i) => (
+                    <p key={i}>
+                      Baris {err.line} ({err.nip || 'NIP kosong'}): {err.messages.join(', ')}
+                    </p>
+                  ))}
+                </div>
+              )}
+
+              {importPreview.applied && (
+                <div className="rounded-lg bg-[#DDF1EC] text-[#0A6E61] px-3 py-2 font-medium flex flex-wrap items-center justify-between gap-2">
+                  <span>Impor berhasil diterapkan.</span>
+                  {importPreview.hasCredentials && (
+                    <a
+                      href={`${API_BASE_URL}/api/admin/imports/${importPreview.batchId}/credentials`}
+                      className="underline font-semibold"
+                    >
+                      Unduh Password Sementara (1x)
+                    </a>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+
+          <div className="flex justify-end gap-2 pt-2 border-t border-slate-200">
+            <Button type="button" variant="outline" onClick={() => setImportOpen(false)}>
+              Tutup
+            </Button>
+            {!importPreview ? (
+              <Button
+                type="button"
+                disabled={!importFile || importing}
+                onClick={handlePreviewImport}
+              >
+                {importing ? 'Memvalidasi...' : 'Pratinjau CSV'}
+              </Button>
+            ) : !importPreview.applied ? (
+              <Button
+                type="button"
+                disabled={importPreview.errors.length > 0 || importing}
+                onClick={handleApplyImport}
+              >
+                {importing ? 'Menerapkan...' : 'Terapkan Impor'}
+              </Button>
+            ) : null}
+          </div>
+        </div>
+      </Dialog>
     </div>
   );
 }
