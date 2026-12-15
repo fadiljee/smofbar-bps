@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { safeHref } from '../../lib/utils';
 import {
   ArrowTopRightOnSquareIcon as ExternalLink,
   CheckIcon as Save,
@@ -326,7 +327,7 @@ export function TeamCardsCrudPanel({
         <div className="relative w-full sm:w-[320px]">
           <Search
             aria-hidden="true"
-            className="size-4 text-[#9B9B9B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+            className="size-4 text-[#6B6B6B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
           />
           <Input
             value={search}
@@ -524,16 +525,16 @@ export function TeamCardsCrudPanel({
                           <div className="font-mono text-[11.5px] truncate">
                             {/^https?:\/\//i.test(item.url) ? (
                               <a
-                                href={item.url}
+                                href={safeHref(item.url)}
                                 target="_blank"
-                                rel="noreferrer"
+                                rel="noopener noreferrer"
                                 className="inline-flex items-center gap-1 text-[#0A6E61] hover:underline max-w-full"
                               >
                                 <span className="truncate">{item.url}</span>
                                 <ExternalLink className="size-3 shrink-0" />
                               </a>
                             ) : (
-                              <span className="text-[#9B9B9B]">{item.url}</span>
+                              <span className="text-[#6B6B6B]">{item.url}</span>
                             )}
                           </div>
                         </div>

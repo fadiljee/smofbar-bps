@@ -193,8 +193,8 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
             <a
               href={brsUrl}
               target="_blank"
-              rel="noreferrer"
-              className="group bg-[#1C1C1C] hover:bg-[#0F9D8A] text-white min-h-[46px] px-5 py-2.5 rounded-xl font-jakarta font-bold text-[13.5px] inline-flex items-center justify-center gap-2.5 shrink-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1C1C1C]"
+              rel="noopener noreferrer"
+              className="group bg-[#1C1C1C] hover:bg-[#0A6E61] text-white min-h-[46px] px-5 py-2.5 rounded-xl font-jakarta font-bold text-[13.5px] inline-flex items-center justify-center gap-2.5 shrink-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1C1C1C]"
             >
               <FileSpreadsheet className="size-4 text-[#86CDB9] shrink-0" aria-hidden="true" />
               <span>{brsPrimary?.title || 'Jadwal Piket Petugas'}</span>
@@ -217,7 +217,7 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
       >
         <div className="px-5 sm:px-7 py-4 border-b border-[#E6E6E6] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div className="space-y-0.5">
-            <p className="font-fira font-bold text-[#0F9D8A] text-[10.5px] tracking-wide uppercase">
+            <p className="font-fira font-bold text-[#0A6E61] text-[10.5px] tracking-wide uppercase">
               3 SUBFUNGSI STATISTIK DISTRIBUSI
             </p>
             <h2 className="font-jakarta font-extrabold text-[#1C1C1C] text-[20px]">
@@ -234,10 +234,10 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
           <div className="lg:col-span-3 flex flex-col">
             <div className="p-5 border-b border-[#F0F0F0] space-y-2">
               <div className="flex items-center justify-between">
-                <span className="font-fira font-bold text-[10px] text-[#0F9D8A] uppercase">
+                <span className="font-fira font-bold text-[10px] text-[#0A6E61] uppercase">
                   01 / DISTRIBUSI
                 </span>
-                <Database className="size-4 text-[#0F9D8A]" aria-hidden="true" />
+                <Database className="size-4 text-[#0A6E61]" aria-hidden="true" />
               </div>
               <h3 className="font-jakarta font-extrabold text-[17px] text-[#1C1C1C]">
                 Statistik Distribusi
@@ -250,12 +250,12 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
             <a
               href={faxAlUrl}
               target="_blank"
-              rel="noreferrer"
-              className="group flex-1 p-5 bg-[#F5F5F5] hover:bg-[#0F9D8A] flex flex-col justify-between gap-4 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#0F9D8A]"
+              rel="noopener noreferrer"
+              className="group flex-1 p-5 bg-[#F5F5F5] hover:bg-[#0A6E61] flex flex-col justify-between gap-4 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#0F9D8A]"
             >
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-fira font-bold text-[10.5px] text-[#0F9D8A] group-hover:text-[#86CDB9] transition-colors">
+                  <span className="font-fira font-bold text-[10.5px] text-[#0A6E61] group-hover:text-[#86CDB9] transition-colors">
                     {faxAlLink?.badge || 'FAX-AL / WEBENTRY BPS'}
                   </span>
                   <ArrowUpRight
@@ -271,7 +271,7 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
                     'Kompilasi data angkutan laut, aktivitas bongkar muat pelabuhan, dan arus distribusi barang antarwilayah.'}
                 </p>
               </div>
-              <span className="font-fira font-semibold text-[11px] text-[#0F9D8A] group-hover:text-[#86CDB9] transition-colors">
+              <span className="font-fira font-semibold text-[11px] text-[#0A6E61] group-hover:text-[#86CDB9] transition-colors">
                 Angkutan &amp; Logistik • Rutin Bulanan
               </span>
             </a>
@@ -281,10 +281,10 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
           <div className="lg:col-span-6 flex flex-col">
             <div className="p-5 border-b border-[#F0F0F0] space-y-2">
               <div className="flex items-center justify-between">
-                <span className="font-fira font-bold text-[10px] text-[#0F9D8A] uppercase">
+                <span className="font-fira font-bold text-[10px] text-[#0A6E61] uppercase">
                   02 / HARGA (4 SURVEI)
                 </span>
-                <TrendingUp className="size-4 text-[#0F9D8A]" aria-hidden="true" />
+                <TrendingUp className="size-4 text-[#0A6E61]" aria-hidden="true" />
               </div>
               <h3 className="font-jakarta font-extrabold text-[17px] text-[#1C1C1C]">
                 Statistik Harga
@@ -300,13 +300,13 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
                   key={`${srv.code}-${idx}`}
                   href={srv.href}
                   target="_blank"
-                  rel="noreferrer"
-                  className={`group p-5 hover:bg-[#0F9D8A] flex flex-col justify-between gap-3 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#0F9D8A] ${
+                  rel="noopener noreferrer"
+                  className={`group p-5 hover:bg-[#0A6E61] flex flex-col justify-between gap-3 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#0F9D8A] ${
                     idx < 2 ? 'sm:border-b sm:border-[#F0F0F0]' : ''
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-fira font-bold text-[10.5px] text-[#0F9D8A] group-hover:text-[#86CDB9] transition-colors">
+                    <span className="font-fira font-bold text-[10.5px] text-[#0A6E61] group-hover:text-[#86CDB9] transition-colors">
                       {srv.code}
                     </span>
                     <ArrowUpRight
@@ -347,7 +347,7 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
             <a
               href={vhtsUrl}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className="group flex-1 p-5 bg-[#DDF1EC]/70 hover:bg-[#1C1C1C] flex flex-col justify-between gap-4 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#1C1C1C]"
             >
               <div className="space-y-2">
@@ -392,10 +392,10 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
         <div className="p-6 flex flex-col justify-between gap-5">
           <div className="space-y-2.5">
             <div className="flex items-center justify-between">
-              <span className="font-fira font-bold text-[#0F9D8A] text-[10.5px]">
+              <span className="font-fira font-bold text-[#0A6E61] text-[10.5px]">
                 OPERASIONAL 01 / MANAJEMEN SAMPEL
               </span>
-              <Layers className="size-4.5 text-[#0F9D8A]" aria-hidden="true" />
+              <Layers className="size-4.5 text-[#0A6E61]" aria-hidden="true" />
             </div>
             <h2 className="font-jakarta font-extrabold text-[#1C1C1C] text-[20px]">
               Alokasi Sampel
@@ -410,8 +410,8 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
             <a
               href={sampelUrl}
               target="_blank"
-              rel="noreferrer"
-              className="group bg-[#0F9D8A] hover:bg-[#1C1C1C] text-white min-h-[44px] rounded-xl px-4 py-2.5 font-jakarta font-bold text-[13px] flex items-center justify-between transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#0F9D8A]"
+              rel="noopener noreferrer"
+              className="group bg-[#0A6E61] hover:bg-[#1C1C1C] text-white min-h-[44px] rounded-xl px-4 py-2.5 font-jakarta font-bold text-[13px] flex items-center justify-between transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#0F9D8A]"
             >
               <span>{sampelLink?.title || 'Buka Spreadsheet Alokasi Sampel'}</span>
               <ArrowUpRight
@@ -446,8 +446,8 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
             <a
               href={anggaranUrl}
               target="_blank"
-              rel="noreferrer"
-              className="group bg-[#1C1C1C] hover:bg-[#0F9D8A] text-white min-h-[44px] rounded-xl px-4 py-2.5 font-jakarta font-bold text-[13px] flex items-center justify-between transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1C1C1C]"
+              rel="noopener noreferrer"
+              className="group bg-[#1C1C1C] hover:bg-[#0A6E61] text-white min-h-[44px] rounded-xl px-4 py-2.5 font-jakarta font-bold text-[13px] flex items-center justify-between transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1C1C1C]"
             >
               <span>{anggaranLink?.title || 'Buka Monitoring Anggaran Distribusi'}</span>
               <ArrowUpRight
@@ -510,7 +510,7 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
         <div className="bg-white border border-[#E6E6E6] rounded-[28px] shadow-sm ring-1 ring-black/5 p-5 sm:p-[22px] flex flex-col gap-4">
           <div className="flex items-center justify-between gap-2">
             <div>
-              <p className="font-fira font-bold text-[#0F9D8A] text-[10.5px]">
+              <p className="font-fira font-bold text-[#0A6E61] text-[10.5px]">
                 DOKUMENTASI LAPANGAN
               </p>
               <h2 className="font-jakarta font-extrabold text-[#1C1C1C] text-[20px]">
@@ -520,12 +520,12 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
             <a
               href={resolveLinkUrl(driveDocLink?.url, 'https://drive.google.com/')}
               target="_blank"
-              rel="noreferrer"
-              className="group bg-[#F0F0F0] hover:bg-[#0F9D8A] border border-[#E6E6E6] text-[#1C1C1C] hover:text-white min-h-[38px] rounded-xl px-3 py-1.5 font-jakarta font-bold text-[12px] flex items-center gap-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F9D8A]"
+              rel="noopener noreferrer"
+              className="group bg-[#F0F0F0] hover:bg-[#0A6E61] border border-[#E6E6E6] text-[#1C1C1C] hover:text-white min-h-[38px] rounded-xl px-3 py-1.5 font-jakarta font-bold text-[12px] flex items-center gap-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F9D8A]"
             >
               <span>{driveDocLink?.title || 'Folder Drive'}</span>
               <ArrowUpRight
-                className="size-3.5 text-[#0F9D8A] group-hover:text-[#86CDB9]"
+                className="size-3.5 text-[#0A6E61] group-hover:text-[#86CDB9]"
                 aria-hidden="true"
               />
             </a>
@@ -600,7 +600,7 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
               <button
                 type="button"
                 onClick={docSlider.next}
-                className="group bg-[#0F9D8A] hover:bg-[#1C1C1C] text-white min-h-[40px] px-3.5 rounded-xl font-jakarta font-bold text-[12px] flex items-center gap-1 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#0F9D8A]"
+                className="group bg-[#0A6E61] hover:bg-[#1C1C1C] text-white min-h-[40px] px-3.5 rounded-xl font-jakarta font-bold text-[12px] flex items-center gap-1 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#0F9D8A]"
               >
                 <span>Berikutnya</span>
                 <ChevronRight
@@ -626,12 +626,12 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
             <a
               href={resolveLinkUrl(brsInflasiLink?.url, 'https://bangkabaratkab.bps.go.id')}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className="group bg-white hover:bg-[#1C1C1C] border border-[#4DB6AC] text-[#1C1C1C] hover:text-white min-h-[38px] rounded-xl px-3 py-1.5 font-jakarta font-bold text-[12px] flex items-center gap-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C1C1C]"
             >
               <span>{brsInflasiLink?.title || 'Data BRS Inflasi'}</span>
               <ArrowUpRight
-                className="size-3.5 text-[#0F9D8A] group-hover:text-[#86CDB9]"
+                className="size-3.5 text-[#0A6E61] group-hover:text-[#86CDB9]"
                 aria-hidden="true"
               />
             </a>
@@ -706,7 +706,7 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
               <button
                 type="button"
                 onClick={inflasiSlider.next}
-                className="group bg-[#1C1C1C] hover:bg-[#0F9D8A] text-white min-h-[40px] px-3.5 rounded-xl font-jakarta font-bold text-[12px] flex items-center gap-1 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1C1C1C]"
+                className="group bg-[#1C1C1C] hover:bg-[#0A6E61] text-white min-h-[40px] px-3.5 rounded-xl font-jakarta font-bold text-[12px] flex items-center gap-1 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1C1C1C]"
               >
                 <span>Berikutnya</span>
                 <ChevronRight

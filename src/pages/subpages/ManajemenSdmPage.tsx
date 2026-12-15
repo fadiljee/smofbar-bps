@@ -141,7 +141,7 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
                 key={award.id}
                 className="rounded-[20px] bg-[#F5F5F5] p-5 ring-1 ring-black/5 flex flex-col gap-1.5"
               >
-                <span className="text-[12px] font-semibold text-[#0F9D8A] tabular-nums">
+                <span className="text-[12px] font-semibold text-[#0A6E61] tabular-nums">
                   TA {award.year} · Triwulan {award.quarter}
                   {award.rank ? ` · #${award.rank}` : ''}
                 </span>

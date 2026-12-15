@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { safeHref } from '../../lib/utils';
 import {
   ArrowTopRightOnSquareIcon as ExternalLink,
   ChartBarIcon,
@@ -246,7 +247,7 @@ export function SuperAdminPotretHomePanel({
                         className={`inline-flex rounded-full px-2.5 py-0.5 text-[11.5px] font-medium ${
                           item.tone === 'success'
                             ? 'bg-[#D6F5DC] text-[#2E9E4F]'
-                            : 'bg-[#DDF1EC] text-[#0F9D8A]'
+                            : 'bg-[#DDF1EC] text-[#0A6E61]'
                         }`}
                       >
                         {item.label}
@@ -254,9 +255,9 @@ export function SuperAdminPotretHomePanel({
 
                       {item.source_url && (
                         <a
-                          href={item.source_url}
+                          href={safeHref(item.source_url)}
                           target="_blank"
-                          rel="noreferrer"
+                          rel="noopener noreferrer"
                           className="inline-flex items-center gap-1 font-mono text-[11px] text-[#0A6E61] hover:underline truncate max-w-full"
                         >
                           <span className="truncate">{item.source_url}</span>

@@ -86,7 +86,7 @@ export function Dialog({
 }: DialogProps) {
   return (
     <DialogRoot open={open} onOpenChange={(next) => !next && onClose()}>
-      <DialogContent className={className} aria-describedby={description ? undefined : undefined}>
+      <DialogContent className={className}>
         {(title || description) ? (
           <div className="px-6 py-4 border-b border-[#E6E6E6] flex items-start justify-between gap-3 shrink-0">
             <div className="space-y-0.5 min-w-0">
@@ -100,7 +100,7 @@ export function Dialog({
             <DialogClose
               type="button"
               aria-label="Tutup dialog"
-              className="rounded-lg p-1.5 text-[#525252] hover:bg-[#F5F5F5] hover:text-[#1C1C1C] shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A6E61]"
+              className="rounded-lg min-h-11 min-w-11 sm:min-h-9 sm:min-w-9 inline-flex items-center justify-center text-[#525252] hover:bg-[#F5F5F5] hover:text-[#1C1C1C] shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A6E61]"
             >
               <X aria-hidden="true" className="size-4" />
             </DialogClose>

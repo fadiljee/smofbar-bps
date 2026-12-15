@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { safeHref } from '../../lib/utils';
 import {
   ArrowRightIcon,
   ArrowUpRightIcon,
@@ -196,9 +197,9 @@ function PrimaryInovasiAction({
 
   return (
     <a
-      href={item.href}
+      href={safeHref(item.href)}
       target="_blank"
-      rel="noreferrer"
+      rel="noopener noreferrer"
       className={`${styleClass} group`}
     >
       <span>{label}</span>

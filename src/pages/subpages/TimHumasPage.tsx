@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { safeHref } from '../../lib/utils';
 import {
   ArrowUpRightIcon as ArrowUpRight,
   CheckIcon as Check,
@@ -104,9 +105,9 @@ export function TimHumasPage(props: PageNavigationProps) {
         {/* Left: Primary Humas Portal */}
         <div className="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-between gap-6">
           <div className="space-y-3">
-            <div className="flex items-center gap-2 text-[#0F9D8A]">
+            <div className="flex items-center gap-2 text-[#0A6E61]">
               <Megaphone className="size-4 shrink-0" aria-hidden="true" />
-              <span className="label-kartu text-[#0F9D8A]">
+              <span className="label-kartu text-[#0A6E61]">
                 Portal Kehumasan BPS Kab. Bangka Barat
               </span>
             </div>
@@ -135,7 +136,7 @@ export function TimHumasPage(props: PageNavigationProps) {
               >
                 {copied ? (
                   <>
-                    <Check className="size-3.5 text-[#0F9D8A]" aria-hidden="true" />
+                    <Check className="size-3.5 text-[#0A6E61]" aria-hidden="true" />
                     <span>Tersalin</span>
                   </>
                 ) : (
@@ -149,9 +150,9 @@ export function TimHumasPage(props: PageNavigationProps) {
 
             <div className="flex flex-wrap items-center gap-2.5">
               <a
-                href={primaryPortalUrl}
+                href={safeHref(primaryPortalUrl)}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="btn-brand h-12 px-6"
               >
                 <span>Buka Portal Humas</span>
@@ -167,7 +168,7 @@ export function TimHumasPage(props: PageNavigationProps) {
         {/* Right: Official Social Channels */}
         <div className="lg:col-span-5 bg-[#DDF1EC]/55 p-6 sm:p-8 flex flex-col justify-between gap-5">
           <div className="space-y-1.5">
-            <span className="label-kartu text-[#0F9D8A]">Kanal Resmi Dikelola Humas</span>
+            <span className="label-kartu text-[#0A6E61]">Kanal Resmi Dikelola Humas</span>
             <h3 className="font-display font-bold text-[20px] text-[#1C1C1C]">
               Media Sosial BPS Bangka Barat
             </h3>
@@ -180,28 +181,28 @@ export function TimHumasPage(props: PageNavigationProps) {
             {socialChannels.map((channel, idx) => (
               <a
                 key={'id' in channel ? channel.id : `${channel.type}-${idx}`}
-                href={channel.href}
+                href={safeHref(channel.href)}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="group min-h-[58px] px-4 py-3 hover:bg-[#F5F5F5] flex items-center justify-between gap-3 transition-colors"
               >
                 <div className="flex items-center gap-3 min-w-0">
                   {channel.type ? (
                     <SocialIconBadge type={channel.type} />
                   ) : (
-                    <span className="size-9 rounded-xl bg-[#DDF1EC] text-[#0F9D8A] flex items-center justify-center shrink-0">
+                    <span className="size-9 rounded-xl bg-[#DDF1EC] text-[#0A6E61] flex items-center justify-center shrink-0">
                       <Megaphone className="size-4" aria-hidden="true" />
                     </span>
                   )}
                   <div className="min-w-0">
-                    <p className="font-semibold text-[14px] text-[#1C1C1C] group-hover:text-[#0F9D8A] transition-colors">
+                    <p className="font-semibold text-[14px] text-[#1C1C1C] group-hover:text-[#0A6E61] transition-colors">
                       {channel.platform}
                     </p>
                     <p className="text-[12px] text-[#6B6B6B] truncate">{channel.handle}</p>
                   </div>
                 </div>
                 <ArrowUpRight
-                  className="size-4 text-[#6B6B6B] group-hover:text-[#0F9D8A] shrink-0 transition-colors"
+                  className="size-4 text-[#6B6B6B] group-hover:text-[#0A6E61] shrink-0 transition-colors"
                   aria-hidden="true"
                 />
               </a>

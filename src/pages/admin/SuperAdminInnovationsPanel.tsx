@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { safeHref } from '../../lib/utils';
 import {
   ArrowTopRightOnSquareIcon as ExternalLink,
   ArrowUpTrayIcon as UploadIcon,
@@ -419,9 +420,9 @@ export function SuperAdminInnovationsPanel({
                       </p>
                     )}
                     <a
-                      href={item.href}
+                      href={safeHref(item.href)}
                       target="_blank"
-                      rel="noreferrer"
+                      rel="noopener noreferrer"
                       className="inline-flex items-center gap-1 font-mono text-[11px] text-[#0A6E61] hover:underline truncate max-w-full pt-0.5"
                     >
                       <span className="truncate">{item.href}</span>
