@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { motion } from 'motion/react';
 import {
   ArrowRightIcon,
   BuildingOffice2Icon,
@@ -22,8 +23,8 @@ export function HeroSection({ onScrollToSection }: HeroSectionProps) {
     heroEntrancePlayed = true;
   }, []);
 
-  const staggerCls = animateEntrance ? 'hero-stagger' : '';
-  const floatCls = animateEntrance ? 'hero-float' : '';
+  const staggerCls = '';
+  const floatCls = '';
 
   return (
     <section
@@ -31,10 +32,10 @@ export function HeroSection({ onScrollToSection }: HeroSectionProps) {
       data-node-id="1:28"
       data-name="Section 01 / Full-Bleed Office Background Hero"
     >
-      {/* Full-bleed BPS Kabupaten Bangka Barat office photo with Ken Burns + scroll parallax */}
+      {/* Full-bleed BPS Kabupaten Bangka Barat office photo */}
       <div
         aria-hidden="true"
-        className="hero-bg-parallax pointer-events-none absolute inset-x-0 -top-[10%] -bottom-[10%] overflow-hidden select-none"
+        className="pointer-events-none absolute inset-0 overflow-hidden select-none"
       >
         <img
           src="/images/header-kantor.jpg"
@@ -43,7 +44,7 @@ export function HeroSection({ onScrollToSection }: HeroSectionProps) {
           height={928}
           fetchPriority="high"
           decoding="sync"
-          className="hero-ken-burns size-full object-cover object-center"
+          className="size-full object-cover object-center"
         />
       </div>
 
@@ -62,7 +63,12 @@ export function HeroSection({ onScrollToSection }: HeroSectionProps) {
       />
 
       {/* Main Hero Content */}
-      <div className="container-smofbar relative z-10 flex-1 flex flex-col justify-between gap-12 lg:gap-16">
+      <motion.div
+        initial={animateEntrance ? { opacity: 0, y: 12 } : false}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+        className="container-smofbar relative z-10 flex-1 flex flex-col justify-between gap-12 lg:gap-16"
+      >
         {/* Top Split: Left Editorial Headline + Top-Right Floating Glass Card */}
         <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-8 pt-4 sm:pt-8">
           <div className="max-w-[560px] flex flex-col items-start text-left">
@@ -223,7 +229,7 @@ export function HeroSection({ onScrollToSection }: HeroSectionProps) {
             </button>
           </div>
         </div>
-      </div>
+      </motion.div>
     </section>
   );
 }

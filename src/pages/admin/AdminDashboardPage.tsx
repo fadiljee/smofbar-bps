@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowDownTrayIcon as Download,
   ArrowLeftIcon as ArrowLeft,
@@ -46,7 +47,6 @@ import { useAuth } from '../../context/AuthContext';
 import { useApiQuery } from '../../hooks';
 import { API_BASE_URL, api, extractErrorMessage } from '../../lib/api';
 import { adminTabToPath, pathToAdminTab, pushUrl } from '../../lib/routes';
-import { runViewTransition } from '../../lib/viewTransition';
 import {
   ApiActivityLog,
   ApiActivityMySummary,
@@ -338,12 +338,10 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
       setMobileNavOpen(false);
       return;
     }
-    runViewTransition(() => {
-      setActiveTab(id);
-      setMobileNavOpen(false);
-      setFeedback(null);
-      setActionErr(null);
-    });
+    setActiveTab(id);
+    setMobileNavOpen(false);
+    setFeedback(null);
+    setActionErr(null);
     pushUrl(adminTabToPath(id));
     try {
       localStorage.setItem('smofbar:admin_tab', id);
@@ -617,7 +615,15 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
             </div>
           </header>
 
-          <main key={activeTab} className="tab-enter p-5 sm:p-6 lg:p-8 w-full space-y-6">
+          <AnimatePresence mode="wait">
+            <motion.main
+              key={activeTab}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+              className="p-5 sm:p-6 lg:p-8 w-full space-y-6"
+            >
             {myActiveAssignments > 0 && (
               <div
                 role="status"
@@ -1100,7 +1106,8 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
               onRequestConfirm={requestConfirm}
             />
           )}
-          </main>
+          </motion.main>
+          </AnimatePresence>
       </div>
 
       <Sheet

@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
 import { pageIdToPath, pathToPageId, pushUrl } from '../lib/routes';
-import { runViewTransition } from '../lib/viewTransition';
 import { PageId } from '../types';
 
 const PAGE_STORAGE_KEY = 'smofbar:current_page';
@@ -47,10 +46,8 @@ export function usePortalNavigation(initialPage: PageId = '01') {
         return;
       }
 
-      runViewTransition(() => {
-        setCurrentPage(page);
-        closeAllOverlays();
-      });
+      setCurrentPage(page);
+      closeAllOverlays();
       try {
         localStorage.setItem(PAGE_STORAGE_KEY, page);
       } catch {
@@ -75,10 +72,8 @@ export function usePortalNavigation(initialPage: PageId = '01') {
     const onPopState = () => {
       const fromUrl = pathToPageId(window.location.pathname);
       if (fromUrl) {
-        runViewTransition(() => {
-          setCurrentPage(fromUrl);
-          closeAllOverlays();
-        });
+        setCurrentPage(fromUrl);
+        closeAllOverlays();
         try {
           localStorage.setItem(PAGE_STORAGE_KEY, fromUrl);
         } catch {

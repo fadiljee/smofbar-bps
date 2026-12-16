@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { motion } from 'motion/react';
 import {
   ArrowRightStartOnRectangleIcon as LogOut,
   Bars3Icon as Menu,
@@ -96,7 +97,7 @@ export function Navbar({
 
   return (
     <header
-      className="smofbar-navbar-vt sticky top-2 sm:top-3 z-40 flex justify-center px-3 sm:px-6 pt-2 sm:pt-3 w-full"
+      className="sticky top-2 sm:top-3 z-40 flex justify-center px-3 sm:px-6 pt-2 sm:pt-3 w-full"
       data-node-id="1:3"
       data-name="Navbar"
     >
@@ -135,17 +136,24 @@ export function Navbar({
                 onClick={() => onNavigate(nav.id)}
                 onMouseEnter={() => prefetchPageData(nav.id)}
                 onFocus={() => prefetchPageData(nav.id)}
-                className={`h-9 rounded-full px-3.5 text-[13px] whitespace-nowrap cursor-pointer transition-colors duration-150 flex items-center gap-1.5 ${
+                className={`relative h-9 rounded-full px-3.5 text-[13px] whitespace-nowrap cursor-pointer transition-colors duration-150 flex items-center gap-1.5 ${
                   active
-                    ? 'font-semibold text-[#1C1C1C]'
+                    ? 'font-semibold text-[#0A6E61]'
                     : 'font-medium text-[#595959] hover:text-[#1C1C1C]'
                 }`}
               >
-                <span>{nav.label}</span>
+                {active && (
+                  <motion.span
+                    layoutId="smofbar-nav-active-pill"
+                    transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                    className="absolute inset-0 rounded-full bg-[#DDF1EC]/75 -z-10"
+                  />
+                )}
+                <span className="relative z-10">{nav.label}</span>
                 {nav.id === '15' && activeAssignmentCount > 0 && (
                   <span
                     aria-label={`${activeAssignmentCount} penugasan aktif`}
-                    className="inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-[#B91C1C] text-white text-[10.5px] font-bold tabular-nums leading-none"
+                    className="relative z-10 inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-[#B91C1C] text-white text-[10.5px] font-bold tabular-nums leading-none"
                   >
                     {activeAssignmentCount > 99 ? '99+' : activeAssignmentCount}
                   </span>
