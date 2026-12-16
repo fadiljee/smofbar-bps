@@ -65,13 +65,13 @@ function formatShortDate(iso: string | null): string {
 
 export function AktivitasPage(props: PageNavigationProps) {
   const { isHead, isSuperAdmin } = useAuth();
-  const isExecutiveViewer = isHead || isSuperAdmin;
+  const isHeadOnly = isHead && !isSuperAdmin;
 
-  const [scopeTab, setScopeTab] = useState<'all' | 'mine'>(isExecutiveViewer ? 'all' : 'mine');
+  const [scopeTab, setScopeTab] = useState<'all' | 'mine'>(isHeadOnly ? 'all' : 'mine');
   const [statusFilter, setStatusFilter] = useState<'all' | ActivityStatus>('all');
   const [search, setSearch] = useState('');
 
-  const queryPath = scopeTab === 'mine' ? '/api/activities?mine=1' : '/api/activities';
+  const queryPath = isHeadOnly && scopeTab === 'all' ? '/api/activities' : '/api/activities?mine=1';
   const activitiesRes = useApiQuery<ActivitiesResponse>(queryPath);
 
   const [toast, setToast] = useState<{ kind: 'success' | 'error'; message: string } | null>(null);
@@ -293,7 +293,7 @@ export function AktivitasPage(props: PageNavigationProps) {
               </p>
             </div>
           </div>
-          {scopeTab !== 'mine' && (
+          {isHeadOnly && scopeTab !== 'mine' && (
             <button
               type="button"
               onClick={() => setScopeTab('mine')}
@@ -311,19 +311,21 @@ export function AktivitasPage(props: PageNavigationProps) {
         className="rounded-[24px] bg-white p-4 shadow-xs ring-1 ring-black/5 flex flex-col lg:flex-row lg:items-center justify-between gap-3 w-full"
       >
         <div className="flex flex-wrap items-center gap-2">
-          <Tabs value={scopeTab} onValueChange={(v) => setScopeTab(v as 'all' | 'mine')}>
-            <TabsList aria-label="Cakupan aktivitas">
-              <TabsTrigger value="mine">
-                <span>Penugasan Saya</span>
-                {myActiveCount > 0 && (
-                  <span className="rounded-full px-1.5 py-0.5 text-[10.5px] font-bold tabular-nums leading-none bg-[#B91C1C] text-white">
-                    {myActiveCount}
-                  </span>
-                )}
-              </TabsTrigger>
-              <TabsTrigger value="all">Semua Aktivitas</TabsTrigger>
-            </TabsList>
-          </Tabs>
+          {isHeadOnly && (
+            <Tabs value={scopeTab} onValueChange={(v) => setScopeTab(v as 'all' | 'mine')}>
+              <TabsList aria-label="Cakupan aktivitas">
+                <TabsTrigger value="mine">
+                  <span>Penugasan Saya</span>
+                  {myActiveCount > 0 && (
+                    <span className="rounded-full px-1.5 py-0.5 text-[10.5px] font-bold tabular-nums leading-none bg-[#B91C1C] text-white">
+                      {myActiveCount}
+                    </span>
+                  )}
+                </TabsTrigger>
+                <TabsTrigger value="all">Semua Aktivitas</TabsTrigger>
+              </TabsList>
+            </Tabs>
+          )}
 
           <div className="flex flex-wrap items-center gap-1.5">
             {(
