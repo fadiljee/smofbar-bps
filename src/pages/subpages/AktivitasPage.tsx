@@ -6,10 +6,7 @@ import {
   CheckCircleIcon,
   ClockIcon,
   ExclamationTriangleIcon,
-  PencilSquareIcon,
   PhotoIcon,
-  PlusIcon,
-  TrashIcon,
   UserGroupIcon,
   UserIcon,
   UsersIcon,
@@ -17,7 +14,6 @@ import {
 } from '@heroicons/react/24/outline';
 import { ApiErrorCard, CardGridSkeleton, SubpageLayout } from '../../components';
 import { Button } from '../../components/ui/button';
-import { ConfirmDialog } from '../../components/ui/confirm-dialog';
 import { Dialog } from '../../components/ui/dialog';
 import { Input } from '../../components/ui/input';
 import { Label } from '../../components/ui/label';
@@ -32,7 +28,6 @@ import { compressImageFile, formatFileSize } from '../../lib/imageCompress';
 import {
   ActivityPriority,
   ActivityStatus,
-  ActivityTargetType,
   ApiActivity,
   PageNavigationProps,
 } from '../../types';
@@ -43,11 +38,6 @@ interface ActivitiesResponse {
     my_active_count: number;
     can_manage: boolean;
   };
-}
-
-interface AssigneesResponse {
-  teams: { id: number; code: string; name: string }[];
-  users: { id: number; name: string; nip: string; position: string }[];
 }
 
 const PRIORITY_STYLE: Record<ActivityPriority, { label: string; cls: string }> = {
@@ -75,33 +65,18 @@ function formatShortDate(iso: string | null): string {
 
 export function AktivitasPage(props: PageNavigationProps) {
   const { isHead, isSuperAdmin } = useAuth();
-  const canManage = isHead || isSuperAdmin;
+  const isExecutiveViewer = isHead || isSuperAdmin;
 
-  const [scopeTab, setScopeTab] = useState<'all' | 'mine'>(canManage ? 'all' : 'mine');
+  const [scopeTab, setScopeTab] = useState<'all' | 'mine'>(isExecutiveViewer ? 'all' : 'mine');
   const [statusFilter, setStatusFilter] = useState<'all' | ActivityStatus>('all');
   const [search, setSearch] = useState('');
 
   const queryPath = scopeTab === 'mine' ? '/api/activities?mine=1' : '/api/activities';
   const activitiesRes = useApiQuery<ActivitiesResponse>(queryPath);
-  const assigneesRes = useApiQuery<AssigneesResponse>(canManage ? '/api/activities/assignees' : null);
 
   const [toast, setToast] = useState<{ kind: 'success' | 'error'; message: string } | null>(null);
-  const [modal, setModal] = useState<{ mode: 'create' } | { mode: 'edit'; item: ApiActivity } | null>(
-    null
-  );
   const [statusModal, setStatusModal] = useState<ApiActivity | null>(null);
-  const [deleteTarget, setDeleteTarget] = useState<ApiActivity | null>(null);
   const [quickBusyId, setQuickBusyId] = useState<number | null>(null);
-
-  // Create / Edit form state
-  const [title, setTitle] = useState('');
-  const [description, setDescription] = useState('');
-  const [targetType, setTargetType] = useState<ActivityTargetType>('all');
-  const [targetTeamId, setTargetTeamId] = useState('');
-  const [targetUserId, setTargetUserId] = useState('');
-  const [priority, setPriority] = useState<ActivityPriority>('normal');
-  const [dueDate, setDueDate] = useState('');
-  const [saving, setSaving] = useState(false);
 
   // Progress update modal state
   const [nextStatus, setNextStatus] = useState<ActivityStatus>('in_progress');
@@ -137,28 +112,6 @@ export function AktivitasPage(props: PageNavigationProps) {
       );
     });
   }, [allItems, statusFilter, search]);
-
-  const openCreate = () => {
-    setTitle('');
-    setDescription('');
-    setTargetType('all');
-    setTargetTeamId('');
-    setTargetUserId('');
-    setPriority('normal');
-    setDueDate('');
-    setModal({ mode: 'create' });
-  };
-
-  const openEdit = (item: ApiActivity) => {
-    setTitle(item.title);
-    setDescription(item.description ?? '');
-    setTargetType(item.target_type);
-    setTargetTeamId(item.target_team_id ? String(item.target_team_id) : '');
-    setTargetUserId(item.target_user_id ? String(item.target_user_id) : '');
-    setPriority(item.priority);
-    setDueDate(item.due_date ?? '');
-    setModal({ mode: 'edit', item });
-  };
 
   const openStatusModal = (item: ApiActivity, preferred?: ActivityStatus) => {
     const current = getEffectiveStatus(item);
@@ -221,40 +174,6 @@ export function AktivitasPage(props: PageNavigationProps) {
     }
   };
 
-  const handleSaveAssignment = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!modal) return;
-    setSaving(true);
-    try {
-      const payload = {
-        title: title.trim(),
-        description: description.trim() || null,
-        target_type: targetType,
-        target_team_id: targetType === 'team' ? Number(targetTeamId) : null,
-        target_user_id: targetType === 'user' ? Number(targetUserId) : null,
-        priority,
-        due_date: dueDate || null,
-      };
-
-      if (modal.mode === 'create') {
-        await api('/api/activities', { method: 'POST', body: JSON.stringify(payload) });
-        setToast({ kind: 'success', message: `Penugasan "${payload.title}" berhasil dikirim.` });
-      } else {
-        await api(`/api/activities/${modal.item.id}`, {
-          method: 'PUT',
-          body: JSON.stringify(payload),
-        });
-        setToast({ kind: 'success', message: `Penugasan "${payload.title}" berhasil diperbarui.` });
-      }
-      setModal(null);
-      activitiesRes.refetch();
-    } catch (err) {
-      setToast({ kind: 'error', message: extractErrorMessage(err, 'Gagal menyimpan penugasan.') });
-    } finally {
-      setSaving(false);
-    }
-  };
-
   const hasEvidence =
     Boolean(evidenceUrl.trim()) ||
     Boolean(evidenceFile) ||
@@ -301,18 +220,6 @@ export function AktivitasPage(props: PageNavigationProps) {
     }
   };
 
-  const handleDelete = async () => {
-    if (!deleteTarget) return;
-    try {
-      await api(`/api/activities/${deleteTarget.id}`, { method: 'DELETE' });
-      setToast({ kind: 'success', message: `Penugasan "${deleteTarget.title}" berhasil dihapus.` });
-      setDeleteTarget(null);
-      activitiesRes.refetch();
-    } catch (err) {
-      setToast({ kind: 'error', message: extractErrorMessage(err, 'Gagal menghapus penugasan.') });
-    }
-  };
-
   const renderTargetBadge = (item: ApiActivity) => {
     if (item.target_type === 'all') {
       return (
@@ -356,14 +263,6 @@ export function AktivitasPage(props: PageNavigationProps) {
       badgeText="Monitoring Kegiatan & Penugasan Pimpinan"
       title="Aktivitas"
       subtitle="Pantau arahan, penugasan kegiatan dari Kepala BPS, dan progres tindak lanjut Anda maupun tim kerja."
-      headerRight={
-        canManage ? (
-          <Button onClick={openCreate} className="min-h-11 px-5">
-            <PlusIcon className="size-4" aria-hidden="true" />
-            <span>Buat Penugasan</span>
-          </Button>
-        ) : undefined
-      }
       {...props}
     >
       {toast && (
@@ -477,18 +376,8 @@ export function AktivitasPage(props: PageNavigationProps) {
               : 'Belum ada aktivitas monitoring yang tercatat.'}
           </p>
           <p className="text-[13px] text-[#6B6B6B] max-w-md mx-auto">
-            {canManage
-              ? 'Klik tombol Buat Penugasan untuk memberikan arahan ke seluruh pegawai, tim kerja, atau pegawai tertentu.'
-              : 'Penugasan dari Kepala BPS akan langsung muncul di halaman ini.'}
+            Penugasan dari Kepala BPS akan langsung muncul di halaman ini.
           </p>
-          {canManage && (
-            <div className="pt-1">
-              <Button onClick={openCreate} className="min-h-11">
-                <PlusIcon className="size-4" aria-hidden="true" />
-                <span>Buat Penugasan Pertama</span>
-              </Button>
-            </div>
-          )}
         </article>
       )}
 
@@ -676,26 +565,6 @@ export function AktivitasPage(props: PageNavigationProps) {
                       </>
                     )}
 
-                    {canManage && (
-                      <div className="inline-flex items-center gap-1 pl-1 border-l border-[#E6E6E6]">
-                        <button
-                          type="button"
-                          onClick={() => openEdit(item)}
-                          aria-label={`Edit penugasan ${item.title}`}
-                          className="size-11 rounded-xl hover:bg-[#F0F0F0] text-[#3D3D3D] flex items-center justify-center cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A6E61]"
-                        >
-                          <PencilSquareIcon className="size-4" aria-hidden="true" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setDeleteTarget(item)}
-                          aria-label={`Hapus penugasan ${item.title}`}
-                          className="size-11 rounded-xl hover:bg-red-50 text-red-700 flex items-center justify-center cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B91C1C]"
-                        >
-                          <TrashIcon className="size-4" aria-hidden="true" />
-                        </button>
-                      </div>
-                    )}
                   </div>
                 </li>
               );
@@ -703,129 +572,6 @@ export function AktivitasPage(props: PageNavigationProps) {
           </ul>
         </section>
       )}
-
-      {/* Dialog Buat / Edit Penugasan (Kepala BPS & Super Admin) */}
-      <Dialog
-        open={modal !== null}
-        onClose={() => setModal(null)}
-        title={modal?.mode === 'edit' ? 'Edit Penugasan Monitoring' : 'Buat Penugasan Baru'}
-        description="Berikan arahan atau penugasan ke seluruh pegawai, tim kerja, atau pegawai tertentu."
-      >
-        <form onSubmit={handleSaveAssignment} className="space-y-4">
-          <div className="space-y-1.5">
-            <Label htmlFor="act-title">Judul Penugasan</Label>
-            <Input
-              id="act-title"
-              required
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              placeholder="Contoh: Pengisian Survei Internal Pegawai Triwulan IV"
-            />
-          </div>
-
-          <div className="space-y-1.5">
-            <Label htmlFor="act-desc">Instruksi / Keterangan (Opsional)</Label>
-            <Textarea
-              id="act-desc"
-              rows={3}
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="Tuliskan detail target, dokumen, atau arahan pelaksanaan..."
-            />
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="space-y-1.5">
-              <Label htmlFor="act-target-type">Tujuan Penugasan</Label>
-              <SelectField
-                id="act-target-type"
-                value={targetType}
-                onValueChange={(v) => setTargetType(v as ActivityTargetType)}
-                options={[
-                  { value: 'all', label: 'Seluruh Pegawai (Per Individu)' },
-                  { value: 'all_teams', label: 'Seluruh Tim Kerja (Per Tim)' },
-                  { value: 'team', label: 'Satu Tim Kerja' },
-                  { value: 'user', label: 'Pegawai Tertentu' },
-                ]}
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="act-priority">Prioritas</Label>
-              <SelectField
-                id="act-priority"
-                value={priority}
-                onValueChange={(v) => setPriority(v as ActivityPriority)}
-                options={[
-                  { value: 'normal', label: 'Normal' },
-                  { value: 'tinggi', label: 'Tinggi' },
-                  { value: 'mendesak', label: 'Mendesak' },
-                ]}
-              />
-            </div>
-          </div>
-
-          {targetType === 'team' && (
-            <div className="space-y-1.5">
-              <Label htmlFor="act-team">Pilih Tim Kerja</Label>
-              <SelectField
-                id="act-team"
-                required
-                value={targetTeamId}
-                onValueChange={setTargetTeamId}
-                placeholder="-- Pilih Tim Kerja --"
-                options={[
-                  { value: '', label: '-- Pilih Tim Kerja --' },
-                  ...(assigneesRes.data?.teams ?? []).map((t) => ({
-                    value: String(t.id),
-                    label: t.name,
-                  })),
-                ]}
-              />
-            </div>
-          )}
-
-          {targetType === 'user' && (
-            <div className="space-y-1.5">
-              <Label htmlFor="act-user">Pilih Pegawai</Label>
-              <SelectField
-                id="act-user"
-                required
-                value={targetUserId}
-                onValueChange={setTargetUserId}
-                placeholder="-- Pilih Pegawai --"
-                options={[
-                  { value: '', label: '-- Pilih Pegawai --' },
-                  ...(assigneesRes.data?.users ?? []).map((u) => ({
-                    value: String(u.id),
-                    label: `${u.name}${u.position ? ` (${u.position})` : ''}`,
-                  })),
-                ]}
-              />
-            </div>
-          )}
-
-          <div className="space-y-1.5">
-            <Label htmlFor="act-due">Tenggat Waktu (Opsional)</Label>
-            <Input
-              id="act-due"
-              type="date"
-              value={dueDate}
-              onChange={(e) => setDueDate(e.target.value)}
-              className="h-11"
-            />
-          </div>
-
-          <div className="flex justify-end gap-2 pt-3 border-t border-[#E6E6E6]">
-            <Button type="button" variant="outline" onClick={() => setModal(null)}>
-              Batal
-            </Button>
-            <Button type="submit" disabled={saving}>
-              {saving ? 'Menyimpan...' : 'Simpan Penugasan'}
-            </Button>
-          </div>
-        </form>
-      </Dialog>
 
       {/* Dialog Update Status, Catatan & Tautan Bukti */}
       <Dialog
@@ -972,15 +718,6 @@ export function AktivitasPage(props: PageNavigationProps) {
           </div>
         </form>
       </Dialog>
-
-      <ConfirmDialog
-        open={deleteTarget !== null}
-        title={`Hapus Penugasan "${deleteTarget?.title ?? ''}"?`}
-        description="Penugasan ini beserta progres seluruh penerima akan dihapus permanen."
-        confirmLabel="Ya, Hapus"
-        onConfirm={handleDelete}
-        onCancel={() => setDeleteTarget(null)}
-      />
     </SubpageLayout>
   );
 }
