@@ -138,6 +138,7 @@ export interface ApiEmployee {
   npwp?: string | null;
   nik?: string | null;
   tmt_bps_babar?: string | null;
+  avatar_url?: string | null;
   teams?: string[];
 }
 

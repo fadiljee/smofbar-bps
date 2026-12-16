@@ -7,6 +7,7 @@ import {
   EnvelopeIcon,
   IdentificationIcon,
   MagnifyingGlassIcon as Search,
+  TableCellsIcon,
   TruckIcon,
   XMarkIcon,
 } from '@heroicons/react/24/outline';
@@ -18,6 +19,7 @@ import {
   SubpageLayout,
   TableSkeleton,
 } from '../../components';
+import { Button } from '../../components/ui/button';
 import {
   Select,
   SelectContent,
@@ -26,7 +28,7 @@ import {
   SelectValue,
 } from '../../components/ui/select';
 import { Sheet } from '../../components/ui/sheet';
-import { Switch } from '../../components/ui/switch';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../components/ui/tabs';
 import { useAuth } from '../../context/AuthContext';
 import { useApiQuery } from '../../hooks';
 import { resolvePageCards } from '../../lib/pageCards';
@@ -138,48 +140,78 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
     }, 1800);
   };
 
+  const renderAvatar = (
+    emp: ApiEmployee,
+    size: 'sm' | 'md' | 'lg' = 'md'
+  ) => {
+    const sizeClasses =
+      size === 'lg'
+        ? 'size-14 text-[16px] ring-2 ring-white shadow-sm'
+        : size === 'sm'
+          ? 'size-7 text-[11px] ring-1 ring-black/6'
+          : 'size-9 text-[12px] ring-1 ring-black/6';
+
+    return (
+      <span
+        className={`${sizeClasses} rounded-full overflow-hidden bg-[#DDF1EC] text-[#0A6E61] font-bold flex items-center justify-center shrink-0`}
+      >
+        {emp.avatar_url ? (
+          <img
+            src={emp.avatar_url}
+            alt={emp.name}
+            loading="lazy"
+            className="size-full object-cover"
+          />
+        ) : (
+          getInitials(emp.name)
+        )}
+      </span>
+    );
+  };
+
   const renderDetailField = (
     key: string,
     label: string,
     value?: string | null,
-    options?: { mono?: boolean; copyable?: boolean }
+    options?: { mono?: boolean; copyable?: boolean; fullWidth?: boolean }
   ) => {
     const clean = value?.trim() || '';
     const isCopied = copiedKey === key;
     return (
       <div
         key={key}
-        className="flex items-start justify-between gap-3 py-2.5 border-b border-[#EFEFEF] last:border-b-0"
+        className={`rounded-xl bg-[#FAFAFA] ring-1 ring-[#EAEAEA] px-3.5 py-2.5 flex items-center justify-between gap-2.5 ${
+          options?.fullWidth ? 'sm:col-span-2' : ''
+        }`}
       >
-        <span className="text-[12.5px] text-[#595959] shrink-0">{label}</span>
-        <div className="flex items-center gap-1.5 min-w-0 justify-end text-right">
-          <span
-            className={`text-[13px] font-medium text-[#1C1C1C] break-all ${
+        <div className="min-w-0">
+          <p className="text-[11px] font-medium uppercase tracking-wide text-[#6B6B6B]">
+            {label}
+          </p>
+          <p
+            className={`mt-0.5 text-[13px] font-semibold text-[#1C1C1C] break-all ${
               options?.mono ? 'font-mono text-[12.5px] tabular-nums' : ''
-            }`}
+            } ${!clean ? 'text-[#9A9A9A] font-normal' : ''}`}
           >
-            {clean || '-'}
-          </span>
-          {options?.copyable && clean && (
-            <button
-              type="button"
-              onClick={() => handleCopy(key, clean)}
-              title={isCopied ? 'Tersalin' : `Salin ${label}`}
-              aria-label={`Salin ${label}`}
-              className={`size-7 rounded-lg inline-flex items-center justify-center shrink-0 cursor-pointer transition-colors ${
-                isCopied
-                  ? 'bg-[#DDF1EC] text-[#0A6E61]'
-                  : 'text-[#6B6B6B] hover:bg-[#EFEFEF] hover:text-[#1C1C1C]'
-              }`}
-            >
-              {isCopied ? (
-                <CheckIcon aria-hidden="true" className="size-3.5" />
-              ) : (
-                <ClipboardDocumentIcon aria-hidden="true" className="size-3.5" />
-              )}
-            </button>
-          )}
+            {clean || 'Belum diisi'}
+          </p>
         </div>
+        {options?.copyable && clean && (
+          <Button
+            variant={isCopied ? 'secondary' : 'ghost'}
+            size="icon"
+            onClick={() => handleCopy(key, clean)}
+            title={isCopied ? 'Tersalin' : `Salin ${label}`}
+            aria-label={`Salin ${label}`}
+            className="size-8 rounded-lg shrink-0"
+          >
+            {isCopied ? (
+              <CheckIcon aria-hidden="true" className="size-3.5" />
+            ) : (
+              <ClipboardDocumentIcon aria-hidden="true" className="size-3.5" />
+            )}
+          </Button>
+        )}
       </div>
     );
   };
@@ -334,14 +366,15 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
                 )}
               </div>
 
-              <div className="flex items-center gap-2.5 h-11 px-3.5 rounded-[12px] bg-[#F5F5F5] ring-1 ring-[#E6E6E6]">
-                <Switch
-                  id="toggle-all-employee-cols"
-                  checked={showAllColumns}
-                  onCheckedChange={setShowAllColumns}
-                  label="Semua Kolom (19)"
-                />
-              </div>
+              <Button
+                variant={showAllColumns ? 'default' : 'outline'}
+                onClick={() => setShowAllColumns((prev) => !prev)}
+                aria-pressed={showAllColumns}
+                className="h-11 rounded-[12px] px-3.5"
+              >
+                <TableCellsIcon aria-hidden="true" className="size-4 shrink-0" />
+                <span>{showAllColumns ? 'Mode Ringkas' : 'Semua Kolom (19)'}</span>
+              </Button>
             </div>
           </div>
 
@@ -397,9 +430,7 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
                     >
                       <td className="px-4 py-3.5">
                         <div className="flex items-center gap-3 min-w-[210px]">
-                          <span className="size-9 rounded-full bg-[#DDF1EC] text-[#0A6E61] font-bold text-[12px] flex items-center justify-center shrink-0">
-                            {getInitials(emp.name)}
-                          </span>
+                          {renderAvatar(emp, 'md')}
                           <div className="min-w-0">
                             <p className="font-semibold text-[#1C1C1C] group-hover:text-[#0A6E61] transition-colors truncate">
                               {emp.name}
@@ -502,9 +533,7 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
                     >
                       <td className="sticky left-0 z-10 bg-white group-hover:bg-[#F5FAF8] px-4 py-3 font-semibold text-[#1C1C1C] whitespace-nowrap shadow-[1px_0_0_#E6E6E6]">
                         <div className="flex items-center gap-2.5">
-                          <span className="size-7 rounded-full bg-[#DDF1EC] text-[#0A6E61] font-bold text-[11px] flex items-center justify-center shrink-0">
-                            {getInitials(emp.name)}
-                          </span>
+                          {renderAvatar(emp, 'sm')}
                           <span className="group-hover:text-[#0A6E61] transition-colors">
                             {emp.name}
                           </span>
@@ -549,118 +578,148 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
       <Sheet
         open={Boolean(selectedEmployee)}
         onClose={() => setSelectedEmployee(null)}
-        title={selectedEmployee?.name || 'Detail Pegawai'}
-        description={
-          selectedEmployee
-            ? [selectedEmployee.position, selectedEmployee.division].filter(Boolean).join(' · ') ||
-              'Informasi lengkap pegawai'
-            : undefined
-        }
-        className="max-w-[540px]"
+        title="Detail Pegawai"
+        description="Informasi lengkap direktori kepegawaian BPS Kabupaten Bangka Barat."
+        className="max-w-[580px]"
       >
         {selectedEmployee && (
           <div className="space-y-5">
-            <div className="flex items-center gap-3.5 rounded-2xl bg-[#F5FAF8] p-4 ring-1 ring-[#0A6E61]/15">
-              <span className="size-12 rounded-full bg-[#0A6E61] text-white font-bold text-[15px] flex items-center justify-center shrink-0">
-                {getInitials(selectedEmployee.name)}
-              </span>
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <p className="font-semibold text-[15px] text-[#1C1C1C] truncate">
-                    {selectedEmployee.name}
+            <div className="rounded-2xl bg-gradient-to-br from-[#F4FAF8] to-white p-4 ring-1 ring-[#0A6E61]/15">
+              <div className="flex items-center gap-4">
+                {renderAvatar(selectedEmployee, 'lg')}
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h4 className="font-semibold text-[16px] text-[#1C1C1C] leading-snug">
+                      {selectedEmployee.name}
+                    </h4>
+                    <span
+                      className={`rounded-full px-2.5 py-0.5 text-[10.5px] font-semibold tracking-wide ${getStatusBadgeClass(
+                        selectedEmployee.status
+                      )}`}
+                    >
+                      {formatStatusLabel(selectedEmployee.status)}
+                    </span>
+                  </div>
+                  <p className="text-[13px] text-[#4B5563] mt-0.5">
+                    {selectedEmployee.position || 'Jabatan belum diisi'}
                   </p>
-                  <span
-                    className={`rounded-full px-2.5 py-0.5 text-[10.5px] font-semibold tracking-wide ${getStatusBadgeClass(
-                      selectedEmployee.status
-                    )}`}
-                  >
-                    {formatStatusLabel(selectedEmployee.status)}
-                  </span>
+                  {selectedEmployee.division && (
+                    <span className="mt-1.5 inline-flex items-center rounded-full bg-[#DDF1EC]/80 px-2.5 py-0.5 text-[11.5px] font-medium text-[#0A6E61]">
+                      {selectedEmployee.division}
+                    </span>
+                  )}
                 </div>
-                <p className="text-[12.5px] text-[#595959] mt-0.5 truncate">
-                  {selectedEmployee.position || 'Jabatan belum diisi'}
-                </p>
-                {selectedEmployee.division && (
-                  <p className="text-[12px] text-[#0A6E61] font-medium mt-0.5 truncate">
-                    {selectedEmployee.division}
-                  </p>
-                )}
               </div>
+
+              {(selectedEmployee.nip || selectedEmployee.email) && (
+                <div className="mt-3.5 pt-3 border-t border-[#0A6E61]/10 flex flex-wrap gap-2">
+                  {selectedEmployee.nip && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => handleCopy('quick_nip', selectedEmployee.nip)}
+                      className="min-h-8 h-8 rounded-lg px-2.5 text-[11.5px] font-mono"
+                    >
+                      {copiedKey === 'quick_nip' ? (
+                        <CheckIcon aria-hidden="true" className="size-3.5 text-[#0A6E61]" />
+                      ) : (
+                        <ClipboardDocumentIcon aria-hidden="true" className="size-3.5 text-[#6B6B6B]" />
+                      )}
+                      <span>NIP: {selectedEmployee.nip}</span>
+                    </Button>
+                  )}
+                  {selectedEmployee.email && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => handleCopy('quick_email', selectedEmployee.email)}
+                      className="min-h-8 h-8 rounded-lg px-2.5 text-[11.5px]"
+                    >
+                      {copiedKey === 'quick_email' ? (
+                        <CheckIcon aria-hidden="true" className="size-3.5 text-[#0A6E61]" />
+                      ) : (
+                        <EnvelopeIcon aria-hidden="true" className="size-3.5 text-[#6B6B6B]" />
+                      )}
+                      <span className="truncate max-w-[220px]">{selectedEmployee.email}</span>
+                    </Button>
+                  )}
+                </div>
+              )}
             </div>
 
-            <section className="rounded-2xl bg-[#FAFAFA] ring-1 ring-[#E6E6E6] px-4 py-3">
-              <div className="flex items-center gap-2 pb-2 border-b border-[#E6E6E6]">
-                <IdentificationIcon aria-hidden="true" className="size-4 text-[#0A6E61]" />
-                <h4 className="text-[12px] font-semibold uppercase tracking-wide text-[#525252]">
-                  Kepegawaian
-                </h4>
-              </div>
-              <div>
-                {renderDetailField('nip', 'NIP', selectedEmployee.nip, { mono: true, copyable: true })}
-                {renderDetailField('nip_bps', 'NIP BPS', selectedEmployee.nip_bps, { mono: true, copyable: true })}
-                {renderDetailField('position', 'Jabatan', selectedEmployee.position)}
-                {renderDetailField('division', 'Fungsi / Subbag', selectedEmployee.division)}
-                {renderDetailField('grade', 'Golongan', selectedEmployee.grade)}
-                {renderDetailField('rank', 'Pangkat', selectedEmployee.rank)}
-                {renderDetailField(
-                  'rank_grade',
-                  'Pangkat / Gol Ruang',
-                  selectedEmployee.rank_grade ||
-                    [selectedEmployee.rank, selectedEmployee.grade].filter(Boolean).join(' / ') ||
-                    null
-                )}
-                {renderDetailField('tmt_bps_babar', 'TMT BPS Babar', selectedEmployee.tmt_bps_babar, { mono: true })}
-                {renderDetailField('status', 'Status Pegawai', formatStatusLabel(selectedEmployee.status))}
-              </div>
-            </section>
+            <Tabs defaultValue="kepegawaian" className="w-full space-y-4">
+              <TabsList className="grid w-full grid-cols-3">
+                <TabsTrigger value="kepegawaian">
+                  <IdentificationIcon aria-hidden="true" className="size-4 shrink-0" />
+                  <span>Kepegawaian</span>
+                </TabsTrigger>
+                <TabsTrigger value="bank">
+                  <BanknotesIcon aria-hidden="true" className="size-4 shrink-0" />
+                  <span>Bank & Pajak</span>
+                </TabsTrigger>
+                <TabsTrigger value="kontak">
+                  <TruckIcon aria-hidden="true" className="size-4 shrink-0" />
+                  <span>Aset & Kontak</span>
+                </TabsTrigger>
+              </TabsList>
 
-            <section className="rounded-2xl bg-[#FAFAFA] ring-1 ring-[#E6E6E6] px-4 py-3">
-              <div className="flex items-center gap-2 pb-2 border-b border-[#E6E6E6]">
-                <BanknotesIcon aria-hidden="true" className="size-4 text-[#0A6E61]" />
-                <h4 className="text-[12px] font-semibold uppercase tracking-wide text-[#525252]">
-                  Bank & Pajak
-                </h4>
-              </div>
-              <div>
-                {renderDetailField('bank_name', 'Nama Bank', selectedEmployee.bank_name)}
-                {renderDetailField('bank_account_number', 'Nomor Rekening', selectedEmployee.bank_account_number, {
-                  mono: true,
-                  copyable: true,
-                })}
-                {renderDetailField('npwp', 'NPWP', selectedEmployee.npwp, { mono: true, copyable: true })}
-                {renderDetailField('nik', 'NIK', selectedEmployee.nik, { mono: true, copyable: true })}
-              </div>
-            </section>
+              <TabsContent value="kepegawaian">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {renderDetailField('nip', 'NIP', selectedEmployee.nip, { mono: true, copyable: true })}
+                  {renderDetailField('nip_bps', 'NIP BPS', selectedEmployee.nip_bps, { mono: true, copyable: true })}
+                  {renderDetailField('position', 'Jabatan', selectedEmployee.position, { fullWidth: true })}
+                  {renderDetailField('division', 'Fungsi / Subbag', selectedEmployee.division, { fullWidth: true })}
+                  {renderDetailField('grade', 'Golongan', selectedEmployee.grade)}
+                  {renderDetailField('rank', 'Pangkat', selectedEmployee.rank)}
+                  {renderDetailField(
+                    'rank_grade',
+                    'Pangkat / Gol Ruang',
+                    selectedEmployee.rank_grade ||
+                      [selectedEmployee.rank, selectedEmployee.grade].filter(Boolean).join(' / ') ||
+                      null
+                  )}
+                  {renderDetailField('tmt_bps_babar', 'TMT BPS Babar', selectedEmployee.tmt_bps_babar, { mono: true })}
+                  {renderDetailField('status', 'Status Pegawai', formatStatusLabel(selectedEmployee.status), {
+                    fullWidth: true,
+                  })}
+                </div>
+              </TabsContent>
 
-            <section className="rounded-2xl bg-[#FAFAFA] ring-1 ring-[#E6E6E6] px-4 py-3">
-              <div className="flex items-center gap-2 pb-2 border-b border-[#E6E6E6]">
-                <TruckIcon aria-hidden="true" className="size-4 text-[#0A6E61]" />
-                <h4 className="text-[12px] font-semibold uppercase tracking-wide text-[#525252]">
-                  Kendaraan Dinas
-                </h4>
-              </div>
-              <div>
-                {renderDetailField('official_vehicle', 'Kendaraan Dinas', selectedEmployee.official_vehicle)}
-                {renderDetailField('vehicle_plate', 'Nomor Plat', selectedEmployee.vehicle_plate, {
-                  mono: true,
-                  copyable: true,
-                })}
-              </div>
-            </section>
+              <TabsContent value="bank">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {renderDetailField('bank_name', 'Nama Bank', selectedEmployee.bank_name)}
+                  {renderDetailField('bank_account_number', 'Nomor Rekening', selectedEmployee.bank_account_number, {
+                    mono: true,
+                    copyable: true,
+                  })}
+                  {renderDetailField('npwp', 'NPWP', selectedEmployee.npwp, { mono: true, copyable: true })}
+                  {renderDetailField('nik', 'NIK', selectedEmployee.nik, { mono: true, copyable: true })}
+                </div>
+              </TabsContent>
 
-            <section className="rounded-2xl bg-[#FAFAFA] ring-1 ring-[#E6E6E6] px-4 py-3">
-              <div className="flex items-center gap-2 pb-2 border-b border-[#E6E6E6]">
-                <EnvelopeIcon aria-hidden="true" className="size-4 text-[#0A6E61]" />
-                <h4 className="text-[12px] font-semibold uppercase tracking-wide text-[#525252]">
-                  Kontak
-                </h4>
-              </div>
-              <div>
-                {renderDetailField('email', 'Email BPS', selectedEmployee.email, { copyable: true })}
-                {renderDetailField('personal_email', 'Gmail', selectedEmployee.personal_email, { copyable: true })}
-                {renderDetailField('phone', 'No. HP', selectedEmployee.phone, { mono: true, copyable: true })}
-              </div>
-            </section>
+              <TabsContent value="kontak">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {renderDetailField('official_vehicle', 'Kendaraan Dinas', selectedEmployee.official_vehicle)}
+                  {renderDetailField('vehicle_plate', 'Nomor Plat', selectedEmployee.vehicle_plate, {
+                    mono: true,
+                    copyable: true,
+                  })}
+                  {renderDetailField('email', 'Email BPS', selectedEmployee.email, {
+                    copyable: true,
+                    fullWidth: true,
+                  })}
+                  {renderDetailField('personal_email', 'Gmail', selectedEmployee.personal_email, {
+                    copyable: true,
+                    fullWidth: true,
+                  })}
+                  {renderDetailField('phone', 'No. HP', selectedEmployee.phone, {
+                    mono: true,
+                    copyable: true,
+                    fullWidth: true,
+                  })}
+                </div>
+              </TabsContent>
+            </Tabs>
           </div>
         )}
       </Sheet>
