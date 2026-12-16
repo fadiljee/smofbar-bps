@@ -8,6 +8,7 @@ import {
   SearchModalOverlay,
 } from './components';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { TopProgressBar } from './components/common/TopProgressBar';
 import { PortalProvider } from './context/PortalContext';
 import { usePortalNavigation } from './hooks';
 import {
@@ -233,6 +234,7 @@ function AuthGate() {
 export function App() {
   return (
     <AuthProvider>
+      <TopProgressBar />
       <AuthGate />
     </AuthProvider>
   );
