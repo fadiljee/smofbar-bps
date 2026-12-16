@@ -1,10 +1,11 @@
 import React, { useMemo, useState } from 'react';
+import { motion } from 'motion/react';
 import {
   ArrowRightStartOnRectangleIcon as LogOut,
   Bars3Icon as Menu,
   ChevronDownIcon as ChevronDown,
   MagnifyingGlassIcon as Search,
-  ShieldCheckIcon as Shield,
+  Squares2X2Icon as DashboardIcon,
 } from '@heroicons/react/24/outline';
 import { useAuth } from '../../context/AuthContext';
 import { usePortalPages } from '../../context/PortalContext';
@@ -96,7 +97,7 @@ export function Navbar({
 
   return (
     <header
-      className="smofbar-navbar-vt sticky top-2 sm:top-3 z-40 flex justify-center px-3 sm:px-6 pt-2 sm:pt-3 w-full"
+      className="sticky top-2 sm:top-3 z-40 flex justify-center px-3 sm:px-6 pt-2 sm:pt-3 w-full"
       data-node-id="1:3"
       data-name="Navbar"
     >
@@ -135,17 +136,24 @@ export function Navbar({
                 onClick={() => onNavigate(nav.id)}
                 onMouseEnter={() => prefetchPageData(nav.id)}
                 onFocus={() => prefetchPageData(nav.id)}
-                className={`h-9 rounded-full px-3.5 text-[13px] whitespace-nowrap cursor-pointer transition-colors duration-150 flex items-center gap-1.5 ${
+                className={`relative h-9 rounded-full px-3.5 text-[13px] whitespace-nowrap cursor-pointer transition-colors duration-150 flex items-center gap-1.5 ${
                   active
-                    ? 'font-semibold text-[#1C1C1C]'
+                    ? 'font-semibold text-[#0A6E61]'
                     : 'font-medium text-[#595959] hover:text-[#1C1C1C]'
                 }`}
               >
-                <span>{nav.label}</span>
+                {active && (
+                  <motion.span
+                    layoutId="smofbar-nav-active-pill"
+                    transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                    className="absolute inset-0 rounded-full bg-[#DDF1EC]/75 -z-10"
+                  />
+                )}
+                <span className="relative z-10">{nav.label}</span>
                 {nav.id === '15' && activeAssignmentCount > 0 && (
                   <span
                     aria-label={`${activeAssignmentCount} penugasan aktif`}
-                    className="inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-[#B91C1C] text-white text-[10.5px] font-bold tabular-nums leading-none"
+                    className="relative z-10 inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-[#B91C1C] text-white text-[10.5px] font-bold tabular-nums leading-none"
                   >
                     {activeAssignmentCount > 99 ? '99+' : activeAssignmentCount}
                   </span>
@@ -195,14 +203,14 @@ export function Navbar({
             <button
               type="button"
               onClick={() => onNavigate('admin')}
-              className={`min-h-11 sm:min-h-9 rounded-full px-4 text-[13px] font-semibold flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition duration-150 ${
+              className={`min-h-11 sm:min-h-9 rounded-full px-3.5 text-[13px] font-semibold flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-all duration-150 ${
                 currentPage === 'admin'
-                  ? 'bg-[#DDF1EC] text-[#0A6E61]'
-                  : 'bg-gradient-to-b from-[#0d8274] via-[#0b7366] to-[#085e53] text-white ring-1 ring-white/30 shadow-[0_8px_18px_-6px_rgba(8,94,83,0.42),inset_0_1px_0_rgba(255,255,255,0.35),inset_0_-3px_0_rgba(5,48,42,0.28)] hover:brightness-105 active:translate-y-px'
+                  ? 'bg-[#DDF1EC] text-[#0A6E61] ring-1 ring-[#0A6E61]/20'
+                  : 'bg-[#0A6E61] text-white shadow-xs hover:bg-[#085A4F] hover:-translate-y-px active:translate-y-0'
               }`}
               title="Buka Dashboard Panel"
             >
-              <Shield aria-hidden="true" className="size-3.5 shrink-0" />
+              <DashboardIcon aria-hidden="true" className="size-4 shrink-0" />
               <span className="hidden sm:inline">Dashboard</span>
             </button>
           )}

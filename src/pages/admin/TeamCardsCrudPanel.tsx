@@ -433,7 +433,7 @@ export function TeamCardsCrudPanel({
 
           {/* Detail: Isi Card Terpilih */}
           {activeCard && (
-            <Card key={activeCard.section} className="lg:col-span-8 tab-enter">
+            <Card key={activeCard.section} className="lg:col-span-8">
               <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3 border-b border-[#E6E6E6] pb-4">
                 <div className="space-y-1 min-w-0">
                   <div className="flex flex-wrap items-center gap-2">

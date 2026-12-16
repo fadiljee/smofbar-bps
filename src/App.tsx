@@ -1,4 +1,5 @@
 import React, { Component, useEffect, useRef } from 'react';
+import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import {
   AppShellSkeleton,
   BackToTopButton,
@@ -8,6 +9,7 @@ import {
   SearchModalOverlay,
 } from './components';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { TopProgressBar } from './components/common/TopProgressBar';
 import { PortalProvider } from './context/PortalContext';
 import { usePortalNavigation } from './hooks';
 import {
@@ -154,18 +156,36 @@ function AuthenticatedPortal({ intendedPath }: { intendedPath?: string | null })
             onOpenMobileMenu={openMobileMenu}
           />
 
-          <div key={effectivePage} className="page-enter relative z-10 w-full flex-1 flex flex-col">
-            <PageErrorBoundary resetKey={effectivePage} onGoHome={() => handleNavigate('01')}>
-              <ActivePage {...navigationProps} />
-            </PageErrorBoundary>
-          </div>
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={effectivePage}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+              className="relative z-10 w-full flex-1 flex flex-col"
+            >
+              <PageErrorBoundary resetKey={effectivePage} onGoHome={() => handleNavigate('01')}>
+                <ActivePage {...navigationProps} />
+              </PageErrorBoundary>
+            </motion.div>
+          </AnimatePresence>
 
           <BackToTopButton />
         </div>
       ) : (
-        <div key={effectivePage} className="page-enter w-full">
-          <ActivePage {...navigationProps} />
-        </div>
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={effectivePage}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+            className="w-full"
+          >
+            <ActivePage {...navigationProps} />
+          </motion.div>
+        </AnimatePresence>
       )}
 
       <MoreMenuOverlay
@@ -232,9 +252,12 @@ function AuthGate() {
 
 export function App() {
   return (
-    <AuthProvider>
-      <AuthGate />
-    </AuthProvider>
+    <MotionConfig reducedMotion="user">
+      <AuthProvider>
+        <TopProgressBar />
+        <AuthGate />
+      </AuthProvider>
+    </MotionConfig>
   );
 }
 
