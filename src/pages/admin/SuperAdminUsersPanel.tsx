@@ -1,15 +1,15 @@
 import React, { useState } from 'react';
 import {
-  ArrowDownTrayIcon as Download,
-  ArrowUpTrayIcon as Upload,
-  CheckIcon as Save,
-  ClipboardDocumentIcon as Copy,
-  KeyIcon as KeyRound,
-  MagnifyingGlassIcon as Search,
-  PencilSquareIcon as Pencil,
-  TrashIcon as Trash2,
-  UserPlusIcon as UserPlus,
-} from '@heroicons/react/24/outline';
+  Download,
+  Upload,
+  Check as Save,
+  Clipboard as Copy,
+  KeyRound,
+  Search,
+  SquarePen as Pencil,
+  Trash2,
+  UserPlus,
+} from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '../../components/ui/alert';
 import { TableSkeleton } from '../../components/common/PageSkeletons';
 import { Badge, StatusBadge } from '../../components/ui/badge';

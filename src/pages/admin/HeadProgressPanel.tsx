@@ -1,11 +1,11 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { safeHref } from '../../lib/utils';
 import {
-  ArrowTopRightOnSquareIcon,
-  CheckCircleIcon,
-  PhotoIcon,
-  TrophyIcon,
-} from '@heroicons/react/24/outline';
+  ExternalLink as ArrowTopRightOnSquareIcon,
+  CheckCircle2 as CheckCircleIcon,
+  Image as PhotoIcon,
+  Trophy as TrophyIcon,
+} from 'lucide-react';
 import { useApiQuery } from '../../hooks/useApiQuery';
 import type { ApiActivity, ApiFastestCompletion } from '../../types/api';
 import { Button } from '../../components/ui/button';

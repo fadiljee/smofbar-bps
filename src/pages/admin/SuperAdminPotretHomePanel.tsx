@@ -1,13 +1,13 @@
 import React, { useMemo, useState } from 'react';
 import { safeHref } from '../../lib/utils';
 import {
-  ArrowTopRightOnSquareIcon as ExternalLink,
-  ChartBarIcon,
-  PencilSquareIcon as Pencil,
-  PhotoIcon,
-  PlusIcon as Plus,
-  TrashIcon as Trash2,
-} from '@heroicons/react/24/outline';
+  ExternalLink,
+  BarChart3 as ChartBarIcon,
+  SquarePen as Pencil,
+  Image as PhotoIcon,
+  Plus,
+  Trash2,
+} from 'lucide-react';
 import { CardGridSkeleton } from '../../components/common/PageSkeletons';
 import { Badge, StatusBadge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';

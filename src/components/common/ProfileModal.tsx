@@ -1,13 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
-  CameraIcon,
-  EyeIcon,
-  EyeSlashIcon,
-  KeyIcon,
-  TrashIcon,
-  UserCircleIcon,
-} from '@heroicons/react/24/outline';
+  Camera as CameraIcon,
+  Eye as EyeIcon,
+  EyeOff as EyeSlashIcon,
+  KeyRound as KeyIcon,
+  Trash2 as TrashIcon,
+  CircleUser as UserCircleIcon,
+} from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { api, extractErrorMessage } from '../../lib/api';
 import { compressImageFile, formatFileSize } from '../../lib/imageCompress';

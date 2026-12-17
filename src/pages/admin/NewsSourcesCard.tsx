@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import {
-  GlobeAltIcon as Globe,
-  PencilSquareIcon as Pencil,
-  PlusIcon as Plus,
-  TrashIcon as Trash2,
-} from '@heroicons/react/24/outline';
+  Globe,
+  SquarePen as Pencil,
+  Plus,
+  Trash2,
+} from 'lucide-react';
 import { TableRowsSkeleton } from '../../components/common/PageSkeletons';
 import { Badge, StatusBadge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';

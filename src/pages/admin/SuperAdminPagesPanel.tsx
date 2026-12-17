@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import {
-  PencilSquareIcon as Pencil,
-  PlusIcon as Plus,
-  TrashIcon as Trash2,
-} from '@heroicons/react/24/outline';
+  SquarePen as Pencil,
+  Plus,
+  Trash2,
+} from 'lucide-react';
 import { TableSkeleton } from '../../components/common/PageSkeletons';
 import { Badge, StatusBadge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';

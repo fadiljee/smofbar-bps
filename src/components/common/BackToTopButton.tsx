@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowUpIcon } from '@heroicons/react/24/outline';
+import { ArrowUp as ArrowUpIcon } from 'lucide-react';
 
 export function BackToTopButton() {
   const [visible, setVisible] = useState(false);

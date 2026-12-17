@@ -1,5 +1,5 @@
 import React from 'react';
-import { CameraIcon as Camera } from '@heroicons/react/24/outline';
+import { Camera } from 'lucide-react';
 import { DocSlide } from '../../data/distribusiData';
 
 export function DokumentasiSlideArtwork({ slide }: { slide: DocSlide }) {

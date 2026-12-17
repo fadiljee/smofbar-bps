@@ -1,17 +1,17 @@
 import React, { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
-  BanknotesIcon,
-  CheckIcon,
-  ChevronRightIcon,
-  ClipboardDocumentIcon,
-  EnvelopeIcon,
-  IdentificationIcon,
-  MagnifyingGlassIcon as Search,
-  TableCellsIcon,
-  TruckIcon,
-  XMarkIcon,
-} from '@heroicons/react/24/outline';
+  Banknote as BanknotesIcon,
+  Check as CheckIcon,
+  ChevronRight as ChevronRightIcon,
+  Clipboard as ClipboardDocumentIcon,
+  Mail as EnvelopeIcon,
+  IdCard as IdentificationIcon,
+  Search,
+  Table2 as TableCellsIcon,
+  Truck as TruckIcon,
+  X as XMarkIcon,
+} from 'lucide-react';
 import {
   ApiErrorCard,
   ApiLinkButton,

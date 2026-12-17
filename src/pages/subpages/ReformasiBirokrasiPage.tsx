@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
 import { safeHref } from '../../lib/utils';
 import {
-  ArchiveBoxIcon as ArchiveBox,
-  ArrowTopRightOnSquareIcon as ExternalLink,
-  ArrowUpRightIcon as ArrowUpRight,
-  FolderOpenIcon as FolderOpen,
-  ShieldCheckIcon as ShieldCheck,
-  TableCellsIcon as TableCells,
-} from '@heroicons/react/24/outline';
+  Archive as ArchiveBox,
+  ExternalLink,
+  ArrowUpRight,
+  FolderOpen,
+  ShieldCheck,
+  Table2 as TableCells,
+} from 'lucide-react';
 import { ApiErrorCard, ApiLinkButton, CardGridSkeleton, SubpageLayout } from '../../components';
 import { useApiQuery } from '../../hooks';
 import { getCardMeta, resolvePageCards } from '../../lib/pageCards';

@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRightIcon, ArrowUpRightIcon } from '@heroicons/react/24/outline';
+import { ArrowRight as ArrowRightIcon, ArrowUpRight as ArrowUpRightIcon } from 'lucide-react';
 import { PageId } from '../../types';
 
 interface EvaluasiPengembanganSectionProps {

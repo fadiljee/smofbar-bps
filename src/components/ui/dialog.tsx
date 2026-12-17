@@ -1,6 +1,6 @@
 import * as React from 'react';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
-import { XMarkIcon as X } from '@heroicons/react/24/outline';
+import { X } from 'lucide-react';
 import { cn } from '../../lib/utils';
 
 export const DialogRoot = DialogPrimitive.Root;

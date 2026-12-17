@@ -1,13 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  ArrowUpTrayIcon as Upload,
-  LinkIcon,
-  PencilSquareIcon as Pencil,
-  PhotoIcon as PhotoIcon,
-  PlusIcon as Plus,
-  TrashIcon as Trash2,
-  XMarkIcon as X,
-} from '@heroicons/react/24/outline';
+  Upload,
+  Link2 as LinkIcon,
+  SquarePen as Pencil,
+  Image as PhotoIcon,
+  Plus,
+  Trash2,
+  X,
+} from 'lucide-react';
 import { SlideGridSkeleton } from '../../components/common/PageSkeletons';
 import { Badge, StatusBadge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';

@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import {
-  ArrowRightStartOnRectangleIcon as LogOut,
-  KeyIcon as KeyRound,
-} from '@heroicons/react/24/outline';
+  LogOut,
+  KeyRound,
+} from 'lucide-react';
 import { BpsLogoBadge } from '../../components/common/VisualAssets';
 import { useAuth } from '../../context/AuthContext';
 import { extractErrorMessage } from '../../lib/api';

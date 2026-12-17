@@ -1,17 +1,17 @@
 import React, { useMemo, useState } from 'react';
 import {
-  ArrowTopRightOnSquareIcon,
-  BellAlertIcon,
-  CalendarDaysIcon,
-  CheckCircleIcon,
-  ClockIcon,
-  ExclamationTriangleIcon,
-  PhotoIcon,
-  UserGroupIcon,
-  UserIcon,
-  UsersIcon,
-  XMarkIcon,
-} from '@heroicons/react/24/outline';
+  ExternalLink as ArrowTopRightOnSquareIcon,
+  BellRing as BellAlertIcon,
+  CalendarDays as CalendarDaysIcon,
+  CheckCircle2 as CheckCircleIcon,
+  Clock as ClockIcon,
+  AlertTriangle as ExclamationTriangleIcon,
+  Image as PhotoIcon,
+  Users as UserGroupIcon,
+  User as UserIcon,
+  Users as UsersIcon,
+  X as XMarkIcon,
+} from 'lucide-react';
 import { ApiErrorCard, CardGridSkeleton, SubpageLayout } from '../../components';
 import { Badge, StatusBadge, type BadgeProps, type StatusBadgeKind } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';

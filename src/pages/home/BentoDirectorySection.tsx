@@ -1,20 +1,20 @@
 import React, { useMemo } from 'react';
 import {
-  AcademicCapIcon,
-  ArrowRightIcon,
-  BuildingOffice2Icon,
-  ChartBarIcon,
-  ChartPieIcon,
-  ClipboardDocumentCheckIcon,
-  CpuChipIcon,
-  CubeIcon,
-  LightBulbIcon,
-  MegaphoneIcon,
-  ShieldCheckIcon,
-  TruckIcon,
-  UserGroupIcon,
-  UsersIcon,
-} from '@heroicons/react/24/outline';
+  GraduationCap as AcademicCapIcon,
+  ArrowRight as ArrowRightIcon,
+  Building2 as BuildingOffice2Icon,
+  BarChart3 as ChartBarIcon,
+  PieChart as ChartPieIcon,
+  ClipboardCheck as ClipboardDocumentCheckIcon,
+  Cpu as CpuChipIcon,
+  Box as CubeIcon,
+  Lightbulb as LightBulbIcon,
+  Megaphone as MegaphoneIcon,
+  ShieldCheck as ShieldCheckIcon,
+  Truck as TruckIcon,
+  Users as UserGroupIcon,
+  Users as UsersIcon,
+} from 'lucide-react';
 import { usePortalPages } from '../../context/PortalContext';
 import { prefetchPageData } from '../../hooks';
 import { PageId } from '../../types';

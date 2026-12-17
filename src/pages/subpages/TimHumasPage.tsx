@@ -1,11 +1,11 @@
 import React, { useMemo, useState } from 'react';
 import { safeHref } from '../../lib/utils';
 import {
-  ArrowUpRightIcon as ArrowUpRight,
-  CheckIcon as Check,
-  DocumentDuplicateIcon as Copy,
-  MegaphoneIcon as Megaphone,
-} from '@heroicons/react/24/outline';
+  ArrowUpRight,
+  Check,
+  Copy,
+  Megaphone,
+} from 'lucide-react';
 import { ApiLinkButton, SocialIconBadge, SubpageLayout } from '../../components';
 import { useApiQuery } from '../../hooks';
 import { resolvePageCards } from '../../lib/pageCards';

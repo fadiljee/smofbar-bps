@@ -1,11 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  ArrowRightIcon,
-  EnvelopeIcon as Mail,
-  EyeIcon as Eye,
-  EyeSlashIcon as EyeOff,
-  LockClosedIcon as Lock,
-} from '@heroicons/react/24/outline';
+  ArrowRight as ArrowRightIcon,
+  Mail,
+  Eye,
+  EyeOff,
+  Lock,
+} from 'lucide-react';
 import { BpsLogoBadge } from '../../components/common/VisualAssets';
 import { Alert, AlertDescription } from '../../components/ui/alert';
 import { useAuth } from '../../context/AuthContext';

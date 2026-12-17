@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { PlusIcon as Plus, TrashIcon as Trash2 } from '@heroicons/react/24/outline';
+import { Plus, Trash2 } from 'lucide-react';
 import { TableRowsSkeleton } from '../../components/common/PageSkeletons';
 import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';

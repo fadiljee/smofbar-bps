@@ -1,13 +1,13 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  ArrowDownTrayIcon as Download,
-  ArrowPathIcon as RefreshCw,
-  CalendarDaysIcon as Calendar,
-  FunnelIcon as Filter,
-  LockClosedIcon as Lock,
-  MagnifyingGlassIcon as Search,
-  XMarkIcon as X,
-} from '@heroicons/react/24/outline';
+  Download,
+  RefreshCw,
+  CalendarDays as Calendar,
+  Filter,
+  Lock,
+  Search,
+  X,
+} from 'lucide-react';
 import { TableSkeleton } from '../../components/common/PageSkeletons';
 import { API_BASE_URL } from '../../lib/api';
 import { Badge } from '../../components/ui/badge';

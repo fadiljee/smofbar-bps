@@ -1,17 +1,17 @@
 import React, { useMemo, useState } from 'react';
 import {
-  ArrowUpRightIcon as ArrowUpRight,
-  ArrowUpTrayIcon as Upload,
-  ChartBarIcon as Activity,
-  CheckCircleIcon as CheckCircle,
-  ClockIcon as Clock,
-  DocumentTextIcon as DocumentText,
-  PlusIcon as Plus,
-  ShieldCheckIcon as ShieldCheck,
-  Square3Stack3DIcon as Layers,
-  Squares2X2Icon as LayoutGrid,
-  UsersIcon as Users,
-} from '@heroicons/react/24/outline';
+  ArrowUpRight,
+  Upload,
+  BarChart3 as Activity,
+  CheckCircle2 as CheckCircle,
+  Clock,
+  FileText as DocumentText,
+  Plus,
+  ShieldCheck,
+  Layers,
+  LayoutGrid,
+  Users,
+} from 'lucide-react';
 import { ApiActivityLog, ApiAdminTeam, ApiFastestCompletion, PageId } from '../../types';
 
 interface NavSummaryItem {

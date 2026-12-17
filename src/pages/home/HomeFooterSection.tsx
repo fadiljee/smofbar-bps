@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 import {
-  ArrowUpIcon as ArrowUp,
-  ArrowUpRightIcon as ArrowUpRight,
-  MapPinIcon as MapPin,
-  Square3Stack3DIcon as Layers,
-} from '@heroicons/react/24/outline';
+  ArrowUp,
+  ArrowUpRight,
+  MapPin,
+  Layers,
+} from 'lucide-react';
 import { BpsLogoBadge, SocialIconBadge } from '../../components';
 import { PageId } from '../../types';
 

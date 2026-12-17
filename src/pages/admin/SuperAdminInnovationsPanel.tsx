@@ -1,17 +1,17 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { safeHref } from '../../lib/utils';
 import {
-  ArrowTopRightOnSquareIcon as ExternalLink,
-  ArrowUpTrayIcon as UploadIcon,
-  LinkIcon,
-  ListBulletIcon as ListIcon,
-  PencilSquareIcon as Pencil,
-  PhotoIcon,
-  PlusIcon as Plus,
-  Squares2X2Icon as GridIcon,
-  TrashIcon as Trash2,
-  XMarkIcon,
-} from '@heroicons/react/24/outline';
+  ExternalLink,
+  Upload as UploadIcon,
+  Link2 as LinkIcon,
+  List as ListIcon,
+  SquarePen as Pencil,
+  Image as PhotoIcon,
+  Plus,
+  LayoutGrid as GridIcon,
+  Trash2,
+  X as XMarkIcon,
+} from 'lucide-react';
 import { CardGridSkeleton, TableRowsSkeleton } from '../../components/common/PageSkeletons';
 import { Badge, StatusBadge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';

@@ -1,9 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  MagnifyingGlassPlusIcon as ZoomIn,
-  PhotoIcon as ImageIcon,
-  XMarkIcon as X,
-} from '@heroicons/react/24/outline';
+  ZoomIn,
+  Image as ImageIcon,
+  X,
+} from 'lucide-react';
 import { DialogContent, DialogRoot, DialogTitle } from '../../components/ui/dialog';
 import { useApiQuery } from '../../hooks';
 import { ApiSlide } from '../../types';

@@ -1,9 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  ArrowRightIcon as ArrowRight,
-  MagnifyingGlassIcon as Search,
-  XMarkIcon as X,
-} from '@heroicons/react/24/outline';
+  ArrowRight,
+  Search,
+  X,
+} from 'lucide-react';
 import { SEARCH_ENTRIES_20 } from '../../data/portalData';
 import { prefetchPageData } from '../../hooks';
 import { PageId, SearchEntryItem } from '../../types';
