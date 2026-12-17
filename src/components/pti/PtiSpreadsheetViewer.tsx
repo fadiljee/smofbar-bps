@@ -162,7 +162,7 @@ export function PtiSpreadsheetViewer({
       </div>
 
       {/* Main Spreadsheet Viewport */}
-      <div className={`${expanded ? 'h-[520px]' : 'min-h-[300px]'} w-full bg-white overflow-auto`}>
+      <div className={`${expanded ? 'h-[520px]' : 'h-[380px]'} w-full bg-white overflow-auto`}>
         {hasLiveEmbed ? (
           <iframe
             src={activeSheet.embedUrl}
