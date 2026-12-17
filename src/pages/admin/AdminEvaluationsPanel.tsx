@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   CalendarDays,
@@ -6,6 +6,7 @@ import {
   MessageSquare,
   SquarePen as Pencil,
   Plus,
+  Search,
   Star,
   Trash2,
   Users,
@@ -101,6 +102,7 @@ export function AdminEvaluationsPanel({
 }: AdminEvaluationsPanelProps) {
   const [subTab, setSubTab] = useState<'periods' | 'responses'>('periods');
   const [filterPeriodId, setFilterPeriodId] = useState('');
+  const [responseSearch, setResponseSearch] = useState('');
   const [responsesPage, setResponsesPage] = useState(1);
 
   const periodsRes = useApiQuery<{ data: EvaluationPeriodRow[] }>('/api/evaluations/periods');
@@ -438,6 +440,26 @@ export function AdminEvaluationsPanel({
                 );
               })()}
 
+              <div className="flex items-center justify-between gap-3">
+                <p className="text-xs font-semibold text-[#525252]">
+                  Daftar Responden
+                </p>
+                <div className="relative w-full sm:w-[260px]">
+                  <Search
+                    aria-hidden="true"
+                    className="size-4 text-[#6B6B6B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                  />
+                  <Input
+                    type="search"
+                    value={responseSearch}
+                    onChange={(e) => setResponseSearch(e.target.value)}
+                    placeholder="Cari nama responden atau saran..."
+                    aria-label="Cari hasil responden evaluasi"
+                    className="h-9 pl-9 text-xs"
+                  />
+                </div>
+              </div>
+
               <div className="rounded-2xl border border-[#E6E6E6] overflow-hidden">
                 <Table>
                   <TableHeader>
@@ -451,14 +473,26 @@ export function AdminEvaluationsPanel({
                   <TableBody>
                     {responsesRes.loading && !responsesRes.data ? (
                       <TableRowsSkeleton rows={5} cols={4} />
-                    ) : responses.length === 0 ? (
-                      <TableRow>
-                        <TableCell colSpan={4} className="text-center text-xs text-[#6B6B6B] py-8">
-                          Belum ada jawaban evaluasi untuk filter ini.
-                        </TableCell>
-                      </TableRow>
-                    ) : (
-                      responses.map((r) => {
+                    ) : (() => {
+                      const q = responseSearch.trim().toLowerCase();
+                      const filteredResponses = q
+                        ? responses.filter((r) => {
+                            const name = (r.user?.employee?.name || r.user?.email || '').toLowerCase();
+                            const comment = (r.comment || '').toLowerCase();
+                            const periodName = (r.period?.name || '').toLowerCase();
+                            return name.includes(q) || comment.includes(q) || periodName.includes(q);
+                          })
+                        : responses;
+                      if (filteredResponses.length === 0) {
+                        return (
+                          <TableRow>
+                            <TableCell colSpan={4} className="text-center text-xs text-[#6B6B6B] py-8">
+                              {q ? 'Tidak ada responden yang cocok dengan pencarian.' : 'Belum ada jawaban evaluasi untuk filter ini.'}
+                            </TableCell>
+                          </TableRow>
+                        );
+                      }
+                      return filteredResponses.map((r) => {
                         const respondentName =
                           r.user?.employee?.name || r.user?.email || 'Pegawai';
                         const dimItems = [
@@ -540,8 +574,8 @@ export function AdminEvaluationsPanel({
                             </TableCell>
                           </TableRow>
                         );
-                      })
-                    )}
+                      });
+                    })()}
                   </TableBody>
                 </Table>
               </div>
