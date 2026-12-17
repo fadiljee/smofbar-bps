@@ -12,6 +12,7 @@ import { useAuth } from '../../context/AuthContext';
 import { api } from '../../lib/api';
 import { ApiActivityMySummary, PageId } from '../../types';
 import { PriorityBadge } from '../ui/badge';
+import { LiquidGlassIcon } from '../ui/liquid-glass-icon';
 
 type SummaryTaskItem = ApiActivityMySummary['items'][number];
 
@@ -125,16 +126,10 @@ export function TaskAlertBanner({
         } ${onPrimary ? 'cursor-pointer' : ''}`}
       >
         <div className="flex items-start gap-3.5">
-          {/* App Squircle Icon (iOS style) */}
-          <div
-            className={`size-11 rounded-[12px] flex items-center justify-center shrink-0 mt-0.5 shadow-[0_6px_16px_-4px_rgba(0,0,0,0.28),inset_0_1px_0_rgba(255,255,255,0.35)] ${
-              isUrgent
-                ? 'bg-gradient-to-br from-rose-500 to-rose-700 text-white'
-                : 'bg-gradient-to-br from-[#0E8A7A] to-[#085A4F] text-white'
-            }`}
-          >
+          {/* App Squircle Icon (Apple Liquid Glass) */}
+          <LiquidGlassIcon tone={isUrgent ? 'rose' : 'brand'} size="lg" className="mt-0.5">
             <BellRing className="size-5" aria-hidden="true" />
-          </div>
+          </LiquidGlassIcon>
 
           {/* 3-line iOS Notification Text Block */}
           <div className="min-w-0 flex-1">
