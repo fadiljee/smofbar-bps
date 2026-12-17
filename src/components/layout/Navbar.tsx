@@ -14,6 +14,7 @@ import { MORE_PAGE_IDS, PAGES_META, PRIMARY_NAV_ITEMS } from '../../data/portalD
 import { ApiActivityMySummary, NavItem, PageId } from '../../types';
 import { BpsLogoBadge } from '../common/VisualAssets';
 import { ProfileModal } from '../common/ProfileModal';
+import { NavbarNotificationBell } from '../common/TaskNotificationCenter';
 import { ConfirmDialog } from '../ui/confirm-dialog';
 
 interface NavbarProps {
@@ -198,6 +199,13 @@ export function Navbar({
           >
             <Search aria-hidden="true" className="size-4 shrink-0" />
           </button>
+
+          {user && (
+            <NavbarNotificationBell
+              summary={activitySummaryRes.data}
+              onNavigate={onNavigate}
+            />
+          )}
 
           {user?.can_access_admin && (
             <button

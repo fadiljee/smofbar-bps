@@ -1,7 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import {
   ExternalLink as ArrowTopRightOnSquareIcon,
-  BellRing as BellAlertIcon,
   CalendarDays as CalendarDaysIcon,
   CheckCircle2 as CheckCircleIcon,
   Clock as ClockIcon,
@@ -13,6 +12,7 @@ import {
   X as XMarkIcon,
 } from 'lucide-react';
 import { ApiErrorCard, CardGridSkeleton, SubpageLayout } from '../../components';
+import { TaskAlertBanner } from '../../components/common/TaskNotificationCenter';
 import { Badge, PriorityBadge, StatusBadge, type StatusBadgeKind } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
 import { Dialog } from '../../components/ui/dialog';
@@ -64,6 +64,7 @@ export function AktivitasPage(props: PageNavigationProps) {
 
   const [scopeTab, setScopeTab] = useState<'all' | 'mine'>(isHeadOnly ? 'all' : 'mine');
   const [statusFilter, setStatusFilter] = useState<'all' | ActivityStatus>('all');
+  const [alertDismissed, setAlertDismissed] = useState(false);
   const [search, setSearch] = useState('');
 
   const queryPath = isHeadOnly && scopeTab === 'all' ? '/api/activities' : '/api/activities?mine=1';
@@ -269,35 +270,30 @@ export function AktivitasPage(props: PageNavigationProps) {
       )}
 
       {/* Alert Penugasan Aktif untuk Pegawai / Tim Kerja */}
-      {myActiveCount > 0 && (
-        <div
-          role="status"
-          aria-live="polite"
-          className="rounded-[24px] bg-[#DDF1EC]/75 border border-[#0A6E61]/30 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 w-full"
-        >
-          <div className="flex items-start gap-3.5 min-w-0">
-            <span className="size-11 rounded-2xl bg-[#0A6E61] text-white flex items-center justify-center shrink-0 shadow-xs">
-              <BellAlertIcon aria-hidden="true" className="size-5" />
-            </span>
-            <div className="min-w-0 space-y-0.5">
-              <p className="text-[15px] font-semibold text-[#1C1C1C]">
-                Anda memiliki {myActiveCount} penugasan aktif
-              </p>
-              <p className="text-[13px] text-[#3D3D3D] leading-relaxed">
-                Status progres dicatat tersendiri untuk akun atau tim Anda. Tandai Dikerjakan saat mulai atau langsung klik Tandai Selesai jika sudah beres.
-              </p>
-            </div>
-          </div>
-          {isHeadOnly && scopeTab !== 'mine' && (
-            <button
-              type="button"
-              onClick={() => setScopeTab('mine')}
-              className="btn-brand min-h-11 px-4 shrink-0 cursor-pointer"
-            >
-              Lihat Penugasan Saya
-            </button>
-          )}
-        </div>
+      {myActiveCount > 0 && !alertDismissed && (
+        <TaskAlertBanner
+          tone={
+            allItems.some(
+              (i) => i.is_assigned_to_me && getEffectiveStatus(i) !== 'done' && i.priority === 'mendesak'
+            )
+              ? 'urgent'
+              : 'brand'
+          }
+          title={`Anda memiliki ${myActiveCount} penugasan aktif`}
+          description="Status progres dicatat tersendiri untuk akun atau tim Anda. Tandai Dikerjakan saat mulai atau langsung klik Tandai Selesai jika sudah beres."
+          primaryLabel={isHeadOnly && scopeTab !== 'mine' ? 'Lihat Penugasan Saya' : 'Filter Belum Selesai'}
+          onPrimary={() => {
+            if (isHeadOnly && scopeTab !== 'mine') {
+              setScopeTab('mine');
+            } else {
+              setStatusFilter('open');
+            }
+          }}
+          secondaryLabel={statusFilter !== 'all' ? 'Tampilkan Semua' : undefined}
+          onSecondary={statusFilter !== 'all' ? () => setStatusFilter('all') : undefined}
+          onClose={() => setAlertDismissed(true)}
+          className="w-full shadow-xs"
+        />
       )}
 
       {/* Filter & Toolbar */}
