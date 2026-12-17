@@ -2,14 +2,23 @@ import React, { useMemo, useState } from 'react';
 import {
   ArrowUpRight,
   Upload,
-  BarChart3 as Activity,
+  BookOpen,
   CheckCircle2 as CheckCircle,
+  ClipboardCheck,
+  ClipboardList,
   Clock,
+  Factory,
   FileText as DocumentText,
+  Image as PhotoIcon,
+  Newspaper,
   Plus,
+  RefreshCw,
+  ScrollText,
   ShieldCheck,
   Layers,
   LayoutGrid,
+  Trophy,
+  UserCog,
   Users,
 } from 'lucide-react';
 import { ApiActivityLog, ApiAdminTeam, ApiFastestCompletion, PageId } from '../../types';
@@ -261,17 +270,34 @@ export function DashboardOverviewPanel({
           id: 'logs',
           title: 'Log Aktivitas',
           subtitle: `${logsTotal} catatan audit`,
-          icon: Activity,
+          icon: ScrollText,
           tint: 'bg-[#DDF1EC] text-[#0A6E61]',
         },
       ]
-    : manageableTabs.slice(0, 4).map((t, i) => ({
-        id: t.id,
-        title: t.label.replace(/^Card\s+/i, ''),
-        subtitle: t.group,
-        icon: i % 2 === 0 ? LayoutGrid : DocumentText,
-        tint: i % 2 === 0 ? 'bg-[#DDF1EC] text-[#0A6E61]' : 'bg-[#F0F0F0] text-[#1C1C1C]',
-      }));
+    : manageableTabs.slice(0, 4).map((t, i) => {
+        const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
+          activities: ClipboardList,
+          progress: Trophy,
+          evaluations: ClipboardCheck,
+          'mod:news-sync': RefreshCw,
+          'mod:news': Newspaper,
+          'mod:hr': UserCog,
+          'mod:evaluations': ClipboardCheck,
+          'mod:produksi': Factory,
+          'mod:sektoral': BookOpen,
+          'mod:zi': ShieldCheck,
+          'mod:partners': Users,
+        };
+        const resolvedIcon =
+          iconMap[t.id] ?? (t.id.startsWith('mod:slides') ? PhotoIcon : LayoutGrid);
+        return {
+          id: t.id,
+          title: t.label.replace(/^Card\s+/i, ''),
+          subtitle: t.group,
+          icon: resolvedIcon,
+          tint: i % 2 === 0 ? 'bg-[#DDF1EC] text-[#0A6E61]' : 'bg-[#F0F0F0] text-[#1C1C1C]',
+        };
+      });
 
   // 4 KPI Cards (real data only — Home Page palette)
   const kpiCards = isSuperAdmin

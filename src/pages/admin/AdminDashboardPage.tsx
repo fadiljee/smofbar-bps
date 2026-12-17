@@ -8,20 +8,25 @@ import {
   Menu as PanelLeft,
   BellRing as BellAlert,
   BookOpen,
-  Building2 as Factory,
-  BarChart3 as Activity,
+  CalendarRange,
   ChevronRight,
   ClipboardCheck,
+  ClipboardList,
+  Factory,
   FileText as DocumentText,
   Eye,
   Home as LayoutDashboard,
   Lightbulb as LightBulb,
+  Network,
   Newspaper,
   Image as PhotoIcon,
   Plus,
+  RefreshCw,
+  ScrollText,
   ShieldCheck,
   Layers,
   LayoutGrid,
+  Trophy,
   Users,
 } from 'lucide-react';
 import { BatchPreviewSkeleton } from '../../components/common/PageSkeletons';
@@ -102,19 +107,19 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
         { id: 'users', label: 'Pengguna & Peran Tim', group: 'Administrasi', icon: <Users className="size-4 shrink-0" /> },
         { id: 'teams', label: 'Tim Kerja & Anggota', group: 'Administrasi', icon: <Layers className="size-4 shrink-0" /> },
         { id: 'pages', label: 'Halaman Portal', group: 'Administrasi', icon: <DocumentText className="size-4 shrink-0" /> },
-        { id: 'home-matriks', label: 'Matriks Kegiatan (Home)', group: 'Administrasi', icon: <ClipboardCheck className="size-4 shrink-0" /> },
-        { id: 'home-struktur', label: 'Struktur Tim (Home)', group: 'Administrasi', icon: <PhotoIcon className="size-4 shrink-0" /> },
+        { id: 'home-matriks', label: 'Matriks Kegiatan (Home)', group: 'Administrasi', icon: <CalendarRange className="size-4 shrink-0" /> },
+        { id: 'home-struktur', label: 'Struktur Tim (Home)', group: 'Administrasi', icon: <Network className="size-4 shrink-0" /> },
         { id: 'innovations', label: 'Inovasi Digital', group: 'Administrasi', icon: <LightBulb className="size-4 shrink-0" /> },
         { id: 'slides', label: 'Potret Statistik (Home)', group: 'Administrasi', icon: <PhotoIcon className="size-4 shrink-0" /> },
         { id: 'evaluations', label: 'Evaluasi SMOFBAR', group: 'Administrasi', icon: <ClipboardCheck className="size-4 shrink-0" /> },
-        { id: 'logs', label: 'Log Aktivitas', group: 'Administrasi', icon: <Activity className="size-4 shrink-0" /> }
+        { id: 'logs', label: 'Log Aktivitas', group: 'Administrasi', icon: <ScrollText className="size-4 shrink-0" /> }
       );
     }
 
     if (isHead && !isSuperAdmin) {
       items.push(
-        { id: 'activities', label: 'Aktivitas & Penugasan', group: 'Monitoring Kepala BPS', icon: <BellAlert className="size-4 shrink-0" /> },
-        { id: 'progress', label: 'Papan Peringkat', group: 'Monitoring Kepala BPS', icon: <Activity className="size-4 shrink-0" /> },
+        { id: 'activities', label: 'Aktivitas & Penugasan', group: 'Monitoring Kepala BPS', icon: <ClipboardList className="size-4 shrink-0" /> },
+        { id: 'progress', label: 'Papan Peringkat', group: 'Monitoring Kepala BPS', icon: <Trophy className="size-4 shrink-0" /> },
         { id: 'evaluations', label: 'Evaluasi SMOFBAR', group: 'Monitoring Kepala BPS', icon: <ClipboardCheck className="size-4 shrink-0" /> }
       );
     }
@@ -154,7 +159,7 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
             id: 'mod:news-sync',
             label: 'Kontrol Berita & Sync',
             group: 'Konten Tim Kerja',
-            icon: <Activity className="size-4 shrink-0" />,
+            icon: <RefreshCw className="size-4 shrink-0" />,
           }
         );
       }
