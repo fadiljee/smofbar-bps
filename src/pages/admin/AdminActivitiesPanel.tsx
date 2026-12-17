@@ -27,6 +27,7 @@ import type {
   ApiActivity,
   ApiActivityRecipient,
 } from '../../types/api';
+import { Badge, type BadgeProps } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
 import { Checkbox } from '../../components/ui/checkbox';
@@ -63,16 +64,16 @@ interface AdminActivitiesPanelProps {
   }) => void;
 }
 
-const PRIORITY_META: Record<ActivityPriority, { label: string; badge: string }> = {
-  mendesak: { label: 'Mendesak', badge: 'bg-red-50 text-red-700 ring-1 ring-red-200' },
-  tinggi: { label: 'Tinggi', badge: 'bg-amber-50 text-amber-800 ring-1 ring-amber-200' },
-  normal: { label: 'Normal', badge: 'bg-[#F5F5F5] text-[#525252] ring-1 ring-black/6' },
+const PRIORITY_META: Record<ActivityPriority, { label: string; variant: BadgeProps['variant'] }> = {
+  mendesak: { label: 'Mendesak', variant: 'destructive' },
+  tinggi: { label: 'Tinggi', variant: 'warning' },
+  normal: { label: 'Normal', variant: 'secondary' },
 };
 
-const STATUS_META: Record<ActivityStatus, { label: string; badge: string }> = {
-  open: { label: 'Baru', badge: 'bg-sky-50 text-sky-800 ring-1 ring-sky-200' },
-  in_progress: { label: 'Dikerjakan', badge: 'bg-amber-50 text-amber-800 ring-1 ring-amber-200' },
-  done: { label: 'Selesai', badge: 'bg-[#DDF1EC] text-[#0A6E61] ring-1 ring-[#0A6E61]/20' },
+const STATUS_META: Record<ActivityStatus, { label: string; variant: BadgeProps['variant'] }> = {
+  open: { label: 'Baru', variant: 'info' },
+  in_progress: { label: 'Dikerjakan', variant: 'warning' },
+  done: { label: 'Selesai', variant: 'success' },
 };
 
 function formatDate(iso: string | null): string {
@@ -398,18 +399,18 @@ export const AdminActivitiesPanel: React.FC<AdminActivitiesPanelProps> = ({
   const renderTargetBadge = (item: ApiActivity) => {
     if (item.target_type === 'all') {
       return (
-        <span className="inline-flex items-center gap-1 rounded-full bg-[#F5F5F5] px-2.5 py-0.5 text-[11px] font-medium text-[#3D3D3D] ring-1 ring-black/6">
-          <UsersIcon aria-hidden="true" className="size-3.5 text-[#0A6E61]" />
+        <Badge variant="outline">
+          <UsersIcon aria-hidden="true" className="size-3.5 text-zinc-500" />
           Seluruh Pegawai (Per Individu)
-        </span>
+        </Badge>
       );
     }
     if (item.target_type === 'all_teams') {
       return (
-        <span className="inline-flex items-center gap-1 rounded-full bg-[#DDF1EC]/70 px-2.5 py-0.5 text-[11px] font-semibold text-[#0A6E61]">
-          <UserGroupIcon aria-hidden="true" className="size-3.5" />
+        <Badge variant="outline">
+          <UserGroupIcon aria-hidden="true" className="size-3.5 text-zinc-500" />
           Seluruh Tim Kerja (Per Tim)
-        </span>
+        </Badge>
       );
     }
     if (item.target_type === 'team') {
@@ -417,18 +418,18 @@ export const AdminActivitiesPanel: React.FC<AdminActivitiesPanelProps> = ({
         ? `Tim ${item.target_team.name}`
         : `${item.recipients_total ?? 1} Tim Kerja`;
       return (
-        <span className="inline-flex items-center gap-1 rounded-full bg-[#DDF1EC]/70 px-2.5 py-0.5 text-[11px] font-semibold text-[#0A6E61]">
-          <UserGroupIcon aria-hidden="true" className="size-3.5" />
+        <Badge variant="outline">
+          <UserGroupIcon aria-hidden="true" className="size-3.5 text-zinc-500" />
           {label}
-        </span>
+        </Badge>
       );
     }
     const label = item.target_user?.name ?? `${item.recipients_total ?? 1} Pegawai`;
     return (
-      <span className="inline-flex items-center gap-1 rounded-full bg-[#F5F5F5] px-2.5 py-0.5 text-[11px] font-medium text-[#1C1C1C] ring-1 ring-black/6">
-        <UserIcon aria-hidden="true" className="size-3.5 text-[#0A6E61]" />
+      <Badge variant="outline">
+        <UserIcon aria-hidden="true" className="size-3.5 text-zinc-500" />
         {label}
-      </span>
+      </Badge>
     );
   };
 
@@ -589,22 +590,14 @@ export const AdminActivitiesPanel: React.FC<AdminActivitiesPanelProps> = ({
                   >
                     <div className="min-w-0 flex-1 space-y-2">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span
-                          className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${statusMeta.badge}`}
-                        >
-                          {statusMeta.label}
-                        </span>
-                        <span
-                          className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${priorityMeta.badge}`}
-                        >
-                          {priorityMeta.label}
-                        </span>
+                        <Badge variant={statusMeta.variant}>{statusMeta.label}</Badge>
+                        <Badge variant={priorityMeta.variant}>{priorityMeta.label}</Badge>
                         {renderTargetBadge(item)}
                         {item.closed_manually && (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-neutral-100 px-2.5 py-0.5 text-[11px] font-medium text-[#525252] ring-1 ring-black/6">
+                          <Badge variant="secondary">
                             <LockClosedIcon className="size-3" aria-hidden="true" />
                             Ditutup Manual
-                          </span>
+                          </Badge>
                         )}
                       </div>
 
@@ -1027,11 +1020,7 @@ export const AdminActivitiesPanel: React.FC<AdminActivitiesPanelProps> = ({
                             <span className="text-[13.5px] font-semibold text-[#1C1C1C]" data-idx={idx}>
                               {r.label}
                             </span>
-                            <span
-                              className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold ${sMeta.badge}`}
-                            >
-                              {sMeta.label}
-                            </span>
+                            <Badge variant={sMeta.variant}>{sMeta.label}</Badge>
                             {r.status === 'done' && r.duration_seconds !== null && (
                               <span className="text-[11px] font-medium text-[#0A6E61] bg-[#DDF1EC]/60 px-2 py-0.5 rounded-full">
                                 {formatDuration(r.duration_seconds)}

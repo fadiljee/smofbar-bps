@@ -20,6 +20,7 @@ import {
   SubpageLayout,
   TableSkeleton,
 } from '../../components';
+import { Badge, type BadgeProps } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
 import {
   Select,
@@ -69,18 +70,18 @@ function getInitials(name: string): string {
   return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 }
 
-function getStatusBadgeClass(status: ApiEmployee['status']): string {
+function getStatusBadgeVariant(status: ApiEmployee['status']): BadgeProps['variant'] {
   switch (status) {
     case 'pns':
-      return 'bg-[#D6F5DC] text-[#146C2E]';
+      return 'success';
     case 'pppk':
-      return 'bg-[#DBEAFE] text-[#1D4ED8]';
+      return 'info';
     case 'ppnpn':
-      return 'bg-[#FEF3C7] text-[#92400E]';
+      return 'warning';
     case 'tenaga_ahli':
-      return 'bg-[#F3E8FF] text-[#6B21A8]';
+      return 'purple';
     default:
-      return 'bg-[#F0F0F0] text-[#3D3D3D]';
+      return 'secondary';
   }
 }
 
@@ -502,13 +503,9 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
                         </td>
                         <td className="px-4 py-3.5 whitespace-nowrap text-right">
                           <div className="inline-flex items-center gap-2 justify-end">
-                            <span
-                              className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold tracking-wide ${getStatusBadgeClass(
-                                emp.status
-                              )}`}
-                            >
+                            <Badge variant={getStatusBadgeVariant(emp.status)}>
                               {formatStatusLabel(emp.status)}
-                            </span>
+                            </Badge>
                             <ChevronRightIcon
                               aria-hidden="true"
                               className="size-4 text-[#8C8C8C] group-hover:text-[#0A6E61] group-hover:translate-x-0.5 transition-[background-color,border-color,color,box-shadow,transform,opacity]"
@@ -594,13 +591,9 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
                         <td className="px-4 py-3 tabular-nums whitespace-nowrap">{emp.tmt_bps_babar || '-'}</td>
                         <td className="px-4 py-3 font-mono text-[12.5px] tabular-nums whitespace-nowrap">{emp.phone || '-'}</td>
                         <td className="px-4 py-3 whitespace-nowrap">
-                          <span
-                            className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold tracking-wide ${getStatusBadgeClass(
-                              emp.status
-                            )}`}
-                          >
+                          <Badge variant={getStatusBadgeVariant(emp.status)}>
                             {formatStatusLabel(emp.status)}
-                          </span>
+                          </Badge>
                         </td>
                       </tr>
                     );
@@ -630,13 +623,9 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
                     <h4 className="font-semibold text-[16px] text-[#1C1C1C] leading-snug">
                       {selectedEmployee.name}
                     </h4>
-                    <span
-                      className={`rounded-full px-2.5 py-0.5 text-[10.5px] font-semibold tracking-wide ${getStatusBadgeClass(
-                        selectedEmployee.status
-                      )}`}
-                    >
+                    <Badge variant={getStatusBadgeVariant(selectedEmployee.status)}>
                       {formatStatusLabel(selectedEmployee.status)}
-                    </span>
+                    </Badge>
                   </div>
                   <p className="text-[13px] text-[#4B5563] mt-0.5">
                     {selectedEmployee.position || 'Jabatan belum diisi'}
