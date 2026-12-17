@@ -6,7 +6,7 @@ import {
   TrashIcon as Trash2,
 } from '@heroicons/react/24/outline';
 import { TableRowsSkeleton } from '../../components/common/PageSkeletons';
-import { Badge } from '../../components/ui/badge';
+import { Badge, StatusBadge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
 import { Dialog } from '../../components/ui/dialog';
@@ -231,9 +231,9 @@ export function NewsSourcesCard({
                       onClick={() => void handleToggleActive(item)}
                       className="cursor-pointer"
                     >
-                      <Badge variant={item.is_active ? 'default' : 'secondary'}>
+                      <StatusBadge status={item.is_active ? 'completed' : 'draft'}>
                         {item.is_active ? 'Aktif' : 'Nonaktif'}
-                      </Badge>
+                      </StatusBadge>
                     </button>
                   </TableCell>
                   <TableCell className="text-right">

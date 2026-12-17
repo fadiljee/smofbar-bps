@@ -13,7 +13,7 @@ import {
   XMarkIcon,
 } from '@heroicons/react/24/outline';
 import { ApiErrorCard, CardGridSkeleton, SubpageLayout } from '../../components';
-import { Badge, type BadgeProps } from '../../components/ui/badge';
+import { Badge, StatusBadge, type BadgeProps, type StatusBadgeKind } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
 import { Dialog } from '../../components/ui/dialog';
 import { Input } from '../../components/ui/input';
@@ -47,10 +47,10 @@ const PRIORITY_STYLE: Record<ActivityPriority, { label: string; variant: BadgePr
   mendesak: { label: 'Mendesak', variant: 'destructive' },
 };
 
-const STATUS_STYLE: Record<ActivityStatus, { label: string; variant: BadgeProps['variant'] }> = {
-  open: { label: 'Baru', variant: 'info' },
-  in_progress: { label: 'Dikerjakan', variant: 'warning' },
-  done: { label: 'Selesai', variant: 'success' },
+const STATUS_STYLE: Record<ActivityStatus, { label: string; kind: StatusBadgeKind }> = {
+  open: { label: 'Baru', kind: 'draft' },
+  in_progress: { label: 'Dikerjakan', kind: 'in_progress' },
+  done: { label: 'Selesai', kind: 'completed' },
 };
 
 function formatShortDate(iso: string | null): string {
@@ -426,7 +426,7 @@ export function AktivitasPage(props: PageNavigationProps) {
                   {/* Kiri: Informasi Tugas */}
                   <div className="min-w-0 flex-1 space-y-2">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <Badge variant={sBadge.variant}>{sBadge.label}</Badge>
+                      <StatusBadge status={sBadge.kind}>{sBadge.label}</StatusBadge>
                       <Badge variant={pBadge.variant}>{pBadge.label}</Badge>
                       {isActiveForMe && (
                         <Badge variant="destructive">Ditugaskan ke Anda</Badge>

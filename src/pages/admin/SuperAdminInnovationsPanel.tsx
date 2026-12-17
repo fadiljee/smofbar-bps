@@ -13,7 +13,7 @@ import {
   XMarkIcon,
 } from '@heroicons/react/24/outline';
 import { CardGridSkeleton, TableRowsSkeleton } from '../../components/common/PageSkeletons';
-import { Badge } from '../../components/ui/badge';
+import { Badge, StatusBadge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
 import { SelectField } from '../../components/ui/select';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
@@ -391,9 +391,9 @@ export function SuperAdminInnovationsPanel({
                         <Badge className="text-[10.5px]">Unggulan</Badge>
                       )}
                     </div>
-                    <Badge variant={item.is_active ? 'success' : 'secondary'} className="text-[10.5px] shrink-0">
+                    <StatusBadge status={item.is_active ? 'completed' : 'draft'} className="text-[11px] shrink-0">
                       {item.is_active ? 'Aktif' : 'Nonaktif'}
-                    </Badge>
+                    </StatusBadge>
                   </div>
 
                   <div className="space-y-2 flex-1 min-w-0">
@@ -502,9 +502,9 @@ export function SuperAdminInnovationsPanel({
                     )}
                   </TableCell>
                   <TableCell>
-                    <Badge variant={item.is_active ? 'default' : 'secondary'}>
+                    <StatusBadge status={item.is_active ? 'completed' : 'draft'}>
                       {item.is_active ? 'Aktif' : 'Nonaktif'}
-                    </Badge>
+                    </StatusBadge>
                   </TableCell>
                   <TableCell className="text-right">
                     <div className="inline-flex items-center gap-1.5">

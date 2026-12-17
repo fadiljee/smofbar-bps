@@ -9,7 +9,7 @@ import {
   XMarkIcon as X,
 } from '@heroicons/react/24/outline';
 import { SlideGridSkeleton } from '../../components/common/PageSkeletons';
-import { Badge } from '../../components/ui/badge';
+import { Badge, StatusBadge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
 import { Input } from '../../components/ui/input';
@@ -381,9 +381,9 @@ export function AdminSlidesPanel({
                     className="size-full object-cover"
                   />
                   <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5">
-                    <Badge variant={s.is_active ? 'success' : 'secondary'}>
+                    <StatusBadge status={s.is_active ? 'completed' : 'draft'}>
                       {s.is_active ? 'Aktif' : 'Nonaktif'}
-                    </Badge>
+                    </StatusBadge>
                     <Badge variant="outline" className="bg-white/90">
                       #{s.sort_order}
                     </Badge>
