@@ -5,6 +5,7 @@ import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
 import { Input } from '../../components/ui/input';
+import { PaginationBar } from '../../components/ui/pagination';
 import { SelectField } from '../../components/ui/select';
 import { Sheet } from '../../components/ui/sheet';
 import {
@@ -63,16 +64,18 @@ interface AdminHrPanelProps {
 
 export function AdminHrPanel({ onNotify, onError, onRequestConfirm }: AdminHrPanelProps) {
   const [subTab, setSubTab] = useState<'discipline' | 'awards' | 'ppnpn'>('discipline');
+  const [disciplinePage, setDisciplinePage] = useState(1);
+  const [ppnpnPage, setPpnpnPage] = useState(1);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [saving, setSaving] = useState(false);
 
   const employeesRes = useApiQuery<PaginatedResponse<ApiEmployee>>('/api/employees?per_page=100');
   const disciplineRes = useApiQuery<PaginatedResponse<DisciplineRow>>(
-    subTab === 'discipline' ? '/api/hr/discipline' : null
+    subTab === 'discipline' ? `/api/hr/discipline?page=${disciplinePage}` : null
   );
   const awardsRes = useApiQuery<{ data: AwardRow[] }>(subTab === 'awards' ? '/api/hr/awards' : null);
   const ppnpnRes = useApiQuery<PaginatedResponse<PpnpnRow>>(
-    subTab === 'ppnpn' ? '/api/hr/ppnpn' : null
+    subTab === 'ppnpn' ? `/api/hr/ppnpn?page=${ppnpnPage}` : null
   );
 
   const employees = employeesRes.data?.data ?? [];
@@ -217,6 +220,7 @@ export function AdminHrPanel({ onNotify, onError, onRequestConfirm }: AdminHrPan
 
         {/* Disiplin */}
         {subTab === 'discipline' && (
+          <div className="space-y-3">
           <div className="rounded-2xl border border-[#E6E6E6] overflow-hidden">
             <Table>
               <TableHeader>
@@ -271,6 +275,13 @@ export function AdminHrPanel({ onNotify, onError, onRequestConfirm }: AdminHrPan
                 )}
               </TableBody>
             </Table>
+          </div>
+          <PaginationBar
+            currentPage={disciplineRes.data?.meta?.current_page ?? disciplineRes.data?.current_page ?? disciplinePage}
+            lastPage={disciplineRes.data?.meta?.last_page ?? disciplineRes.data?.last_page ?? 1}
+            total={disciplineRes.data?.meta?.total ?? disciplineRes.data?.total}
+            onPageChange={setDisciplinePage}
+          />
           </div>
         )}
 
@@ -331,6 +342,7 @@ export function AdminHrPanel({ onNotify, onError, onRequestConfirm }: AdminHrPan
 
         {/* Evaluasi PPNPN */}
         {subTab === 'ppnpn' && (
+          <div className="space-y-3">
           <div className="rounded-2xl border border-[#E6E6E6] overflow-hidden">
             <Table>
               <TableHeader>
@@ -385,6 +397,13 @@ export function AdminHrPanel({ onNotify, onError, onRequestConfirm }: AdminHrPan
                 )}
               </TableBody>
             </Table>
+          </div>
+          <PaginationBar
+            currentPage={ppnpnRes.data?.meta?.current_page ?? ppnpnRes.data?.current_page ?? ppnpnPage}
+            lastPage={ppnpnRes.data?.meta?.last_page ?? ppnpnRes.data?.last_page ?? 1}
+            total={ppnpnRes.data?.meta?.total ?? ppnpnRes.data?.total}
+            onPageChange={setPpnpnPage}
+          />
           </div>
         )}
       </CardContent>
