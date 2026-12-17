@@ -489,7 +489,7 @@ export function AktivitasPage(props: PageNavigationProps) {
 
                       {displayNote && (
                         <span className="text-[#3D3D3D] truncate max-w-md" title={displayNote}>
-                          Catatan: <em>{displayNote}</em>
+                          Catatan: <span className="text-[#1C1C1C]">{displayNote}</span>
                         </span>
                       )}
 
