@@ -1,21 +1,22 @@
 import React, { useMemo, useRef, useState } from 'react';
+import { LiquidGlassIcon } from '../../components/ui/liquid-glass-icon';
 import {
-  ArrowRightIcon as ArrowRight,
-  ArrowUpRightIcon as ArrowUpRight,
-  BookOpenIcon as BookOpen,
-  ChatBubbleLeftRightIcon as Headset,
-  CircleStackIcon as Database,
-  ClipboardDocumentCheckIcon as ClipboardCheck,
-  ComputerDesktopIcon as Laptop,
-  DocumentChartBarIcon as FileSpreadsheet,
-  GlobeAltIcon as Globe,
-  MapIcon as Map,
-  MapPinIcon as MapPin,
-  ServerStackIcon as Server,
-  ShieldCheckIcon as ShieldCheck,
-  TableCellsIcon as Table2,
-  ViewColumnsIcon as FolderKanban,
-} from '@heroicons/react/24/outline';
+  ArrowRight,
+  ArrowUpRight,
+  BookOpen,
+  MessagesSquare as Headset,
+  Database,
+  ClipboardCheck,
+  Monitor as Laptop,
+  FileBarChart2 as FileSpreadsheet,
+  Globe,
+  Map,
+  MapPin,
+  Server,
+  ShieldCheck,
+  Table2,
+  Columns3 as FolderKanban,
+} from 'lucide-react';
 import { ApiLinkButton, SubpageLayout } from '../../components';
 import { PtiSpreadsheetViewer } from '../../components/pti/PtiSpreadsheetViewer';
 import {
@@ -60,11 +61,11 @@ export function PtiPage(props: PageNavigationProps) {
   return (
     <SubpageLayout
       pageId="08"
-      badgeText="BERANDA / MORE / PTI  |  LAYANAN IT, DISEMINASI, PENGOLAHAN SURVEI, PETA & TIM SIS"
+      badgeText="BERANDA / MORE / PTI | LAYANAN IT, DISEMINASI, PENGOLAHAN SURVEI, PETA & TIM SIS"
       title={pageRes.data?.page.title || 'PTI (Pengolahan Teknologi Informasi)'}
       subtitle={
         pageRes.data?.page.subtitle ||
-        'Tim PTI: Ridho Juniar, S.ST  |  Muhammad Raqi Tama, S.Tr.Stat  |  Layanan IT & Digitalisasi, Diseminasi & Pelayanan, Pengolahan Survei & Sensus, serta Pengolahan Peta.'
+        'Tim PTI: Ridho Juniar, S.ST | Muhammad Raqi Tama, S.Tr.Stat | Layanan IT & Digitalisasi, Diseminasi & Pelayanan, Pengolahan Survei & Sensus, serta Pengolahan Peta.'
       }
       {...props}
     >
@@ -75,10 +76,10 @@ export function PtiPage(props: PageNavigationProps) {
       >
         <div className="px-5 sm:px-7 py-4 border-b border-[#E6E6E6] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div className="space-y-0.5">
-            <span className="font-fira font-bold text-[#0A6E61] text-[10.5px] tracking-wider uppercase">
+            <span className="font-fira font-bold text-[#0A6E61] text-[10.5px] ">
               PILAR 01 / LAYANAN IT &amp; DIGITALISASI
             </span>
-            <h2 className="font-jakarta font-extrabold text-[20px] sm:text-[22px] text-[#1C1C1C] tracking-tight">
+            <h2 className="font-jakarta font-semibold text-[20px] sm:text-[22px] text-[#1C1C1C] tracking-tight">
               Layanan IT &amp; Digitalisasi
             </h2>
           </div>
@@ -97,7 +98,7 @@ export function PtiPage(props: PageNavigationProps) {
                 </span>
                 <Laptop className="size-4.5 text-[#0A6E61]" aria-hidden="true" />
               </div>
-              <h3 className="font-jakarta font-extrabold text-[18px] text-[#1C1C1C]">
+              <h3 className="font-jakarta font-semibold text-[18px] text-[#1C1C1C]">
                 Database Perangkat IT
               </h3>
               <p className="font-jakarta text-[13px] text-[#3D3D3D] leading-relaxed">
@@ -142,7 +143,7 @@ export function PtiPage(props: PageNavigationProps) {
                 href={PTI_LINKS.webMania}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group bg-[#4DB6AC] hover:bg-[#86CDB9] rounded-xl min-h-[44px] px-4 py-2.5 font-jakarta font-extrabold text-[12.5px] text-[#1C1C1C] flex items-center justify-between gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1C1C1C]"
+                className="group bg-[#4DB6AC] hover:bg-[#86CDB9] rounded-xl min-h-[44px] px-4 py-2.5 font-jakarta font-semibold text-[12.5px] text-[#1C1C1C] flex items-center justify-between gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1C1C1C]"
               >
                 <span className="flex items-center gap-2 min-w-0">
                   <Globe className="size-4 text-[#1C1C1C] shrink-0" aria-hidden="true" />
@@ -165,7 +166,7 @@ export function PtiPage(props: PageNavigationProps) {
                 </span>
                 <ShieldCheck className="size-4.5 text-[#0A6E61]" aria-hidden="true" />
               </div>
-              <h3 className="font-jakarta font-extrabold text-[18px] text-[#1C1C1C]">
+              <h3 className="font-jakarta font-semibold text-[18px] text-[#1C1C1C]">
                 Informasi SSO &amp; VPN
               </h3>
               <p className="font-jakarta text-[13px] text-[#3D3D3D] leading-relaxed">
@@ -192,7 +193,7 @@ export function PtiPage(props: PageNavigationProps) {
                       {item.badge}
                     </span>
                     <ArrowUpRight
-                      className="size-3.5 text-[#6B6B6B] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 group-hover:text-[#4DB6AC] transition-all duration-150"
+                      className="size-3.5 text-[#6B6B6B] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 group-hover:text-[#4DB6AC] transition-[background-color,border-color,color,box-shadow,transform,opacity] duration-150"
                       aria-hidden="true"
                     />
                   </div>
@@ -213,10 +214,10 @@ export function PtiPage(props: PageNavigationProps) {
       >
         <div className="px-5 sm:px-7 py-4 border-b border-[#E6E6E6] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div className="space-y-0.5">
-            <p className="font-fira font-bold text-[#0A6E61] text-[10.5px] tracking-wide uppercase">
+            <p className="font-fira font-bold text-[#0A6E61] text-[10.5px] ">
               PILAR 02 / DISEMINASI, PST, PUBLIKASI &amp; PEKPPP
             </p>
-            <h2 className="font-jakarta font-extrabold text-[#1C1C1C] text-[20px]">
+            <h2 className="font-jakarta font-semibold text-[#1C1C1C] text-[20px]">
               Diseminasi &amp; Pelayanan
             </h2>
           </div>
@@ -259,7 +260,7 @@ export function PtiPage(props: PageNavigationProps) {
                   </div>
                   <div className="space-y-1">
                     <h3
-                      className={`font-jakarta font-extrabold text-[15px] transition-colors ${
+                      className={`font-jakarta font-semibold text-[15px] transition-colors ${
                         isSelected ? 'text-white' : 'text-[#1C1C1C]'
                       }`}
                     >
@@ -290,12 +291,12 @@ export function PtiPage(props: PageNavigationProps) {
                     {item.badge}
                   </span>
                   <ArrowUpRight
-                    className="size-4 text-[#6B6B6B] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 group-hover:text-[#0A6E61] transition-all duration-150"
+                    className="size-4 text-[#6B6B6B] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 group-hover:text-[#0A6E61] transition-[background-color,border-color,color,box-shadow,transform,opacity] duration-150"
                     aria-hidden="true"
                   />
                 </div>
                 <div className="space-y-1">
-                  <h3 className="font-jakarta font-extrabold text-[15px] text-[#1C1C1C] group-hover:text-[#0A6E61] transition-colors">
+                  <h3 className="font-jakarta font-semibold text-[15px] text-[#1C1C1C] group-hover:text-[#0A6E61] transition-colors">
                     {item.title}
                   </h3>
                   <p className="font-jakarta text-[12px] text-[#3D3D3D] leading-relaxed line-clamp-2">
@@ -316,7 +317,7 @@ export function PtiPage(props: PageNavigationProps) {
                 <span className="font-fira font-bold text-[10px] text-[#0A6E61]">
                   SUB-MODUL 01 / PUBLIKASI DAERAH
                 </span>
-                <h3 className="font-jakarta font-extrabold text-[16px] text-[#1C1C1C] mt-0.5">
+                <h3 className="font-jakarta font-semibold text-[16px] text-[#1C1C1C] mt-0.5">
                   Kelola DDA &amp; KCDA
                 </h3>
               </div>
@@ -346,7 +347,7 @@ export function PtiPage(props: PageNavigationProps) {
                     </p>
                   </div>
                   <ArrowUpRight
-                    className="size-4 text-[#6B6B6B] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 group-hover:text-[#0A6E61] shrink-0 transition-all duration-150"
+                    className="size-4 text-[#6B6B6B] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 group-hover:text-[#0A6E61] shrink-0 transition-[background-color,border-color,color,box-shadow,transform,opacity] duration-150"
                     aria-hidden="true"
                   />
                 </a>
@@ -361,7 +362,7 @@ export function PtiPage(props: PageNavigationProps) {
                 <span className="font-fira font-bold text-[10px] text-[#0A6E61]">
                   SUB-MODUL 02 / PORTAL RESMI
                 </span>
-                <h3 className="font-jakarta font-extrabold text-[16px] text-[#1C1C1C] mt-0.5">
+                <h3 className="font-jakarta font-semibold text-[16px] text-[#1C1C1C] mt-0.5">
                   Pengelolaan Web &amp; Publikasi
                 </h3>
               </div>
@@ -391,7 +392,7 @@ export function PtiPage(props: PageNavigationProps) {
                     </p>
                   </div>
                   <ArrowUpRight
-                    className="size-4 text-[#6B6B6B] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 group-hover:text-[#0A6E61] shrink-0 transition-all duration-150"
+                    className="size-4 text-[#6B6B6B] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 group-hover:text-[#0A6E61] shrink-0 transition-[background-color,border-color,color,box-shadow,transform,opacity] duration-150"
                     aria-hidden="true"
                   />
                 </a>
@@ -406,7 +407,7 @@ export function PtiPage(props: PageNavigationProps) {
                 <span className="font-fira font-bold text-[10px] text-[#1C1C1C]">
                   SUB-MODUL 03 / EVALUASI PELAYANAN
                 </span>
-                <h3 className="font-jakarta font-extrabold text-[16px] text-[#1C1C1C] mt-0.5">
+                <h3 className="font-jakarta font-semibold text-[16px] text-[#1C1C1C] mt-0.5">
                   PEKPPP
                 </h3>
               </div>
@@ -445,7 +446,7 @@ export function PtiPage(props: PageNavigationProps) {
                       </div>
                       <div>
                         <p
-                          className={`font-jakarta font-extrabold text-[14px] transition-colors ${
+                          className={`font-jakarta font-semibold text-[14px] transition-colors ${
                             isSelected ? 'text-white' : 'text-[#1C1C1C]'
                           }`}
                         >
@@ -476,12 +477,12 @@ export function PtiPage(props: PageNavigationProps) {
                         {item.badge}
                       </span>
                       <ArrowUpRight
-                        className="size-4 text-[#3D3D3D] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 group-hover:text-[#1C1C1C] shrink-0 transition-all duration-150"
+                        className="size-4 text-[#3D3D3D] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 group-hover:text-[#1C1C1C] shrink-0 transition-[background-color,border-color,color,box-shadow,transform,opacity] duration-150"
                         aria-hidden="true"
                       />
                     </div>
                     <div>
-                      <p className="font-jakarta font-extrabold text-[14px] text-[#1C1C1C]">
+                      <p className="font-jakarta font-semibold text-[14px] text-[#1C1C1C]">
                         {item.title}
                       </p>
                       <p className="font-jakarta text-[12px] text-[#3D3D3D] mt-1 leading-relaxed">
@@ -508,7 +509,7 @@ export function PtiPage(props: PageNavigationProps) {
               <span className="font-fira font-bold text-[#0A6E61] text-[10.5px] uppercase">
                 PILAR 03 / PENGOLAHAN DATA
               </span>
-              <h2 className="font-jakarta font-extrabold text-[#1C1C1C] text-[20px] mt-0.5">
+              <h2 className="font-jakarta font-semibold text-[#1C1C1C] text-[20px] mt-0.5">
                 Pengolahan Survei &amp; Sensus
               </h2>
             </div>
@@ -536,7 +537,7 @@ export function PtiPage(props: PageNavigationProps) {
                     {item.badge}
                   </span>
                   <ArrowUpRight
-                    className="size-4 text-[#6B6B6B] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 group-hover:text-[#0A6E61] transition-all duration-150"
+                    className="size-4 text-[#6B6B6B] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 group-hover:text-[#0A6E61] transition-[background-color,border-color,color,box-shadow,transform,opacity] duration-150"
                     aria-hidden="true"
                   />
                 </div>
@@ -560,7 +561,7 @@ export function PtiPage(props: PageNavigationProps) {
               <span className="font-fira font-bold text-[#1C1C1C] text-[10.5px] uppercase">
                 PILAR 04 / WILKERSTAT &amp; GEOSPASIAL
               </span>
-              <h2 className="font-jakarta font-extrabold text-[#1C1C1C] text-[20px] mt-0.5">
+              <h2 className="font-jakarta font-semibold text-[#1C1C1C] text-[20px] mt-0.5">
                 Pengolahan Peta
               </h2>
             </div>
@@ -637,7 +638,7 @@ export function PtiPage(props: PageNavigationProps) {
                       <MapPin className="size-4 text-[#0A6E61]" aria-hidden="true" />
                     ) : (
                       <ArrowUpRight
-                        className="size-4 text-[#3D3D3D] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 group-hover:text-[#1C1C1C] transition-all duration-150"
+                        className="size-4 text-[#3D3D3D] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 group-hover:text-[#1C1C1C] transition-[background-color,border-color,color,box-shadow,transform,opacity] duration-150"
                         aria-hidden="true"
                       />
                     )}
@@ -664,12 +665,12 @@ export function PtiPage(props: PageNavigationProps) {
               className="group bg-[#1C1C1C] hover:bg-[#0A6E61] border-t border-[#3D3D3D] px-5 py-3.5 flex items-center justify-between gap-3 text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#4DB6AC]"
             >
               <div className="flex items-center gap-3 min-w-0">
-                <div className="size-8 rounded-xl bg-[#0A6E61] border border-[#3D3D3D] flex items-center justify-center text-[#4DB6AC] shrink-0">
+                <LiquidGlassIcon tone="brand" size="sm">
                   <FolderKanban className="size-4" aria-hidden="true" />
-                </div>
+                </LiquidGlassIcon>
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <span className="font-jakarta font-extrabold text-[14px] text-white">
+                    <span className="font-jakarta font-semibold text-[14px] text-white">
                       {pengolahanPetaLink?.title || 'Pengolahan Peta'}
                     </span>
                     <span className="font-fira font-bold text-[9.5px] bg-[#4DB6AC] text-[#1C1C1C] px-2 py-0.5 rounded-[5px]">
@@ -716,10 +717,10 @@ export function PtiPage(props: PageNavigationProps) {
             <Headset className="size-5 text-[#4DB6AC]" aria-hidden="true" />
           </div>
           <div className="space-y-1.5">
-            <span className="font-fira font-bold text-[10.5px] text-[#4DB6AC] tracking-wider uppercase">
+            <span className="font-fira font-bold text-[10.5px] text-[#4DB6AC] ">
               HELPDESK &amp; DUKUNGAN TEKNIS INTERNAL
             </span>
-            <h2 className="font-jakarta font-extrabold text-[21px] sm:text-[23px] text-white tracking-tight flex flex-wrap items-center gap-2">
+            <h2 className="font-jakarta font-semibold text-[21px] sm:text-[23px] text-white tracking-tight flex flex-wrap items-center gap-2">
               <span>Ada permasalahan IT?</span>
               <span className="text-[#4DB6AC] inline-flex items-center gap-1.5">
                 <span>Datangi Tim SIS</span>
@@ -800,7 +801,7 @@ export function PtiPage(props: PageNavigationProps) {
             href={PTI_LINKS.timSisHelpdesk}
             target="_blank"
             rel="noopener noreferrer"
-            className="group bg-[#4DB6AC] hover:bg-[#86CDB9] text-[#1C1C1C] min-h-[46px] px-5 py-2.5 rounded-xl font-jakarta font-extrabold text-[13.5px] flex items-center justify-center gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[#1C1C1C] focus-visible:ring-[#4DB6AC]"
+            className="group bg-[#4DB6AC] hover:bg-[#86CDB9] text-[#1C1C1C] min-h-[46px] px-5 py-2.5 rounded-xl font-jakarta font-semibold text-[13.5px] flex items-center justify-center gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[#1C1C1C] focus-visible:ring-[#4DB6AC]"
           >
             <span>Hubungi / Layanan Tim SIS</span>
             <ArrowUpRight

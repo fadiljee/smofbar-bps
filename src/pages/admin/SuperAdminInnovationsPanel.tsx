@@ -1,19 +1,20 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { LiquidGlassIcon } from '../../components/ui/liquid-glass-icon';
 import { safeHref } from '../../lib/utils';
 import {
-  ArrowTopRightOnSquareIcon as ExternalLink,
-  ArrowUpTrayIcon as UploadIcon,
-  LinkIcon,
-  ListBulletIcon as ListIcon,
-  PencilSquareIcon as Pencil,
-  PhotoIcon,
-  PlusIcon as Plus,
-  Squares2X2Icon as GridIcon,
-  TrashIcon as Trash2,
-  XMarkIcon,
-} from '@heroicons/react/24/outline';
+  ExternalLink,
+  Upload as UploadIcon,
+  Link2 as LinkIcon,
+  List as ListIcon,
+  SquarePen as Pencil,
+  Image as PhotoIcon,
+  Plus,
+  LayoutGrid as GridIcon,
+  Trash2,
+  X as XMarkIcon,
+} from 'lucide-react';
 import { CardGridSkeleton, TableRowsSkeleton } from '../../components/common/PageSkeletons';
-import { Badge } from '../../components/ui/badge';
+import { Badge, StatusBadge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
 import { SelectField } from '../../components/ui/select';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
@@ -377,7 +378,7 @@ export function SuperAdminInnovationsPanel({
               {rows.map((item) => (
                 <div
                   key={item.id}
-                  className="rounded-[24px] bg-[#F5F5F5]/70 hover:bg-white p-5 sm:p-6 ring-1 ring-black/6 hover:shadow-sm transition-all flex flex-col gap-4 min-w-0"
+                  className="rounded-[24px] bg-[#F5F5F5]/70 hover:bg-white p-5 sm:p-6 ring-1 ring-black/6 hover:shadow-sm transition-[background-color,border-color,color,box-shadow,transform,opacity] flex flex-col gap-4 min-w-0"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-1.5 flex-wrap">
@@ -391,9 +392,9 @@ export function SuperAdminInnovationsPanel({
                         <Badge className="text-[10.5px]">Unggulan</Badge>
                       )}
                     </div>
-                    <Badge variant={item.is_active ? 'success' : 'secondary'} className="text-[10.5px] shrink-0">
+                    <StatusBadge status={item.is_active ? 'completed' : 'draft'} className="text-[11px] shrink-0">
                       {item.is_active ? 'Aktif' : 'Nonaktif'}
-                    </Badge>
+                    </StatusBadge>
                   </div>
 
                   <div className="space-y-2 flex-1 min-w-0">
@@ -406,9 +407,9 @@ export function SuperAdminInnovationsPanel({
                           loading="lazy"
                         />
                       ) : (
-                        <div className="size-10 rounded-xl bg-[#DDF1EC] text-[#0A6E61] flex items-center justify-center shrink-0">
+                        <LiquidGlassIcon tone="mint" size="md">
                           <PhotoIcon className="size-5" aria-hidden="true" />
-                        </div>
+                        </LiquidGlassIcon>
                       )}
                       <h3 className="font-semibold text-[15.5px] text-[#1C1C1C] leading-snug break-words min-w-0">
                         {item.name}
@@ -502,9 +503,9 @@ export function SuperAdminInnovationsPanel({
                     )}
                   </TableCell>
                   <TableCell>
-                    <Badge variant={item.is_active ? 'default' : 'secondary'}>
+                    <StatusBadge status={item.is_active ? 'completed' : 'draft'}>
                       {item.is_active ? 'Aktif' : 'Nonaktif'}
-                    </Badge>
+                    </StatusBadge>
                   </TableCell>
                   <TableCell className="text-right">
                     <div className="inline-flex items-center gap-1.5">

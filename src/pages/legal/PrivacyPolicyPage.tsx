@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRightIcon as ArrowRight } from '@heroicons/react/24/outline';
+import { ArrowRight } from 'lucide-react';
 import { SubpageLayout } from '../../components';
 import { PageNavigationProps } from '../../types';
 
@@ -7,7 +7,7 @@ export function PrivacyPolicyPage(props: PageNavigationProps) {
   return (
     <SubpageLayout
       pageId="privacy"
-      badgeText="KEPATUHAN HUKUM & PRIVASI  |  UU PDP NO. 27 TAHUN 2022"
+      badgeText="KEPATUHAN HUKUM & PRIVASI | UU PDP NO. 27 TAHUN 2022"
       title="Kebijakan Privasi (Privacy Policy)"
       subtitle="Komitmen Badan Pusat Statistik Kabupaten Bangka Barat dalam melindungi data pribadi pegawai organik, PPNPN, mitra statistik, dan pengguna layanan SMOFBAR."
       {...props}

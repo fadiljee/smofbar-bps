@@ -1,13 +1,14 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { LiquidGlassIcon } from '../../components/ui/liquid-glass-icon';
 import {
-  ArrowDownTrayIcon as Download,
-  ArrowPathIcon as RefreshCw,
-  CalendarDaysIcon as Calendar,
-  FunnelIcon as Filter,
-  LockClosedIcon as Lock,
-  MagnifyingGlassIcon as Search,
-  XMarkIcon as X,
-} from '@heroicons/react/24/outline';
+  Download,
+  RefreshCw,
+  CalendarDays as Calendar,
+  Filter,
+  Lock,
+  Search,
+  X,
+} from 'lucide-react';
 import { TableSkeleton } from '../../components/common/PageSkeletons';
 import { API_BASE_URL } from '../../lib/api';
 import { Badge } from '../../components/ui/badge';
@@ -165,9 +166,9 @@ export function ActivityLogsPanel() {
     return (
       <Card>
         <CardContent className="py-10 text-center space-y-2">
-          <div className="mx-auto size-11 rounded-2xl bg-[#FDE8E8] text-[#E5484D] flex items-center justify-center">
+          <LiquidGlassIcon tone="rose" size="lg" className="mx-auto">
             <Lock className="size-5" aria-hidden="true" />
-          </div>
+          </LiquidGlassIcon>
           <p className="font-semibold text-[#1C1C1C]">Akses Terbatas</p>
           <p className="text-sm text-[#3D3D3D]">
             Log Aktivitas Sistem hanya dapat diakses oleh Super Admin atau Kepala BPS.

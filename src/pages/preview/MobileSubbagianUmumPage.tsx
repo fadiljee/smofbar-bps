@@ -1,8 +1,8 @@
 import React from 'react';
 import {
-  ArrowRightIcon as ArrowRight,
-  ChevronLeftIcon as ChevronLeft,
-} from '@heroicons/react/24/outline';
+  ArrowRight,
+  ChevronLeft,
+} from 'lucide-react';
 import { PageNavigationProps } from '../../types';
 import { MobilePreviewShell } from './MobilePreviewShell';
 
@@ -13,7 +13,7 @@ export function MobileSubbagianUmumPage({
 }: PageNavigationProps) {
   return (
     <MobilePreviewShell
-      topLabel="ALUR 05  |  RESPONSIF MOBILE (390px): M2 SUBBAGIAN UMUM"
+      topLabel="ALUR 05 | RESPONSIF MOBILE (390px): M2 SUBBAGIAN UMUM"
       topAction={
         <button
           onClick={() => onNavigate('M1')}
@@ -33,7 +33,7 @@ export function MobileSubbagianUmumPage({
         <p className="font-fira font-bold text-[10px] text-[#facc15]">
           MOBILE / SUBBAGIAN UMUM (51 TAUTAN)
         </p>
-        <h1 className="font-jakarta font-extrabold text-[26px] text-white">Subbagian Umum</h1>
+        <h1 className="font-jakarta font-semibold text-[26px] text-white">Subbagian Umum</h1>
         <p className="font-jakarta text-[12px] text-[#c2d8dc]">
           Tim: Ardian Arriyanto, Naufal Asykarulloh, Amri Rezaldi, Dinta Lutfiani
         </p>
@@ -99,7 +99,7 @@ export function MobileSubbagianUmumPage({
       <div className="bg-[#141c1e] p-[16px] flex flex-col gap-[10px]">
         <button
           onClick={() => onNavigate('M1')}
-          className="bg-[#134f5c] rounded-[8px] py-[9px] font-jakarta font-bold text-[12px] text-white cursor-pointer flex items-center justify-center gap-1.5"
+          className="bg-[#134f5c] rounded-[8px] py-2 font-jakarta font-bold text-[12px] text-white cursor-pointer flex items-center justify-center gap-1.5"
         >
           <ChevronLeft className="size-3.5 text-[#facc15]" />
           <span>Kembali ke Mobile Beranda (M1)</span>

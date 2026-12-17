@@ -1,11 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  ArrowRightIcon,
-  EnvelopeIcon as Mail,
-  EyeIcon as Eye,
-  EyeSlashIcon as EyeOff,
-  LockClosedIcon as Lock,
-} from '@heroicons/react/24/outline';
+  ArrowRight as ArrowRightIcon,
+  Mail,
+  Eye,
+  EyeOff,
+  Lock,
+} from 'lucide-react';
 import { BpsLogoBadge } from '../../components/common/VisualAssets';
 import { Alert, AlertDescription } from '../../components/ui/alert';
 import { useAuth } from '../../context/AuthContext';
@@ -173,7 +173,7 @@ export function LoginPage() {
               </div>
 
               <div
-                className={`relative rounded-2xl overflow-hidden transition-all duration-200 ${
+                className={`relative rounded-2xl overflow-hidden transition-[background-color,border-color,color,box-shadow,transform,opacity] duration-200 ${
                   focusedField === 'id'
                     ? 'ring-4 ring-[#DDF1EC] border border-[#0F9D8A] bg-white'
                     : 'border border-[#E6E6E6] bg-[#F5F5F5]'
@@ -181,7 +181,7 @@ export function LoginPage() {
               >
                 <Mail
                   aria-hidden="true"
-                  className={`size-[18px] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none transition-all duration-200 ${
+                  className={`size-[18px] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none transition-[background-color,border-color,color,box-shadow,transform,opacity] duration-200 ${
                     typingField === 'id'
                       ? 'text-[#0A6E61] scale-115'
                       : focusedField === 'id'
@@ -251,7 +251,7 @@ export function LoginPage() {
                     {[0, 1, 2, 3].map((idx) => (
                       <span
                         key={idx}
-                        className={`h-1.5 w-3 rounded-full transition-all duration-200 ${
+                        className={`h-1.5 w-3 rounded-full transition-[background-color,border-color,color,box-shadow,transform,opacity] duration-200 ${
                           password.length >= (idx + 1) * 3
                             ? 'bg-[#0A6E61] scale-100'
                             : 'bg-[#E6E6E6] scale-95'
@@ -263,7 +263,7 @@ export function LoginPage() {
               </div>
 
               <div
-                className={`relative rounded-2xl overflow-hidden transition-all duration-200 ${
+                className={`relative rounded-2xl overflow-hidden transition-[background-color,border-color,color,box-shadow,transform,opacity] duration-200 ${
                   focusedField === 'password'
                     ? 'ring-4 ring-[#DDF1EC] border border-[#0F9D8A] bg-white'
                     : 'border border-[#E6E6E6] bg-[#F5F5F5]'
@@ -271,7 +271,7 @@ export function LoginPage() {
               >
                 <Lock
                   aria-hidden="true"
-                  className={`size-[18px] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none transition-all duration-200 ${
+                  className={`size-[18px] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none transition-[background-color,border-color,color,box-shadow,transform,opacity] duration-200 ${
                     typingField === 'password'
                       ? 'text-[#0A6E61] scale-115'
                       : focusedField === 'password'
@@ -332,7 +332,7 @@ export function LoginPage() {
             <button
               type="submit"
               disabled={submitting}
-              className="group w-full h-12 mt-2 rounded-2xl bg-gradient-to-b from-[#0d8274] via-[#0b7366] to-[#085e53] hover:brightness-105 active:translate-y-px disabled:opacity-60 text-white font-semibold text-[14px] ring-1 ring-white/30 shadow-[0_8px_20px_-6px_rgba(8,94,83,0.42),0_2px_4px_rgba(8,94,83,0.16),inset_0_1px_0_rgba(255,255,255,0.35),inset_0_-3px_0_rgba(5,48,42,0.28)] inline-flex items-center justify-center gap-2 transition cursor-pointer"
+              className="group w-full h-12 mt-2 rounded-xl bg-[#0A6E61] hover:bg-[#085A4F] active:scale-[0.99] disabled:opacity-60 text-white font-semibold text-[14px] shadow-xs inline-flex items-center justify-center gap-2 transition-[background-color,transform] duration-150 cursor-pointer"
             >
               <span>{submitting ? 'Memverifikasi...' : 'Masuk ke Portal'}</span>
               <ArrowRightIcon

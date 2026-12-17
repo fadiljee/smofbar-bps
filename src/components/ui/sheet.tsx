@@ -1,6 +1,6 @@
 import * as React from 'react';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
-import { XMarkIcon as X } from '@heroicons/react/24/outline';
+import { X } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { Dialog } from './dialog';
 
@@ -12,6 +12,7 @@ interface SheetProps {
   description?: string;
   children: React.ReactNode;
   className?: string;
+  bodyClassName?: string;
 }
 
 export function Sheet({
@@ -22,6 +23,7 @@ export function Sheet({
   description,
   children,
   className,
+  bodyClassName,
 }: SheetProps) {
   if (side !== 'left') {
     return (
@@ -31,6 +33,7 @@ export function Sheet({
         title={title}
         description={description}
         className={className}
+        bodyClassName={bodyClassName}
       >
         {children}
       </Dialog>

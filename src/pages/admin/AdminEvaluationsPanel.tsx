@@ -1,15 +1,22 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
-  ArrowDownTrayIcon as Download,
-  PencilSquareIcon as Pencil,
-  PlusIcon as Plus,
-  TrashIcon as Trash2,
-} from '@heroicons/react/24/outline';
+  CalendarDays,
+  Download,
+  MessageSquare,
+  SquarePen as Pencil,
+  Plus,
+  Search,
+  Star,
+  Trash2,
+  Users,
+} from 'lucide-react';
 import { TableRowsSkeleton } from '../../components/common/PageSkeletons';
-import { Badge } from '../../components/ui/badge';
+import { Badge, StatusBadge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
 import { Input } from '../../components/ui/input';
+import { PaginationBar } from '../../components/ui/pagination';
 import { SelectField } from '../../components/ui/select';
 import { Sheet } from '../../components/ui/sheet';
 import {
@@ -20,6 +27,7 @@ import {
   TableHeader,
   TableRow,
 } from '../../components/ui/table';
+import { Tabs, TabsList, TabsTrigger } from '../../components/ui/tabs';
 import { clearApiQueryCache, useApiQuery } from '../../hooks';
 import { API_BASE_URL, api, extractErrorMessage } from '../../lib/api';
 import { PaginatedResponse } from '../../types';
@@ -65,6 +73,27 @@ interface AdminEvaluationsPanelProps {
   }) => void;
 }
 
+function getInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return 'P';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
+
+function getPeriodOverall(p: EvaluationPeriodRow): number | null {
+  const vals = [p.avg_access, p.avg_display, p.avg_ease, p.avg_editing, p.avg_features].filter(
+    (v): v is number => v !== null && v !== undefined
+  );
+  if (vals.length === 0) return null;
+  return vals.reduce((a, b) => a + b, 0) / vals.length;
+}
+
+function isPeriodOpen(p: EvaluationPeriodRow): boolean {
+  if (typeof p.is_open === 'boolean') return p.is_open;
+  if (!p.closed_at) return true;
+  return new Date(p.closed_at) >= new Date();
+}
+
 export function AdminEvaluationsPanel({
   readOnly = false,
   onNotify,
@@ -73,11 +102,13 @@ export function AdminEvaluationsPanel({
 }: AdminEvaluationsPanelProps) {
   const [subTab, setSubTab] = useState<'periods' | 'responses'>('periods');
   const [filterPeriodId, setFilterPeriodId] = useState('');
+  const [responseSearch, setResponseSearch] = useState('');
+  const [responsesPage, setResponsesPage] = useState(1);
 
   const periodsRes = useApiQuery<{ data: EvaluationPeriodRow[] }>('/api/evaluations/periods');
   const responsesPath =
     subTab === 'responses'
-      ? `/api/evaluations/responses${filterPeriodId ? `?evaluation_period_id=${filterPeriodId}` : ''}`
+      ? `/api/evaluations/responses?page=${responsesPage}${filterPeriodId ? `&evaluation_period_id=${filterPeriodId}` : ''}`
       : null;
   const responsesRes = useApiQuery<PaginatedResponse<EvaluationResponseRow>>(responsesPath);
 
@@ -174,36 +205,36 @@ export function AdminEvaluationsPanel({
           </Button>
         )}
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent className="space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="inline-flex items-center rounded-full bg-[#F0F0F0] p-1">
-            {(
-              [
-                { id: 'periods', label: 'Periode Evaluasi' },
-                { id: 'responses', label: 'Hasil Responden' },
-              ] as const
-            ).map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => setSubTab(t.id)}
-                className={`min-h-9 px-4 rounded-full text-xs font-semibold transition-colors ${
-                  subTab === t.id
-                    ? 'bg-white text-[#0A6E61] shadow-xs'
-                    : 'text-[#3D3D3D] hover:text-[#1C1C1C]'
-                }`}
-              >
-                {t.label}
-              </button>
-            ))}
-          </div>
+          <Tabs
+            value={subTab}
+            onValueChange={(v) => setSubTab(v as 'periods' | 'responses')}
+          >
+            <TabsList>
+              <TabsTrigger value="periods">
+                <CalendarDays className="size-3.5" aria-hidden="true" />
+                <span>Periode Evaluasi</span>
+                <span className="ml-0.5 rounded-full bg-black/6 px-1.5 py-0.5 text-[10.5px] font-semibold tabular-nums">
+                  {periods.length}
+                </span>
+              </TabsTrigger>
+              <TabsTrigger value="responses">
+                <Users className="size-3.5" aria-hidden="true" />
+                <span>Hasil Responden</span>
+              </TabsTrigger>
+            </TabsList>
+          </Tabs>
 
           {subTab === 'responses' && (
             <div className="flex flex-wrap items-center gap-2">
               <SelectField
                 aria-label="Filter periode evaluasi"
                 value={filterPeriodId}
-                onValueChange={setFilterPeriodId}
+                onValueChange={(v) => {
+                  setFilterPeriodId(v);
+                  setResponsesPage(1);
+                }}
                 className="h-9 w-52 text-xs font-medium"
                 options={[
                   { value: '', label: 'Semua Periode' },
@@ -213,191 +244,350 @@ export function AdminEvaluationsPanel({
                   })),
                 ]}
               />
-              <a
-                href={`${API_BASE_URL}/api/admin/exports/evaluations${filterPeriodId ? `?evaluation_period_id=${filterPeriodId}` : ''}`}
-                className="inline-flex items-center gap-1.5 min-h-9 px-3 rounded-lg border border-[#E6E6E6] bg-white hover:bg-[#DDF1EC] text-xs font-semibold text-[#1C1C1C] hover:text-[#0A6E61] transition-colors"
-              >
-                <Download className="size-3.5" aria-hidden="true" />
-                <span>Ekspor CSV</span>
-              </a>
+              <Button variant="outline" size="sm" asChild>
+                <a
+                  href={`${API_BASE_URL}/api/admin/exports/evaluations${filterPeriodId ? `?evaluation_period_id=${filterPeriodId}` : ''}`}
+                >
+                  <Download className="size-3.5" aria-hidden="true" />
+                  <span>Ekspor CSV</span>
+                </a>
+              </Button>
             </div>
           )}
         </div>
 
-        {subTab === 'periods' && (
-          <div className="rounded-2xl border border-[#E6E6E6] overflow-hidden">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Nama Periode</TableHead>
-                  <TableHead>Tahun</TableHead>
-                  <TableHead>Dibuka</TableHead>
-                  <TableHead>Ditutup</TableHead>
-                  <TableHead>Responden</TableHead>
-                  <TableHead className="text-right">Aksi</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {periodsRes.loading && !periodsRes.data ? (
-                  <TableRowsSkeleton rows={4} cols={5} />
-                ) : periods.length === 0 ? (
+        <AnimatePresence mode="wait" initial={false}>
+          {subTab === 'periods' ? (
+            <motion.div
+              key="ev-periods"
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+              className="rounded-2xl border border-[#E6E6E6] overflow-hidden"
+            >
+              <Table>
+                <TableHeader>
                   <TableRow>
-                    <TableCell colSpan={6} className="text-center text-xs text-[#6B6B6B] py-6">
-                      Belum ada periode evaluasi.
-                    </TableCell>
+                    <TableHead>Nama Periode</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Rentang Waktu</TableHead>
+                    <TableHead>Skor Rata-rata</TableHead>
+                    <TableHead>Responden</TableHead>
+                    <TableHead className="text-right">Aksi</TableHead>
                   </TableRow>
-                ) : (
-                  periods.map((p) => (
-                    <TableRow key={p.id}>
-                      <TableCell className="font-semibold text-xs text-[#1C1C1C]">{p.name}</TableCell>
-                      <TableCell className="font-mono text-xs">{p.year}</TableCell>
-                      <TableCell className="font-mono text-xs">{p.opened_at.slice(0, 10)}</TableCell>
-                      <TableCell className="font-mono text-xs">
-                        {p.closed_at ? p.closed_at.slice(0, 10) : 'Terbuka'}
-                      </TableCell>
-                      <TableCell>
-                        <Badge variant="default">{p.responses_count ?? 0} jawaban</Badge>
-                      </TableCell>
-                      <TableCell className="text-right">
-                        {readOnly ? (
-                          <span className="text-xs text-[#6B6B6B]">Monitoring</span>
-                        ) : (
-                        <div className="inline-flex items-center gap-1">
-                          <Button size="sm" variant="ghost" onClick={() => openEdit(p)}>
-                            <Pencil className="size-3.5" />
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            onClick={() => handleDelete(p)}
-                            className="text-red-600 hover:bg-red-50"
-                          >
-                            <Trash2 className="size-3.5" />
-                          </Button>
-                        </div>
-                        )}
+                </TableHeader>
+                <TableBody>
+                  {periodsRes.loading && !periodsRes.data ? (
+                    <TableRowsSkeleton rows={4} cols={6} />
+                  ) : periods.length === 0 ? (
+                    <TableRow>
+                      <TableCell colSpan={6} className="text-center text-xs text-[#6B6B6B] py-8">
+                        Belum ada periode evaluasi.
                       </TableCell>
                     </TableRow>
-                  ))
-                )}
-              </TableBody>
-            </Table>
-          </div>
-        )}
+                  ) : (
+                    periods.map((p) => {
+                      const open = isPeriodOpen(p);
+                      const overall = getPeriodOverall(p);
+                      return (
+                        <TableRow key={p.id}>
+                          <TableCell>
+                            <p className="font-semibold text-xs text-[#1C1C1C]">{p.name}</p>
+                            <p className="font-mono text-[11px] text-[#6B6B6B] tabular-nums">
+                              TA {p.year}
+                            </p>
+                          </TableCell>
+                          <TableCell>
+                            <StatusBadge status={open ? 'completed' : 'draft'}>
+                              {open ? 'Terbuka' : 'Ditutup'}
+                            </StatusBadge>
+                          </TableCell>
+                          <TableCell className="font-mono text-xs text-[#525252] tabular-nums whitespace-nowrap">
+                            {p.opened_at.slice(0, 10)} → {p.closed_at ? p.closed_at.slice(0, 10) : 'Sekarang'}
+                          </TableCell>
+                          <TableCell>
+                            {overall !== null ? (
+                              <Badge
+                                variant={overall >= 4 ? 'success' : overall >= 3 ? 'warning' : 'destructive'}
+                                className="tabular-nums"
+                              >
+                                <Star className="size-3 fill-current" aria-hidden="true" />
+                                {overall.toFixed(2)} / 5
+                              </Badge>
+                            ) : (
+                              <span className="text-xs text-[#8C8C8C]">Belum ada skor</span>
+                            )}
+                          </TableCell>
+                          <TableCell>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setFilterPeriodId(String(p.id));
+                                setResponsesPage(1);
+                                setSubTab('responses');
+                              }}
+                              title="Lihat hasil responden periode ini"
+                              className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 hover:bg-[#DDF1EC] text-slate-700 hover:text-[#0A6E61] px-2.5 py-1 text-[11.5px] font-semibold tabular-nums transition-colors cursor-pointer"
+                            >
+                              <Users className="size-3" aria-hidden="true" />
+                              <span>{p.responses_count ?? 0} jawaban</span>
+                            </button>
+                          </TableCell>
+                          <TableCell className="text-right">
+                            {readOnly ? (
+                              <span className="text-xs text-[#6B6B6B]">Monitoring</span>
+                            ) : (
+                              <div className="inline-flex items-center gap-1">
+                                <Button size="sm" variant="ghost" onClick={() => openEdit(p)} aria-label={`Edit ${p.name}`}>
+                                  <Pencil className="size-3.5" />
+                                </Button>
+                                <Button
+                                  size="sm"
+                                  variant="ghost"
+                                  onClick={() => handleDelete(p)}
+                                  aria-label={`Hapus ${p.name}`}
+                                  className="text-red-600 hover:bg-red-50"
+                                >
+                                  <Trash2 className="size-3.5" />
+                                </Button>
+                              </div>
+                            )}
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })
+                  )}
+                </TableBody>
+              </Table>
+            </motion.div>
+          ) : (
+            <motion.div
+              key={`ev-responses-${filterPeriodId || 'all'}`}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+              className="space-y-4"
+            >
+              {(() => {
+                const targetPeriod = filterPeriodId
+                  ? periods.find((p) => String(p.id) === filterPeriodId)
+                  : periods.find((p) => (p.responses_count ?? 0) > 0) ?? periods[0];
+                if (!targetPeriod) return null;
+                const dims = [
+                  { label: 'Akses', val: targetPeriod.avg_access },
+                  { label: 'Tampilan', val: targetPeriod.avg_display },
+                  { label: 'Kemudahan', val: targetPeriod.avg_ease },
+                  { label: 'Pemutakhiran', val: targetPeriod.avg_editing },
+                  { label: 'Fitur', val: targetPeriod.avg_features },
+                ];
+                const overallNum = getPeriodOverall(targetPeriod);
+                const overall = overallNum !== null ? overallNum.toFixed(2) : '-';
+                return (
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 rounded-2xl bg-[#FAFAFA] p-4 sm:p-5 ring-1 ring-[#E6E6E6]">
+                    <div className="lg:col-span-4 rounded-xl bg-white p-4 ring-1 ring-black/5 flex flex-col justify-between gap-3">
+                      <div>
+                        <p className="text-[11.5px] font-medium text-[#595959]">
+                          Indeks Kepuasan · {targetPeriod.name} ({targetPeriod.year})
+                        </p>
+                        <div className="mt-2 flex items-baseline gap-1.5">
+                          <span className="font-display text-3xl font-semibold text-[#1C1C1C] tabular-nums leading-none">
+                            {overall}
+                          </span>
+                          <span className="text-sm font-medium text-[#6B6B6B]">/ 5.00</span>
+                        </div>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#F0F0F0]">
+                        <Badge variant="secondary" className="tabular-nums">
+                          <Users className="size-3" aria-hidden="true" />
+                          {targetPeriod.responses_count ?? 0} responden
+                        </Badge>
+                        <StatusBadge status={isPeriodOpen(targetPeriod) ? 'completed' : 'draft'}>
+                          {isPeriodOpen(targetPeriod) ? 'Terbuka' : 'Ditutup'}
+                        </StatusBadge>
+                      </div>
+                    </div>
 
-        {subTab === 'responses' && (
-          <div className="space-y-4">
-            {(() => {
-              const targetPeriod = filterPeriodId
-                ? periods.find((p) => String(p.id) === filterPeriodId)
-                : periods.find((p) => (p.responses_count ?? 0) > 0) ?? periods[0];
-              if (!targetPeriod) return null;
-              const dims = [
-                { label: 'Akses', val: targetPeriod.avg_access },
-                { label: 'Tampilan', val: targetPeriod.avg_display },
-                { label: 'Kemudahan', val: targetPeriod.avg_ease },
-                { label: 'Pemutakhiran', val: targetPeriod.avg_editing },
-                { label: 'Fitur', val: targetPeriod.avg_features },
-              ];
-              const validNums = dims.map((d) => d.val).filter((v): v is number => v !== null && v !== undefined);
-              const overall =
-                validNums.length > 0
-                  ? (validNums.reduce((a, b) => a + b, 0) / validNums.length).toFixed(2)
-                  : '-';
-              return (
-                <div className="rounded-2xl bg-[#F5F5F5] p-4 space-y-3 ring-1 ring-black/5">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="text-xs font-semibold text-[#1C1C1C]">
-                      Ringkasan Skor Rata-rata · {targetPeriod.name} ({targetPeriod.year})
-                    </p>
-                    <div className="flex items-center gap-2">
-                      <Badge variant="secondary" className="tabular-nums">
-                        {targetPeriod.responses_count ?? 0} responden
-                      </Badge>
-                      <Badge variant="success" className="tabular-nums">
-                        Rata-rata: {overall} / 5
-                      </Badge>
+                    <div className="lg:col-span-8 rounded-xl bg-white p-4 ring-1 ring-black/5 space-y-2.5">
+                      <p className="text-[12px] font-semibold text-[#1C1C1C]">
+                        Skor per Dimensi Evaluasi
+                      </p>
+                      <div className="space-y-2.5">
+                        {dims.map((d) => {
+                          const hasVal = d.val !== null && d.val !== undefined;
+                          const pct = hasVal ? Math.max(0, Math.min(100, (d.val! / 5) * 100)) : 0;
+                          return (
+                            <div key={d.label} className="grid grid-cols-[110px_1fr_44px] items-center gap-3">
+                              <span className="text-xs font-medium text-[#3D3D3D] truncate">
+                                {d.label}
+                              </span>
+                              <div className="h-2 rounded-full bg-[#EDF2F0] overflow-hidden">
+                                <div
+                                  className="h-full rounded-full bg-[#0A6E61] transition-[width] duration-300"
+                                  style={{ width: `${pct}%` }}
+                                />
+                              </div>
+                              <span className="text-right font-mono text-xs font-semibold text-[#1C1C1C] tabular-nums">
+                                {hasVal ? d.val!.toFixed(2) : '-'}
+                              </span>
+                            </div>
+                          );
+                        })}
+                      </div>
                     </div>
                   </div>
-                  <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
-                    {dims.map((d) => (
-                      <div key={d.label} className="rounded-xl bg-white px-3 py-2.5 ring-1 ring-black/5">
-                        <p className="text-[11px] text-[#6B6B6B]">{d.label}</p>
-                        <p className="mt-1 text-lg font-bold text-[#1C1C1C] tabular-nums">
-                          {d.val !== null && d.val !== undefined ? d.val.toFixed(2) : '-'}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              );
-            })()}
+                );
+              })()}
 
-          <div className="rounded-2xl border border-[#E6E6E6] overflow-hidden">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Responden</TableHead>
-                  <TableHead>Periode</TableHead>
-                  <TableHead>Skor 5 Dimensi &amp; Saran</TableHead>
-                  <TableHead className="text-right">Waktu</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {responsesRes.loading && !responsesRes.data ? (
-                  <TableRowsSkeleton rows={5} cols={4} />
-                ) : responses.length === 0 ? (
-                  <TableRow>
-                    <TableCell colSpan={4} className="text-center text-xs text-[#6B6B6B] py-6">
-                      Belum ada jawaban evaluasi untuk filter ini.
-                    </TableCell>
-                  </TableRow>
-                ) : (
-                  responses.map((r) => {
-                    const scores = [
-                      r.access !== undefined ? `Akses ${r.access}` : null,
-                      r.display !== undefined ? `Tampilan ${r.display}` : null,
-                      r.ease !== undefined ? `Kemudahan ${r.ease}` : null,
-                      r.editing !== undefined ? `Editing ${r.editing}` : null,
-                      r.features !== undefined ? `Fitur ${r.features}` : null,
-                    ].filter(Boolean);
-                    return (
-                      <TableRow key={r.id}>
-                        <TableCell className="font-medium text-xs">
-                          {r.user?.employee?.name || r.user?.email || 'Pegawai'}
-                        </TableCell>
-                        <TableCell className="text-xs">
-                          <Badge variant="secondary">
-                            {r.period ? `${r.period.name} (${r.period.year})` : `#${r.evaluation_period_id}`}
-                          </Badge>
-                        </TableCell>
-                        <TableCell className="text-xs text-[#3D3D3D] max-w-[380px] space-y-1">
-                          {scores.length > 0 && (
-                            <p className="font-mono text-[11px] text-[#0A6E61] tabular-nums">
-                              {scores.join(' · ')}
-                            </p>
-                          )}
-                          {r.comment && (
-                            <p className="text-xs text-[#3D3D3D] line-clamp-2">{r.comment}</p>
-                          )}
-                          {scores.length === 0 && !r.comment && <span>-</span>}
-                        </TableCell>
-                        <TableCell className="text-right font-mono text-[11px] text-[#6B6B6B] whitespace-nowrap">
-                          {new Date(r.created_at).toLocaleString('id-ID', {
-                            day: '2-digit',
-                            month: 'short',
-                            year: 'numeric',
-                          })}
-                        </TableCell>
-                      </TableRow>
-                    );
-                  })
-                )}
-              </TableBody>
-            </Table>
-          </div>
-          </div>
-        )}
+              <div className="flex items-center justify-between gap-3">
+                <p className="text-xs font-semibold text-[#525252]">
+                  Daftar Responden
+                </p>
+                <div className="relative w-full sm:w-[260px]">
+                  <Search
+                    aria-hidden="true"
+                    className="size-4 text-[#6B6B6B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                  />
+                  <Input
+                    type="search"
+                    value={responseSearch}
+                    onChange={(e) => setResponseSearch(e.target.value)}
+                    placeholder="Cari nama responden atau saran..."
+                    aria-label="Cari hasil responden evaluasi"
+                    className="h-9 pl-9 text-xs"
+                  />
+                </div>
+              </div>
+
+              <div className="rounded-2xl border border-[#E6E6E6] overflow-hidden">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Responden</TableHead>
+                      <TableHead>Rata-rata</TableHead>
+                      <TableHead>Rincian 5 Dimensi &amp; Saran</TableHead>
+                      <TableHead className="text-right">Waktu</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {responsesRes.loading && !responsesRes.data ? (
+                      <TableRowsSkeleton rows={5} cols={4} />
+                    ) : (() => {
+                      const q = responseSearch.trim().toLowerCase();
+                      const filteredResponses = q
+                        ? responses.filter((r) => {
+                            const name = (r.user?.employee?.name || r.user?.email || '').toLowerCase();
+                            const comment = (r.comment || '').toLowerCase();
+                            const periodName = (r.period?.name || '').toLowerCase();
+                            return name.includes(q) || comment.includes(q) || periodName.includes(q);
+                          })
+                        : responses;
+                      if (filteredResponses.length === 0) {
+                        return (
+                          <TableRow>
+                            <TableCell colSpan={4} className="text-center text-xs text-[#6B6B6B] py-8">
+                              {q ? 'Tidak ada responden yang cocok dengan pencarian.' : 'Belum ada jawaban evaluasi untuk filter ini.'}
+                            </TableCell>
+                          </TableRow>
+                        );
+                      }
+                      return filteredResponses.map((r) => {
+                        const respondentName =
+                          r.user?.employee?.name || r.user?.email || 'Pegawai';
+                        const dimItems = [
+                          { label: 'Akses', val: r.access },
+                          { label: 'Tampilan', val: r.display },
+                          { label: 'Kemudahan', val: r.ease },
+                          { label: 'Editing', val: r.editing },
+                          { label: 'Fitur', val: r.features },
+                        ].filter((x): x is { label: string; val: number } => typeof x.val === 'number');
+                        const rowAvg =
+                          dimItems.length > 0
+                            ? dimItems.reduce((acc, cur) => acc + cur.val, 0) / dimItems.length
+                            : null;
+                        return (
+                          <TableRow key={r.id}>
+                            <TableCell>
+                              <div className="flex items-center gap-2.5 min-w-[170px]">
+                                <span className="size-8 rounded-full bg-[#DDF1EC] text-[#0A6E61] font-semibold text-[11px] flex items-center justify-center shrink-0">
+                                  {getInitials(respondentName)}
+                                </span>
+                                <div className="min-w-0">
+                                  <p className="font-semibold text-xs text-[#1C1C1C] truncate">
+                                    {respondentName}
+                                  </p>
+                                  <p className="text-[11px] text-[#6B6B6B] truncate">
+                                    {r.period
+                                      ? `${r.period.name} (${r.period.year})`
+                                      : `Periode #${r.evaluation_period_id}`}
+                                  </p>
+                                </div>
+                              </div>
+                            </TableCell>
+                            <TableCell className="whitespace-nowrap">
+                              {rowAvg !== null ? (
+                                <Badge
+                                  variant={rowAvg >= 4 ? 'success' : rowAvg >= 3 ? 'warning' : 'destructive'}
+                                  className="tabular-nums"
+                                >
+                                  <Star className="size-3 fill-current" aria-hidden="true" />
+                                  {rowAvg.toFixed(1)}
+                                </Badge>
+                              ) : (
+                                <span className="text-xs text-[#8C8C8C]">-</span>
+                              )}
+                            </TableCell>
+                            <TableCell className="max-w-[420px] space-y-2">
+                              {dimItems.length > 0 && (
+                                <div className="flex flex-wrap gap-1.5">
+                                  {dimItems.map((d) => (
+                                    <span
+                                      key={d.label}
+                                      className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2 py-0.5 text-[11px] text-slate-700 tabular-nums"
+                                    >
+                                      <span>{d.label}</span>
+                                      <strong className="font-semibold text-slate-900">{d.val}</strong>
+                                    </span>
+                                  ))}
+                                </div>
+                              )}
+                              {r.comment && (
+                                <div className="flex items-start gap-1.5 rounded-lg bg-[#FAFAFA] px-2.5 py-1.5 ring-1 ring-[#EAEAEA] text-xs text-[#3D3D3D]">
+                                  <MessageSquare
+                                    className="size-3.5 text-[#6B6B6B] shrink-0 mt-0.5"
+                                    aria-hidden="true"
+                                  />
+                                  <p className="line-clamp-2 leading-relaxed">{r.comment}</p>
+                                </div>
+                              )}
+                              {dimItems.length === 0 && !r.comment && (
+                                <span className="text-xs text-[#8C8C8C]">-</span>
+                              )}
+                            </TableCell>
+                            <TableCell className="text-right font-mono text-[11px] text-[#6B6B6B] whitespace-nowrap tabular-nums">
+                              {new Date(r.created_at).toLocaleString('id-ID', {
+                                day: '2-digit',
+                                month: 'short',
+                                year: 'numeric',
+                              })}
+                            </TableCell>
+                          </TableRow>
+                        );
+                      });
+                    })()}
+                  </TableBody>
+                </Table>
+              </div>
+              <PaginationBar
+                currentPage={responsesRes.data?.meta?.current_page ?? responsesRes.data?.current_page ?? responsesPage}
+                lastPage={responsesRes.data?.meta?.last_page ?? responsesRes.data?.last_page ?? 1}
+                total={responsesRes.data?.meta?.total ?? responsesRes.data?.total}
+                onPageChange={setResponsesPage}
+              />
+            </motion.div>
+          )}
+        </AnimatePresence>
       </CardContent>
 
       <Sheet

@@ -1,19 +1,19 @@
 import React from 'react';
 import { safeHref } from '../../lib/utils';
 import {
-  ArrowTopRightOnSquareIcon as ExternalLink,
-  ArrowUpRightIcon as ArrowUpRight,
-  BookOpenIcon as BookOpen,
-  CalendarIcon as Calendar,
-  ChartBarSquareIcon as ChartBar,
-  CircleStackIcon as Database,
-  ClipboardDocumentListIcon as ClipboardList,
-  FolderOpenIcon as FolderOpen,
-  GlobeAltIcon as Globe,
-  LinkIcon as LinkIcon,
-  TableCellsIcon as TableCells,
-  VideoCameraIcon as Video,
-} from '@heroicons/react/24/outline';
+  ExternalLink,
+  ArrowUpRight,
+  BookOpen,
+  Calendar,
+  BarChart2 as ChartBar,
+  Database,
+  ClipboardList,
+  FolderOpen,
+  Globe,
+  Link2 as LinkIcon,
+  Table2 as TableCells,
+  Video,
+} from 'lucide-react';
 import { ApiErrorCard, ApiLinkButton, CardGridSkeleton, SubpageLayout } from '../../components';
 import { useApiQuery } from '../../hooks';
 import { getCardMeta, resolvePageCards } from '../../lib/pageCards';
@@ -388,7 +388,7 @@ export function PembinaanSektoralPage(props: PageNavigationProps) {
           {/* Sub-card: Romantik */}
           <div className="rounded-[20px] bg-[#F5F5F5] p-5 ring-1 ring-black/5 flex flex-col gap-3">
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#0A6E61]">
+              <p className="text-[11px] font-semibold r text-[#0A6E61]">
                 Rekomendasi Statistik
               </p>
               <h3 className="text-[17px] font-semibold text-[#1C1C1C] mt-0.5">Romantik</h3>
@@ -408,7 +408,7 @@ export function PembinaanSektoralPage(props: PageNavigationProps) {
           {/* Sub-card: Metadata */}
           <div className="rounded-[20px] bg-[#F5F5F5] p-5 ring-1 ring-black/5 flex flex-col gap-3">
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#0A6E61]">
+              <p className="text-[11px] font-semibold r text-[#0A6E61]">
                 Metadata Statistik
               </p>
               <h3 className="text-[17px] font-semibold text-[#1C1C1C] mt-0.5">Metadata</h3>
@@ -428,7 +428,7 @@ export function PembinaanSektoralPage(props: PageNavigationProps) {
           {/* Sub-card: Spesial */}
           <div className="rounded-[20px] bg-[#F5F5F5] p-5 ring-1 ring-black/5 flex flex-col gap-3">
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#0A6E61]">
+              <p className="text-[11px] font-semibold r text-[#0A6E61]">
                 Layanan Khusus
               </p>
               <h3 className="text-[17px] font-semibold text-[#1C1C1C] mt-0.5">Spesial</h3>

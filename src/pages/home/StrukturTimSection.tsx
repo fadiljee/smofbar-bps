@@ -1,9 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { LiquidGlassIcon } from '../../components/ui/liquid-glass-icon';
 import {
-  MagnifyingGlassPlusIcon as ZoomIn,
-  PhotoIcon as ImageIcon,
-  XMarkIcon as X,
-} from '@heroicons/react/24/outline';
+  ZoomIn,
+  Image as ImageIcon,
+  X,
+} from 'lucide-react';
 import { DialogContent, DialogRoot, DialogTitle } from '../../components/ui/dialog';
 import { useApiQuery } from '../../hooks';
 import { ApiSlide } from '../../types';
@@ -69,7 +70,7 @@ export function StrukturTimSection() {
               type="button"
               onClick={() => setIsZoomOpen(true)}
               aria-label="Perbesar Bagan Struktur Tim Kerja BPS Kabupaten Bangka Barat"
-              className="w-full flex items-center justify-center cursor-zoom-in rounded-[20px] overflow-hidden"
+              className="w-full aspect-[16/9] max-h-[640px] flex items-center justify-center cursor-zoom-in rounded-[20px] overflow-hidden bg-[#FAFAFA]"
             >
               <img
                 src={imageSrc}
@@ -78,14 +79,14 @@ export function StrukturTimSection() {
                 height={900}
                 loading="lazy"
                 onError={() => setImageError(true)}
-                className="w-full max-h-[640px] object-contain"
+                className="size-full object-contain"
               />
             </button>
           ) : (
             <div className="w-full min-h-[260px] rounded-[20px] border border-dashed border-[#E6E6E6] bg-[#F5F5F5] p-6 sm:p-10 flex flex-col items-center justify-center text-center gap-3">
-              <div className="size-12 rounded-2xl bg-[#DDF1EC] flex items-center justify-center text-[#0A6E61]">
+              <LiquidGlassIcon tone="mint" size="lg">
                 <ImageIcon className="size-5" aria-hidden="true" />
-              </div>
+              </LiquidGlassIcon>
               <div className="space-y-1 max-w-[440px]">
                 <h3 className="text-[18px] font-semibold text-[#1C1C1C]">
                   Bagan Struktur Tim Kerja Sedang Disiapkan

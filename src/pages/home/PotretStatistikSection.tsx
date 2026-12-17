@@ -1,9 +1,10 @@
 import React, { useMemo } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
-  ArrowUpRightIcon,
-  ChevronLeftIcon as ChevronLeft,
-  ChevronRightIcon as ChevronRight,
-} from '@heroicons/react/24/outline';
+  ArrowUpRight as ArrowUpRightIcon,
+  ChevronLeft,
+  ChevronRight,
+} from 'lucide-react';
 import { PotretSlideVisual } from '../../components';
 import { sanitizeHref } from '../../components/common/ApiStateFeedback';
 import { POTRET_SLIDES } from '../../data/portalData';
@@ -143,7 +144,7 @@ export function PotretStatistikSection() {
                   {hasLink && (
                     <ArrowUpRightIcon
                       aria-hidden="true"
-                      className="size-4 text-[#0A6E61] opacity-65 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0"
+                      className="size-4 text-[#0A6E61] opacity-65 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-[background-color,border-color,color,box-shadow,transform,opacity] shrink-0"
                     />
                   )}
                 </div>
@@ -158,7 +159,7 @@ export function PotretStatistikSection() {
                   target="_blank"
                   rel="noopener noreferrer"
                   title={`Lihat sumber data ${item.label}`}
-                  className="group rounded-[24px] bg-white p-5 shadow-sm ring-1 ring-black/5 hover:ring-[#4DB6AC] hover:shadow-card transition-all flex flex-col justify-between h-full"
+                  className="group rounded-[24px] bg-white p-5 shadow-sm ring-1 ring-black/5 hover:ring-[#4DB6AC] hover:shadow-card transition-[background-color,border-color,color,box-shadow,transform,opacity] flex flex-col justify-between h-full"
                 >
                   {cardBody}
                 </a>
@@ -184,33 +185,44 @@ export function PotretStatistikSection() {
           data-node-id="1:1775"
         >
           <div
-            className="border border-[#E6E6E6] min-h-[340px] sm:h-[420px] relative rounded-[20px] shrink-0 w-full overflow-hidden bg-[#F5F5F5]"
+            className="border border-[#E6E6E6] h-[340px] sm:h-[420px] relative rounded-[20px] shrink-0 w-full overflow-hidden bg-[#F5F5F5]"
             data-node-id="1:1776"
           >
-            {currentPotret.fromApi && currentPotret.imageUrl ? (
-              <div className="relative w-full h-full min-h-[340px] sm:h-[420px]">
-                <img
-                  src={currentPotret.imageUrl}
-                  alt={currentPotret.title}
-                  className="w-full h-full object-cover"
-                />
-                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/35 to-transparent p-5 sm:p-6 text-white">
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-[#1C1C1C]">
-                    {currentPotret.code}
-                  </p>
-                  <h3 className="mt-1 text-lg sm:text-xl font-bold leading-snug">
-                    {currentPotret.title}
-                  </h3>
-                  {currentPotret.caption && (
-                    <p className="mt-1 text-xs sm:text-sm text-white/85 line-clamp-2 max-w-2xl">
-                      {currentPotret.caption}
-                    </p>
-                  )}
-                </div>
-              </div>
-            ) : (
-              <PotretSlideVisual slideNumber={potretSlide} />
-            )}
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={`potret-slide-${potretSlide}-${currentPotret.imageUrl || 'visual'}`}
+                initial={{ opacity: 0, x: 18 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -18 }}
+                transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                className="w-full h-full"
+              >
+                {currentPotret.fromApi && currentPotret.imageUrl ? (
+                  <div className="relative w-full h-full">
+                    <img
+                      src={currentPotret.imageUrl}
+                      alt={currentPotret.title}
+                      className="w-full h-full object-cover"
+                    />
+                    <div className="absolute inset-x-3 bottom-3 sm:inset-x-5 sm:bottom-5 rounded-[18px] bg-[#1C1C1C]/52 backdrop-blur-xl backdrop-saturate-150 ring-1 ring-white/25 shadow-[0_12px_28px_-8px_rgba(0,0,0,0.32),inset_0_1px_0_rgba(255,255,255,0.22)] p-4 sm:p-5 text-white">
+                      <p className="text-[11px] font-semibold text-white/85">
+                        {currentPotret.code}
+                      </p>
+                      <h3 className="mt-1 text-lg sm:text-xl font-bold leading-snug">
+                        {currentPotret.title}
+                      </h3>
+                      {currentPotret.caption && (
+                        <p className="mt-1 text-xs sm:text-sm text-white/85 line-clamp-2 max-w-2xl">
+                          {currentPotret.caption}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                ) : (
+                  <PotretSlideVisual slideNumber={potretSlide} />
+                )}
+              </motion.div>
+            </AnimatePresence>
           </div>
 
           <div

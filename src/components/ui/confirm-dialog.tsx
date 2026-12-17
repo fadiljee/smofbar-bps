@@ -1,6 +1,6 @@
 import * as React from 'react';
 import * as AlertDialogPrimitive from '@radix-ui/react-alert-dialog';
-import { ExclamationTriangleIcon as AlertTriangle } from '@heroicons/react/24/outline';
+import { OctagonAlert } from 'lucide-react';
 import { Button } from './button';
 
 interface ConfirmDialogProps {
@@ -26,6 +26,8 @@ export function ConfirmDialog({
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
+  const isDestructive = variant === 'destructive';
+
   return (
     <AlertDialogPrimitive.Root
       open={open}
@@ -34,41 +36,51 @@ export function ConfirmDialog({
       }}
     >
       <AlertDialogPrimitive.Portal>
-        <AlertDialogPrimitive.Overlay className="fixed inset-0 z-[60] bg-black/45 backdrop-blur-[2px]" />
+        <AlertDialogPrimitive.Overlay className="dialog-overlay-anim fixed inset-0 z-[60] bg-black/40 backdrop-blur-[2px]" />
         <AlertDialogPrimitive.Content
           onEscapeKeyDown={(e) => {
             if (loading) e.preventDefault();
           }}
-          className="fixed left-1/2 top-1/2 z-[60] -translate-x-1/2 -translate-y-1/2 w-[calc(100%-2rem)] max-w-[420px] rounded-2xl border border-[#E6E6E6] bg-white p-6 shadow-2xl overflow-hidden focus:outline-none"
+          className="dialog-content-anim fixed left-1/2 top-1/2 z-[60] -translate-x-1/2 -translate-y-1/2 w-[calc(100%-2rem)] max-w-[400px] rounded-2xl border border-[#E6E6E6] bg-white px-6 py-7 sm:px-7 shadow-[0_24px_60px_-12px_rgba(20,20,20,0.22)] overflow-hidden focus:outline-none"
         >
-          <div className="space-y-5">
-            <div className="flex items-start gap-3.5">
-              <div
-                className={`size-10 rounded-lg flex items-center justify-center shrink-0 ${
-                  variant === 'destructive'
-                    ? 'bg-red-100 text-red-600'
-                    : 'bg-[#DDF1EC] text-[#0A6E61]'
-                }`}
-              >
-                <AlertTriangle aria-hidden="true" className="size-5" />
-              </div>
-              <div className="space-y-1.5 min-w-0">
-                <AlertDialogPrimitive.Title className="text-base font-semibold text-[#1C1C1C] leading-snug">
-                  {title}
-                </AlertDialogPrimitive.Title>
-                <AlertDialogPrimitive.Description className="text-sm text-[#525252] leading-relaxed">
-                  {description}
-                </AlertDialogPrimitive.Description>
-              </div>
+          <div className="flex flex-col items-center text-center">
+            <div
+              className={`size-14 rounded-full flex items-center justify-center shrink-0 ${
+                isDestructive
+                  ? 'bg-rose-100 text-rose-600'
+                  : 'bg-[#DDF1EC] text-[#0A6E61]'
+              }`}
+            >
+              <OctagonAlert aria-hidden="true" className="size-7 stroke-[1.9]" />
             </div>
 
-            <div className="flex items-center justify-end gap-2 pt-2">
+            <AlertDialogPrimitive.Title className="mt-4 text-[18px] font-semibold text-[#1C1C1C] leading-snug">
+              {title}
+            </AlertDialogPrimitive.Title>
+
+            <AlertDialogPrimitive.Description className="mt-2 max-w-[320px] text-[13.5px] text-[#595959] leading-relaxed">
+              {description}
+            </AlertDialogPrimitive.Description>
+
+            <div className="mt-6 grid grid-cols-2 gap-3 w-full">
               <AlertDialogPrimitive.Cancel asChild>
-                <Button variant="outline" disabled={loading} onClick={onCancel}>
+                <Button
+                  variant="outline"
+                  disabled={loading}
+                  onClick={onCancel}
+                  className="w-full h-11 rounded-xl border border-zinc-300 ring-0 shadow-none"
+                >
                   {cancelLabel}
                 </Button>
               </AlertDialogPrimitive.Cancel>
-              <Button variant={variant} disabled={loading} onClick={onConfirm}>
+              <Button
+                variant={variant}
+                disabled={loading}
+                onClick={onConfirm}
+                className={`w-full h-11 rounded-xl shadow-none ${
+                  isDestructive ? 'bg-rose-500 hover:bg-rose-600 text-white' : ''
+                }`}
+              >
                 {loading ? 'Memproses...' : confirmLabel}
               </Button>
             </div>

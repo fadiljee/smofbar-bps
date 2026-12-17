@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { PlusIcon as Plus, TrashIcon as Trash2 } from '@heroicons/react/24/outline';
+import { Plus, Search, Trash2 } from 'lucide-react';
 import { TableRowsSkeleton } from '../../components/common/PageSkeletons';
 import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
@@ -40,12 +40,14 @@ interface ModuleCallbacks {
 
 export function NerwilisNewsCrudCard({ onNotify, onError, onRequestConfirm }: ModuleCallbacks) {
   const [page, setPage] = useState(1);
+  const [search, setSearch] = useState('');
   const [title, setTitle] = useState('');
   const [url, setUrl] = useState('');
   const [source, setSource] = useState('');
   const [region, setRegion] = useState('Bangka Barat');
 
-  const res = useApiQuery<PaginatedResponse<ApiNewsItem>>(`/api/news?per_page=10&page=${page}`);
+  const newsQuery = `/api/news?per_page=10&page=${page}${search.trim() ? `&q=${encodeURIComponent(search.trim())}` : ''}`;
+  const res = useApiQuery<PaginatedResponse<ApiNewsItem>>(newsQuery);
   const currentPage = res.data?.meta?.current_page ?? res.data?.current_page ?? page;
   const lastPage = res.data?.meta?.last_page ?? res.data?.last_page ?? 1;
   const total = res.data?.meta?.total ?? res.data?.total ?? res.data?.data.length ?? 0;
@@ -101,6 +103,24 @@ export function NerwilisNewsCrudCard({ onNotify, onError, onRequestConfirm }: Mo
             </Button>
           </div>
         </form>
+
+        <div className="relative max-w-xs">
+          <Search
+            aria-hidden="true"
+            className="size-4 text-[#6B6B6B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+          />
+          <Input
+            type="search"
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
+            placeholder="Cari judul atau sumber berita..."
+            aria-label="Cari berita Nerwilis"
+            className="h-9 pl-9 text-xs"
+          />
+        </div>
 
         <Table>
           <TableHeader>
@@ -527,12 +547,14 @@ export function ProductionSurveysCrudCard({ onNotify, onError, onRequestConfirm 
 
 export function PartnersCrudCard({ onNotify, onError, onRequestConfirm }: ModuleCallbacks) {
   const [page, setPage] = useState(1);
+  const [search, setSearch] = useState('');
   const [sobatId, setSobatId] = useState('');
   const [name, setName] = useState('');
   const [district, setDistrict] = useState('');
   const [phone, setPhone] = useState('');
 
-  const res = useApiQuery<PaginatedResponse<ApiPartner>>(`/api/partners?per_page=15&page=${page}`);
+  const partnersQuery = `/api/partners?per_page=15&page=${page}${search.trim() ? `&q=${encodeURIComponent(search.trim())}` : ''}`;
+  const res = useApiQuery<PaginatedResponse<ApiPartner>>(partnersQuery);
   const currentPage = res.data?.meta?.current_page ?? res.data?.current_page ?? page;
   const lastPage = res.data?.meta?.last_page ?? res.data?.last_page ?? 1;
   const total = res.data?.meta?.total ?? res.data?.total ?? res.data?.data.length ?? 0;
@@ -577,6 +599,24 @@ export function PartnersCrudCard({ onNotify, onError, onRequestConfirm }: Module
             <span>Tambah</span>
           </Button>
         </form>
+
+        <div className="relative max-w-xs">
+          <Search
+            aria-hidden="true"
+            className="size-4 text-[#6B6B6B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+          />
+          <Input
+            type="search"
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
+            placeholder="Cari nama, SOBAT ID, kecamatan..."
+            aria-label="Cari mitra lapangan"
+            className="h-9 pl-9 text-xs"
+          />
+        </div>
 
         <Table>
           <TableHeader>

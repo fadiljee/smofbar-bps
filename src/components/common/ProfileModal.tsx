@@ -1,12 +1,13 @@
 import React, { useEffect, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
-  CameraIcon,
-  EyeIcon,
-  EyeSlashIcon,
-  KeyIcon,
-  TrashIcon,
-  UserCircleIcon,
-} from '@heroicons/react/24/outline';
+  Camera as CameraIcon,
+  Eye as EyeIcon,
+  EyeOff as EyeSlashIcon,
+  KeyRound as KeyIcon,
+  Trash2 as TrashIcon,
+  CircleUser as UserCircleIcon,
+} from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { api, extractErrorMessage } from '../../lib/api';
 import { compressImageFile, formatFileSize } from '../../lib/imageCompress';
@@ -204,8 +205,10 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
       onClose={onClose}
       title="Profil Akun"
       description="Ubah nama tampilan, foto profil, atau kata sandi akun Anda."
+      className="h-[640px] max-h-[88vh]"
+      bodyClassName="overflow-hidden flex flex-col"
     >
-      <div className="space-y-4">
+      <div className="flex flex-col flex-1 min-h-0 gap-4">
         {/* Tab Switcher (shadcn Tabs) */}
         <Tabs
           value={tab}
@@ -226,21 +229,31 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
           </TabsList>
         </Tabs>
 
-        {notice && (
-          <div
-            role="status"
-            className={`rounded-[12px] px-3.5 py-2.5 text-[12.5px] font-medium ring-1 ${
-              notice.kind === 'success'
-                ? 'bg-[#DDF1EC] text-[#0A6E61] ring-[#0A6E61]/25'
-                : 'bg-red-50 text-red-800 ring-red-200'
-            }`}
-          >
-            {notice.text}
-          </div>
-        )}
+        <div className="flex-1 min-h-0 overflow-y-auto pr-1 flex flex-col gap-4">
+          {notice && (
+            <div
+              role="status"
+              className={`rounded-xl px-3.5 py-2.5 text-[12.5px] font-medium ring-1 shrink-0 ${
+                notice.kind === 'success'
+                  ? 'bg-[#DDF1EC] text-[#0A6E61] ring-[#0A6E61]/25'
+                  : 'bg-red-50 text-red-800 ring-red-200'
+              }`}
+            >
+              {notice.text}
+            </div>
+          )}
 
-        {tab === 'profile' ? (
-          <form onSubmit={handleSaveProfile} className="space-y-4">
+          <AnimatePresence mode="wait" initial={false}>
+            {tab === 'profile' ? (
+              <motion.form
+                key="tab-profile"
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                onSubmit={handleSaveProfile}
+                className="flex flex-col flex-1 space-y-4"
+              >
             {/* Avatar Upload */}
             <div className="flex items-center gap-4 rounded-2xl bg-[#FAFAFA] p-4 ring-1 ring-[#E6E6E6]">
               <div className="size-16 rounded-full overflow-hidden bg-[#DDF1EC] text-[#0A6E61] font-bold text-lg flex items-center justify-center shrink-0 ring-2 ring-[#0A6E61]/20">
@@ -311,7 +324,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
             </div>
 
             {/* Data Diri Pegawai (Dapat Diedit) */}
-            <div className="max-h-[42vh] overflow-y-auto pr-1 space-y-4">
+            <div className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1.5 sm:col-span-2">
                   <Label htmlFor="profile-name">Nama Lengkap</Label>
@@ -472,7 +485,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
               </div>
             </div>
 
-            <div className="flex justify-end gap-2 pt-3 border-t border-[#E6E6E6]">
+            <div className="mt-auto flex justify-end gap-2 pt-3 border-t border-[#E6E6E6]">
               <Button type="button" variant="outline" onClick={onClose}>
                 Tutup
               </Button>
@@ -480,9 +493,17 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                 {savingProfile ? 'Menyimpan...' : 'Simpan Profil'}
               </Button>
             </div>
-          </form>
+          </motion.form>
         ) : (
-          <form onSubmit={handleSavePassword} className="space-y-4">
+          <motion.form
+            key="tab-password"
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+            onSubmit={handleSavePassword}
+            className="flex flex-col flex-1 space-y-4"
+          >
             <div className="space-y-1.5">
               <Label htmlFor="profile-curr-pwd">Kata Sandi Saat Ini</Label>
               <div className="relative">
@@ -547,7 +568,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
               />
             </div>
 
-            <div className="flex justify-end gap-2 pt-3 border-t border-[#E6E6E6]">
+            <div className="mt-auto flex justify-end gap-2 pt-3 border-t border-[#E6E6E6]">
               <Button type="button" variant="outline" onClick={onClose}>
                 Tutup
               </Button>
@@ -555,8 +576,10 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                 {savingPassword ? 'Menyimpan...' : 'Simpan Kata Sandi'}
               </Button>
             </div>
-          </form>
+          </motion.form>
         )}
+          </AnimatePresence>
+        </div>
       </div>
     </Dialog>
   );

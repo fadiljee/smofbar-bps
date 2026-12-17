@@ -1,9 +1,9 @@
 import React, { useMemo, useState } from 'react';
 import {
-  UserGroupIcon as UserGroup,
-  UserMinusIcon as UserMinus,
-  UserPlusIcon as UserPlus,
-} from '@heroicons/react/24/outline';
+  Users as UserGroup,
+  UserMinus,
+  UserPlus,
+} from 'lucide-react';
 import { CardGridSkeleton, ListItemsSkeleton } from '../../components/common/PageSkeletons';
 import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';

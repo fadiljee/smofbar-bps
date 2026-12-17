@@ -1,19 +1,23 @@
 import React, { useMemo, useState } from 'react';
 import { safeHref } from '../../lib/utils';
 import {
-  ArrowRightIcon as ArrowRight,
-  MagnifyingGlassIcon as Search,
-  UsersIcon as Users,
-} from '@heroicons/react/24/outline';
+  ArrowRight,
+  Search,
+  Users,
+} from 'lucide-react';
 import { ApiLinkButton, SubpageLayout, TableSkeleton } from '../../components';
+import { PaginationBar } from '../../components/ui/pagination';
 import { useApiQuery } from '../../hooks';
 import { getCardMeta, resolvePageCards } from '../../lib/pageCards';
 import { ApiPageDetail, ApiPartner, PageNavigationProps, PaginatedResponse } from '../../types';
 
 export function LapanganMitraPage(props: PageNavigationProps) {
-  const pageRes = useApiQuery<ApiPageDetail>('/api/pages/manajemen-lapangan-dan-mitra');
-  const partnersRes = useApiQuery<PaginatedResponse<ApiPartner>>('/api/partners?per_page=100');
   const [partnerSearch, setPartnerSearch] = useState('');
+  const [partnerPage, setPartnerPage] = useState(1);
+  const pageRes = useApiQuery<ApiPageDetail>('/api/pages/manajemen-lapangan-dan-mitra');
+  const partnersRes = useApiQuery<PaginatedResponse<ApiPartner>>(
+    `/api/partners?per_page=15&page=${partnerPage}${partnerSearch.trim() ? `&q=${encodeURIComponent(partnerSearch.trim())}` : ''}`
+  );
 
   const pageLoaded = pageRes.data !== null && !pageRes.error;
   const linksBySection = pageRes.data?.links ?? {};
@@ -65,7 +69,7 @@ export function LapanganMitraPage(props: PageNavigationProps) {
         className="rounded-[28px] bg-[#1C1C1C] w-full px-7 py-6 flex flex-col gap-1.5 shadow-[0_12px_32px_-8px_rgba(20,20,20,0.16)]"
         data-node-id="1:1028"
       >
-        <p className="text-[12px] font-semibold uppercase tracking-wide text-[#86CDB9]">
+        <p className="text-[12px] font-semibold text-[#86CDB9]">
           Seksi 01 · Portal Monitoring Mitra Bangka Barat
         </p>
         <h2 className="font-display font-bold text-[24px] text-white">{mitbarMeta.title}</h2>
@@ -199,7 +203,7 @@ export function LapanganMitraPage(props: PageNavigationProps) {
           <TableSkeleton rows={4} cols={4} />
         </article>
       )}
-      {(partnersRes.data?.data?.length ?? 0) > 0 && (
+      {((partnersRes.data?.data?.length ?? 0) > 0 || partnerSearch.trim().length > 0) && (
         <article className="card w-full flex flex-col gap-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="space-y-1">
@@ -208,7 +212,7 @@ export function LapanganMitraPage(props: PageNavigationProps) {
                 <p className="label-kartu text-[#0A6E61]">Direktori Mitra Statistik Aktif</p>
               </div>
               <h2 className="text-[20px] font-semibold tracking-tight text-[#1C1C1C]">
-                Daftar Mitra Lapangan ({partners.length})
+                Daftar Mitra Lapangan ({partnersRes.data?.meta?.total ?? partnersRes.data?.total ?? partners.length})
               </h2>
             </div>
 
@@ -220,16 +224,19 @@ export function LapanganMitraPage(props: PageNavigationProps) {
               <input
                 type="search"
                 value={partnerSearch}
-                onChange={(e) => setPartnerSearch(e.target.value)}
+                onChange={(e) => {
+                  setPartnerSearch(e.target.value);
+                  setPartnerPage(1);
+                }}
                 placeholder="Cari nama, ID SOBAT, kecamatan..."
                 className="w-full h-10 rounded-xl bg-[#F5F5F5] pl-9 pr-3 text-[13px] text-[#1C1C1C] ring-1 ring-[#E6E6E6] focus:ring-2 focus:ring-[#0F9D8A] focus:bg-white focus:outline-none"
               />
             </div>
           </div>
 
-          <div className="overflow-x-auto rounded-2xl border border-[#E6E6E6]">
+          <div className="overflow-x-auto min-h-[360px] bg-white rounded-2xl border border-[#E6E6E6]">
             <table className="w-full text-left text-[13px]">
-              <thead className="bg-[#F5F5F5] text-[11px] font-semibold uppercase tracking-wide text-[#6B6B6B]">
+              <thead className="bg-[#F5F5F5] text-[11px] font-semibold text-[#6B6B6B]">
                 <tr>
                   <th className="px-4 py-3">ID SOBAT</th>
                   <th className="px-4 py-3">Nama Mitra</th>
@@ -260,6 +267,12 @@ export function LapanganMitraPage(props: PageNavigationProps) {
               </tbody>
             </table>
           </div>
+          <PaginationBar
+            currentPage={partnersRes.data?.meta?.current_page ?? partnersRes.data?.current_page ?? partnerPage}
+            lastPage={partnersRes.data?.meta?.last_page ?? partnersRes.data?.last_page ?? 1}
+            total={partnersRes.data?.meta?.total ?? partnersRes.data?.total}
+            onPageChange={setPartnerPage}
+          />
         </article>
       )}
     </SubpageLayout>

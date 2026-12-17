@@ -1,22 +1,24 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { safeHref } from '../../lib/utils';
 import {
-  ArrowPathIcon,
-  ArrowTopRightOnSquareIcon,
-  CalendarDaysIcon,
-  CheckCircleIcon,
-  ClipboardDocumentListIcon,
-  ClockIcon,
-  LockClosedIcon,
-  LockOpenIcon,
-  PencilSquareIcon,
-  PhotoIcon,
-  PlusIcon,
-  TrashIcon,
-  UserGroupIcon,
-  UserIcon,
-  UsersIcon,
-} from '@heroicons/react/24/outline';
+  RefreshCw as ArrowPathIcon,
+  ExternalLink as ArrowTopRightOnSquareIcon,
+  CalendarDays as CalendarDaysIcon,
+  CheckCircle2 as CheckCircleIcon,
+  ClipboardList as ClipboardDocumentListIcon,
+  Clock as ClockIcon,
+  Lock as LockClosedIcon,
+  LockOpen as LockOpenIcon,
+  SquarePen as PencilSquareIcon,
+  Image as PhotoIcon,
+  Plus as PlusIcon,
+  Search as MagnifyingGlassIcon,
+  Trash2 as TrashIcon,
+  Users as UserGroupIcon,
+  User as UserIcon,
+  Users as UsersIcon,
+} from 'lucide-react';
 import { api, extractErrorMessage } from '../../lib/api';
 import { useApiQuery } from '../../hooks/useApiQuery';
 import type {
@@ -26,6 +28,7 @@ import type {
   ApiActivity,
   ApiActivityRecipient,
 } from '../../types/api';
+import { Badge, PriorityBadge, StatusBadge, type StatusBadgeKind } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
 import { Checkbox } from '../../components/ui/checkbox';
@@ -62,16 +65,10 @@ interface AdminActivitiesPanelProps {
   }) => void;
 }
 
-const PRIORITY_META: Record<ActivityPriority, { label: string; badge: string }> = {
-  mendesak: { label: 'Mendesak', badge: 'bg-red-50 text-red-700 ring-1 ring-red-200' },
-  tinggi: { label: 'Tinggi', badge: 'bg-amber-50 text-amber-800 ring-1 ring-amber-200' },
-  normal: { label: 'Normal', badge: 'bg-[#F5F5F5] text-[#525252] ring-1 ring-black/6' },
-};
-
-const STATUS_META: Record<ActivityStatus, { label: string; badge: string }> = {
-  open: { label: 'Baru', badge: 'bg-sky-50 text-sky-800 ring-1 ring-sky-200' },
-  in_progress: { label: 'Dikerjakan', badge: 'bg-amber-50 text-amber-800 ring-1 ring-amber-200' },
-  done: { label: 'Selesai', badge: 'bg-[#DDF1EC] text-[#0A6E61] ring-1 ring-[#0A6E61]/20' },
+const STATUS_META: Record<ActivityStatus, { label: string; kind: StatusBadgeKind }> = {
+  open: { label: 'Baru', kind: 'draft' },
+  in_progress: { label: 'Dikerjakan', kind: 'in_progress' },
+  done: { label: 'Selesai', kind: 'completed' },
 };
 
 function formatDate(iso: string | null): string {
@@ -140,6 +137,7 @@ export const AdminActivitiesPanel: React.FC<AdminActivitiesPanelProps> = ({
   const [recipientsMeta, setRecipientsMeta] = useState({ total: 0, done: 0, in_progress: 0, open: 0 });
   const [loadingRecipients, setLoadingRecipients] = useState(false);
   const [recipientTab, setRecipientTab] = useState<'all' | ActivityStatus>('all');
+  const [recipientSearch, setRecipientSearch] = useState('');
   const [revisingRecipientId, setRevisingRecipientId] = useState<number | null>(null);
   const [revisionNote, setRevisionNote] = useState('');
   const [submittingRevision, setSubmittingRevision] = useState(false);
@@ -185,9 +183,19 @@ export const AdminActivitiesPanel: React.FC<AdminActivitiesPanelProps> = ({
   }, [users, userSearch]);
 
   const filteredRecipients = useMemo(() => {
-    if (recipientTab === 'all') return recipients;
-    return recipients.filter((r) => r.status === recipientTab);
-  }, [recipients, recipientTab]);
+    const q = recipientSearch.trim().toLowerCase();
+    return recipients.filter((r) => {
+      if (recipientTab !== 'all' && r.status !== recipientTab) return false;
+      if (!q) return true;
+      return (
+        r.label.toLowerCase().includes(q) ||
+        (r.nip ?? '').toLowerCase().includes(q) ||
+        (r.position ?? '').toLowerCase().includes(q) ||
+        (r.team_name ?? '').toLowerCase().includes(q) ||
+        (r.progress_note ?? '').toLowerCase().includes(q)
+      );
+    });
+  }, [recipients, recipientTab, recipientSearch]);
 
   const fetchRecipients = async (activityId: number) => {
     setLoadingRecipients(true);
@@ -205,6 +213,7 @@ export const AdminActivitiesPanel: React.FC<AdminActivitiesPanelProps> = ({
   useEffect(() => {
     if (progressActivity) {
       setRecipientTab('all');
+      setRecipientSearch('');
       setRevisingRecipientId(null);
       setRevisionNote('');
       fetchRecipients(progressActivity.id);
@@ -397,18 +406,18 @@ export const AdminActivitiesPanel: React.FC<AdminActivitiesPanelProps> = ({
   const renderTargetBadge = (item: ApiActivity) => {
     if (item.target_type === 'all') {
       return (
-        <span className="inline-flex items-center gap-1 rounded-full bg-[#F5F5F5] px-2.5 py-0.5 text-[11px] font-medium text-[#3D3D3D] ring-1 ring-black/6">
-          <UsersIcon aria-hidden="true" className="size-3.5 text-[#0A6E61]" />
+        <Badge variant="outline">
+          <UsersIcon aria-hidden="true" className="size-3.5 text-zinc-500" />
           Seluruh Pegawai (Per Individu)
-        </span>
+        </Badge>
       );
     }
     if (item.target_type === 'all_teams') {
       return (
-        <span className="inline-flex items-center gap-1 rounded-full bg-[#DDF1EC]/70 px-2.5 py-0.5 text-[11px] font-semibold text-[#0A6E61]">
-          <UserGroupIcon aria-hidden="true" className="size-3.5" />
+        <Badge variant="outline">
+          <UserGroupIcon aria-hidden="true" className="size-3.5 text-zinc-500" />
           Seluruh Tim Kerja (Per Tim)
-        </span>
+        </Badge>
       );
     }
     if (item.target_type === 'team') {
@@ -416,18 +425,18 @@ export const AdminActivitiesPanel: React.FC<AdminActivitiesPanelProps> = ({
         ? `Tim ${item.target_team.name}`
         : `${item.recipients_total ?? 1} Tim Kerja`;
       return (
-        <span className="inline-flex items-center gap-1 rounded-full bg-[#DDF1EC]/70 px-2.5 py-0.5 text-[11px] font-semibold text-[#0A6E61]">
-          <UserGroupIcon aria-hidden="true" className="size-3.5" />
+        <Badge variant="outline">
+          <UserGroupIcon aria-hidden="true" className="size-3.5 text-zinc-500" />
           {label}
-        </span>
+        </Badge>
       );
     }
     const label = item.target_user?.name ?? `${item.recipients_total ?? 1} Pegawai`;
     return (
-      <span className="inline-flex items-center gap-1 rounded-full bg-[#F5F5F5] px-2.5 py-0.5 text-[11px] font-medium text-[#1C1C1C] ring-1 ring-black/6">
-        <UserIcon aria-hidden="true" className="size-3.5 text-[#0A6E61]" />
+      <Badge variant="outline">
+        <UserIcon aria-hidden="true" className="size-3.5 text-zinc-500" />
         {label}
-      </span>
+      </Badge>
     );
   };
 
@@ -571,7 +580,6 @@ export const AdminActivitiesPanel: React.FC<AdminActivitiesPanelProps> = ({
             <div className="divide-y divide-[#EFEFEF]">
               {filteredItems.map((item) => {
                 const statusMeta = STATUS_META[item.status];
-                const priorityMeta = PRIORITY_META[item.priority];
                 const totalRec = item.recipients_total ?? 0;
                 const doneRec = item.recipients_done ?? 0;
                 const inProgRec = item.recipients_in_progress ?? 0;
@@ -588,22 +596,14 @@ export const AdminActivitiesPanel: React.FC<AdminActivitiesPanelProps> = ({
                   >
                     <div className="min-w-0 flex-1 space-y-2">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span
-                          className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${statusMeta.badge}`}
-                        >
-                          {statusMeta.label}
-                        </span>
-                        <span
-                          className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${priorityMeta.badge}`}
-                        >
-                          {priorityMeta.label}
-                        </span>
+                        <StatusBadge status={statusMeta.kind}>{statusMeta.label}</StatusBadge>
+                        <PriorityBadge priority={item.priority} />
                         {renderTargetBadge(item)}
                         {item.closed_manually && (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-neutral-100 px-2.5 py-0.5 text-[11px] font-medium text-[#525252] ring-1 ring-black/6">
+                          <Badge variant="secondary">
                             <LockClosedIcon className="size-3" aria-hidden="true" />
                             Ditutup Manual
-                          </span>
+                          </Badge>
                         )}
                       </div>
 
@@ -632,7 +632,7 @@ export const AdminActivitiesPanel: React.FC<AdminActivitiesPanelProps> = ({
                           </div>
                           <div className="h-1.5 w-full rounded-full bg-[#ECECEC] overflow-hidden">
                             <div
-                              className="h-full rounded-full bg-[#0A6E61] transition-all duration-300"
+                              className="h-full rounded-full bg-[#0A6E61] transition-[background-color,border-color,color,box-shadow,transform,opacity] duration-300"
                               style={{ width: `${pct}%` }}
                             />
                           </div>
@@ -934,46 +934,87 @@ export const AdminActivitiesPanel: React.FC<AdminActivitiesPanelProps> = ({
         onClose={() => setProgressActivity(null)}
         title="Progres Penerima Tugas"
         description={progressActivity?.title || ''}
+        className="h-[580px] max-h-[86vh]"
+        bodyClassName="overflow-hidden flex flex-col"
       >
-        <div className="space-y-4">
-            {/* Filter Status Penerima */}
-            <div className="flex flex-wrap items-center gap-1.5">
-              {(
-                [
-                  { key: 'all', label: `Semua (${recipientsMeta.total})` },
-                  { key: 'done', label: `Selesai (${recipientsMeta.done})` },
-                  { key: 'in_progress', label: `Dikerjakan (${recipientsMeta.in_progress})` },
-                  { key: 'open', label: `Belum (${recipientsMeta.open})` },
-                ] as const
-              ).map((tab) => (
-                <button
-                  key={tab.key}
-                  type="button"
-                  onClick={() => setRecipientTab(tab.key)}
-                  className={`rounded-full px-3 py-1.5 text-[12px] font-medium cursor-pointer transition-colors ${
-                    recipientTab === tab.key
-                      ? 'bg-[#0A6E61] text-white'
-                      : 'bg-[#F5F5F5] text-[#525252] hover:bg-[#EBEBEB]'
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              ))}
-            </div>
-
-            {/* Daftar Penerima */}
-            {loadingRecipients ? (
-              <div className="space-y-2.5">
-                {[0, 1, 2].map((i) => (
-                  <Skeleton key={i} className="h-16 w-full rounded-xl" />
+        <div className="flex flex-col flex-1 min-h-0 gap-4">
+            {/* Filter Status & Pencarian Penerima */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <div className="flex flex-wrap items-center gap-1.5">
+                {(
+                  [
+                    { key: 'all', label: `Semua (${recipientsMeta.total})` },
+                    { key: 'done', label: `Selesai (${recipientsMeta.done})` },
+                    { key: 'in_progress', label: `Dikerjakan (${recipientsMeta.in_progress})` },
+                    { key: 'open', label: `Belum (${recipientsMeta.open})` },
+                  ] as const
+                ).map((tab) => (
+                  <button
+                    key={tab.key}
+                    type="button"
+                    onClick={() => setRecipientTab(tab.key)}
+                    className={`rounded-full px-3 py-1.5 text-[12px] font-medium cursor-pointer transition-colors ${
+                      recipientTab === tab.key
+                        ? 'bg-[#0A6E61] text-white'
+                        : 'bg-[#F5F5F5] text-[#525252] hover:bg-[#EBEBEB]'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
                 ))}
               </div>
-            ) : filteredRecipients.length === 0 ? (
-              <div className="py-8 text-center text-[13px] text-[#6B6B6B]">
-                Tidak ada penerima pada status ini.
+              <div className="relative w-full sm:w-[220px] shrink-0">
+                <MagnifyingGlassIcon
+                  aria-hidden="true"
+                  className="size-3.5 text-[#6B6B6B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                />
+                <Input
+                  type="search"
+                  value={recipientSearch}
+                  onChange={(e) => setRecipientSearch(e.target.value)}
+                  placeholder="Cari nama atau NIP..."
+                  aria-label="Cari penerima tugas"
+                  className="h-9 pl-8 text-[12.5px]"
+                />
               </div>
-            ) : (
-              <div className="max-h-[55vh] overflow-y-auto divide-y divide-[#EFEFEF] rounded-xl border border-[#E6E6E6]">
+            </div>
+
+            {/* Daftar Penerima (Single Scroll, Fixed Modal Height) */}
+            <div className="flex-1 min-h-0 overflow-y-auto rounded-xl border border-[#E6E6E6] bg-white">
+              <AnimatePresence mode="wait" initial={false}>
+                {loadingRecipients ? (
+                  <motion.div
+                    key="rec-loading"
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -4 }}
+                    transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                    className="p-3.5 space-y-2.5"
+                  >
+                    {[0, 1, 2, 3].map((i) => (
+                      <Skeleton key={i} className="h-16 w-full rounded-xl" />
+                    ))}
+                  </motion.div>
+                ) : filteredRecipients.length === 0 ? (
+                  <motion.div
+                    key={`rec-empty-${recipientTab}`}
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -4 }}
+                    transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                    className="h-full flex items-center justify-center px-6 text-center text-[13px] text-[#6B6B6B]"
+                  >
+                    Tidak ada penerima pada status ini.
+                  </motion.div>
+                ) : (
+                  <motion.div
+                    key={`rec-list-${recipientTab}`}
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -4 }}
+                    transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                    className="divide-y divide-[#EFEFEF]"
+                  >
                 {filteredRecipients.map((r, idx) => {
                   const sMeta = STATUS_META[r.status];
                   const isRevising = revisingRecipientId === r.id;
@@ -1003,11 +1044,7 @@ export const AdminActivitiesPanel: React.FC<AdminActivitiesPanelProps> = ({
                             <span className="text-[13.5px] font-semibold text-[#1C1C1C]" data-idx={idx}>
                               {r.label}
                             </span>
-                            <span
-                              className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold ${sMeta.badge}`}
-                            >
-                              {sMeta.label}
-                            </span>
+                            <StatusBadge status={sMeta.kind}>{sMeta.label}</StatusBadge>
                             {r.status === 'done' && r.duration_seconds !== null && (
                               <span className="text-[11px] font-medium text-[#0A6E61] bg-[#DDF1EC]/60 px-2 py-0.5 rounded-full">
                                 {formatDuration(r.duration_seconds)}
@@ -1129,8 +1166,10 @@ export const AdminActivitiesPanel: React.FC<AdminActivitiesPanelProps> = ({
                     </div>
                   );
                 })}
-              </div>
-            )}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
           <div className="flex justify-end pt-3 border-t border-[#E6E6E6]">
             <Button variant="outline" onClick={() => setProgressActivity(null)}>
               Tutup

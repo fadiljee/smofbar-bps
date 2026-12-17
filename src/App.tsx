@@ -1,14 +1,16 @@
-import React, { Component, useEffect, useRef } from 'react';
+import React, { Component, Suspense, lazy, useEffect, useRef } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import {
   AppShellSkeleton,
   BackToTopButton,
+  CardGridSkeleton,
   MobileMenuPopover,
   MoreMenuOverlay,
   Navbar,
   SearchModalOverlay,
 } from './components';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { TaskNotificationToast } from './components/common/TaskNotificationCenter';
 import { TopProgressBar } from './components/common/TopProgressBar';
 import { PortalProvider } from './context/PortalContext';
 import { usePortalNavigation } from './hooks';
@@ -21,9 +23,27 @@ import {
   pushUrl,
 } from './lib/routes';
 import { PAGE_REGISTRY } from './pages';
-import { ChangePasswordPage } from './pages/auth/ChangePasswordPage';
-import { LoginPage } from './pages/auth/LoginPage';
 import { PageNavigationProps } from './types';
+
+const ChangePasswordPage = lazy(() =>
+  import('./pages/auth/ChangePasswordPage').then((m) => ({ default: m.ChangePasswordPage }))
+);
+const LoginPage = lazy(() =>
+  import('./pages/auth/LoginPage').then((m) => ({ default: m.LoginPage }))
+);
+
+function LazySubpageFallback() {
+  return (
+    <div className="container-smofbar py-10 min-h-[calc(100vh-88px)] space-y-8">
+      <div className="space-y-3 max-w-2xl">
+        <div className="h-4 w-44 rounded-full bg-[#E6E6E6] skeleton-shimmer" />
+        <div className="h-10 w-80 max-w-full rounded-xl bg-[#E6E6E6] skeleton-shimmer" />
+        <div className="h-4 w-96 max-w-full rounded-lg bg-[#EBEBEB] skeleton-shimmer" />
+      </div>
+      <CardGridSkeleton count={4} cols={2} pills={2} />
+    </div>
+  );
+}
 
 class PageErrorBoundary extends Component<
   { resetKey: string; onGoHome: () => void; children: React.ReactNode },
@@ -156,17 +176,27 @@ function AuthenticatedPortal({ intendedPath }: { intendedPath?: string | null })
             onOpenMobileMenu={openMobileMenu}
           />
 
-          <AnimatePresence mode="wait">
+          <AnimatePresence
+            mode="wait"
+            initial={false}
+            onExitComplete={() => {
+              if (!window.location.hash) {
+                window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+              }
+            }}
+          >
             <motion.div
               key={effectivePage}
-              initial={{ opacity: 0, y: 8 }}
+              initial={{ opacity: 0, y: 4 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -4 }}
-              transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-              className="relative z-10 w-full flex-1 flex flex-col"
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+              className="relative z-10 w-full flex-1 flex flex-col min-h-[calc(100vh-88px)]"
             >
               <PageErrorBoundary resetKey={effectivePage} onGoHome={() => handleNavigate('01')}>
-                <ActivePage {...navigationProps} />
+                <Suspense fallback={<LazySubpageFallback />}>
+                  <ActivePage {...navigationProps} />
+                </Suspense>
               </PageErrorBoundary>
             </motion.div>
           </AnimatePresence>
@@ -183,7 +213,9 @@ function AuthenticatedPortal({ intendedPath }: { intendedPath?: string | null })
             transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
             className="w-full"
           >
-            <ActivePage {...navigationProps} />
+            <Suspense fallback={<AppShellSkeleton />}>
+              <ActivePage {...navigationProps} />
+            </Suspense>
           </motion.div>
         </AnimatePresence>
       )}
@@ -207,6 +239,8 @@ function AuthenticatedPortal({ intendedPath }: { intendedPath?: string | null })
         onClose={closeMobileMenu}
         onNavigate={handleNavigate}
       />
+
+      <TaskNotificationToast onNavigate={handleNavigate} />
     </PortalProvider>
   );
 }
@@ -240,11 +274,19 @@ function AuthGate() {
   }
 
   if (status === 'unauthenticated') {
-    return <LoginPage />;
+    return (
+      <Suspense fallback={<AppShellSkeleton />}>
+        <LoginPage />
+      </Suspense>
+    );
   }
 
   if (status === 'password_required') {
-    return <ChangePasswordPage />;
+    return (
+      <Suspense fallback={<AppShellSkeleton />}>
+        <ChangePasswordPage />
+      </Suspense>
+    );
   }
 
   return <AuthenticatedPortal intendedPath={intendedPathRef.current} />;

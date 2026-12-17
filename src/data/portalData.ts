@@ -219,7 +219,7 @@ export const SEARCH_ENTRIES_20: SearchEntryItem[] = [
 export const POTRET_SLIDES: PotretSlideItem[] = [
   {
     slide: 1,
-    code: '01/08  Sampul Utama (ST2023)',
+    code: '01/08 Sampul Utama (ST2023)',
     title: 'Potret Sensus Pertanian 2023 & Indikator Makro Daerah',
     subtitle: 'Kabupaten Bangka Barat dalam Angka & Sorotan Strategis Pembangunan Daerah',
     metricValue: 'ST2023',
@@ -233,7 +233,7 @@ export const POTRET_SLIDES: PotretSlideItem[] = [
   },
   {
     slide: 2,
-    code: '02/08  Demografi & Kependudukan',
+    code: '02/08 Demografi & Kependudukan',
     title: 'Profil Demografi & Piramida Penduduk Bangka Barat',
     subtitle: 'Distribusi Penduduk Menurut Kecamatan dan Kelompok Umur Produktif',
     metricValue: '206.786 Jiwa',
@@ -247,7 +247,7 @@ export const POTRET_SLIDES: PotretSlideItem[] = [
   },
   {
     slide: 3,
-    code: '03/08  Indeks Pembangunan Manusia (IPM)',
+    code: '03/08 Indeks Pembangunan Manusia (IPM)',
     title: 'Peningkatan Kualitas Pembangunan Manusia (IPM)',
     subtitle: 'Dimensi Umur Panjang, Pengetahuan, dan Standar Hidup Layak',
     metricValue: '69,60 Poin',
@@ -261,7 +261,7 @@ export const POTRET_SLIDES: PotretSlideItem[] = [
   },
   {
     slide: 4,
-    code: '04/08  Kemiskinan & Kesejahteraan Sosial',
+    code: '04/08 Kemiskinan & Kesejahteraan Sosial',
     title: 'Tingkat Kemiskinan Terendah se-Kepulauan Bangka Belitung',
     subtitle: 'Garis Kemiskinan, Indeks Kedalaman (P1), dan Keparahan Kemiskinan (P2)',
     metricValue: '2,75%',
@@ -275,7 +275,7 @@ export const POTRET_SLIDES: PotretSlideItem[] = [
   },
   {
     slide: 5,
-    code: '05/08  Ketenagakerjaan & Struktur Lapangan Usaha',
+    code: '05/08 Ketenagakerjaan & Struktur Lapangan Usaha',
     title: 'Profil Angkatan Kerja & Penyerapan Tenaga Kerja (Sakernas)',
     subtitle: 'Distribusi Pekerja Menurut Lapangan Usaha Utama di Bangka Barat',
     metricValue: '41,59%',
@@ -289,7 +289,7 @@ export const POTRET_SLIDES: PotretSlideItem[] = [
   },
   {
     slide: 6,
-    code: '06/08  Pertumbuhan Ekonomi & PDRB',
+    code: '06/08 Pertumbuhan Ekonomi & PDRB',
     title: 'Produk Domestik Regional Bruto (PDRB) Bangka Barat',
     subtitle: 'Kontribusi Sektor Industri Pengolahan, Pertanian, dan Pertambangan Timah',
     metricValue: 'Rp 16,84 T',
@@ -303,7 +303,7 @@ export const POTRET_SLIDES: PotretSlideItem[] = [
   },
   {
     slide: 7,
-    code: '07/08  Hasil Sensus Pertanian 2023 (ST2023)',
+    code: '07/08 Hasil Sensus Pertanian 2023 (ST2023)',
     title: 'Potret Usaha Pertanian & Petani Milenial Bangka Barat',
     subtitle: 'Unit Usaha Pertanian Perorangan (UTP), Perusahaan Pertanian & Urban Farming',
     metricValue: '31.420 UTP',
@@ -317,7 +317,7 @@ export const POTRET_SLIDES: PotretSlideItem[] = [
   },
   {
     slide: 8,
-    code: '08/08  Inflasi, Harga Perdesaan & Pelayanan PST',
+    code: '08/08 Inflasi, Harga Perdesaan & Pelayanan PST',
     title: 'Stabilisasi Harga Daerah & Pelayanan Statistik Terpadu (PST)',
     subtitle: 'Monitoring TPID, Survei Harga Perdesaan (SHPed), dan Kepuasan Konsumen Data (SKD)',
     metricValue: '98,40%',

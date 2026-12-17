@@ -1,23 +1,23 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { safeHref } from '../../lib/utils';
 import {
-  ArrowRightIcon,
-  ArrowUpRightIcon,
-  BookOpenIcon,
-  BuildingOffice2Icon,
-  CheckIcon,
-  CursorArrowRaysIcon,
-  DevicePhoneMobileIcon,
-  DocumentDuplicateIcon,
-  DocumentTextIcon,
-  FaceSmileIcon,
-  GlobeAltIcon,
-  InformationCircleIcon,
-  MagnifyingGlassIcon,
-  PresentationChartLineIcon,
-  Squares2X2Icon,
-  XMarkIcon,
-} from '@heroicons/react/24/outline';
+  ArrowRight as ArrowRightIcon,
+  ArrowUpRight as ArrowUpRightIcon,
+  BookOpen as BookOpenIcon,
+  Building2 as BuildingOffice2Icon,
+  Check as CheckIcon,
+  MousePointerClick as CursorArrowRaysIcon,
+  Smartphone as DevicePhoneMobileIcon,
+  Copy as DocumentDuplicateIcon,
+  FileText as DocumentTextIcon,
+  Smile as FaceSmileIcon,
+  Globe as GlobeAltIcon,
+  Info as InformationCircleIcon,
+  Search as MagnifyingGlassIcon,
+  Presentation as PresentationChartLineIcon,
+  LayoutGrid as Squares2X2Icon,
+  X as XMarkIcon,
+} from 'lucide-react';
 import { SubpageLayout } from '../../components';
 import {
   INOVASI_CATEGORIES,
@@ -269,7 +269,7 @@ function InovasiDetailModal({
           <div className="flex items-center gap-3.5 min-w-0">
             <InovasiEmblem item={item} tone="soft" size="md" />
             <div className="min-w-0 space-y-0.5">
-              <p className="text-[11.5px] font-semibold uppercase tracking-wide text-[#0A6E61] tabular-nums">
+              <p className="text-[11.5px] font-semibold text-[#0A6E61] tabular-nums">
                 {item.code} · {item.category}
               </p>
               <h2
@@ -403,7 +403,7 @@ function FlagshipCard({
 
         <div className="space-y-2.5">
           <p
-            className={`text-[12px] font-semibold uppercase tracking-wide ${
+            className={`text-[12px] font-semibold ${
               isDark ? 'text-[#86CDB9]' : 'text-[#0A6E61]'
             }`}
           >
@@ -433,7 +433,7 @@ function FlagshipCard({
           }`}
         >
           <p
-            className={`text-[11px] font-semibold uppercase tracking-wide ${
+            className={`text-[11px] font-semibold ${
               isDark ? 'text-[#86CDB9]' : 'text-[#0A6E61]'
             }`}
           >
@@ -847,7 +847,7 @@ export function InovasiPage(props: PageNavigationProps) {
           </section>
         </div>
       ) : filteredItems.length > 0 ? (
-        <section className="flex flex-col gap-4">
+        <section className="flex flex-col gap-4 min-h-[420px]">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-[13px] font-medium text-[#3D3D3D] tabular-nums">
               Menampilkan <span className="font-semibold text-[#1C1C1C]">{filteredItems.length}</span> inovasi
@@ -879,7 +879,7 @@ export function InovasiPage(props: PageNavigationProps) {
           </div>
         </section>
       ) : (
-        <section className="rounded-[28px] bg-white shadow-xs ring-1 ring-black/5 p-10 flex flex-col items-center justify-center text-center gap-3">
+        <section className="min-h-[420px] rounded-[28px] bg-white shadow-xs ring-1 ring-black/5 p-10 flex flex-col items-center justify-center text-center gap-3">
           <p className="text-[18px] font-semibold text-[#1C1C1C]">
             Inovasi Tidak Ditemukan
           </p>

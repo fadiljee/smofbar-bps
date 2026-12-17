@@ -1,6 +1,6 @@
 import * as React from 'react';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
-import { XMarkIcon as X } from '@heroicons/react/24/outline';
+import { X } from 'lucide-react';
 import { cn } from '../../lib/utils';
 
 export const DialogRoot = DialogPrimitive.Root;
@@ -15,7 +15,7 @@ export const DialogOverlay = React.forwardRef<
   <DialogPrimitive.Overlay
     ref={ref}
     className={cn(
-      'fixed inset-0 z-50 bg-black/45 backdrop-blur-[2px] data-[state=open]:animate-in data-[state=closed]:animate-out',
+      'dialog-overlay-anim fixed inset-0 z-50 bg-black/45 backdrop-blur-[2px]',
       className
     )}
     {...props}
@@ -32,7 +32,7 @@ export const DialogContent = React.forwardRef<
     <DialogPrimitive.Content
       ref={ref}
       className={cn(
-        'fixed left-1/2 top-1/2 z-50 -translate-x-1/2 -translate-y-1/2 w-[calc(100%-2rem)] max-w-2xl max-h-[88vh] bg-white rounded-2xl shadow-2xl border border-[#E6E6E6] overflow-hidden flex flex-col focus:outline-none',
+        'dialog-content-anim fixed left-1/2 top-1/2 z-50 -translate-x-1/2 -translate-y-1/2 w-[calc(100%-2rem)] max-w-2xl max-h-[88vh] bg-white rounded-2xl shadow-2xl border border-[#E6E6E6] overflow-hidden flex flex-col focus:outline-none',
         className
       )}
       {...props}
@@ -74,6 +74,7 @@ export interface DialogProps {
   description?: string;
   children: React.ReactNode;
   className?: string;
+  bodyClassName?: string;
 }
 
 export function Dialog({
@@ -83,6 +84,7 @@ export function Dialog({
   description,
   children,
   className,
+  bodyClassName,
 }: DialogProps) {
   return (
     <DialogRoot open={open} onOpenChange={(next) => !next && onClose()}>
@@ -108,7 +110,7 @@ export function Dialog({
         ) : (
           <DialogTitle className="sr-only">Dialog</DialogTitle>
         )}
-        <div className="flex-1 overflow-y-auto p-6">{children}</div>
+        <div className={cn('flex-1 min-h-0 overflow-y-auto p-6', bodyClassName)}>{children}</div>
       </DialogContent>
     </DialogRoot>
   );

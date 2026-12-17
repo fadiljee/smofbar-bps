@@ -1,10 +1,11 @@
-import React, { useState } from 'react';
-import { PlusIcon as Plus, TrashIcon as Trash2 } from '@heroicons/react/24/outline';
+import React, { useMemo, useState } from 'react';
+import { Plus, Search, Trash2 } from 'lucide-react';
 import { TableRowsSkeleton } from '../../components/common/PageSkeletons';
 import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
 import { Input } from '../../components/ui/input';
+import { PaginationBar } from '../../components/ui/pagination';
 import { SelectField } from '../../components/ui/select';
 import { Sheet } from '../../components/ui/sheet';
 import {
@@ -63,19 +64,61 @@ interface AdminHrPanelProps {
 
 export function AdminHrPanel({ onNotify, onError, onRequestConfirm }: AdminHrPanelProps) {
   const [subTab, setSubTab] = useState<'discipline' | 'awards' | 'ppnpn'>('discipline');
+  const [search, setSearch] = useState('');
+  const [disciplinePage, setDisciplinePage] = useState(1);
+  const [ppnpnPage, setPpnpnPage] = useState(1);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [saving, setSaving] = useState(false);
 
   const employeesRes = useApiQuery<PaginatedResponse<ApiEmployee>>('/api/employees?per_page=100');
   const disciplineRes = useApiQuery<PaginatedResponse<DisciplineRow>>(
-    subTab === 'discipline' ? '/api/hr/discipline' : null
+    subTab === 'discipline' ? `/api/hr/discipline?page=${disciplinePage}` : null
   );
   const awardsRes = useApiQuery<{ data: AwardRow[] }>(subTab === 'awards' ? '/api/hr/awards' : null);
   const ppnpnRes = useApiQuery<PaginatedResponse<PpnpnRow>>(
-    subTab === 'ppnpn' ? '/api/hr/ppnpn' : null
+    subTab === 'ppnpn' ? `/api/hr/ppnpn?page=${ppnpnPage}` : null
   );
 
   const employees = employeesRes.data?.data ?? [];
+
+  const filteredDiscipline = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    const list = disciplineRes.data?.data ?? [];
+    if (!q) return list;
+    return list.filter(
+      (r) =>
+        (r.employee?.name ?? '').toLowerCase().includes(q) ||
+        (r.employee?.nip ?? '').toLowerCase().includes(q) ||
+        r.period.toLowerCase().includes(q) ||
+        r.type.toLowerCase().includes(q) ||
+        (r.notes ?? '').toLowerCase().includes(q)
+    );
+  }, [disciplineRes.data, search]);
+
+  const filteredAwards = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    const list = awardsRes.data?.data ?? [];
+    if (!q) return list;
+    return list.filter(
+      (a) =>
+        (a.employee?.name ?? '').toLowerCase().includes(q) ||
+        String(a.year).includes(q) ||
+        `tw ${a.quarter}`.includes(q)
+    );
+  }, [awardsRes.data, search]);
+
+  const filteredPpnpn = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    const list = ppnpnRes.data?.data ?? [];
+    if (!q) return list;
+    return list.filter(
+      (p) =>
+        (p.employee?.name ?? '').toLowerCase().includes(q) ||
+        (p.employee?.nip ?? '').toLowerCase().includes(q) ||
+        String(p.year).includes(q) ||
+        (p.notes ?? '').toLowerCase().includes(q)
+    );
+  }, [ppnpnRes.data, search]);
 
   // Form states
   const [employeeId, setEmployeeId] = useState('');
@@ -192,31 +235,49 @@ export function AdminHrPanel({ onNotify, onError, onRequestConfirm }: AdminHrPan
       </CardHeader>
 
       <CardContent className="space-y-4">
-        <div className="inline-flex items-center rounded-full bg-[#F0F0F0] p-1">
-          {(
-            [
-              { id: 'discipline', label: 'Disiplin Pegawai' },
-              { id: 'awards', label: 'Pegawai Terbaik' },
-              { id: 'ppnpn', label: 'Evaluasi PPNPN' },
-            ] as const
-          ).map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              onClick={() => setSubTab(t.id)}
-              className={`min-h-9 px-4 rounded-full text-xs font-semibold transition-colors ${
-                subTab === t.id
-                  ? 'bg-white text-[#0A6E61] shadow-xs'
-                  : 'text-[#3D3D3D] hover:text-[#1C1C1C]'
-              }`}
-            >
-              {t.label}
-            </button>
-          ))}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="inline-flex items-center rounded-full bg-[#F0F0F0] p-1 self-start">
+            {(
+              [
+                { id: 'discipline', label: 'Disiplin Pegawai' },
+                { id: 'awards', label: 'Pegawai Terbaik' },
+                { id: 'ppnpn', label: 'Evaluasi PPNPN' },
+              ] as const
+            ).map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => setSubTab(t.id)}
+                className={`min-h-9 px-4 rounded-full text-xs font-semibold cursor-pointer transition-colors ${
+                  subTab === t.id
+                    ? 'bg-white text-[#0A6E61] shadow-xs'
+                    : 'text-[#3D3D3D] hover:text-[#1C1C1C]'
+                }`}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="relative w-full sm:w-[260px]">
+            <Search
+              aria-hidden="true"
+              className="size-4 text-[#6B6B6B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+            />
+            <Input
+              type="search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Cari nama pegawai, periode, catatan..."
+              aria-label="Cari data SDM"
+              className="h-9 pl-9 text-xs"
+            />
+          </div>
         </div>
 
         {/* Disiplin */}
         {subTab === 'discipline' && (
+          <div className="space-y-3">
           <div className="rounded-2xl border border-[#E6E6E6] overflow-hidden">
             <Table>
               <TableHeader>
@@ -232,14 +293,14 @@ export function AdminHrPanel({ onNotify, onError, onRequestConfirm }: AdminHrPan
               <TableBody>
                 {disciplineRes.loading && !disciplineRes.data ? (
                   <TableRowsSkeleton rows={4} cols={6} />
-                ) : (disciplineRes.data?.data ?? []).length === 0 ? (
+                ) : filteredDiscipline.length === 0 ? (
                   <TableRow>
                     <TableCell colSpan={6} className="text-center text-xs text-[#6B6B6B] py-6">
-                      Belum ada catatan disiplin pegawai.
+                      {search ? 'Tidak ada catatan disiplin yang cocok dengan pencarian.' : 'Belum ada catatan disiplin pegawai.'}
                     </TableCell>
                   </TableRow>
                 ) : (
-                  (disciplineRes.data?.data ?? []).map((r) => (
+                  filteredDiscipline.map((r) => (
                     <TableRow key={r.id}>
                       <TableCell className="font-medium text-xs">
                         {r.employee?.name || `#${r.employee_id}`}
@@ -272,6 +333,13 @@ export function AdminHrPanel({ onNotify, onError, onRequestConfirm }: AdminHrPan
               </TableBody>
             </Table>
           </div>
+          <PaginationBar
+            currentPage={disciplineRes.data?.meta?.current_page ?? disciplineRes.data?.current_page ?? disciplinePage}
+            lastPage={disciplineRes.data?.meta?.last_page ?? disciplineRes.data?.last_page ?? 1}
+            total={disciplineRes.data?.meta?.total ?? disciplineRes.data?.total}
+            onPageChange={setDisciplinePage}
+          />
+          </div>
         )}
 
         {/* Penghargaan */}
@@ -290,14 +358,14 @@ export function AdminHrPanel({ onNotify, onError, onRequestConfirm }: AdminHrPan
               <TableBody>
                 {awardsRes.loading && !awardsRes.data ? (
                   <TableRowsSkeleton rows={4} cols={5} />
-                ) : (awardsRes.data?.data ?? []).length === 0 ? (
+                ) : filteredAwards.length === 0 ? (
                   <TableRow>
                     <TableCell colSpan={5} className="text-center text-xs text-[#6B6B6B] py-6">
-                      Belum ada data penghargaan Pegawai Terbaik.
+                      {search ? 'Tidak ada data penghargaan yang cocok dengan pencarian.' : 'Belum ada data penghargaan Pegawai Terbaik.'}
                     </TableCell>
                   </TableRow>
                 ) : (
-                  (awardsRes.data?.data ?? []).map((a) => (
+                  filteredAwards.map((a) => (
                     <TableRow key={a.id}>
                       <TableCell className="font-medium text-xs">
                         {a.employee?.name || `#${a.employee_id}`}
@@ -331,6 +399,7 @@ export function AdminHrPanel({ onNotify, onError, onRequestConfirm }: AdminHrPan
 
         {/* Evaluasi PPNPN */}
         {subTab === 'ppnpn' && (
+          <div className="space-y-3">
           <div className="rounded-2xl border border-[#E6E6E6] overflow-hidden">
             <Table>
               <TableHeader>
@@ -345,14 +414,14 @@ export function AdminHrPanel({ onNotify, onError, onRequestConfirm }: AdminHrPan
               <TableBody>
                 {ppnpnRes.loading && !ppnpnRes.data ? (
                   <TableRowsSkeleton rows={4} cols={5} />
-                ) : (ppnpnRes.data?.data ?? []).length === 0 ? (
+                ) : filteredPpnpn.length === 0 ? (
                   <TableRow>
                     <TableCell colSpan={5} className="text-center text-xs text-[#6B6B6B] py-6">
-                      Belum ada data evaluasi PPNPN.
+                      {search ? 'Tidak ada data evaluasi PPNPN yang cocok dengan pencarian.' : 'Belum ada data evaluasi PPNPN.'}
                     </TableCell>
                   </TableRow>
                 ) : (
-                  (ppnpnRes.data?.data ?? []).map((ev) => (
+                  filteredPpnpn.map((ev) => (
                     <TableRow key={ev.id}>
                       <TableCell className="font-medium text-xs">
                         {ev.employee?.name || `#${ev.employee_id}`}
@@ -385,6 +454,13 @@ export function AdminHrPanel({ onNotify, onError, onRequestConfirm }: AdminHrPan
                 )}
               </TableBody>
             </Table>
+          </div>
+          <PaginationBar
+            currentPage={ppnpnRes.data?.meta?.current_page ?? ppnpnRes.data?.current_page ?? ppnpnPage}
+            lastPage={ppnpnRes.data?.meta?.last_page ?? ppnpnRes.data?.last_page ?? 1}
+            total={ppnpnRes.data?.meta?.total ?? ppnpnRes.data?.total}
+            onPageChange={setPpnpnPage}
+          />
           </div>
         )}
       </CardContent>

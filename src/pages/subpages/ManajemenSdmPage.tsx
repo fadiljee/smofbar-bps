@@ -1,15 +1,17 @@
 import React, { useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
-  BanknotesIcon,
-  CheckIcon,
-  ChevronRightIcon,
-  ClipboardDocumentIcon,
-  EnvelopeIcon,
-  IdentificationIcon,
-  MagnifyingGlassIcon as Search,
-  TruckIcon,
-  XMarkIcon,
-} from '@heroicons/react/24/outline';
+  Banknote as BanknotesIcon,
+  Check as CheckIcon,
+  ChevronRight as ChevronRightIcon,
+  Clipboard as ClipboardDocumentIcon,
+  Mail as EnvelopeIcon,
+  IdCard as IdentificationIcon,
+  Search,
+  Table2 as TableCellsIcon,
+  Truck as TruckIcon,
+  X as XMarkIcon,
+} from 'lucide-react';
 import {
   ApiErrorCard,
   ApiLinkButton,
@@ -18,6 +20,9 @@ import {
   SubpageLayout,
   TableSkeleton,
 } from '../../components';
+import { Badge, type BadgeProps } from '../../components/ui/badge';
+import { Button } from '../../components/ui/button';
+import { PaginationBar } from '../../components/ui/pagination';
 import {
   Select,
   SelectContent,
@@ -26,7 +31,7 @@ import {
   SelectValue,
 } from '../../components/ui/select';
 import { Sheet } from '../../components/ui/sheet';
-import { Switch } from '../../components/ui/switch';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../components/ui/tabs';
 import { useAuth } from '../../context/AuthContext';
 import { useApiQuery } from '../../hooks';
 import { resolvePageCards } from '../../lib/pageCards';
@@ -66,18 +71,18 @@ function getInitials(name: string): string {
   return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 }
 
-function getStatusBadgeClass(status: ApiEmployee['status']): string {
+function getStatusBadgeVariant(status: ApiEmployee['status']): BadgeProps['variant'] {
   switch (status) {
     case 'pns':
-      return 'bg-[#D6F5DC] text-[#146C2E]';
+      return 'success';
     case 'pppk':
-      return 'bg-[#DBEAFE] text-[#1D4ED8]';
+      return 'info';
     case 'ppnpn':
-      return 'bg-[#FEF3C7] text-[#92400E]';
+      return 'warning';
     case 'tenaga_ahli':
-      return 'bg-[#F3E8FF] text-[#6B21A8]';
+      return 'purple';
     default:
-      return 'bg-[#F0F0F0] text-[#3D3D3D]';
+      return 'secondary';
   }
 }
 
@@ -90,9 +95,16 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
   const canManageSdm = isTeamAdmin('sdm');
   const [empQuery, setEmpQuery] = useState('');
   const [divisionFilter, setDivisionFilter] = useState('__all__');
+  const [empPage, setEmpPage] = useState(1);
   const [showAllColumns, setShowAllColumns] = useState(false);
   const [selectedEmployee, setSelectedEmployee] = useState<ApiEmployee | null>(null);
+  const [detailTab, setDetailTab] = useState<'kepegawaian' | 'bank' | 'kontak'>('kepegawaian');
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
+
+  const openEmployeeDetail = (emp: ApiEmployee) => {
+    setDetailTab('kepegawaian');
+    setSelectedEmployee(emp);
+  };
 
   const pageRes = useApiQuery<ApiPageDetail>('/api/pages/manajemen-sdm');
   const employeesRes = useApiQuery<PaginatedResponse<ApiEmployee>>(
@@ -128,6 +140,14 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
     return employees.filter((emp) => (emp.division?.trim() || '') === divisionFilter);
   }, [employees, divisionFilter]);
 
+  const EMP_PER_PAGE = 15;
+  const empLastPage = Math.max(1, Math.ceil(filteredEmployees.length / EMP_PER_PAGE));
+  const safeEmpPage = Math.min(empPage, empLastPage);
+  const pagedEmployees = useMemo(() => {
+    const start = (safeEmpPage - 1) * EMP_PER_PAGE;
+    return filteredEmployees.slice(start, start + EMP_PER_PAGE);
+  }, [filteredEmployees, safeEmpPage]);
+
   const handleCopy = (key: string, value?: string | null) => {
     const text = value?.trim();
     if (!text) return;
@@ -138,48 +158,78 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
     }, 1800);
   };
 
+  const renderAvatar = (
+    emp: ApiEmployee,
+    size: 'sm' | 'md' | 'lg' = 'md'
+  ) => {
+    const sizeClasses =
+      size === 'lg'
+        ? 'size-14 text-[16px] ring-2 ring-white shadow-sm'
+        : size === 'sm'
+          ? 'size-7 text-[11px] ring-1 ring-black/6'
+          : 'size-9 text-[12px] ring-1 ring-black/6';
+
+    return (
+      <span
+        className={`${sizeClasses} rounded-full overflow-hidden bg-[#DDF1EC] text-[#0A6E61] font-bold flex items-center justify-center shrink-0`}
+      >
+        {emp.avatar_url ? (
+          <img
+            src={emp.avatar_url}
+            alt={emp.name}
+            loading="lazy"
+            className="size-full object-cover"
+          />
+        ) : (
+          getInitials(emp.name)
+        )}
+      </span>
+    );
+  };
+
   const renderDetailField = (
     key: string,
     label: string,
     value?: string | null,
-    options?: { mono?: boolean; copyable?: boolean }
+    options?: { mono?: boolean; copyable?: boolean; fullWidth?: boolean }
   ) => {
     const clean = value?.trim() || '';
     const isCopied = copiedKey === key;
     return (
       <div
         key={key}
-        className="flex items-start justify-between gap-3 py-2.5 border-b border-[#EFEFEF] last:border-b-0"
+        className={`rounded-xl bg-[#FAFAFA] ring-1 ring-[#EAEAEA] px-3.5 py-2.5 flex items-center justify-between gap-2.5 ${
+          options?.fullWidth ? 'sm:col-span-2' : ''
+        }`}
       >
-        <span className="text-[12.5px] text-[#595959] shrink-0">{label}</span>
-        <div className="flex items-center gap-1.5 min-w-0 justify-end text-right">
-          <span
-            className={`text-[13px] font-medium text-[#1C1C1C] break-all ${
+        <div className="min-w-0">
+          <p className="text-[11px] font-medium text-[#6B6B6B]">
+            {label}
+          </p>
+          <p
+            className={`mt-0.5 text-[13px] font-semibold text-[#1C1C1C] break-all ${
               options?.mono ? 'font-mono text-[12.5px] tabular-nums' : ''
-            }`}
+            } ${!clean ? 'text-[#9A9A9A] font-normal' : ''}`}
           >
-            {clean || '-'}
-          </span>
-          {options?.copyable && clean && (
-            <button
-              type="button"
-              onClick={() => handleCopy(key, clean)}
-              title={isCopied ? 'Tersalin' : `Salin ${label}`}
-              aria-label={`Salin ${label}`}
-              className={`size-7 rounded-lg inline-flex items-center justify-center shrink-0 cursor-pointer transition-colors ${
-                isCopied
-                  ? 'bg-[#DDF1EC] text-[#0A6E61]'
-                  : 'text-[#6B6B6B] hover:bg-[#EFEFEF] hover:text-[#1C1C1C]'
-              }`}
-            >
-              {isCopied ? (
-                <CheckIcon aria-hidden="true" className="size-3.5" />
-              ) : (
-                <ClipboardDocumentIcon aria-hidden="true" className="size-3.5" />
-              )}
-            </button>
-          )}
+            {clean || 'Belum diisi'}
+          </p>
         </div>
+        {options?.copyable && clean && (
+          <Button
+            variant={isCopied ? 'secondary' : 'ghost'}
+            size="icon"
+            onClick={() => handleCopy(key, clean)}
+            title={isCopied ? 'Tersalin' : `Salin ${label}`}
+            aria-label={`Salin ${label}`}
+            className="size-8 rounded-lg shrink-0"
+          >
+            {isCopied ? (
+              <CheckIcon aria-hidden="true" className="size-3.5" />
+            ) : (
+              <ClipboardDocumentIcon aria-hidden="true" className="size-3.5" />
+            )}
+          </Button>
+        )}
       </div>
     );
   };
@@ -294,7 +344,13 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
             <div className="flex flex-wrap items-center gap-2.5">
               {divisionOptions.length > 0 && (
                 <div className="w-full sm:w-[210px]">
-                  <Select value={divisionFilter} onValueChange={setDivisionFilter}>
+                  <Select
+                    value={divisionFilter}
+                    onValueChange={(v) => {
+                      setDivisionFilter(v);
+                      setEmpPage(1);
+                    }}
+                  >
                     <SelectTrigger aria-label="Filter fungsi atau subbag">
                       <SelectValue placeholder="Semua Fungsi/Subbag" />
                     </SelectTrigger>
@@ -318,7 +374,10 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
                 <input
                   type="text"
                   value={empQuery}
-                  onChange={(e) => setEmpQuery(e.target.value)}
+                  onChange={(e) => {
+                    setEmpQuery(e.target.value);
+                    setEmpPage(1);
+                  }}
                   placeholder="Cari nama, NIP, jabatan..."
                   className="w-full h-11 bg-[#F5F5F5] ring-1 ring-[#E6E6E6] focus:ring-2 focus:ring-[#0A6E61] focus:bg-white focus:outline-none rounded-[12px] pl-10 pr-9 text-[13.5px] text-[#1C1C1C] placeholder:text-[#6B6B6B] transition"
                 />
@@ -334,14 +393,15 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
                 )}
               </div>
 
-              <div className="flex items-center gap-2.5 h-11 px-3.5 rounded-[12px] bg-[#F5F5F5] ring-1 ring-[#E6E6E6]">
-                <Switch
-                  id="toggle-all-employee-cols"
-                  checked={showAllColumns}
-                  onCheckedChange={setShowAllColumns}
-                  label="Semua Kolom (19)"
-                />
-              </div>
+              <Button
+                variant={showAllColumns ? 'default' : 'outline'}
+                onClick={() => setShowAllColumns((prev) => !prev)}
+                aria-pressed={showAllColumns}
+                className="h-11 rounded-[12px] px-3.5"
+              >
+                <TableCellsIcon aria-hidden="true" className="size-4 shrink-0" />
+                <span>{showAllColumns ? 'Mode Ringkas' : 'Semua Kolom (19)'}</span>
+              </Button>
             </div>
           </div>
 
@@ -352,196 +412,223 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
           </p>
         </div>
 
-        {employeesRes.loading ? (
-          <TableSkeleton rows={5} cols={6} />
-        ) : filteredEmployees.length === 0 ? (
-          <p className="text-[14px] text-[#3D3D3D]">
-            {employees.length === 0
-              ? 'Belum ada data pegawai. Super Admin dapat mengimpor data pegawai melalui menu Admin (CSV).'
-              : 'Tidak ada pegawai yang cocok dengan filter atau pencarian saat ini.'}
-          </p>
-        ) : !showAllColumns ? (
-          <div className="overflow-x-auto rounded-[20px] ring-1 ring-[#E6E6E6]">
-            <table className="w-full text-left border-collapse text-[13px]">
-              <thead className="border-b border-[#E6E6E6] bg-[#FAFAFA] text-[#525252] font-semibold text-[11.5px] uppercase tracking-wide">
-                <tr>
-                  <th className="px-4 py-3.5">Pegawai</th>
-                  <th className="px-4 py-3.5">Fungsi / Subbag</th>
-                  <th className="px-4 py-3.5">NIP / NIP BPS</th>
-                  <th className="px-4 py-3.5">Pangkat / Gol</th>
-                  <th className="px-4 py-3.5">Kontak</th>
-                  <th className="px-4 py-3.5 text-right">Status</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#EFEFEF] bg-white">
-                {filteredEmployees.map((emp) => {
-                  const rankGrade =
-                    emp.rank_grade ||
-                    [emp.rank, emp.grade].filter(Boolean).join(' / ') ||
-                    '-';
-                  const primaryEmail = emp.email || emp.personal_email || null;
-                  return (
-                    <tr
-                      key={emp.id}
-                      onClick={() => setSelectedEmployee(emp)}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter' || e.key === ' ') {
-                          e.preventDefault();
-                          setSelectedEmployee(emp);
-                        }
-                      }}
-                      tabIndex={0}
-                      role="button"
-                      aria-label={`Lihat detail ${emp.name}`}
-                      className="group cursor-pointer hover:bg-[#F5FAF8] focus-visible:outline-none focus-visible:bg-[#DDF1EC]/45 transition-colors"
-                    >
-                      <td className="px-4 py-3.5">
-                        <div className="flex items-center gap-3 min-w-[210px]">
-                          <span className="size-9 rounded-full bg-[#DDF1EC] text-[#0A6E61] font-bold text-[12px] flex items-center justify-center shrink-0">
-                            {getInitials(emp.name)}
-                          </span>
-                          <div className="min-w-0">
-                            <p className="font-semibold text-[#1C1C1C] group-hover:text-[#0A6E61] transition-colors truncate">
-                              {emp.name}
-                            </p>
-                            <p className="text-[12px] text-[#595959] truncate">
-                              {emp.position || 'Jabatan belum diisi'}
-                            </p>
+        <AnimatePresence mode="wait" initial={false}>
+          {employeesRes.loading ? (
+            <motion.div
+              key="emp-loading"
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+            >
+              <TableSkeleton rows={5} cols={showAllColumns ? 8 : 6} />
+            </motion.div>
+          ) : filteredEmployees.length === 0 ? (
+            <motion.p
+              key="emp-empty"
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+              className="text-[14px] text-[#3D3D3D]"
+            >
+              {employees.length === 0
+                ? 'Belum ada data pegawai. Super Admin dapat mengimpor data pegawai melalui menu Admin (CSV).'
+                : 'Tidak ada pegawai yang cocok dengan filter atau pencarian saat ini.'}
+            </motion.p>
+          ) : !showAllColumns ? (
+            <motion.div
+              key="emp-compact"
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+              className="overflow-x-auto min-h-[360px] bg-white rounded-[20px] ring-1 ring-[#E6E6E6]"
+            >
+              <table className="w-full text-left border-collapse text-[13px]">
+                <thead className="border-b border-[#E6E6E6] bg-[#FAFAFA] text-[#525252] font-semibold text-[11.5px] ">
+                  <tr>
+                    <th className="px-4 py-3.5">Pegawai</th>
+                    <th className="px-4 py-3.5">Fungsi / Subbag</th>
+                    <th className="px-4 py-3.5">NIP / NIP BPS</th>
+                    <th className="px-4 py-3.5">Pangkat / Gol</th>
+                    <th className="px-4 py-3.5">Kontak</th>
+                    <th className="px-4 py-3.5 text-right">Status</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#EFEFEF] bg-white">
+                  {pagedEmployees.map((emp) => {
+                    const rankGrade =
+                      emp.rank_grade ||
+                      [emp.rank, emp.grade].filter(Boolean).join(' / ') ||
+                      '-';
+                    const primaryEmail = emp.email || emp.personal_email || null;
+                    return (
+                      <tr
+                        key={emp.id}
+                        onClick={() => openEmployeeDetail(emp)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            openEmployeeDetail(emp);
+                          }
+                        }}
+                        tabIndex={0}
+                        role="button"
+                        aria-label={`Lihat detail ${emp.name}`}
+                        className="group cursor-pointer hover:bg-[#F5FAF8] focus-visible:outline-none focus-visible:bg-[#DDF1EC]/45 transition-colors"
+                      >
+                        <td className="px-4 py-3.5">
+                          <div className="flex items-center gap-3 min-w-[210px]">
+                            {renderAvatar(emp, 'md')}
+                            <div className="min-w-0">
+                              <p className="font-semibold text-[#1C1C1C] group-hover:text-[#0A6E61] transition-colors truncate">
+                                {emp.name}
+                              </p>
+                              <p className="text-[12px] text-[#595959] truncate">
+                                {emp.position || 'Jabatan belum diisi'}
+                              </p>
+                            </div>
                           </div>
-                        </div>
-                      </td>
-                      <td className="px-4 py-3.5 text-[#3D3D3D] max-w-[200px]">
-                        <span className="line-clamp-2">{emp.division || '-'}</span>
-                      </td>
-                      <td className="px-4 py-3.5 whitespace-nowrap">
-                        <p className="font-mono text-[12.5px] text-[#1C1C1C] tabular-nums">
-                          {emp.nip || '-'}
-                        </p>
-                        {emp.nip_bps && (
-                          <p className="font-mono text-[11.5px] text-[#595959] tabular-nums mt-0.5">
-                            BPS: {emp.nip_bps}
+                        </td>
+                        <td className="px-4 py-3.5 text-[#3D3D3D] max-w-[200px]">
+                          <span className="line-clamp-2">{emp.division || '-'}</span>
+                        </td>
+                        <td className="px-4 py-3.5 whitespace-nowrap">
+                          <p className="font-mono text-[12.5px] text-[#1C1C1C] tabular-nums">
+                            {emp.nip || '-'}
                           </p>
-                        )}
-                      </td>
-                      <td className="px-4 py-3.5 whitespace-nowrap">
-                        <p className="text-[#1C1C1C] font-medium">{rankGrade}</p>
-                        {emp.tmt_bps_babar && (
-                          <p className="text-[11.5px] text-[#595959] tabular-nums mt-0.5">
-                            TMT: {emp.tmt_bps_babar}
-                          </p>
-                        )}
-                      </td>
-                      <td className="px-4 py-3.5 max-w-[220px]">
-                        <p className="text-[#1C1C1C] truncate">{primaryEmail || '-'}</p>
-                        {emp.phone && (
-                          <p className="font-mono text-[11.5px] text-[#595959] tabular-nums mt-0.5">
-                            {emp.phone}
-                          </p>
-                        )}
-                      </td>
-                      <td className="px-4 py-3.5 whitespace-nowrap text-right">
-                        <div className="inline-flex items-center gap-2 justify-end">
-                          <span
-                            className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold tracking-wide ${getStatusBadgeClass(
-                              emp.status
-                            )}`}
-                          >
+                          {emp.nip_bps && (
+                            <p className="font-mono text-[11.5px] text-[#595959] tabular-nums mt-0.5">
+                              BPS: {emp.nip_bps}
+                            </p>
+                          )}
+                        </td>
+                        <td className="px-4 py-3.5 whitespace-nowrap">
+                          <p className="text-[#1C1C1C] font-medium">{rankGrade}</p>
+                          {emp.tmt_bps_babar && (
+                            <p className="text-[11.5px] text-[#595959] tabular-nums mt-0.5">
+                              TMT: {emp.tmt_bps_babar}
+                            </p>
+                          )}
+                        </td>
+                        <td className="px-4 py-3.5 max-w-[220px]">
+                          <p className="text-[#1C1C1C] truncate">{primaryEmail || '-'}</p>
+                          {emp.phone && (
+                            <p className="font-mono text-[11.5px] text-[#595959] tabular-nums mt-0.5">
+                              {emp.phone}
+                            </p>
+                          )}
+                        </td>
+                        <td className="px-4 py-3.5 whitespace-nowrap text-right">
+                          <div className="inline-flex items-center gap-2 justify-end">
+                            <Badge variant={getStatusBadgeVariant(emp.status)}>
+                              {formatStatusLabel(emp.status)}
+                            </Badge>
+                            <ChevronRightIcon
+                              aria-hidden="true"
+                              className="size-4 text-[#8C8C8C] group-hover:text-[#0A6E61] group-hover:translate-x-0.5 transition-[background-color,border-color,color,box-shadow,transform,opacity]"
+                            />
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </motion.div>
+          ) : (
+            <motion.div
+              key="emp-full"
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+              className="overflow-auto min-h-[360px] max-h-[560px] bg-white rounded-[20px] ring-1 ring-[#E6E6E6]"
+            >
+              <table className="w-full min-w-[1650px] text-left border-collapse text-[13px]">
+                <thead className="sticky top-0 z-20 border-b border-[#E6E6E6] bg-[#FAFAFA] text-[#525252] font-semibold text-[11.5px] ">
+                  <tr>
+                    <th className="sticky left-0 z-30 bg-[#FAFAFA] px-4 py-3.5 whitespace-nowrap shadow-[1px_0_0_#E6E6E6]">
+                      Nama
+                    </th>
+                    <th className="px-4 py-3.5 whitespace-nowrap">Jabatan</th>
+                    <th className="px-4 py-3.5 whitespace-nowrap">Fungsi/Subbag</th>
+                    <th className="px-4 py-3.5 whitespace-nowrap">NIP</th>
+                    <th className="px-4 py-3.5 whitespace-nowrap">NIP BPS</th>
+                    <th className="px-4 py-3.5 whitespace-nowrap">Golongan</th>
+                    <th className="px-4 py-3.5 whitespace-nowrap">Pangkat</th>
+                    <th className="px-4 py-3.5 whitespace-nowrap">Pangkat/Gol Ruang</th>
+                    <th className="px-4 py-3.5 whitespace-nowrap">Nama Bank</th>
+                    <th className="px-4 py-3.5 whitespace-nowrap">Nomor Rekening</th>
+                    <th className="px-4 py-3.5 whitespace-nowrap">Kendaraan Dinas</th>
+                    <th className="px-4 py-3.5 whitespace-nowrap">Nomor Plat</th>
+                    <th className="px-4 py-3.5 whitespace-nowrap">NPWP</th>
+                    <th className="px-4 py-3.5 whitespace-nowrap">Email BPS</th>
+                    <th className="px-4 py-3.5 whitespace-nowrap">Gmail</th>
+                    <th className="px-4 py-3.5 whitespace-nowrap">NIK</th>
+                    <th className="px-4 py-3.5 whitespace-nowrap">TMT BPS Babar</th>
+                    <th className="px-4 py-3.5 whitespace-nowrap">No. HP</th>
+                    <th className="px-4 py-3.5 whitespace-nowrap">Status</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#EFEFEF] bg-white">
+                  {pagedEmployees.map((emp) => {
+                    const rankGrade =
+                      emp.rank_grade ||
+                      [emp.rank, emp.grade].filter(Boolean).join(' / ') ||
+                      '-';
+                    return (
+                      <tr
+                        key={emp.id}
+                        onClick={() => openEmployeeDetail(emp)}
+                        className="group cursor-pointer hover:bg-[#F5FAF8] transition-colors"
+                      >
+                        <td className="sticky left-0 z-10 bg-white group-hover:bg-[#F5FAF8] px-4 py-3 font-semibold text-[#1C1C1C] whitespace-nowrap shadow-[1px_0_0_#E6E6E6]">
+                          <div className="flex items-center gap-2.5">
+                            {renderAvatar(emp, 'sm')}
+                            <span className="group-hover:text-[#0A6E61] transition-colors">
+                              {emp.name}
+                            </span>
+                          </div>
+                        </td>
+                        <td className="px-4 py-3 text-[#3D3D3D] whitespace-nowrap">{emp.position || '-'}</td>
+                        <td className="px-4 py-3 text-[#3D3D3D] whitespace-nowrap">{emp.division || '-'}</td>
+                        <td className="px-4 py-3 font-mono text-[12.5px] tabular-nums whitespace-nowrap">{emp.nip || '-'}</td>
+                        <td className="px-4 py-3 font-mono text-[12.5px] tabular-nums whitespace-nowrap">{emp.nip_bps || '-'}</td>
+                        <td className="px-4 py-3 tabular-nums whitespace-nowrap">{emp.grade || '-'}</td>
+                        <td className="px-4 py-3 whitespace-nowrap">{emp.rank || '-'}</td>
+                        <td className="px-4 py-3 whitespace-nowrap">{rankGrade}</td>
+                        <td className="px-4 py-3 whitespace-nowrap">{emp.bank_name || '-'}</td>
+                        <td className="px-4 py-3 font-mono text-[12.5px] tabular-nums whitespace-nowrap">{emp.bank_account_number || '-'}</td>
+                        <td className="px-4 py-3 whitespace-nowrap">{emp.official_vehicle || '-'}</td>
+                        <td className="px-4 py-3 font-mono text-[12.5px] whitespace-nowrap">{emp.vehicle_plate || '-'}</td>
+                        <td className="px-4 py-3 font-mono text-[12.5px] tabular-nums whitespace-nowrap">{emp.npwp || '-'}</td>
+                        <td className="px-4 py-3 whitespace-nowrap">{emp.email || '-'}</td>
+                        <td className="px-4 py-3 whitespace-nowrap">{emp.personal_email || '-'}</td>
+                        <td className="px-4 py-3 font-mono text-[12.5px] tabular-nums whitespace-nowrap">{emp.nik || '-'}</td>
+                        <td className="px-4 py-3 tabular-nums whitespace-nowrap">{emp.tmt_bps_babar || '-'}</td>
+                        <td className="px-4 py-3 font-mono text-[12.5px] tabular-nums whitespace-nowrap">{emp.phone || '-'}</td>
+                        <td className="px-4 py-3 whitespace-nowrap">
+                          <Badge variant={getStatusBadgeVariant(emp.status)}>
                             {formatStatusLabel(emp.status)}
-                          </span>
-                          <ChevronRightIcon
-                            aria-hidden="true"
-                            className="size-4 text-[#8C8C8C] group-hover:text-[#0A6E61] group-hover:translate-x-0.5 transition-all"
-                          />
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        ) : (
-          <div className="overflow-auto max-h-[560px] rounded-[20px] ring-1 ring-[#E6E6E6]">
-            <table className="w-full min-w-[1650px] text-left border-collapse text-[13px]">
-              <thead className="sticky top-0 z-20 border-b border-[#E6E6E6] bg-[#FAFAFA] text-[#525252] font-semibold text-[11.5px] uppercase tracking-wide">
-                <tr>
-                  <th className="sticky left-0 z-30 bg-[#FAFAFA] px-4 py-3.5 whitespace-nowrap shadow-[1px_0_0_#E6E6E6]">
-                    Nama
-                  </th>
-                  <th className="px-4 py-3.5 whitespace-nowrap">Jabatan</th>
-                  <th className="px-4 py-3.5 whitespace-nowrap">Fungsi/Subbag</th>
-                  <th className="px-4 py-3.5 whitespace-nowrap">NIP</th>
-                  <th className="px-4 py-3.5 whitespace-nowrap">NIP BPS</th>
-                  <th className="px-4 py-3.5 whitespace-nowrap">Golongan</th>
-                  <th className="px-4 py-3.5 whitespace-nowrap">Pangkat</th>
-                  <th className="px-4 py-3.5 whitespace-nowrap">Pangkat/Gol Ruang</th>
-                  <th className="px-4 py-3.5 whitespace-nowrap">Nama Bank</th>
-                  <th className="px-4 py-3.5 whitespace-nowrap">Nomor Rekening</th>
-                  <th className="px-4 py-3.5 whitespace-nowrap">Kendaraan Dinas</th>
-                  <th className="px-4 py-3.5 whitespace-nowrap">Nomor Plat</th>
-                  <th className="px-4 py-3.5 whitespace-nowrap">NPWP</th>
-                  <th className="px-4 py-3.5 whitespace-nowrap">Email BPS</th>
-                  <th className="px-4 py-3.5 whitespace-nowrap">Gmail</th>
-                  <th className="px-4 py-3.5 whitespace-nowrap">NIK</th>
-                  <th className="px-4 py-3.5 whitespace-nowrap">TMT BPS Babar</th>
-                  <th className="px-4 py-3.5 whitespace-nowrap">No. HP</th>
-                  <th className="px-4 py-3.5 whitespace-nowrap">Status</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#EFEFEF] bg-white">
-                {filteredEmployees.map((emp) => {
-                  const rankGrade =
-                    emp.rank_grade ||
-                    [emp.rank, emp.grade].filter(Boolean).join(' / ') ||
-                    '-';
-                  return (
-                    <tr
-                      key={emp.id}
-                      onClick={() => setSelectedEmployee(emp)}
-                      className="group cursor-pointer hover:bg-[#F5FAF8] transition-colors"
-                    >
-                      <td className="sticky left-0 z-10 bg-white group-hover:bg-[#F5FAF8] px-4 py-3 font-semibold text-[#1C1C1C] whitespace-nowrap shadow-[1px_0_0_#E6E6E6]">
-                        <div className="flex items-center gap-2.5">
-                          <span className="size-7 rounded-full bg-[#DDF1EC] text-[#0A6E61] font-bold text-[11px] flex items-center justify-center shrink-0">
-                            {getInitials(emp.name)}
-                          </span>
-                          <span className="group-hover:text-[#0A6E61] transition-colors">
-                            {emp.name}
-                          </span>
-                        </div>
-                      </td>
-                      <td className="px-4 py-3 text-[#3D3D3D] whitespace-nowrap">{emp.position || '-'}</td>
-                      <td className="px-4 py-3 text-[#3D3D3D] whitespace-nowrap">{emp.division || '-'}</td>
-                      <td className="px-4 py-3 font-mono text-[12.5px] tabular-nums whitespace-nowrap">{emp.nip || '-'}</td>
-                      <td className="px-4 py-3 font-mono text-[12.5px] tabular-nums whitespace-nowrap">{emp.nip_bps || '-'}</td>
-                      <td className="px-4 py-3 tabular-nums whitespace-nowrap">{emp.grade || '-'}</td>
-                      <td className="px-4 py-3 whitespace-nowrap">{emp.rank || '-'}</td>
-                      <td className="px-4 py-3 whitespace-nowrap">{rankGrade}</td>
-                      <td className="px-4 py-3 whitespace-nowrap">{emp.bank_name || '-'}</td>
-                      <td className="px-4 py-3 font-mono text-[12.5px] tabular-nums whitespace-nowrap">{emp.bank_account_number || '-'}</td>
-                      <td className="px-4 py-3 whitespace-nowrap">{emp.official_vehicle || '-'}</td>
-                      <td className="px-4 py-3 font-mono text-[12.5px] whitespace-nowrap">{emp.vehicle_plate || '-'}</td>
-                      <td className="px-4 py-3 font-mono text-[12.5px] tabular-nums whitespace-nowrap">{emp.npwp || '-'}</td>
-                      <td className="px-4 py-3 whitespace-nowrap">{emp.email || '-'}</td>
-                      <td className="px-4 py-3 whitespace-nowrap">{emp.personal_email || '-'}</td>
-                      <td className="px-4 py-3 font-mono text-[12.5px] tabular-nums whitespace-nowrap">{emp.nik || '-'}</td>
-                      <td className="px-4 py-3 tabular-nums whitespace-nowrap">{emp.tmt_bps_babar || '-'}</td>
-                      <td className="px-4 py-3 font-mono text-[12.5px] tabular-nums whitespace-nowrap">{emp.phone || '-'}</td>
-                      <td className="px-4 py-3 whitespace-nowrap">
-                        <span
-                          className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold tracking-wide ${getStatusBadgeClass(
-                            emp.status
-                          )}`}
-                        >
-                          {formatStatusLabel(emp.status)}
-                        </span>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+                          </Badge>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </motion.div>
+          )}
+        </AnimatePresence>
+        {!employeesRes.loading && filteredEmployees.length > 0 && (
+          <PaginationBar
+            currentPage={safeEmpPage}
+            lastPage={empLastPage}
+            total={filteredEmployees.length}
+            onPageChange={setEmpPage}
+          />
         )}
       </article>
 
@@ -549,118 +636,177 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
       <Sheet
         open={Boolean(selectedEmployee)}
         onClose={() => setSelectedEmployee(null)}
-        title={selectedEmployee?.name || 'Detail Pegawai'}
-        description={
-          selectedEmployee
-            ? [selectedEmployee.position, selectedEmployee.division].filter(Boolean).join(' · ') ||
-              'Informasi lengkap pegawai'
-            : undefined
-        }
-        className="max-w-[540px]"
+        title="Detail Pegawai"
+        description="Informasi lengkap direktori kepegawaian BPS Kabupaten Bangka Barat."
+        className="max-w-[580px] h-[640px] max-h-[88vh]"
+        bodyClassName="overflow-hidden flex flex-col"
       >
         {selectedEmployee && (
-          <div className="space-y-5">
-            <div className="flex items-center gap-3.5 rounded-2xl bg-[#F5FAF8] p-4 ring-1 ring-[#0A6E61]/15">
-              <span className="size-12 rounded-full bg-[#0A6E61] text-white font-bold text-[15px] flex items-center justify-center shrink-0">
-                {getInitials(selectedEmployee.name)}
-              </span>
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <p className="font-semibold text-[15px] text-[#1C1C1C] truncate">
-                    {selectedEmployee.name}
+          <div className="flex flex-col flex-1 min-h-0 gap-4">
+            <div className="rounded-2xl bg-gradient-to-br from-[#F4FAF8] to-white p-4 ring-1 ring-[#0A6E61]/15">
+              <div className="flex items-center gap-4">
+                {renderAvatar(selectedEmployee, 'lg')}
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h4 className="font-semibold text-[16px] text-[#1C1C1C] leading-snug">
+                      {selectedEmployee.name}
+                    </h4>
+                    <Badge variant={getStatusBadgeVariant(selectedEmployee.status)}>
+                      {formatStatusLabel(selectedEmployee.status)}
+                    </Badge>
+                  </div>
+                  <p className="text-[13px] text-[#4B5563] mt-0.5">
+                    {selectedEmployee.position || 'Jabatan belum diisi'}
                   </p>
-                  <span
-                    className={`rounded-full px-2.5 py-0.5 text-[10.5px] font-semibold tracking-wide ${getStatusBadgeClass(
-                      selectedEmployee.status
-                    )}`}
-                  >
-                    {formatStatusLabel(selectedEmployee.status)}
-                  </span>
+                  {selectedEmployee.division && (
+                    <span className="mt-1.5 inline-flex items-center rounded-full bg-[#DDF1EC]/80 px-2.5 py-0.5 text-[11.5px] font-medium text-[#0A6E61]">
+                      {selectedEmployee.division}
+                    </span>
+                  )}
                 </div>
-                <p className="text-[12.5px] text-[#595959] mt-0.5 truncate">
-                  {selectedEmployee.position || 'Jabatan belum diisi'}
-                </p>
-                {selectedEmployee.division && (
-                  <p className="text-[12px] text-[#0A6E61] font-medium mt-0.5 truncate">
-                    {selectedEmployee.division}
-                  </p>
-                )}
               </div>
+
+              {(selectedEmployee.nip || selectedEmployee.email) && (
+                <div className="mt-3.5 pt-3 border-t border-[#0A6E61]/10 flex flex-wrap gap-2">
+                  {selectedEmployee.nip && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => handleCopy('quick_nip', selectedEmployee.nip)}
+                      className="min-h-8 h-8 rounded-lg px-2.5 text-[11.5px] font-mono"
+                    >
+                      {copiedKey === 'quick_nip' ? (
+                        <CheckIcon aria-hidden="true" className="size-3.5 text-[#0A6E61]" />
+                      ) : (
+                        <ClipboardDocumentIcon aria-hidden="true" className="size-3.5 text-[#6B6B6B]" />
+                      )}
+                      <span>NIP: {selectedEmployee.nip}</span>
+                    </Button>
+                  )}
+                  {selectedEmployee.email && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => handleCopy('quick_email', selectedEmployee.email)}
+                      className="min-h-8 h-8 rounded-lg px-2.5 text-[11.5px]"
+                    >
+                      {copiedKey === 'quick_email' ? (
+                        <CheckIcon aria-hidden="true" className="size-3.5 text-[#0A6E61]" />
+                      ) : (
+                        <EnvelopeIcon aria-hidden="true" className="size-3.5 text-[#6B6B6B]" />
+                      )}
+                      <span className="truncate max-w-[220px]">{selectedEmployee.email}</span>
+                    </Button>
+                  )}
+                </div>
+              )}
             </div>
 
-            <section className="rounded-2xl bg-[#FAFAFA] ring-1 ring-[#E6E6E6] px-4 py-3">
-              <div className="flex items-center gap-2 pb-2 border-b border-[#E6E6E6]">
-                <IdentificationIcon aria-hidden="true" className="size-4 text-[#0A6E61]" />
-                <h4 className="text-[12px] font-semibold uppercase tracking-wide text-[#525252]">
-                  Kepegawaian
-                </h4>
-              </div>
-              <div>
-                {renderDetailField('nip', 'NIP', selectedEmployee.nip, { mono: true, copyable: true })}
-                {renderDetailField('nip_bps', 'NIP BPS', selectedEmployee.nip_bps, { mono: true, copyable: true })}
-                {renderDetailField('position', 'Jabatan', selectedEmployee.position)}
-                {renderDetailField('division', 'Fungsi / Subbag', selectedEmployee.division)}
-                {renderDetailField('grade', 'Golongan', selectedEmployee.grade)}
-                {renderDetailField('rank', 'Pangkat', selectedEmployee.rank)}
-                {renderDetailField(
-                  'rank_grade',
-                  'Pangkat / Gol Ruang',
-                  selectedEmployee.rank_grade ||
-                    [selectedEmployee.rank, selectedEmployee.grade].filter(Boolean).join(' / ') ||
-                    null
-                )}
-                {renderDetailField('tmt_bps_babar', 'TMT BPS Babar', selectedEmployee.tmt_bps_babar, { mono: true })}
-                {renderDetailField('status', 'Status Pegawai', formatStatusLabel(selectedEmployee.status))}
-              </div>
-            </section>
+            <Tabs
+              value={detailTab}
+              onValueChange={(v) => setDetailTab(v as 'kepegawaian' | 'bank' | 'kontak')}
+              className="w-full flex-1 min-h-0 flex flex-col gap-3"
+            >
+              <TabsList className="grid w-full grid-cols-3">
+                <TabsTrigger value="kepegawaian">
+                  <IdentificationIcon aria-hidden="true" className="size-4 shrink-0" />
+                  <span>Kepegawaian</span>
+                </TabsTrigger>
+                <TabsTrigger value="bank">
+                  <BanknotesIcon aria-hidden="true" className="size-4 shrink-0" />
+                  <span>Bank & Pajak</span>
+                </TabsTrigger>
+                <TabsTrigger value="kontak">
+                  <TruckIcon aria-hidden="true" className="size-4 shrink-0" />
+                  <span>Aset & Kontak</span>
+                </TabsTrigger>
+              </TabsList>
 
-            <section className="rounded-2xl bg-[#FAFAFA] ring-1 ring-[#E6E6E6] px-4 py-3">
-              <div className="flex items-center gap-2 pb-2 border-b border-[#E6E6E6]">
-                <BanknotesIcon aria-hidden="true" className="size-4 text-[#0A6E61]" />
-                <h4 className="text-[12px] font-semibold uppercase tracking-wide text-[#525252]">
-                  Bank & Pajak
-                </h4>
-              </div>
-              <div>
-                {renderDetailField('bank_name', 'Nama Bank', selectedEmployee.bank_name)}
-                {renderDetailField('bank_account_number', 'Nomor Rekening', selectedEmployee.bank_account_number, {
-                  mono: true,
-                  copyable: true,
-                })}
-                {renderDetailField('npwp', 'NPWP', selectedEmployee.npwp, { mono: true, copyable: true })}
-                {renderDetailField('nik', 'NIK', selectedEmployee.nik, { mono: true, copyable: true })}
-              </div>
-            </section>
+              <div className="flex-1 min-h-0 overflow-y-auto pr-1">
+                <AnimatePresence mode="wait" initial={false}>
+                  {detailTab === 'kepegawaian' && (
+                    <TabsContent key="tab-kepegawaian" value="kepegawaian" forceMount>
+                      <motion.div
+                        initial={{ opacity: 0, y: 6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -4 }}
+                        transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                        className="grid grid-cols-1 sm:grid-cols-2 gap-2.5"
+                      >
+                        {renderDetailField('nip', 'NIP', selectedEmployee.nip, { mono: true, copyable: true })}
+                        {renderDetailField('nip_bps', 'NIP BPS', selectedEmployee.nip_bps, { mono: true, copyable: true })}
+                        {renderDetailField('position', 'Jabatan', selectedEmployee.position, { fullWidth: true })}
+                        {renderDetailField('division', 'Fungsi / Subbag', selectedEmployee.division, { fullWidth: true })}
+                        {renderDetailField('grade', 'Golongan', selectedEmployee.grade)}
+                        {renderDetailField('rank', 'Pangkat', selectedEmployee.rank)}
+                        {renderDetailField(
+                          'rank_grade',
+                          'Pangkat / Gol Ruang',
+                          selectedEmployee.rank_grade ||
+                            [selectedEmployee.rank, selectedEmployee.grade].filter(Boolean).join(' / ') ||
+                            null
+                        )}
+                        {renderDetailField('tmt_bps_babar', 'TMT BPS Babar', selectedEmployee.tmt_bps_babar, { mono: true })}
+                        {renderDetailField('status', 'Status Pegawai', formatStatusLabel(selectedEmployee.status), {
+                          fullWidth: true,
+                        })}
+                      </motion.div>
+                    </TabsContent>
+                  )}
 
-            <section className="rounded-2xl bg-[#FAFAFA] ring-1 ring-[#E6E6E6] px-4 py-3">
-              <div className="flex items-center gap-2 pb-2 border-b border-[#E6E6E6]">
-                <TruckIcon aria-hidden="true" className="size-4 text-[#0A6E61]" />
-                <h4 className="text-[12px] font-semibold uppercase tracking-wide text-[#525252]">
-                  Kendaraan Dinas
-                </h4>
-              </div>
-              <div>
-                {renderDetailField('official_vehicle', 'Kendaraan Dinas', selectedEmployee.official_vehicle)}
-                {renderDetailField('vehicle_plate', 'Nomor Plat', selectedEmployee.vehicle_plate, {
-                  mono: true,
-                  copyable: true,
-                })}
-              </div>
-            </section>
+                  {detailTab === 'bank' && (
+                    <TabsContent key="tab-bank" value="bank" forceMount>
+                      <motion.div
+                        initial={{ opacity: 0, y: 6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -4 }}
+                        transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                        className="grid grid-cols-1 sm:grid-cols-2 gap-2.5"
+                      >
+                        {renderDetailField('bank_name', 'Nama Bank', selectedEmployee.bank_name)}
+                        {renderDetailField('bank_account_number', 'Nomor Rekening', selectedEmployee.bank_account_number, {
+                          mono: true,
+                          copyable: true,
+                        })}
+                        {renderDetailField('npwp', 'NPWP', selectedEmployee.npwp, { mono: true, copyable: true })}
+                        {renderDetailField('nik', 'NIK', selectedEmployee.nik, { mono: true, copyable: true })}
+                      </motion.div>
+                    </TabsContent>
+                  )}
 
-            <section className="rounded-2xl bg-[#FAFAFA] ring-1 ring-[#E6E6E6] px-4 py-3">
-              <div className="flex items-center gap-2 pb-2 border-b border-[#E6E6E6]">
-                <EnvelopeIcon aria-hidden="true" className="size-4 text-[#0A6E61]" />
-                <h4 className="text-[12px] font-semibold uppercase tracking-wide text-[#525252]">
-                  Kontak
-                </h4>
+                  {detailTab === 'kontak' && (
+                    <TabsContent key="tab-kontak" value="kontak" forceMount>
+                      <motion.div
+                        initial={{ opacity: 0, y: 6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -4 }}
+                        transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                        className="grid grid-cols-1 sm:grid-cols-2 gap-2.5"
+                      >
+                        {renderDetailField('official_vehicle', 'Kendaraan Dinas', selectedEmployee.official_vehicle)}
+                        {renderDetailField('vehicle_plate', 'Nomor Plat', selectedEmployee.vehicle_plate, {
+                          mono: true,
+                          copyable: true,
+                        })}
+                        {renderDetailField('email', 'Email BPS', selectedEmployee.email, {
+                          copyable: true,
+                          fullWidth: true,
+                        })}
+                        {renderDetailField('personal_email', 'Gmail', selectedEmployee.personal_email, {
+                          copyable: true,
+                          fullWidth: true,
+                        })}
+                        {renderDetailField('phone', 'No. HP', selectedEmployee.phone, {
+                          mono: true,
+                          copyable: true,
+                          fullWidth: true,
+                        })}
+                      </motion.div>
+                    </TabsContent>
+                  )}
+                </AnimatePresence>
               </div>
-              <div>
-                {renderDetailField('email', 'Email BPS', selectedEmployee.email, { copyable: true })}
-                {renderDetailField('personal_email', 'Gmail', selectedEmployee.personal_email, { copyable: true })}
-                {renderDetailField('phone', 'No. HP', selectedEmployee.phone, { mono: true, copyable: true })}
-              </div>
-            </section>
+            </Tabs>
           </div>
         )}
       </Sheet>

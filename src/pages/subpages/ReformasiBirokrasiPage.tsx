@@ -1,13 +1,14 @@
 import React, { useState } from 'react';
+import { LiquidGlassIcon } from '../../components/ui/liquid-glass-icon';
 import { safeHref } from '../../lib/utils';
 import {
-  ArchiveBoxIcon as ArchiveBox,
-  ArrowTopRightOnSquareIcon as ExternalLink,
-  ArrowUpRightIcon as ArrowUpRight,
-  FolderOpenIcon as FolderOpen,
-  ShieldCheckIcon as ShieldCheck,
-  TableCellsIcon as TableCells,
-} from '@heroicons/react/24/outline';
+  Archive as ArchiveBox,
+  ExternalLink,
+  ArrowUpRight,
+  FolderOpen,
+  ShieldCheck,
+  Table2 as TableCells,
+} from 'lucide-react';
 import { ApiErrorCard, ApiLinkButton, CardGridSkeleton, SubpageLayout } from '../../components';
 import { useApiQuery } from '../../hooks';
 import { getCardMeta, resolvePageCards } from '../../lib/pageCards';
@@ -73,9 +74,9 @@ function ArchiveSlotRow({ slot, matched }: { slot: ZiArchiveSlot; matched: ApiLi
         className="group rounded-2xl bg-white px-4 py-3.5 ring-1 ring-black/6 hover:bg-[#DDF1EC]/60 hover:ring-[#0A6E61]/25 flex items-center justify-between gap-3 transition min-h-[44px]"
       >
         <div className="flex items-center gap-3 min-w-0">
-          <span className="size-9 rounded-xl bg-[#DDF1EC] text-[#0A6E61] flex items-center justify-center shrink-0">
+          <LiquidGlassIcon tone="mint" size="sm">
             <Icon aria-hidden="true" className="size-4" />
-          </span>
+          </LiquidGlassIcon>
           <div className="min-w-0">
             <p className="text-[14px] font-semibold text-[#1C1C1C] group-hover:text-[#0A6E61] truncate">
               {matched?.title || slot.label}
@@ -97,9 +98,9 @@ function ArchiveSlotRow({ slot, matched }: { slot: ZiArchiveSlot; matched: ApiLi
       className="rounded-2xl bg-[#F5F5F5] px-4 py-3.5 ring-1 ring-black/5 flex items-center justify-between gap-3 min-h-[44px]"
     >
       <div className="flex items-center gap-3 min-w-0">
-        <span className="size-9 rounded-xl bg-[#E6E6E6]/80 text-[#6B6B6B] flex items-center justify-center shrink-0">
+        <LiquidGlassIcon tone="neutral" size="sm" className="opacity-75">
           <Icon aria-hidden="true" className="size-4" />
-        </span>
+        </LiquidGlassIcon>
         <div className="min-w-0">
           <p className="text-[14px] font-semibold text-[#3D3D3D] truncate">{slot.label}</p>
           <p className="text-[12px] text-[#6B6B6B] truncate">{slot.subtitle}</p>
@@ -250,7 +251,7 @@ export function ReformasiBirokrasiPage(props: PageNavigationProps) {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {/* Tahun 2024 */}
             <div className="rounded-[20px] bg-[#F5F5F5] p-4 ring-1 ring-black/5 flex flex-col gap-2.5">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#0A6E61] px-1">
+              <p className="text-[11px] font-semibold r text-[#0A6E61] px-1">
                 Arsip Tahun 2024
               </p>
               {arsip2024Matches.map(({ slot, matched }) => (
@@ -264,7 +265,7 @@ export function ReformasiBirokrasiPage(props: PageNavigationProps) {
 
             {/* Tahun 2025 */}
             <div className="rounded-[20px] bg-[#F5F5F5] p-4 ring-1 ring-black/5 flex flex-col gap-2.5">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#0A6E61] px-1">
+              <p className="text-[11px] font-semibold r text-[#0A6E61] px-1">
                 Arsip Tahun 2025
               </p>
               {arsip2025Matches.map(({ slot, matched }) => (

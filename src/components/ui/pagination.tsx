@@ -1,8 +1,8 @@
 import React, { useMemo } from 'react';
 import {
-  ChevronLeftIcon as ChevronLeft,
-  ChevronRightIcon as ChevronRight,
-} from '@heroicons/react/24/outline';
+  ChevronLeft,
+  ChevronRight,
+} from 'lucide-react';
 import { Button } from './button';
 
 interface PaginationBarProps {

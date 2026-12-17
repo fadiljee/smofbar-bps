@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRightIcon as ArrowRight, XMarkIcon as X } from '@heroicons/react/24/outline';
+import { ArrowRight, X } from 'lucide-react';
 import { ORDERED_PAGE_IDS, PAGES_META } from '../../data/portalData';
 import { useAnimatedOverlay } from '../../hooks';
 import { PageId } from '../../types';
@@ -28,7 +28,7 @@ export function MobileMenuPopover({
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex items-start justify-end p-4 pt-[78px] transition-all duration-200 ease-out ${
+      className={`fixed inset-0 z-50 flex items-start justify-end p-4 pt-20 transition-opacity duration-200 ease-out ${
         animateIn ? 'bg-black/40 opacity-100' : 'bg-black/0 opacity-0'
       }`}
       onClick={onClose}
@@ -37,7 +37,7 @@ export function MobileMenuPopover({
         role="dialog"
         aria-modal="true"
         aria-label="Menu Navigasi SMOFBAR"
-        className={`bg-white border border-[#E6E6E6] rounded-[20px] p-4 w-[330px] max-w-[calc(100vw-2rem)] max-h-[82vh] overflow-y-auto shadow-[0px_24px_56px_rgba(20,20,20,0.2)] flex flex-col gap-1.5 origin-top-right transition-all duration-200 ease-out ${
+        className={`bg-white/78 backdrop-blur-2xl backdrop-saturate-150 ring-1 ring-white/85 rounded-[22px] p-4 w-[330px] max-w-[calc(100vw-2rem)] max-h-[82vh] overflow-y-auto shadow-[0_24px_56px_-12px_rgba(20,20,20,0.24),inset_0_1px_0_rgba(255,255,255,0.95)] flex flex-col gap-1.5 origin-top-right transition-[transform,opacity] duration-200 ease-out ${
           animateIn
             ? 'opacity-100 translate-y-0 scale-100'
             : 'opacity-0 -translate-y-2 scale-95 pointer-events-none'
@@ -71,7 +71,7 @@ export function MobileMenuPopover({
               className={`${
                 active
                   ? 'bg-[#1C1C1C] text-[#DDF1EC]'
-                  : 'bg-[#F5F5F5] hover:bg-[#DDF1EC] text-[#1C1C1C]'
+                  : 'bg-white/60 hover:bg-[#DDF1EC]/85 text-[#1C1C1C]'
               } group rounded-[12px] min-h-[44px] px-3.5 py-2 flex items-center justify-between text-left cursor-pointer transition-colors`}
             >
               <span className="font-jakarta font-medium text-[13px]">{meta.title}</span>

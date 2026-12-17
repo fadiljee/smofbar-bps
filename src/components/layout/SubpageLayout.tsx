@@ -1,9 +1,9 @@
 import React from 'react';
 import {
-  ArrowUpIcon as ArrowUp,
-  ChevronLeftIcon as ChevronLeft,
-  ChevronRightIcon as ChevronRight,
-} from '@heroicons/react/24/outline';
+  ArrowUp,
+  ChevronLeft,
+  ChevronRight,
+} from 'lucide-react';
 import { ORDERED_PAGE_IDS, PAGES_META } from '../../data/portalData';
 import { PageId, PageNavigationProps } from '../../types';
 import { LazyRevealSection } from '../common/LazyRevealSection';
@@ -38,42 +38,44 @@ export function SubpageLayout({
   return (
     <div className="min-h-[calc(100vh-112px)] flex flex-col justify-between w-full">
       <div>
-        <section className="border-b border-[#E6E6E6] w-full">
-          <div className="container-smofbar py-8 sm:py-11 flex flex-col gap-3">
-            <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-[13px] font-medium text-[#6B6B6B]">
-              <button
-                type="button"
-                onClick={() => onNavigate('01')}
-                className="hover:text-[#1C1C1C] transition-colors"
-              >
-                Beranda
-              </button>
-              <span aria-hidden="true">/</span>
-              <span className="text-[#1C1C1C] font-semibold">{currentMeta?.shortTitle || title}</span>
-            </nav>
+        <section className="relative overflow-hidden border-b border-[#E6E6E6] bg-gradient-to-br from-[#E6F4F0]/75 via-[#F7FAF9] to-[#F3F4F6] w-full">
+          <div className="container-smofbar py-6 sm:py-8">
+            <div className="rounded-[26px] bg-white/62 backdrop-blur-2xl backdrop-saturate-150 ring-1 ring-white/85 shadow-[0_12px_32px_-12px_rgba(20,20,20,0.10),inset_0_1px_0_rgba(255,255,255,0.95)] px-5 py-6 sm:px-8 sm:py-7 flex flex-col gap-3">
+              <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-[13px] font-medium text-[#595959]">
+                <button
+                  type="button"
+                  onClick={() => onNavigate('01')}
+                  className="hover:text-[#1C1C1C] transition-colors cursor-pointer"
+                >
+                  Beranda
+                </button>
+                <span aria-hidden="true">/</span>
+                <span className="text-[#1C1C1C] font-semibold">{currentMeta?.shortTitle || title}</span>
+              </nav>
 
-            <div className="flex flex-wrap items-center gap-2.5 mt-1">
-              <span className="chip tabular-nums">
-                Tim {currentMeta?.code || pageId}
-              </span>
-              <p className="label-kartu">{badgeText}</p>
+              <div className="flex flex-wrap items-center gap-2.5 mt-0.5">
+                <span className="chip tabular-nums">
+                  Tim {currentMeta?.code || pageId}
+                </span>
+                <p className="label-kartu">{badgeText}</p>
+              </div>
+
+              <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                <h1
+                  className="font-display font-bold text-[#1C1C1C] leading-[1.1]"
+                  style={{ fontSize: 'var(--fs-subpage-hero)' }}
+                >
+                  {title}
+                </h1>
+                {headerRight && <div className="shrink-0">{headerRight}</div>}
+              </div>
+
+              {subtitle && (
+                <p className="text-[15px] sm:text-[16px] text-[#3D3D3D] leading-[1.6] max-w-2xl">
+                  {subtitle}
+                </p>
+              )}
             </div>
-
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-              <h1
-                className="font-display font-bold text-[#1C1C1C] leading-[1.1]"
-                style={{ fontSize: 'var(--fs-subpage-hero)' }}
-              >
-                {title}
-              </h1>
-              {headerRight && <div className="shrink-0">{headerRight}</div>}
-            </div>
-
-            {subtitle && (
-              <p className="text-[15px] sm:text-[16px] text-[#3D3D3D] leading-[1.6] max-w-2xl">
-                {subtitle}
-              </p>
-            )}
           </div>
         </section>
 

@@ -1,15 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  ArrowUpTrayIcon as Upload,
-  LinkIcon,
-  PencilSquareIcon as Pencil,
-  PhotoIcon as PhotoIcon,
-  PlusIcon as Plus,
-  TrashIcon as Trash2,
-  XMarkIcon as X,
-} from '@heroicons/react/24/outline';
+  Upload,
+  Link2 as LinkIcon,
+  SquarePen as Pencil,
+  Image as PhotoIcon,
+  Plus,
+  Trash2,
+  X,
+} from 'lucide-react';
 import { SlideGridSkeleton } from '../../components/common/PageSkeletons';
-import { Badge } from '../../components/ui/badge';
+import { Badge, StatusBadge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
 import { Input } from '../../components/ui/input';
@@ -381,9 +381,9 @@ export function AdminSlidesPanel({
                     className="size-full object-cover"
                   />
                   <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5">
-                    <Badge variant={s.is_active ? 'success' : 'secondary'}>
+                    <StatusBadge status={s.is_active ? 'completed' : 'draft'}>
                       {s.is_active ? 'Aktif' : 'Nonaktif'}
-                    </Badge>
+                    </StatusBadge>
                     <Badge variant="outline" className="bg-white/90">
                       #{s.sort_order}
                     </Badge>
@@ -391,7 +391,7 @@ export function AdminSlidesPanel({
                 </div>
                 <div className="p-4 flex flex-col gap-2.5 flex-1">
                   <div className="space-y-1 flex-1">
-                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#0A6E61]">
+                    <p className="text-[11px] font-semibold r text-[#0A6E61]">
                       {CONTEXT_LABELS[s.context] || s.context}
                     </p>
                     <h3 className="font-semibold text-[15px] text-[#1C1C1C] leading-snug">

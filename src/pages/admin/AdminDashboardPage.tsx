@@ -1,33 +1,39 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { LiquidGlassIcon } from '../../components/ui/liquid-glass-icon';
 import { AnimatePresence, motion } from 'motion/react';
 import {
-  ArrowDownTrayIcon as Download,
-  ArrowLeftIcon as ArrowLeft,
-  ArrowRightStartOnRectangleIcon as LogOut,
-  ArrowUpTrayIcon as Upload,
-  Bars3Icon as PanelLeft,
-  BellAlertIcon as BellAlert,
-  BookOpenIcon as BookOpen,
-  BuildingOffice2Icon as Factory,
-  ChartBarIcon as Activity,
-  ChevronRightIcon as ChevronRight,
-  ClipboardDocumentCheckIcon as ClipboardCheck,
-  DocumentTextIcon as DocumentText,
-  EyeIcon as Eye,
-  HomeIcon as LayoutDashboard,
-  LightBulbIcon as LightBulb,
-  NewspaperIcon as Newspaper,
-  PhotoIcon as PhotoIcon,
-  PlusIcon as Plus,
-  ShieldCheckIcon as ShieldCheck,
-  Square3Stack3DIcon as Layers,
-  Squares2X2Icon as LayoutGrid,
-  UsersIcon as Users,
-} from '@heroicons/react/24/outline';
+  Download,
+  ArrowLeft,
+  LogOut,
+  Upload,
+  Menu as PanelLeft,
+  BellRing as BellAlert,
+  BookOpen,
+  CalendarRange,
+  ChevronRight,
+  ClipboardCheck,
+  ClipboardList,
+  Factory,
+  FileText as DocumentText,
+  Eye,
+  LayoutDashboard,
+  Lightbulb as LightBulb,
+  Network,
+  Newspaper,
+  Image as PhotoIcon,
+  Plus,
+  RefreshCw,
+  ScrollText,
+  ShieldCheck,
+  Layers,
+  LayoutGrid,
+  Trophy,
+  Users,
+} from 'lucide-react';
 import { BatchPreviewSkeleton } from '../../components/common/PageSkeletons';
 import { BpsLogoBadge } from '../../components/common/VisualAssets';
 import { ProfileModal } from '../../components/common/ProfileModal';
-import { Badge } from '../../components/ui/badge';
+import { Badge, StatusBadge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
 import { ConfirmDialog } from '../../components/ui/confirm-dialog';
@@ -102,19 +108,19 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
         { id: 'users', label: 'Pengguna & Peran Tim', group: 'Administrasi', icon: <Users className="size-4 shrink-0" /> },
         { id: 'teams', label: 'Tim Kerja & Anggota', group: 'Administrasi', icon: <Layers className="size-4 shrink-0" /> },
         { id: 'pages', label: 'Halaman Portal', group: 'Administrasi', icon: <DocumentText className="size-4 shrink-0" /> },
-        { id: 'home-matriks', label: 'Matriks Kegiatan (Home)', group: 'Administrasi', icon: <ClipboardCheck className="size-4 shrink-0" /> },
-        { id: 'home-struktur', label: 'Struktur Tim (Home)', group: 'Administrasi', icon: <PhotoIcon className="size-4 shrink-0" /> },
+        { id: 'home-matriks', label: 'Matriks Kegiatan (Home)', group: 'Administrasi', icon: <CalendarRange className="size-4 shrink-0" /> },
+        { id: 'home-struktur', label: 'Struktur Tim (Home)', group: 'Administrasi', icon: <Network className="size-4 shrink-0" /> },
         { id: 'innovations', label: 'Inovasi Digital', group: 'Administrasi', icon: <LightBulb className="size-4 shrink-0" /> },
         { id: 'slides', label: 'Potret Statistik (Home)', group: 'Administrasi', icon: <PhotoIcon className="size-4 shrink-0" /> },
         { id: 'evaluations', label: 'Evaluasi SMOFBAR', group: 'Administrasi', icon: <ClipboardCheck className="size-4 shrink-0" /> },
-        { id: 'logs', label: 'Log Aktivitas', group: 'Administrasi', icon: <Activity className="size-4 shrink-0" /> }
+        { id: 'logs', label: 'Log Aktivitas', group: 'Administrasi', icon: <ScrollText className="size-4 shrink-0" /> }
       );
     }
 
     if (isHead && !isSuperAdmin) {
       items.push(
-        { id: 'activities', label: 'Aktivitas & Penugasan', group: 'Monitoring Kepala BPS', icon: <BellAlert className="size-4 shrink-0" /> },
-        { id: 'progress', label: 'Papan Peringkat', group: 'Monitoring Kepala BPS', icon: <Activity className="size-4 shrink-0" /> },
+        { id: 'activities', label: 'Aktivitas & Penugasan', group: 'Monitoring Kepala BPS', icon: <ClipboardList className="size-4 shrink-0" /> },
+        { id: 'progress', label: 'Papan Peringkat', group: 'Monitoring Kepala BPS', icon: <Trophy className="size-4 shrink-0" /> },
         { id: 'evaluations', label: 'Evaluasi SMOFBAR', group: 'Monitoring Kepala BPS', icon: <ClipboardCheck className="size-4 shrink-0" /> }
       );
     }
@@ -154,7 +160,7 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
             id: 'mod:news-sync',
             label: 'Kontrol Berita & Sync',
             group: 'Konten Tim Kerja',
-            icon: <Activity className="size-4 shrink-0" />,
+            icon: <RefreshCw className="size-4 shrink-0" />,
           }
         );
       }
@@ -631,9 +637,9 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
                 className="rounded-2xl bg-[#DDF1EC]/75 border border-[#0A6E61]/30 px-4 py-3.5 flex flex-wrap items-center justify-between gap-3"
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <span className="size-9 rounded-xl bg-[#0A6E61] text-white flex items-center justify-center shrink-0">
+                  <LiquidGlassIcon tone="brand" size="sm">
                     <BellAlert className="size-4.5" aria-hidden="true" />
-                  </span>
+                  </LiquidGlassIcon>
                   <div className="min-w-0">
                     <p className="text-[13.5px] font-semibold text-[#1C1C1C]">
                       Anda memiliki {myActiveAssignments} penugasan aktif dari Kepala BPS
@@ -731,9 +737,9 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
                         <TableRow key={b.id}>
                           <TableCell className="font-medium">{b.filename}</TableCell>
                           <TableCell>
-                            <Badge variant={b.status === 'applied' ? 'success' : 'secondary'}>
+                            <StatusBadge status={b.status === 'applied' ? 'completed' : 'draft'}>
                               {b.status}
-                            </Badge>
+                            </StatusBadge>
                           </TableCell>
                           <TableCell className="font-mono text-xs">
                             {b.total_rows} baris • +{b.new_count} baru • {b.error_count} error
@@ -764,7 +770,7 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
                               {b.has_credentials && (
                                 <a
                                   href={`${API_BASE_URL}/api/admin/imports/${b.id}/credentials`}
-                                  className="inline-flex items-center gap-1.5 min-h-11 sm:min-h-9 px-3.5 rounded-xl bg-gradient-to-b from-[#0d8274] via-[#0b7366] to-[#085e53] text-white text-xs font-semibold ring-1 ring-white/30 shadow-[0_6px_14px_-4px_rgba(8,94,83,0.38)] hover:brightness-105 transition"
+                                  className="inline-flex items-center gap-1.5 min-h-11 sm:min-h-9 px-3.5 rounded-xl bg-[#0A6E61] hover:bg-[#085A4F] text-white text-xs font-semibold shadow-xs transition-colors"
                                 >
                                   <Download className="size-3.5" />
                                   <span>Unduh Kredensial (1x)</span>

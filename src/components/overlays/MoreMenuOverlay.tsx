@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRightIcon as ArrowRight, XMarkIcon as X } from '@heroicons/react/24/outline';
+import { ArrowRight, X } from 'lucide-react';
 import { MORE_MENU_ITEMS } from '../../data/portalData';
 import { useAnimatedOverlay } from '../../hooks';
 import { PageId } from '../../types';
@@ -28,7 +28,7 @@ export function MoreMenuOverlay({
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex items-start justify-end pt-[78px] pr-4 sm:pr-8 lg:pr-[72px] transition-all duration-200 ease-out ${
+      className={`fixed inset-0 z-50 flex items-start justify-end pt-20 pr-4 sm:pr-8 lg:pr-[72px] transition-opacity duration-200 ease-out ${
         animateIn ? 'bg-black/30 opacity-100' : 'bg-black/0 opacity-0'
       }`}
       onClick={onClose}
@@ -37,7 +37,7 @@ export function MoreMenuOverlay({
         role="dialog"
         aria-modal="true"
         aria-label="Menu Lainnya"
-        className={`bg-white border border-[#E6E6E6] flex flex-col gap-[6px] items-start overflow-clip p-[16px] relative rounded-[20px] shadow-[0px_20px_48px_rgba(20,20,20,0.16)] w-[350px] max-w-[calc(100vw-2rem)] origin-top-right transition-all duration-200 ease-out ${
+        className={`bg-white/76 backdrop-blur-2xl backdrop-saturate-150 ring-1 ring-white/85 flex flex-col gap-1.5 items-start overflow-clip p-4 relative rounded-[22px] shadow-[0_24px_56px_-12px_rgba(20,20,20,0.22),inset_0_1px_0_rgba(255,255,255,0.95)] w-[350px] max-w-[calc(100vw-2rem)] origin-top-right transition-[transform,opacity] duration-200 ease-out ${
           animateIn
             ? 'opacity-100 translate-y-0 scale-100'
             : 'opacity-0 -translate-y-2 scale-95 pointer-events-none'
@@ -71,7 +71,7 @@ export function MoreMenuOverlay({
               className={`${
                 active
                   ? 'bg-[#1C1C1C] text-[#DDF1EC]'
-                  : 'bg-[#F5F5F5] hover:bg-[#DDF1EC] text-[#1C1C1C]'
+                  : 'bg-white/60 hover:bg-[#DDF1EC]/85 text-[#1C1C1C]'
               } group cursor-pointer rounded-[12px] w-full px-[12px] py-[9.5px] flex items-center justify-between text-left transition-colors`}
             >
               <span className="font-jakarta font-medium text-[13px]">{item.label}</span>
@@ -94,7 +94,7 @@ export function MoreMenuOverlay({
             currentPage === '14'
               ? 'bg-[#1C1C1C] text-[#E6E6E6]'
               : 'bg-[#E6E6E6] hover:bg-[#4DB6AC] text-[#1C1C1C] hover:text-white'
-          } cursor-pointer rounded-[12px] w-full px-[13px] py-[10px] mt-1 flex items-center justify-between text-left transition-colors`}
+          } cursor-pointer rounded-[12px] w-full px-3 py-2.5 mt-1 flex items-center justify-between text-left transition-colors`}
         >
           <span className="font-jakarta font-semibold text-[13px]">
             Analisis Angket Evaluasi SMOFBAR

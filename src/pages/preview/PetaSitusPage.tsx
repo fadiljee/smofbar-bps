@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRightIcon as ArrowRight } from '@heroicons/react/24/outline';
+import { ArrowRight } from 'lucide-react';
 import { BpsLogoBadge } from '../../components';
 import { ORDERED_PAGE_IDS, PAGES_META } from '../../data/portalData';
 import { PageId, PageNavigationProps } from '../../types';
@@ -46,7 +46,7 @@ export function PetaSitusPage({ onNavigate }: PageNavigationProps) {
               <p className="font-fira font-bold text-[11px] text-[#facc15]">
                 PANDUAN ALUR PRESENTASI INTERAKTIF &nbsp;|&nbsp; 14 HALAMAN PORTAL + 21 ASET
               </p>
-              <h1 className="font-jakarta font-extrabold text-[24px] sm:text-[28px] text-[#f8faf9]">
+              <h1 className="font-jakarta font-semibold text-[24px] sm:text-[28px] text-[#f8faf9]">
                 SMOFBAR Peta Situs &amp; Alur Presentasi
               </h1>
             </div>
@@ -55,7 +55,7 @@ export function PetaSitusPage({ onNavigate }: PageNavigationProps) {
           <div className="flex flex-wrap items-center gap-[10px]">
             <button
               onClick={() => onNavigate('01')}
-              className="group bg-[#facc15] hover:bg-[#fde047] min-h-[44px] rounded-[8px] px-[20px] py-[12px] font-jakarta font-extrabold text-[#0c343d] text-[13px] cursor-pointer flex items-center gap-2 transition-colors"
+              className="group bg-[#facc15] hover:bg-[#fde047] min-h-[44px] rounded-[8px] px-[20px] py-[12px] font-jakarta font-semibold text-[#0c343d] text-[13px] cursor-pointer flex items-center gap-2 transition-colors"
               data-node-id="1:1469"
             >
               <span>Mulai Presentasi: 01 Beranda</span>
@@ -63,7 +63,7 @@ export function PetaSitusPage({ onNavigate }: PageNavigationProps) {
             </button>
             <button
               onClick={() => onNavigate('M1')}
-              className="group bg-[#134f5c] hover:bg-[#195f6f] border border-[#2b6b79] min-h-[44px] rounded-[8px] px-[19px] py-[12px] font-jakarta font-semibold text-[#f8faf9] text-[13px] cursor-pointer flex items-center gap-2 transition-colors"
+              className="group bg-[#134f5c] hover:bg-[#195f6f] border border-[#2b6b79] min-h-[44px] rounded-[8px] px-5 py-3 font-jakarta font-semibold text-[#f8faf9] text-[13px] cursor-pointer flex items-center gap-2 transition-colors"
               data-node-id="1:1471"
             >
               <span>Alur Mobile (390px)</span>
@@ -81,7 +81,7 @@ export function PetaSitusPage({ onNavigate }: PageNavigationProps) {
             <button
               key={fc.code}
               onClick={() => onNavigate(fc.target)}
-              className="group bg-[#0c343d] hover:bg-[#103e4a] border border-[#245866] rounded-[10px] px-[15px] py-[13px] flex flex-col gap-[4px] items-start text-left cursor-pointer transition-colors"
+              className="group bg-[#0c343d] hover:bg-[#103e4a] border border-[#245866] rounded-[10px] px-4 py-3 flex flex-col gap-1 items-start text-left cursor-pointer transition-colors"
             >
               <span className="font-fira font-bold text-[#facc15] text-[10px]">{fc.code}</span>
               <span className="font-jakarta font-bold text-[#f8faf9] text-[13px] flex items-center justify-between w-full gap-1.5">
@@ -109,7 +109,7 @@ export function PetaSitusPage({ onNavigate }: PageNavigationProps) {
                 <button
                   key={id}
                   onClick={() => onNavigate(id)}
-                  className="bg-[#103e4a] hover:bg-[#134f5c] hover:border-[#facc15]/60 border border-[#245866] rounded-[10px] p-[15px] flex flex-col gap-[4px] items-start text-left cursor-pointer transition-all"
+                  className="bg-[#103e4a] hover:bg-[#134f5c] hover:border-[#facc15]/60 border border-[#245866] rounded-[10px] p-[15px] flex flex-col gap-[4px] items-start text-left cursor-pointer transition-[background-color,border-color,color,box-shadow,transform,opacity]"
                 >
                   <span className="font-fira font-bold text-[#facc15] text-[10px]">
                     {meta.code} / {meta.fileName}

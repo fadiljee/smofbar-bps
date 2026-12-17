@@ -40,9 +40,9 @@ export function getCardMeta(
  *
  * - Kartu yang ada di `data.cards` selalu tampil sesuai `sort_order` meski 0 tautan.
  * - Section tautan yang belum punya entri `team_cards` tetap tampil di akhir agar
- *   tidak ada tautan yang hilang.
+ * tidak ada tautan yang hilang.
  * - `excludeSections` dipakai subpage kustom untuk menyaring section yang sudah
- *   dirender di blok tata letak khusus.
+ * dirender di blok tata letak khusus.
  */
 export function resolvePageCards(
   data: ApiPageDetail | null | undefined,

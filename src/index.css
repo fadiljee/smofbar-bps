@@ -73,6 +73,7 @@
 
   html {
     scroll-behavior: smooth;
+    scrollbar-gutter: stable;
     font-family: var(--font-sans);
     background-color: var(--color-canvas);
     color: var(--color-body);
@@ -83,6 +84,42 @@
     font-family: var(--font-sans);
     background-color: var(--color-canvas);
     color: var(--color-body);
+  }
+
+  /* Prevent Radix react-remove-scroll double-shifting layout when html reserves scrollbar-gutter */
+  body[data-scroll-locked] {
+    margin-right: 0 !important;
+    padding-right: 0 !important;
+  }
+
+  /* Modern thin scrollbars globally (no bulky OS arrows) */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(28, 28, 28, 0.22) transparent;
+  }
+
+  *::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background-color: rgba(28, 28, 28, 0.2);
+    border-radius: 9999px;
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(10, 110, 97, 0.45);
+  }
+
+  *::-webkit-scrollbar-button {
+    display: none;
+    width: 0;
+    height: 0;
   }
 
   h1,
@@ -135,23 +172,23 @@
   }
 
   .card-feature {
-    @apply rounded-[40px] bg-gradient-to-b from-[#E9E9E9] to-[#F7F7F7] p-7 shadow-card ring-4 ring-white;
+    @apply rounded-[28px] bg-[#F3F4F4] p-7 ring-1 ring-black/6;
   }
 
   .btn {
-    @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-xl px-5 text-[13px] font-semibold transition duration-200;
+    @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-xl px-5 text-[13px] font-semibold transition-colors duration-150;
   }
 
   .btn-brand {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 text-[13px] font-semibold text-white bg-gradient-to-b from-[#0d8274] via-[#0b7366] to-[#085e53] ring-1 ring-white/30 shadow-[0_8px_20px_-6px_rgba(8,94,83,0.42),0_2px_4px_rgba(8,94,83,0.16),inset_0_1px_0_rgba(255,255,255,0.35),inset_0_-3px_0_rgba(5,48,42,0.28)] transition duration-150 hover:brightness-105 active:translate-y-px active:shadow-[0_3px_10px_-4px_rgba(8,94,83,0.38),inset_0_1px_0_rgba(255,255,255,0.28),inset_0_-1px_0_rgba(5,48,42,0.28)];
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 text-[13px] font-semibold text-white bg-[#0A6E61] shadow-xs transition-[background-color,transform] duration-150 hover:bg-[#085A4F] active:scale-[0.99];
   }
 
   .btn-white {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 text-[13px] font-semibold text-[#1C1C1C] bg-white/88 ring-1 ring-black/10 shadow-[0_6px_16px_-4px_rgba(20,20,20,0.10),inset_0_1px_0_rgba(255,255,255,0.95),inset_0_-2px_0_rgba(20,20,20,0.06)] transition duration-150 hover:bg-white active:translate-y-px;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 text-[13px] font-semibold text-[#1C1C1C] bg-white ring-1 ring-black/10 shadow-xs transition-[background-color,transform] duration-150 hover:bg-[#F5F5F5] active:scale-[0.99];
   }
 
   .btn-mint {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl px-5 text-[13px] font-semibold text-[#1C1C1C] bg-gradient-to-b from-[#d2efe8] to-[#b8e2d8] ring-1 ring-black/8 shadow-[0_6px_14px_-4px_rgba(134,205,185,0.38),inset_0_1px_0_rgba(255,255,255,0.75),inset_0_-2px_0_rgba(32,96,88,0.12)] transition duration-150 hover:brightness-[1.02] active:translate-y-px;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 text-[13px] font-semibold text-[#0A6E61] bg-[#DDF1EC] ring-1 ring-[#0A6E61]/15 transition-[background-color,transform] duration-150 hover:bg-[#cdeae2] active:scale-[0.99];
   }
 
   .chip {
@@ -159,7 +196,7 @@
   }
 
   .label-kartu {
-    @apply text-[12px] font-semibold uppercase tracking-wide text-[#6B6B6B];
+    @apply text-[12px] font-medium text-[#595959];
   }
 }
 
@@ -270,6 +307,63 @@
     transparent 100%
   );
   animation: smofbarShimmer 1.45s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+/* Smooth Radix Dialog / AlertDialog open & close transitions */
+@keyframes smofbarOverlayIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes smofbarOverlayOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes smofbarDialogIn {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes smofbarDialogOut {
+  from {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.98) translateY(4px);
+  }
+}
+
+.dialog-overlay-anim[data-state='open'] {
+  animation: smofbarOverlayIn 160ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.dialog-overlay-anim[data-state='closed'] {
+  animation: smofbarOverlayOut 130ms ease-in both;
+}
+
+.dialog-content-anim[data-state='open'] {
+  animation: smofbarDialogIn 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.dialog-content-anim[data-state='closed'] {
+  animation: smofbarDialogOut 130ms ease-in both;
 }
 
 @media (prefers-reduced-motion: reduce) {

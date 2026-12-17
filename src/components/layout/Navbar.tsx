@@ -1,12 +1,12 @@
 import React, { useMemo, useState } from 'react';
 import { motion } from 'motion/react';
 import {
-  ArrowRightStartOnRectangleIcon as LogOut,
-  Bars3Icon as Menu,
-  ChevronDownIcon as ChevronDown,
-  MagnifyingGlassIcon as Search,
-  Squares2X2Icon as DashboardIcon,
-} from '@heroicons/react/24/outline';
+  LogOut,
+  Menu,
+  ChevronDown,
+  Search,
+  LayoutDashboard as DashboardIcon,
+} from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { usePortalPages } from '../../context/PortalContext';
 import { prefetchPageData, useApiQuery } from '../../hooks';
@@ -14,6 +14,7 @@ import { MORE_PAGE_IDS, PAGES_META, PRIMARY_NAV_ITEMS } from '../../data/portalD
 import { ApiActivityMySummary, NavItem, PageId } from '../../types';
 import { BpsLogoBadge } from '../common/VisualAssets';
 import { ProfileModal } from '../common/ProfileModal';
+import { NavbarNotificationBell } from '../common/TaskNotificationCenter';
 import { ConfirmDialog } from '../ui/confirm-dialog';
 
 interface NavbarProps {
@@ -108,7 +109,7 @@ export function Navbar({
         Lewati ke konten utama
       </a>
 
-      <div className="flex w-full max-w-[1360px] items-center justify-between gap-3 rounded-full bg-white/92 backdrop-blur-xl px-3.5 py-2 shadow-[0_8px_28px_-8px_rgba(20,20,20,0.12),inset_0_1px_0_rgba(255,255,255,0.95)] ring-1 ring-black/6">
+      <div className="flex w-full max-w-[1360px] items-center justify-between gap-3 rounded-full bg-white/70 backdrop-blur-2xl backdrop-saturate-150 px-3.5 py-2 shadow-[0_10px_30px_-10px_rgba(20,20,20,0.14),inset_0_1px_0_rgba(255,255,255,0.95),inset_0_-1px_0_rgba(255,255,255,0.45)] ring-1 ring-white/80">
         <button
           type="button"
           onClick={() => onNavigate('01')}
@@ -153,7 +154,7 @@ export function Navbar({
                 {nav.id === '15' && activeAssignmentCount > 0 && (
                   <span
                     aria-label={`${activeAssignmentCount} penugasan aktif`}
-                    className="relative z-10 inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-[#B91C1C] text-white text-[10.5px] font-bold tabular-nums leading-none"
+                    className="absolute -top-1 -right-1 z-20 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-gradient-to-b from-[#FF453A] to-[#FF2D20] text-white text-[10.5px] font-semibold tabular-nums leading-none ring-2 ring-white shadow-[0_2px_6px_rgba(255,59,48,0.45)]"
                   >
                     {activeAssignmentCount > 99 ? '99+' : activeAssignmentCount}
                   </span>
@@ -199,11 +200,18 @@ export function Navbar({
             <Search aria-hidden="true" className="size-4 shrink-0" />
           </button>
 
+          {user && (
+            <NavbarNotificationBell
+              summary={activitySummaryRes.data}
+              onNavigate={onNavigate}
+            />
+          )}
+
           {user?.can_access_admin && (
             <button
               type="button"
               onClick={() => onNavigate('admin')}
-              className={`min-h-11 sm:min-h-9 rounded-full px-3.5 text-[13px] font-semibold flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-all duration-150 ${
+              className={`min-h-11 sm:min-h-9 rounded-full px-3.5 text-[13px] font-semibold flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-[background-color,color,transform] duration-150 ${
                 currentPage === 'admin'
                   ? 'bg-[#DDF1EC] text-[#0A6E61] ring-1 ring-[#0A6E61]/20'
                   : 'bg-[#0A6E61] text-white shadow-xs hover:bg-[#085A4F] hover:-translate-y-px active:translate-y-0'
@@ -255,7 +263,7 @@ export function Navbar({
           <button
             type="button"
             onClick={onOpenMobileMenu}
-            className="xl:hidden bg-gradient-to-b from-[#0d8274] via-[#0b7366] to-[#085e53] text-white font-semibold text-[13px] px-4 min-h-11 sm:min-h-9 rounded-full ring-1 ring-white/30 shadow-[0_8px_18px_-6px_rgba(8,94,83,0.42),inset_0_1px_0_rgba(255,255,255,0.35),inset_0_-3px_0_rgba(5,48,42,0.28)] hover:brightness-105 active:translate-y-px cursor-pointer whitespace-nowrap flex items-center gap-1.5 transition"
+            className="xl:hidden bg-[#0A6E61] hover:bg-[#085A4F] active:scale-[0.99] text-white font-semibold text-[13px] px-4 min-h-11 sm:min-h-9 rounded-full shadow-xs cursor-pointer whitespace-nowrap flex items-center gap-1.5 transition-[background-color,transform] duration-150"
           >
             <Menu aria-hidden="true" className="size-4" />
             <span>Menu</span>

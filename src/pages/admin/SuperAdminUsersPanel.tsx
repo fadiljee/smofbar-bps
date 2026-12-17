@@ -1,18 +1,18 @@
 import React, { useState } from 'react';
 import {
-  ArrowDownTrayIcon as Download,
-  ArrowUpTrayIcon as Upload,
-  CheckIcon as Save,
-  ClipboardDocumentIcon as Copy,
-  KeyIcon as KeyRound,
-  MagnifyingGlassIcon as Search,
-  PencilSquareIcon as Pencil,
-  TrashIcon as Trash2,
-  UserPlusIcon as UserPlus,
-} from '@heroicons/react/24/outline';
+  Download,
+  Upload,
+  Check as Save,
+  Clipboard as Copy,
+  KeyRound,
+  Search,
+  SquarePen as Pencil,
+  Trash2,
+  UserPlus,
+} from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '../../components/ui/alert';
 import { TableSkeleton } from '../../components/common/PageSkeletons';
-import { Badge } from '../../components/ui/badge';
+import { Badge, StatusBadge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
 import { Dialog } from '../../components/ui/dialog';
@@ -480,9 +480,9 @@ export function SuperAdminUsersPanel({
                         </div>
                       </TableCell>
                       <TableCell>
-                        <Badge variant={u.is_active ? 'success' : 'destructive'}>
+                        <StatusBadge status={u.is_active ? 'completed' : 'error'}>
                           {u.is_active ? 'Aktif' : 'Nonaktif'}
-                        </Badge>
+                        </StatusBadge>
                       </TableCell>
                       <TableCell className="text-right">
                         <div className="inline-flex items-center gap-1.5">
@@ -699,7 +699,7 @@ export function SuperAdminUsersPanel({
           </div>
 
           <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-3">
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">
+            <p className="text-xs font-semibold text-slate-600">
               Kepegawaian &amp; Kendaraan Dinas
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -761,7 +761,7 @@ export function SuperAdminUsersPanel({
           </div>
 
           <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-3">
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">
+            <p className="text-xs font-semibold text-slate-600">
               Keuangan &amp; Identitas Pribadi
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

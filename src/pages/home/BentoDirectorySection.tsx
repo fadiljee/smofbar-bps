@@ -1,21 +1,22 @@
 import React, { useMemo } from 'react';
 import {
-  AcademicCapIcon,
-  ArrowRightIcon,
-  BuildingOffice2Icon,
-  ChartBarIcon,
-  ChartPieIcon,
-  ClipboardDocumentCheckIcon,
-  CpuChipIcon,
-  CubeIcon,
-  LightBulbIcon,
-  MegaphoneIcon,
-  ShieldCheckIcon,
-  TruckIcon,
-  UserGroupIcon,
-  UsersIcon,
-} from '@heroicons/react/24/outline';
+  GraduationCap as AcademicCapIcon,
+  ArrowRight as ArrowRightIcon,
+  Building2 as BuildingOffice2Icon,
+  BarChart3 as ChartBarIcon,
+  PieChart as ChartPieIcon,
+  ClipboardCheck as ClipboardDocumentCheckIcon,
+  Cpu as CpuChipIcon,
+  Factory as CubeIcon,
+  Lightbulb as LightBulbIcon,
+  Megaphone as MegaphoneIcon,
+  ShieldCheck as ShieldCheckIcon,
+  Truck as TruckIcon,
+  Users as UserGroupIcon,
+  UserCog as UsersIcon,
+} from 'lucide-react';
 import { usePortalPages } from '../../context/PortalContext';
+import { LiquidGlassIcon } from '../../components/ui/liquid-glass-icon';
 import { prefetchPageData } from '../../hooks';
 import { PageId } from '../../types';
 
@@ -198,12 +199,12 @@ export function BentoDirectorySection({ onNavigate }: BentoDirectorySectionProps
                 onClick={() => onNavigate(unit.id)}
                 onMouseEnter={() => prefetchPageData(unit.id)}
                 onFocus={() => prefetchPageData(unit.id)}
-                className="card group flex h-full min-w-0 flex-col text-left transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_34px_-8px_rgba(20,20,20,0.12),0_2px_6px_rgba(20,20,20,0.05)] active:scale-[0.99]"
+                className="card group flex h-full min-w-0 flex-col text-left transition-[background-color,border-color,color,box-shadow,transform,opacity] duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_34px_-8px_rgba(20,20,20,0.12),0_2px_6px_rgba(20,20,20,0.05)] active:scale-[0.99]"
               >
                 <div className="flex items-center justify-between w-full">
-                  <span className="grid size-11 place-items-center rounded-2xl bg-[#DDF1EC] text-[#0A6E61]">
+                  <LiquidGlassIcon tone="mint" size="lg">
                     <Icon aria-hidden="true" className="size-5 stroke-[1.75]" />
-                  </span>
+                  </LiquidGlassIcon>
                   <span className="rounded-full bg-[#F0F0F0] px-2.5 py-1 text-[12px] font-medium text-[#3D3D3D] tabular-nums">
                     Tim {unit.code}
                   </span>

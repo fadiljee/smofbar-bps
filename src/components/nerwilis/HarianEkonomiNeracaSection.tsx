@@ -1,23 +1,25 @@
 import React, { useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { safeHref } from '../../lib/utils';
 import {
-  ArchiveBoxIcon as ArchiveBox,
-  ArrowPathIcon as ResetIcon,
-  ArrowUpRightIcon as ArrowUpRight,
-  CalendarDaysIcon as CalendarDays,
-  ChevronLeftIcon as ChevronLeft,
-  ChevronRightIcon as ChevronRight,
-  ClockIcon as Clock,
-  MagnifyingGlassIcon as Search,
-  MapPinIcon as MapPin,
-  NewspaperIcon as Newspaper,
-  XMarkIcon as X,
-} from '@heroicons/react/24/outline';
+  Archive as ArchiveBox,
+  RefreshCw as ResetIcon,
+  ArrowUpRight,
+  CalendarDays,
+  Clock,
+  Search,
+  MapPin,
+  Newspaper,
+  X,
+} from 'lucide-react';
 import { useApiQuery } from '../../hooks';
 import { api } from '../../lib/api';
 import { ApiNewsItem, PaginatedResponse } from '../../types';
 import { ApiErrorCard } from '../common/ApiStateFeedback';
+import { Badge, StatusBadge } from '../ui/badge';
 import { DialogContent, DialogRoot, DialogTitle } from '../ui/dialog';
+import { LiquidGlassIcon } from '../ui/liquid-glass-icon';
+import { PaginationBar } from '../ui/pagination';
 import { SelectField } from '../ui/select';
 import { NewsGridSkeleton } from '../common/PageSkeletons';
 
@@ -215,37 +217,31 @@ export function HarianEkonomiNeracaSection({
     }
   };
 
-  const pageNumbers = useMemo(() => {
-    const nums: number[] = [];
-    const start = Math.max(1, currentPage - 2);
-    const end = Math.min(lastPage, currentPage + 2);
-    for (let i = start; i <= end; i += 1) nums.push(i);
-    return nums;
-  }, [currentPage, lastPage]);
-
   return (
     <section className="card p-6 sm:p-7 flex flex-col gap-5 w-full">
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-[#E6E6E6] pb-4">
-        <div className="space-y-1">
-          <p className="label-kartu flex items-center gap-1.5">
+        <div className="flex items-start gap-3.5">
+          <LiquidGlassIcon tone={viewMode === 'archive' ? 'neutral' : 'mint'} size="lg" className="mt-0.5">
             {viewMode === 'archive' ? (
-              <ArchiveBox aria-hidden="true" className="size-4 text-[#0A6E61]" />
+              <ArchiveBox aria-hidden="true" className="size-5" />
             ) : (
-              <Newspaper aria-hidden="true" className="size-4 text-[#0A6E61]" />
+              <Newspaper aria-hidden="true" className="size-5" />
             )}
-            <span>
+          </LiquidGlassIcon>
+          <div className="space-y-1">
+            <p className="label-kartu tabular-nums">
               {viewMode === 'archive'
                 ? `Arsip Berita (> 7 Hari) · ${total} artikel`
                 : `Berita Terbaru (7 Hari Terakhir) · ${total} artikel`}
-            </span>
-          </p>
-          <h2 className="font-display font-bold text-[#1C1C1C] text-[22px] sm:text-[24px] tracking-tight">
-            Harian Ekonomi &amp; Monitoring Berita Nerwilis
-          </h2>
-          <p className="text-[13px] text-[#6B6B6B]">
-            Berita ekonomi, pemerintahan, dan sektoral Bangka Barat (non-kriminal). Berita lewat 7
-            hari otomatis masuk Arsip.
-          </p>
+            </p>
+            <h2 className="font-display font-bold text-[#1C1C1C] text-[22px] sm:text-[24px] tracking-tight">
+              Harian Ekonomi &amp; Monitoring Berita Nerwilis
+            </h2>
+            <p className="text-[13px] text-[#6B6B6B]">
+              Berita ekonomi, pemerintahan, dan sektoral Bangka Barat (non-kriminal). Berita lewat 7
+              hari otomatis masuk Arsip.
+            </p>
+          </div>
         </div>
 
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full lg:w-auto">
@@ -419,187 +415,208 @@ export function HarianEkonomiNeracaSection({
         })}
       </div>
 
-      {loading && <NewsGridSkeleton compact={compact} />}
-      {error && <ApiErrorCard message={error} onRetry={refetch} />}
-
-      {!loading && !error && items.length === 0 && (
-        <div className="bg-[#F5F5F5] ring-1 ring-black/5 rounded-[20px] p-8 text-center flex flex-col items-center gap-2">
-          <p className="text-[#1C1C1C] font-semibold text-[14px]">
-            {viewMode === 'archive'
-              ? 'Belum ada berita di arsip yang cocok dengan filter saat ini.'
-              : 'Tidak ada berita dalam 7 hari terakhir untuk filter saat ini.'}
-          </p>
-          <p className="text-[#6B6B6B] text-[13px]">
-            {viewMode === 'recent'
-              ? 'Anda dapat membuka tab Arsip Berita (> 7 Hari) atau mengubah filter pencarian.'
-              : 'Coba ubah rentang tanggal, kategori, wilayah, atau kata kunci.'}
-          </p>
-          <div className="flex flex-wrap items-center justify-center gap-2 mt-2">
-            {viewMode === 'recent' && (
-              <button
-                type="button"
-                onClick={() => handleSwitchMode('archive')}
-                className="btn-brand min-h-10 px-4 text-[12.5px]"
-              >
-                <ArchiveBox aria-hidden="true" className="size-4" />
-                <span>Lihat Arsip Berita</span>
-              </button>
-            )}
-            {hasActiveFilter && (
-              <button
-                type="button"
-                onClick={handleResetFilters}
-                className="btn-white min-h-10 px-4 text-[12.5px]"
-              >
-                Reset Filter
-              </button>
-            )}
-          </div>
-        </div>
-      )}
-
-      {!loading && !error && items.length > 0 && (
-        <>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {items.map((item) => (
-              <article
-                key={item.id}
-                className="rounded-[20px] bg-[#F5F5F5] hover:bg-white ring-1 ring-black/5 hover:shadow-sm p-5 flex flex-col justify-between gap-3 transition"
-              >
-                <div className="space-y-2">
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
-                    <div className="flex items-center gap-1.5">
-                      <span className="chip py-0.5 text-[11px]">
-                        {item.category?.name || 'Umum'}
-                      </span>
-                      {viewMode === 'archive' && (
-                        <span className="rounded-full bg-[#E6E6E6] px-2 py-0.5 text-[10.5px] font-semibold text-[#3D3D3D]">
-                          Arsip
-                        </span>
-                      )}
-                    </div>
-                    <span className="text-[#6B6B6B] font-mono flex items-center gap-1">
-                      <Clock aria-hidden="true" className="size-3" />
-                      {formatDateId(item.published_at)}
-                    </span>
-                  </div>
-                  <h3 className="font-semibold text-[15px] text-[#1C1C1C] leading-snug line-clamp-3">
-                    {item.title}
-                  </h3>
-                  <div className="flex items-center gap-2 text-[12px] text-[#6B6B6B]">
-                    <span className="truncate font-medium text-[#3D3D3D]">{item.source}</span>
-                    {item.region && (
-                      <span className="flex items-center gap-0.5 shrink-0">
-                        <MapPin aria-hidden="true" className="size-3" />
-                        {item.region}
-                      </span>
-                    )}
-                  </div>
-                </div>
-
-                <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-[#E6E6E6]">
-                  <button
-                    type="button"
-                    onClick={() => handleOpenDetail(item)}
-                    className="font-semibold text-[12.5px] text-[#3D3D3D] hover:text-[#0A6E61] hover:underline min-h-[32px]"
-                  >
-                    Ringkasan
-                  </button>
-                  <a
-                    href={safeHref(item.url)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 font-semibold text-[12.5px] text-[#0A6E61] hover:underline min-h-[32px]"
-                  >
-                    <span>Baca Sumber</span>
-                    <ArrowUpRight aria-hidden="true" className="size-3.5" />
-                  </a>
-                </div>
-              </article>
-            ))}
-          </div>
-
-          {/* Pagination Bernomor */}
-          {lastPage > 1 && (
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#E6E6E6]">
-              <p className="font-mono text-[11.5px] text-[#6B6B6B]">
-                Halaman {currentPage} dari {lastPage} ({total} berita)
+      {/* Fixed-Height Tab Panel Content Area */}
+      <div className={compact ? 'min-h-[420px] flex flex-col' : 'min-h-[640px] flex flex-col'}>
+        <AnimatePresence mode="wait">
+          {loading ? (
+            <motion.div
+              key="news-loading"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.14 }}
+              className="flex-1"
+            >
+              <NewsGridSkeleton compact={compact} />
+            </motion.div>
+          ) : error ? (
+            <motion.div
+              key="news-error"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.14 }}
+              className="flex-1 flex items-center justify-center"
+            >
+              <ApiErrorCard message={error} onRetry={refetch} />
+            </motion.div>
+          ) : items.length === 0 ? (
+            <motion.div
+              key={`news-empty-${viewMode}`}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.16 }}
+              className="flex-1 bg-[#FAFAFA] ring-1 ring-black/5 rounded-[20px] p-8 text-center flex flex-col items-center justify-center gap-2"
+            >
+              <p className="text-[#1C1C1C] font-semibold text-[14.5px]">
+                {viewMode === 'archive'
+                  ? 'Belum ada berita di arsip yang cocok dengan filter saat ini.'
+                  : 'Tidak ada berita dalam 7 hari terakhir untuk filter saat ini.'}
               </p>
-              <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  disabled={currentPage <= 1}
-                  onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  className="min-h-11 sm:min-h-9 px-3 rounded-xl border border-[#E6E6E6] bg-white hover:bg-[#DDF1EC] disabled:opacity-40 text-[12px] font-semibold text-[#1C1C1C] flex items-center gap-1"
-                >
-                  <ChevronLeft aria-hidden="true" className="size-3.5" />
-                  <span>Sebelumnya</span>
-                </button>
-                {pageNumbers.map((num) => (
+              <p className="text-[#6B6B6B] text-[13px] max-w-md">
+                {viewMode === 'recent'
+                  ? 'Anda dapat membuka tab Arsip Berita (> 7 Hari) atau mengubah filter pencarian.'
+                  : 'Coba ubah rentang tanggal, kategori, wilayah, atau kata kunci.'}
+              </p>
+              <div className="flex flex-wrap items-center justify-center gap-2 mt-2">
+                {viewMode === 'recent' && (
                   <button
-                    key={num}
                     type="button"
-                    onClick={() => setPage(num)}
-                    className={`min-h-11 min-w-11 sm:min-h-9 sm:min-w-9 rounded-xl font-mono text-[12px] font-bold ${
-                      num === currentPage
-                        ? 'bg-[#0A6E61] text-white'
-                        : 'bg-[#F0F0F0] hover:bg-[#DDF1EC] text-[#1C1C1C]'
-                    }`}
+                    onClick={() => handleSwitchMode('archive')}
+                    className="btn-brand min-h-10 px-4 text-[12.5px] cursor-pointer"
                   >
-                    {num}
+                    <ArchiveBox aria-hidden="true" className="size-4" />
+                    <span>Lihat Arsip Berita</span>
                   </button>
-                ))}
-                <button
-                  type="button"
-                  disabled={currentPage >= lastPage}
-                  onClick={() => setPage((p) => Math.min(lastPage, p + 1))}
-                  className="min-h-11 sm:min-h-9 px-3 rounded-xl border border-[#E6E6E6] bg-white hover:bg-[#DDF1EC] disabled:opacity-40 text-[12px] font-semibold text-[#1C1C1C] flex items-center gap-1"
-                >
-                  <span>Berikutnya</span>
-                  <ChevronRight aria-hidden="true" className="size-3.5" />
-                </button>
+                )}
+                {hasActiveFilter && (
+                  <button
+                    type="button"
+                    onClick={handleResetFilters}
+                    className="btn-white min-h-10 px-4 text-[12.5px] cursor-pointer"
+                  >
+                    Reset Filter
+                  </button>
+                )}
               </div>
-            </div>
-          )}
-        </>
-      )}
+            </motion.div>
+          ) : (
+            <motion.div
+              key={`news-grid-${viewMode}-${category}-${region}-${page}-${query}`}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+              className="flex-1 flex flex-col justify-between gap-5"
+            >
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 items-stretch">
+                {items.map((item) => (
+                  <article
+                    key={item.id}
+                    className="group rounded-[20px] bg-white ring-1 ring-black/6 hover:ring-[#0A6E61]/30 hover:shadow-card p-5 flex flex-col justify-between gap-3.5 min-h-[205px] transition-[border-color,box-shadow]"
+                  >
+                    <div className="space-y-2.5">
+                      <div className="flex flex-wrap items-center justify-between gap-1.5">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <StatusBadge status={viewMode === 'archive' ? 'draft' : 'completed'}>
+                            {viewMode === 'archive' ? 'Arsip' : 'Terbaru'}
+                          </StatusBadge>
+                          <Badge variant="secondary" className="text-[11px]">
+                            {item.category?.name || 'Umum'}
+                          </Badge>
+                        </div>
+                        <span className="text-[11px] text-[#6B6B6B] font-mono inline-flex items-center gap-1 tabular-nums shrink-0">
+                          <Clock aria-hidden="true" className="size-3" />
+                          {formatDateId(item.published_at)}
+                        </span>
+                      </div>
 
-      {/* Modal Detail Berita (Radix Dialog) */}
+                      <h3 className="font-semibold text-[15px] text-[#1C1C1C] group-hover:text-[#0A6E61] transition-colors leading-snug line-clamp-3 min-h-[60px]">
+                        {item.title}
+                      </h3>
+
+                      <div className="flex items-center gap-2 text-[12px] text-[#6B6B6B]">
+                        <span className="truncate font-medium text-[#3D3D3D]">{item.source}</span>
+                        {item.region && (
+                          <span className="inline-flex items-center gap-0.5 shrink-0">
+                            <MapPin aria-hidden="true" className="size-3 text-[#0A6E61]" />
+                            {item.region}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-2 pt-3 border-t border-[#F0F0F0]">
+                      <button
+                        type="button"
+                        onClick={() => handleOpenDetail(item)}
+                        className="h-8 px-3 rounded-full bg-[#F5F5F5] hover:bg-[#DDF1EC] text-[#3D3D3D] hover:text-[#0A6E61] font-semibold text-[12px] cursor-pointer transition-colors"
+                      >
+                        Ringkasan
+                      </button>
+                      <a
+                        href={safeHref(item.url)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 font-semibold text-[12.5px] text-[#0A6E61] hover:underline h-8 px-1"
+                      >
+                        <span>Baca Sumber</span>
+                        <ArrowUpRight aria-hidden="true" className="size-3.5" />
+                      </a>
+                    </div>
+                  </article>
+                ))}
+              </div>
+
+              <PaginationBar
+                currentPage={currentPage}
+                lastPage={lastPage}
+                total={total}
+                onPageChange={(p) => setPage(p)}
+              />
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+
+      {/* Modal Detail Berita (Fixed-Height Modal) */}
       <DialogRoot
         open={selectedNews !== null}
         onOpenChange={(open) => !open && setSelectedNews(null)}
       >
-        <DialogContent className="max-w-[560px] rounded-[28px] p-0 ring-1 ring-black/5">
+        <DialogContent className="max-w-[560px] rounded-[24px] p-0 ring-1 ring-black/6 overflow-hidden">
           {selectedNews && (
             <div className="p-6 flex flex-col gap-4">
               <div className="flex items-start justify-between gap-3">
-                <span className="chip text-[11px]">
-                  {selectedNews.category?.name || 'Umum'} · {formatDateId(selectedNews.published_at)}
-                </span>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <StatusBadge status={viewMode === 'archive' ? 'draft' : 'completed'}>
+                    {viewMode === 'archive' ? 'Arsip' : 'Terbaru'}
+                  </StatusBadge>
+                  <Badge variant="secondary">
+                    {selectedNews.category?.name || 'Umum'}
+                  </Badge>
+                  <span className="text-[11.5px] font-mono text-[#6B6B6B] tabular-nums ml-0.5">
+                    {formatDateId(selectedNews.published_at)}
+                  </span>
+                </div>
                 <button
                   type="button"
                   onClick={() => setSelectedNews(null)}
                   aria-label="Tutup ringkasan berita"
-                  className="size-11 sm:size-9 rounded-full hover:bg-[#F0F0F0] flex items-center justify-center text-[#1C1C1C] cursor-pointer"
+                  className="size-9 rounded-full hover:bg-[#F0F0F0] flex items-center justify-center text-[#1C1C1C] cursor-pointer shrink-0 transition-colors"
                 >
                   <X aria-hidden="true" className="size-4" />
                 </button>
               </div>
-              <DialogTitle className="font-display font-bold text-[19px] text-[#1C1C1C] leading-snug whitespace-normal">
+
+              <DialogTitle className="font-display font-bold text-[18.5px] text-[#1C1C1C] leading-snug whitespace-normal">
                 {selectedNews.title}
               </DialogTitle>
-              <p className="text-[14px] text-[#3D3D3D] leading-relaxed">
-                {selectedNews.summary || 'Klik tautan sumber untuk membaca artikel lengkap.'}
-              </p>
-              <div className="flex items-center justify-between gap-3 pt-3 border-t border-[#E6E6E6]">
-                <span className="font-mono text-[11.5px] text-[#6B6B6B] truncate">
-                  {selectedNews.source}
-                </span>
+
+              <div className="h-[180px] overflow-y-auto pr-1 rounded-xl bg-[#FAFAFA] ring-1 ring-black/5 p-3.5">
+                <p className="text-[14px] text-[#3D3D3D] leading-relaxed">
+                  {selectedNews.summary || 'Klik tautan sumber untuk membaca artikel lengkap.'}
+                </p>
+              </div>
+
+              <div className="flex items-center justify-between gap-3 pt-3 border-t border-[#EFEFEF]">
+                <div className="flex items-center gap-2 text-[12px] text-[#6B6B6B] min-w-0">
+                  <span className="font-mono font-medium text-[#3D3D3D] truncate">
+                    {selectedNews.source}
+                  </span>
+                  {selectedNews.region && (
+                    <span className="inline-flex items-center gap-0.5 shrink-0">
+                      <MapPin aria-hidden="true" className="size-3 text-[#0A6E61]" />
+                      {selectedNews.region}
+                    </span>
+                  )}
+                </div>
                 <a
                   href={safeHref(selectedNews.url)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="btn-brand px-4 py-2 text-[13px] shrink-0"
+                  className="btn-brand h-9 px-4 text-[12.5px] shrink-0"
                 >
                   <span>Buka Artikel Sumber</span>
                   <ArrowUpRight aria-hidden="true" className="size-3.5" />

@@ -1,10 +1,10 @@
 import * as React from 'react';
 import * as SelectPrimitive from '@radix-ui/react-select';
 import {
-  CheckIcon,
-  ChevronDownIcon,
-  ChevronUpIcon,
-} from '@heroicons/react/24/outline';
+  Check as CheckIcon,
+  ChevronDown as ChevronDownIcon,
+  ChevronUp as ChevronUpIcon,
+} from 'lucide-react';
 import { cn } from '../../lib/utils';
 
 export const Select = SelectPrimitive.Root;
@@ -96,7 +96,7 @@ export const SelectLabel = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <SelectPrimitive.Label
     ref={ref}
-    className={cn('px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-[#6B6B6B]', className)}
+    className={cn('px-2.5 py-1.5 text-[11px] font-semibold text-[#6B6B6B]', className)}
     {...props}
   />
 ));

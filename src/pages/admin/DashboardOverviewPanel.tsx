@@ -1,17 +1,27 @@
 import React, { useMemo, useState } from 'react';
 import {
-  ArrowUpRightIcon as ArrowUpRight,
-  ArrowUpTrayIcon as Upload,
-  ChartBarIcon as Activity,
-  CheckCircleIcon as CheckCircle,
-  ClockIcon as Clock,
-  DocumentTextIcon as DocumentText,
-  PlusIcon as Plus,
-  ShieldCheckIcon as ShieldCheck,
-  Square3Stack3DIcon as Layers,
-  Squares2X2Icon as LayoutGrid,
-  UsersIcon as Users,
-} from '@heroicons/react/24/outline';
+  ArrowUpRight,
+  Upload,
+  BookOpen,
+  CheckCircle2 as CheckCircle,
+  ClipboardCheck,
+  ClipboardList,
+  Clock,
+  Factory,
+  FileText as DocumentText,
+  Image as PhotoIcon,
+  Newspaper,
+  Plus,
+  RefreshCw,
+  ScrollText,
+  ShieldCheck,
+  Layers,
+  LayoutGrid,
+  Trophy,
+  UserCog,
+  Users,
+} from 'lucide-react';
+import { LiquidGlassIcon, type LiquidGlassIconTone } from '../../components/ui/liquid-glass-icon';
 import { ApiActivityLog, ApiAdminTeam, ApiFastestCompletion, PageId } from '../../types';
 
 interface NavSummaryItem {
@@ -112,7 +122,7 @@ export function DashboardOverviewPanel({
   const [moduleFilter, setModuleFilter] = useState<'all' | 'teams'>('all');
 
   const daysCount = range === '7d' ? 7 : range === '14d' ? 14 : 30;
-  const firstName = userName.trim().split(/\s+/)[0] || 'Admin';
+  const displayName = userName.trim() || 'Admin';
 
   // Seri aktivitas harian dari log aktual
   const chartPoints = useMemo(() => {
@@ -241,37 +251,54 @@ export function DashboardOverviewPanel({
           title: 'Kelola Pengguna',
           subtitle: `${usersTotal} akun pegawai aktif`,
           icon: Users,
-          tint: 'bg-[#DDF1EC] text-[#0A6E61]',
+          tone: 'mint' as LiquidGlassIconTone,
         },
         {
           id: 'pages',
           title: 'Halaman Portal',
           subtitle: 'Kelola direktori & navigasi',
           icon: DocumentText,
-          tint: 'bg-[#DDF1EC] text-[#0A6E61]',
+          tone: 'mint' as LiquidGlassIconTone,
         },
         {
           id: 'teams',
           title: 'Daftar Tim Kerja',
           subtitle: `${teams.length} unit fungsi BPS 1903`,
           icon: Layers,
-          tint: 'bg-[#F0F0F0] text-[#1C1C1C]',
+          tone: 'neutral' as LiquidGlassIconTone,
         },
         {
           id: 'logs',
           title: 'Log Aktivitas',
           subtitle: `${logsTotal} catatan audit`,
-          icon: Activity,
-          tint: 'bg-[#DDF1EC] text-[#0A6E61]',
+          icon: ScrollText,
+          tone: 'mint' as LiquidGlassIconTone,
         },
       ]
-    : manageableTabs.slice(0, 4).map((t, i) => ({
-        id: t.id,
-        title: t.label.replace(/^Card\s+/i, ''),
-        subtitle: t.group,
-        icon: i % 2 === 0 ? LayoutGrid : DocumentText,
-        tint: i % 2 === 0 ? 'bg-[#DDF1EC] text-[#0A6E61]' : 'bg-[#F0F0F0] text-[#1C1C1C]',
-      }));
+    : manageableTabs.slice(0, 4).map((t, i) => {
+        const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
+          activities: ClipboardList,
+          progress: Trophy,
+          evaluations: ClipboardCheck,
+          'mod:news-sync': RefreshCw,
+          'mod:news': Newspaper,
+          'mod:hr': UserCog,
+          'mod:evaluations': ClipboardCheck,
+          'mod:produksi': Factory,
+          'mod:sektoral': BookOpen,
+          'mod:zi': ShieldCheck,
+          'mod:partners': Users,
+        };
+        const resolvedIcon =
+          iconMap[t.id] ?? (t.id.startsWith('mod:slides') ? PhotoIcon : LayoutGrid);
+        return {
+          id: t.id,
+          title: t.label.replace(/^Card\s+/i, ''),
+          subtitle: t.group,
+          icon: resolvedIcon,
+          tone: (i % 2 === 0 ? 'mint' : 'neutral') as LiquidGlassIconTone,
+        };
+      });
 
   // 4 KPI Cards (real data only — Home Page palette)
   const kpiCards = isSuperAdmin
@@ -281,7 +308,7 @@ export function DashboardOverviewPanel({
           label: 'Total Pengguna',
           value: String(usersTotal),
           meta: 'Terintegrasi Sanctum',
-          iconBg: 'bg-[#1C1C1C] text-white',
+          tone: 'dark' as LiquidGlassIconTone,
           icon: Users,
         },
         {
@@ -289,7 +316,7 @@ export function DashboardOverviewPanel({
           label: 'Tim Kerja Aktif',
           value: String(teams.length),
           meta: 'Unit fungsi BPS 1903',
-          iconBg: 'bg-[#0A6E61] text-white',
+          tone: 'brand' as LiquidGlassIconTone,
           icon: Layers,
         },
         {
@@ -297,7 +324,7 @@ export function DashboardOverviewPanel({
           label: 'Aktivitas Tercatat',
           value: String(totalInRange),
           meta: `dari ${logsTotal} total log`,
-          iconBg: 'bg-[#4DB6AC] text-[#1C1C1C]',
+          tone: 'teal' as LiquidGlassIconTone,
           icon: Clock,
         },
         {
@@ -305,7 +332,7 @@ export function DashboardOverviewPanel({
           label: 'Super Admin',
           value: String(manageableTabs.length),
           meta: 'Modul dapat dikelola',
-          iconBg: 'bg-[#DDF1EC] text-[#0A6E61]',
+          tone: 'mint' as LiquidGlassIconTone,
           icon: ShieldCheck,
         },
       ]
@@ -315,7 +342,7 @@ export function DashboardOverviewPanel({
           label: 'Tim Dikelola',
           value: String(adminTeams.length),
           meta: adminTeams.map((t) => t.code.toUpperCase()).join(', ') || '-',
-          iconBg: 'bg-[#1C1C1C] text-white',
+          tone: 'dark' as LiquidGlassIconTone,
           icon: Layers,
         },
         {
@@ -323,7 +350,7 @@ export function DashboardOverviewPanel({
           label: 'Modul CRUD',
           value: String(manageableTabs.length),
           meta: 'Card & modul khusus',
-          iconBg: 'bg-[#0A6E61] text-white',
+          tone: 'brand' as LiquidGlassIconTone,
           icon: LayoutGrid,
         },
         {
@@ -331,7 +358,7 @@ export function DashboardOverviewPanel({
           label: 'Ketua Tim',
           value: 'Aktif',
           meta: userNip || 'Terverifikasi',
-          iconBg: 'bg-[#4DB6AC] text-[#1C1C1C]',
+          tone: 'teal' as LiquidGlassIconTone,
           icon: CheckCircle,
         },
         {
@@ -339,7 +366,7 @@ export function DashboardOverviewPanel({
           label: 'Halaman Publik',
           value: '14',
           meta: 'Kanal kerja SMOFBAR',
-          iconBg: 'bg-[#DDF1EC] text-[#0A6E61]',
+          tone: 'mint' as LiquidGlassIconTone,
           icon: DocumentText,
         },
       ];
@@ -358,7 +385,7 @@ export function DashboardOverviewPanel({
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
           <h1 className="font-display text-2xl sm:text-[26px] font-bold tracking-tight text-[var(--adm-ink)]">
-            {getGreeting()}, {firstName}
+            {getGreeting()}, {displayName}
           </h1>
           <p className="text-[13.5px] text-[var(--adm-muted)] mt-0.5">
             {isSuperAdmin ? (
@@ -402,11 +429,9 @@ export function DashboardOverviewPanel({
               onClick={() => onSelectTab(act.id)}
               className="group text-left rounded-[16px] border border-[#E6E6E6] bg-white hover:border-[#0A6E61]/40 hover:bg-[#F5F5F5]/60 p-4 flex items-center gap-3.5 transition-colors"
             >
-              <span
-                className={`size-10 rounded-[12px] flex items-center justify-center shrink-0 ${act.tint}`}
-              >
+              <LiquidGlassIcon tone={act.tone} size="md">
                 <Icon aria-hidden="true" className="size-5" />
-              </span>
+              </LiquidGlassIcon>
               <span className="min-w-0">
                 <span className="block text-[13.5px] font-semibold text-[#1C1C1C] truncate group-hover:text-[#0A6E61] transition-colors">
                   {act.title}
@@ -430,11 +455,9 @@ export function DashboardOverviewPanel({
               className="rounded-[14px] border border-[#E6E6E6] bg-white p-4 flex flex-col justify-between gap-4"
             >
               <div className="flex items-center gap-3">
-                <span
-                  className={`size-9 rounded-[10px] flex items-center justify-center shrink-0 ${kpi.iconBg}`}
-                >
+                <LiquidGlassIcon tone={kpi.tone} size="sm">
                   <Icon aria-hidden="true" className="size-4" />
-                </span>
+                </LiquidGlassIcon>
                 <div className="min-w-0">
                   <p className="text-[11.5px] text-[#6B6B6B] truncate">{kpi.eyebrow}</p>
                   <p className="text-[13.5px] font-semibold text-[#1C1C1C] truncate">
