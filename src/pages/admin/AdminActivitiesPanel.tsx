@@ -633,7 +633,7 @@ export const AdminActivitiesPanel: React.FC<AdminActivitiesPanelProps> = ({
                           </div>
                           <div className="h-1.5 w-full rounded-full bg-[#ECECEC] overflow-hidden">
                             <div
-                              className="h-full rounded-full bg-[#0A6E61] transition-all duration-300"
+                              className="h-full rounded-full bg-[#0A6E61] transition-[background-color,border-color,color,box-shadow,transform,opacity] duration-300"
                               style={{ width: `${pct}%` }}
                             />
                           </div>

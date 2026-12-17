@@ -65,7 +65,7 @@ export function LapanganMitraPage(props: PageNavigationProps) {
         className="rounded-[28px] bg-[#1C1C1C] w-full px-7 py-6 flex flex-col gap-1.5 shadow-[0_12px_32px_-8px_rgba(20,20,20,0.16)]"
         data-node-id="1:1028"
       >
-        <p className="text-[12px] font-semibold uppercase tracking-wide text-[#86CDB9]">
+        <p className="text-[12px] font-semibold text-[#86CDB9]">
           Seksi 01 · Portal Monitoring Mitra Bangka Barat
         </p>
         <h2 className="font-display font-bold text-[24px] text-white">{mitbarMeta.title}</h2>
@@ -229,7 +229,7 @@ export function LapanganMitraPage(props: PageNavigationProps) {
 
           <div className="overflow-x-auto rounded-2xl border border-[#E6E6E6]">
             <table className="w-full text-left text-[13px]">
-              <thead className="bg-[#F5F5F5] text-[11px] font-semibold uppercase tracking-wide text-[#6B6B6B]">
+              <thead className="bg-[#F5F5F5] text-[11px] font-semibold text-[#6B6B6B]">
                 <tr>
                   <th className="px-4 py-3">ID SOBAT</th>
                   <th className="px-4 py-3">Nama Mitra</th>

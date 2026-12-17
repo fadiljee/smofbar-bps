@@ -269,7 +269,7 @@ function InovasiDetailModal({
           <div className="flex items-center gap-3.5 min-w-0">
             <InovasiEmblem item={item} tone="soft" size="md" />
             <div className="min-w-0 space-y-0.5">
-              <p className="text-[11.5px] font-semibold uppercase tracking-wide text-[#0A6E61] tabular-nums">
+              <p className="text-[11.5px] font-semibold text-[#0A6E61] tabular-nums">
                 {item.code} · {item.category}
               </p>
               <h2
@@ -403,7 +403,7 @@ function FlagshipCard({
 
         <div className="space-y-2.5">
           <p
-            className={`text-[12px] font-semibold uppercase tracking-wide ${
+            className={`text-[12px] font-semibold ${
               isDark ? 'text-[#86CDB9]' : 'text-[#0A6E61]'
             }`}
           >
@@ -433,7 +433,7 @@ function FlagshipCard({
           }`}
         >
           <p
-            className={`text-[11px] font-semibold uppercase tracking-wide ${
+            className={`text-[11px] font-semibold ${
               isDark ? 'text-[#86CDB9]' : 'text-[#0A6E61]'
             }`}
           >

@@ -13,7 +13,7 @@ export function MobileSubbagianUmumPage({
 }: PageNavigationProps) {
   return (
     <MobilePreviewShell
-      topLabel="ALUR 05  |  RESPONSIF MOBILE (390px): M2 SUBBAGIAN UMUM"
+      topLabel="ALUR 05 | RESPONSIF MOBILE (390px): M2 SUBBAGIAN UMUM"
       topAction={
         <button
           onClick={() => onNavigate('M1')}
@@ -33,7 +33,7 @@ export function MobileSubbagianUmumPage({
         <p className="font-fira font-bold text-[10px] text-[#facc15]">
           MOBILE / SUBBAGIAN UMUM (51 TAUTAN)
         </p>
-        <h1 className="font-jakarta font-extrabold text-[26px] text-white">Subbagian Umum</h1>
+        <h1 className="font-jakarta font-semibold text-[26px] text-white">Subbagian Umum</h1>
         <p className="font-jakarta text-[12px] text-[#c2d8dc]">
           Tim: Ardian Arriyanto, Naufal Asykarulloh, Amri Rezaldi, Dinta Lutfiani
         </p>

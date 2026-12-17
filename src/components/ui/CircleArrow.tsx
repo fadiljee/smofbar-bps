@@ -19,7 +19,7 @@ export function CircleArrow({
     <span
       aria-hidden="true"
       className={cn(
-        'inline-flex items-center justify-center rounded-full shrink-0 transition-all duration-150',
+        'inline-flex items-center justify-center rounded-full shrink-0 transition-[background-color,border-color,color,box-shadow,transform,opacity] duration-150',
         size === 'sm' ? 'size-9' : 'size-10',
         variant === 'light' && 'bg-white text-[#141414]',
         variant === 'outline' &&

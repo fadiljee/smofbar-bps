@@ -378,7 +378,7 @@ export function TeamCardsCrudPanel({
           {/* Master: Daftar Card */}
           <div className="lg:col-span-4 rounded-[24px] bg-white p-2.5 shadow-sm ring-1 ring-black/5 space-y-1">
             <div className="px-3 py-2 flex items-center justify-between">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#6B6B6B]">
+              <p className="text-[11px] font-semibold r text-[#6B6B6B]">
                 Daftar Card ({cardDefs.length})
               </p>
             </div>
@@ -391,7 +391,7 @@ export function TeamCardsCrudPanel({
                     key={card.section}
                     type="button"
                     onClick={() => setSelectedSection(card.section)}
-                    className={`w-full text-left rounded-2xl px-3.5 py-3 transition-all duration-150 flex items-start justify-between gap-2.5 cursor-pointer ${
+                    className={`w-full text-left rounded-2xl px-3.5 py-3 transition-[background-color,border-color,color,box-shadow,transform,opacity] duration-150 flex items-start justify-between gap-2.5 cursor-pointer ${
                       isSelected
                         ? 'bg-[#DDF1EC] text-[#0A6E61] ring-1 ring-[#0A6E61]/25'
                         : 'bg-transparent text-[#1C1C1C] hover:bg-[#F5F5F5]'
@@ -654,7 +654,7 @@ export function TeamCardsCrudPanel({
 
           {drawer.kind === 'new-card' && (
             <div className="pt-2 border-t border-slate-200 space-y-3">
-              <p className="text-xs font-semibold uppercase tracking-wide text-[#6B6B6B]">
+              <p className="text-xs font-semibold text-[#6B6B6B]">
                 Tautan Pertama (Opsional)
               </p>
               <div className="space-y-1.5">

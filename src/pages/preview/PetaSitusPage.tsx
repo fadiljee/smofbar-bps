@@ -46,7 +46,7 @@ export function PetaSitusPage({ onNavigate }: PageNavigationProps) {
               <p className="font-fira font-bold text-[11px] text-[#facc15]">
                 PANDUAN ALUR PRESENTASI INTERAKTIF &nbsp;|&nbsp; 14 HALAMAN PORTAL + 21 ASET
               </p>
-              <h1 className="font-jakarta font-extrabold text-[24px] sm:text-[28px] text-[#f8faf9]">
+              <h1 className="font-jakarta font-semibold text-[24px] sm:text-[28px] text-[#f8faf9]">
                 SMOFBAR Peta Situs &amp; Alur Presentasi
               </h1>
             </div>
@@ -55,7 +55,7 @@ export function PetaSitusPage({ onNavigate }: PageNavigationProps) {
           <div className="flex flex-wrap items-center gap-[10px]">
             <button
               onClick={() => onNavigate('01')}
-              className="group bg-[#facc15] hover:bg-[#fde047] min-h-[44px] rounded-[8px] px-[20px] py-[12px] font-jakarta font-extrabold text-[#0c343d] text-[13px] cursor-pointer flex items-center gap-2 transition-colors"
+              className="group bg-[#facc15] hover:bg-[#fde047] min-h-[44px] rounded-[8px] px-[20px] py-[12px] font-jakarta font-semibold text-[#0c343d] text-[13px] cursor-pointer flex items-center gap-2 transition-colors"
               data-node-id="1:1469"
             >
               <span>Mulai Presentasi: 01 Beranda</span>
@@ -109,7 +109,7 @@ export function PetaSitusPage({ onNavigate }: PageNavigationProps) {
                 <button
                   key={id}
                   onClick={() => onNavigate(id)}
-                  className="bg-[#103e4a] hover:bg-[#134f5c] hover:border-[#facc15]/60 border border-[#245866] rounded-[10px] p-[15px] flex flex-col gap-[4px] items-start text-left cursor-pointer transition-all"
+                  className="bg-[#103e4a] hover:bg-[#134f5c] hover:border-[#facc15]/60 border border-[#245866] rounded-[10px] p-[15px] flex flex-col gap-[4px] items-start text-left cursor-pointer transition-[background-color,border-color,color,box-shadow,transform,opacity]"
                 >
                   <span className="font-fira font-bold text-[#facc15] text-[10px]">
                     {meta.code} / {meta.fileName}

@@ -240,7 +240,7 @@ export function MatrixCardArtwork({ variant }: { variant: 1 | 2 | 3 | 4 }) {
   return (
     <div className="w-full h-full bg-[#1C1C1C] rounded-[10px] p-2.5 flex flex-col justify-between items-center text-center">
       <span className="font-fira text-[8px] font-bold text-[#4DB6AC]">5 DIMENSI</span>
-      <div className="font-jakarta font-extrabold text-[18px] text-[#E6E6E6] leading-none">4.85</div>
+      <div className="font-jakarta font-semibold text-[18px] text-[#E6E6E6] leading-none">4.85</div>
       <span className="font-fira text-[8px] text-[#4DB6AC]">SKOR EVALUASI</span>
     </div>
   );
@@ -255,7 +255,7 @@ export function StrukturTimKerjaDiagram({ slide }: { slide: 1 | 2 }) {
             <p className="font-fira text-[10px] font-bold text-[#3D3D3D]">
               BAGAN 01 / STRUKTUR UTAMA TIM KERJA BPS KABUPATEN BANGKA BARAT TA 2024
             </p>
-            <p className="font-jakarta text-[14px] sm:text-[16px] font-extrabold text-[#1C1C1C] mt-0.5">
+            <p className="font-jakarta text-[14px] sm:text-[16px] font-semibold text-[#1C1C1C] mt-0.5">
               Struktur Organisasi &amp; Tata Kelola Tim Kerja Lintas Fungsi
             </p>
           </div>
@@ -270,7 +270,7 @@ export function StrukturTimKerjaDiagram({ slide }: { slide: 1 | 2 }) {
             <p className="font-fira text-[10px] text-[#facc15] font-bold">
               KEPALA BPS KABUPATEN BANGKA BARAT
             </p>
-            <p className="font-jakarta text-[13px] sm:text-[14px] font-extrabold mt-0.5">
+            <p className="font-jakarta text-[13px] sm:text-[14px] font-semibold mt-0.5">
               Pimpinan Satuan Kerja &amp; Pengarah Tim Kerja
             </p>
           </div>
@@ -338,7 +338,7 @@ export function StrukturTimKerjaDiagram({ slide }: { slide: 1 | 2 }) {
             >
               <div>
                 <span className="font-fira text-[10px] font-bold text-[#3D3D3D]">{team.code}</span>
-                <p className="font-jakarta text-[13px] font-extrabold text-[#1C1C1C] mt-1 leading-snug">
+                <p className="font-jakarta text-[13px] font-semibold text-[#1C1C1C] mt-1 leading-snug">
                   {team.name}
                 </p>
               </div>
@@ -377,7 +377,7 @@ export function StrukturTimKerjaDiagram({ slide }: { slide: 1 | 2 }) {
           <p className="font-fira text-[10px] font-bold text-[#3D3D3D]">
             BAGAN 02 / SUSUNAN LENGKAP ANGGOTA TIM KERJA &amp; LINTAS SEKTOR TA 2024/2025
           </p>
-          <p className="font-jakarta text-[14px] sm:text-[16px] font-extrabold text-[#1C1C1C] mt-0.5">
+          <p className="font-jakarta text-[14px] sm:text-[16px] font-semibold text-[#1C1C1C] mt-0.5">
             Matriks Penugasan Personel Organik &amp; Tim Pembangunan Zona Integritas
           </p>
         </div>
@@ -483,7 +483,7 @@ export function PotretSlideVisual({ slideNumber }: { slideNumber: number }) {
         </div>
 
         <div className="md:col-span-5 bg-[#262626]/90 border border-[#3D3D3D] rounded-[18px] p-4 sm:p-5 flex flex-col items-center justify-center text-center h-full">
-          <span className="font-fira text-[9.5px] sm:text-[10px] uppercase tracking-wider text-[#4DB6AC] mb-1">
+          <span className="font-fira text-[9.5px] sm:text-[10px] r text-[#4DB6AC] mb-1">
             SOROTAN INDIKATOR
           </span>
           <div className="font-display font-semibold text-[26px] sm:text-[34px] tracking-tight my-1 text-[#E6E6E6] tabular-nums">

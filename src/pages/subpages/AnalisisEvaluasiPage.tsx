@@ -183,7 +183,7 @@ export function AnalisisEvaluasiPage(props: PageNavigationProps) {
                   <>
                     <span
                       id="eval-period-label"
-                      className="text-[12px] font-semibold uppercase tracking-wide text-[#6B6B6B]"
+                      className="text-[12px] font-semibold text-[#6B6B6B]"
                     >
                       Periode Evaluasi
                     </span>
@@ -207,7 +207,7 @@ export function AnalisisEvaluasiPage(props: PageNavigationProps) {
                               setSubmitErr(null);
                               setSubmitMsg(null);
                             }}
-                            className={`group rounded-2xl px-4 py-3 min-h-[56px] text-left transition-all flex items-center justify-between gap-3 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A6E61] focus-visible:ring-offset-2 ${
+                            className={`group rounded-2xl px-4 py-3 min-h-[56px] text-left transition-[background-color,border-color,color,box-shadow,transform,opacity] flex items-center justify-between gap-3 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A6E61] focus-visible:ring-offset-2 ${
                               active
                                 ? 'bg-[#DDF1EC]/65 ring-2 ring-[#0A6E61] text-[#1C1C1C]'
                                 : 'bg-[#F5F5F5] hover:bg-[#EFEFEF] ring-1 ring-black/6 text-[#3D3D3D]'
@@ -252,7 +252,7 @@ export function AnalisisEvaluasiPage(props: PageNavigationProps) {
                   <>
                     <label
                       htmlFor="eval-period"
-                      className="text-[12px] font-semibold uppercase tracking-wide text-[#6B6B6B]"
+                      className="text-[12px] font-semibold text-[#6B6B6B]"
                     >
                       Periode Evaluasi
                     </label>
@@ -311,7 +311,7 @@ export function AnalisisEvaluasiPage(props: PageNavigationProps) {
                 <>
                   <div className="space-y-2.5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-[12px] font-semibold uppercase tracking-wide text-[#6B6B6B]">
+                      <span className="text-[12px] font-semibold text-[#6B6B6B]">
                         Penilaian 5 Dimensi Layanan
                       </span>
                       <span className="text-[11.5px] text-[#6B6B6B]">

@@ -764,7 +764,7 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
                               {b.has_credentials && (
                                 <a
                                   href={`${API_BASE_URL}/api/admin/imports/${b.id}/credentials`}
-                                  className="inline-flex items-center gap-1.5 min-h-11 sm:min-h-9 px-3.5 rounded-xl bg-gradient-to-b from-[#0d8274] via-[#0b7366] to-[#085e53] text-white text-xs font-semibold ring-1 ring-white/30 shadow-[0_6px_14px_-4px_rgba(8,94,83,0.38)] hover:brightness-105 transition"
+                                  className="inline-flex items-center gap-1.5 min-h-11 sm:min-h-9 px-3.5 rounded-xl bg-[#0A6E61] hover:bg-[#085A4F] text-white text-xs font-semibold shadow-xs transition-colors"
                                 >
                                   <Download className="size-3.5" />
                                   <span>Unduh Kredensial (1x)</span>

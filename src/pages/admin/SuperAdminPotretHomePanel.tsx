@@ -226,7 +226,7 @@ export function SuperAdminPotretHomePanel({
                 {indicators.map((item) => (
                   <div
                     key={item.id}
-                    className="rounded-[24px] bg-[#F5F5F5]/80 hover:bg-white p-5 ring-1 ring-black/6 hover:shadow-sm transition-all flex flex-col justify-between gap-3"
+                    className="rounded-[24px] bg-[#F5F5F5]/80 hover:bg-white p-5 ring-1 ring-black/6 hover:shadow-sm transition-[background-color,border-color,color,box-shadow,transform,opacity] flex flex-col justify-between gap-3"
                   >
                     <div className="space-y-3">
                       <div className="flex items-center justify-between gap-2">

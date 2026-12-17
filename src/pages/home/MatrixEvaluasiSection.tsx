@@ -134,7 +134,7 @@ export function MatrixEvaluasiSection() {
           className="rounded-[28px] bg-white px-6 py-5 shadow-sm ring-1 ring-black/5 flex flex-col md:flex-row md:items-center justify-between gap-3"
           data-node-id="1:149"
         >
-          <p className="font-display font-semibold italic text-[17px] text-[#1C1C1C]">
+          <p className="font-display font-semibold text-[17px] text-[#1C1C1C]">
             &quot;percuma absen tepat waktu, kalo di jam kerja kosong mulu&quot;
           </p>
           <cite className="not-italic chip shrink-0">

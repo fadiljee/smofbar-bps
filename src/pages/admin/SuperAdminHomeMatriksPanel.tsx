@@ -4,7 +4,7 @@ import {
   ArrowTopRightOnSquareIcon as ExternalLink,
   PencilSquareIcon as Pencil,
   PlusIcon as Plus,
-  SparklesIcon as Sparkles,
+  BookmarkSquareIcon as HighlightIcon,
   TrashIcon as Trash2,
 } from '@heroicons/react/24/outline';
 import { CardGridSkeleton } from '../../components/common/PageSkeletons';
@@ -202,7 +202,7 @@ export function SuperAdminHomeMatriksPanel({
             </p>
             <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
               <Button size="sm" variant="outline" onClick={handleSeedDefaults} disabled={seeding}>
-                <Sparkles className="size-3.5" />
+                <HighlightIcon className="size-3.5" aria-hidden="true" />
                 <span>{seeding ? 'Memuat...' : 'Muat 2 Kartu Bawaan'}</span>
               </Button>
               <Button size="sm" onClick={openCreate}>
@@ -216,10 +216,10 @@ export function SuperAdminHomeMatriksPanel({
             {items.map((item) => (
               <div
                 key={item.id}
-                className="rounded-[20px] bg-[#F5F5F5]/75 hover:bg-white p-5 ring-1 ring-black/6 hover:shadow-sm transition-all flex flex-col gap-3"
+                className="rounded-[20px] bg-[#F5F5F5]/75 hover:bg-white p-5 ring-1 ring-black/6 hover:shadow-sm transition-[background-color,border-color,color,box-shadow,transform,opacity] flex flex-col gap-3"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-semibold uppercase tracking-wide text-[#0A6E61] truncate">
+                  <span className="text-[11px] font-semibold text-[#0A6E61] truncate">
                     {item.badge || 'Dokumen Matriks'}
                   </span>
                   <div className="flex items-center gap-1.5 shrink-0">

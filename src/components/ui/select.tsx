@@ -96,7 +96,7 @@ export const SelectLabel = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <SelectPrimitive.Label
     ref={ref}
-    className={cn('px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-[#6B6B6B]', className)}
+    className={cn('px-2.5 py-1.5 text-[11px] font-semibold text-[#6B6B6B]', className)}
     {...props}
   />
 ));

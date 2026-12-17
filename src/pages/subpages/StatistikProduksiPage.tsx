@@ -51,7 +51,7 @@ function SurveyDirectoryRow({ item }: { item: SurveySubItem }) {
         </p>
       </div>
       <ArrowUpRight
-        className="size-4 text-[#6B6B6B] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 group-hover:text-[#0A6E61] shrink-0 mt-1 transition-all duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+        className="size-4 text-[#6B6B6B] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 group-hover:text-[#0A6E61] shrink-0 mt-1 transition-[background-color,border-color,color,box-shadow,transform,opacity] duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
         aria-hidden="true"
       />
     </a>
@@ -296,11 +296,11 @@ export function StatistikProduksiPage(props: PageNavigationProps) {
   return (
     <SubpageLayout
       pageId="05"
-      badgeText="BERANDA / STATISTIK PRODUKSI  |  HAYATI, MINERAL & KONSTRUKSI, SERTA INDUSTRI"
+      badgeText="BERANDA / STATISTIK PRODUKSI | HAYATI, MINERAL & KONSTRUKSI, SERTA INDUSTRI"
       title={pageRes.data?.page.title || 'Statistik Produksi'}
       subtitle={
         pageRes.data?.page.subtitle ||
-        "Tim Produksi: Haris Zirtana, SST., M.Sc.  |  Aulia Rahman Prayuza, S.ST.  |  Muhammad Ibnu Ma'ruf, S.Tr.Stat."
+        "Tim Produksi: Haris Zirtana, SST., M.Sc. | Aulia Rahman Prayuza, S.ST. | Muhammad Ibnu Ma'ruf, S.Tr.Stat."
       }
       {...props}
     >
@@ -314,10 +314,10 @@ export function StatistikProduksiPage(props: PageNavigationProps) {
           {/* Editorial Header */}
           <div className="px-5 sm:px-7 py-5 border-b border-[#E6E6E6] flex flex-col sm:flex-row sm:items-end justify-between gap-3">
             <div className="space-y-1">
-              <p className="font-fira font-bold text-[11px] text-[#0A6E61] tracking-wide uppercase">
+              <p className="font-fira font-bold text-[11px] text-[#0A6E61] ">
                 DIREKTORI SURVEI PRODUKSI ({totalSurveys} INSTRUMEN)
               </p>
-              <h2 className="font-jakarta font-extrabold text-[22px] sm:text-[24px] text-[#1C1C1C] tracking-tight">
+              <h2 className="font-jakarta font-semibold text-[22px] sm:text-[24px] text-[#1C1C1C] tracking-tight">
                 Tiga Pilar Survei Statistik Produksi
               </h2>
             </div>
@@ -347,11 +347,11 @@ export function StatistikProduksiPage(props: PageNavigationProps) {
                     <div className="space-y-1.5 min-w-0">
                       <div className="flex items-center gap-2 text-[#0A6E61]">
                         <CategoryIcon id={category.id} className="size-4 shrink-0" />
-                        <span className="font-fira font-bold text-[10.5px] tracking-wide uppercase">
+                        <span className="font-fira font-bold text-[10.5px] ">
                           PILAR {category.number}
                         </span>
                       </div>
-                      <h3 className="font-jakarta font-extrabold text-[17px] sm:text-[18px] text-[#1C1C1C] leading-snug">
+                      <h3 className="font-jakarta font-semibold text-[17px] sm:text-[18px] text-[#1C1C1C] leading-snug">
                         {category.title}
                       </h3>
                       <p className="font-jakarta text-[12.5px] text-[#3D3D3D] leading-relaxed line-clamp-2">
@@ -360,7 +360,7 @@ export function StatistikProduksiPage(props: PageNavigationProps) {
                     </div>
 
                     <div className="text-right shrink-0">
-                      <span className="font-jakarta font-extrabold text-[28px] leading-none text-[#1C1C1C] tabular-nums">
+                      <span className="font-jakarta font-semibold text-[28px] leading-none text-[#1C1C1C] tabular-nums">
                         {String(category.items.length).padStart(2, '0')}
                       </span>
                       <span className="block font-fira text-[10px] text-[#3D3D3D] mt-1">
@@ -418,7 +418,7 @@ export function StatistikProduksiPage(props: PageNavigationProps) {
                     <CategoryIcon id={currentCategoryObj.id} className="size-4.5" />
                   </div>
                   <div>
-                    <h3 className="font-jakarta font-extrabold text-[17px] text-[#1C1C1C]">
+                    <h3 className="font-jakarta font-semibold text-[17px] text-[#1C1C1C]">
                       {currentCategoryObj.title}
                     </h3>
                     <p className="font-fira text-[11px] text-[#3D3D3D] tabular-nums">
@@ -551,7 +551,7 @@ export function StatistikProduksiPage(props: PageNavigationProps) {
                           } ${isOddLastFullWidth ? 'md:col-span-2' : ''}`}
                         >
                           <div className="bg-[#F5F5F5] border-b border-[#E6E6E6] px-4 py-2.5 flex items-center justify-between gap-2">
-                            <h4 className="font-jakarta font-extrabold text-[13px] text-[#1C1C1C]">
+                            <h4 className="font-jakarta font-semibold text-[13px] text-[#1C1C1C]">
                               {group.groupName}
                             </h4>
                             <span className="font-fira font-bold text-[10.5px] text-[#3D3D3D] tabular-nums">
@@ -709,7 +709,7 @@ export function StatistikProduksiPage(props: PageNavigationProps) {
                     src={photo.src}
                     alt={photo.alt}
                     loading="lazy"
-                    className="size-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+                    className="size-full object-cover"
                   />
                   <span className="pointer-events-none absolute top-2.5 left-2.5 inline-flex items-center gap-1.5 rounded-full bg-white/92 backdrop-blur-xs text-[#1C1C1C] ring-1 ring-black/8 px-2.5 py-1 text-[11px] font-semibold tabular-nums">
                     <CategoryIcon id={category.id} className="size-3.5 text-[#0A6E61] shrink-0" />

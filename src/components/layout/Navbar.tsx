@@ -203,7 +203,7 @@ export function Navbar({
             <button
               type="button"
               onClick={() => onNavigate('admin')}
-              className={`min-h-11 sm:min-h-9 rounded-full px-3.5 text-[13px] font-semibold flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-all duration-150 ${
+              className={`min-h-11 sm:min-h-9 rounded-full px-3.5 text-[13px] font-semibold flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-[background-color,color,transform] duration-150 ${
                 currentPage === 'admin'
                   ? 'bg-[#DDF1EC] text-[#0A6E61] ring-1 ring-[#0A6E61]/20'
                   : 'bg-[#0A6E61] text-white shadow-xs hover:bg-[#085A4F] hover:-translate-y-px active:translate-y-0'
@@ -255,7 +255,7 @@ export function Navbar({
           <button
             type="button"
             onClick={onOpenMobileMenu}
-            className="xl:hidden bg-gradient-to-b from-[#0d8274] via-[#0b7366] to-[#085e53] text-white font-semibold text-[13px] px-4 min-h-11 sm:min-h-9 rounded-full ring-1 ring-white/30 shadow-[0_8px_18px_-6px_rgba(8,94,83,0.42),inset_0_1px_0_rgba(255,255,255,0.35),inset_0_-3px_0_rgba(5,48,42,0.28)] hover:brightness-105 active:translate-y-px cursor-pointer whitespace-nowrap flex items-center gap-1.5 transition"
+            className="xl:hidden bg-[#0A6E61] hover:bg-[#085A4F] active:scale-[0.99] text-white font-semibold text-[13px] px-4 min-h-11 sm:min-h-9 rounded-full shadow-xs cursor-pointer whitespace-nowrap flex items-center gap-1.5 transition-[background-color,transform] duration-150"
           >
             <Menu aria-hidden="true" className="size-4" />
             <span>Menu</span>

@@ -391,7 +391,7 @@ export function AdminSlidesPanel({
                 </div>
                 <div className="p-4 flex flex-col gap-2.5 flex-1">
                   <div className="space-y-1 flex-1">
-                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#0A6E61]">
+                    <p className="text-[11px] font-semibold r text-[#0A6E61]">
                       {CONTEXT_LABELS[s.context] || s.context}
                     </p>
                     <h3 className="font-semibold text-[15px] text-[#1C1C1C] leading-snug">

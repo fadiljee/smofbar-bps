@@ -158,7 +158,7 @@ export function DokumentasiSlideArtwork({ slide }: { slide: DocSlide }) {
       {/* Bottom Photo Caption Box */}
       <div className="relative z-10 bg-[#09252c]/95 border border-white/15 rounded-[10px] px-3.5 py-2.5 space-y-1 shrink-0">
         <div className="flex items-center justify-between gap-2">
-          <h4 className="font-jakarta font-extrabold text-[13.5px] sm:text-[14px] text-white leading-snug truncate">
+          <h4 className="font-jakarta font-semibold text-[13.5px] sm:text-[14px] text-white leading-snug truncate">
             {slide.title}
           </h4>
           <span className="font-fira text-[10px] text-[#facc15] shrink-0 hidden sm:inline">
