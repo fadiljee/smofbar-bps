@@ -27,7 +27,7 @@ import type {
   ApiActivity,
   ApiActivityRecipient,
 } from '../../types/api';
-import { Badge, StatusBadge, type BadgeProps, type StatusBadgeKind } from '../../components/ui/badge';
+import { Badge, PriorityBadge, StatusBadge, type StatusBadgeKind } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
 import { Checkbox } from '../../components/ui/checkbox';
@@ -63,12 +63,6 @@ interface AdminActivitiesPanelProps {
     onConfirm: () => Promise<void> | void;
   }) => void;
 }
-
-const PRIORITY_META: Record<ActivityPriority, { label: string; variant: BadgeProps['variant'] }> = {
-  mendesak: { label: 'Mendesak', variant: 'destructive' },
-  tinggi: { label: 'Tinggi', variant: 'warning' },
-  normal: { label: 'Normal', variant: 'secondary' },
-};
 
 const STATUS_META: Record<ActivityStatus, { label: string; kind: StatusBadgeKind }> = {
   open: { label: 'Baru', kind: 'draft' },
@@ -573,7 +567,6 @@ export const AdminActivitiesPanel: React.FC<AdminActivitiesPanelProps> = ({
             <div className="divide-y divide-[#EFEFEF]">
               {filteredItems.map((item) => {
                 const statusMeta = STATUS_META[item.status];
-                const priorityMeta = PRIORITY_META[item.priority];
                 const totalRec = item.recipients_total ?? 0;
                 const doneRec = item.recipients_done ?? 0;
                 const inProgRec = item.recipients_in_progress ?? 0;
@@ -591,7 +584,7 @@ export const AdminActivitiesPanel: React.FC<AdminActivitiesPanelProps> = ({
                     <div className="min-w-0 flex-1 space-y-2">
                       <div className="flex flex-wrap items-center gap-1.5">
                         <StatusBadge status={statusMeta.kind}>{statusMeta.label}</StatusBadge>
-                        <Badge variant={priorityMeta.variant}>{priorityMeta.label}</Badge>
+                        <PriorityBadge priority={item.priority} />
                         {renderTargetBadge(item)}
                         {item.closed_manually && (
                           <Badge variant="secondary">

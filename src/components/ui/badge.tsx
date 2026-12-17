@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { cva, type VariantProps } from 'class-variance-authority';
+import { SignalHigh, SignalLow, SignalMedium } from 'lucide-react';
 import { cn } from '../../lib/utils';
 
 const badgeVariants = cva(
@@ -143,6 +144,59 @@ export function StatusBadge({
     >
       <StatusGlyph status={status} className={style.icon} />
       {!iconOnly && children}
+    </span>
+  );
+}
+
+export type PriorityBadgeLevel = 'normal' | 'tinggi' | 'mendesak';
+
+const PRIORITY_BADGE_META: Record<
+  PriorityBadgeLevel,
+  { label: string; pill: string; iconClass: string; Icon: React.ComponentType<{ className?: string }> }
+> = {
+  normal: {
+    label: 'Normal',
+    pill: 'bg-slate-100 text-slate-700',
+    iconClass: 'text-slate-500',
+    Icon: SignalLow,
+  },
+  tinggi: {
+    label: 'Tinggi',
+    pill: 'bg-amber-100/80 text-amber-700',
+    iconClass: 'text-amber-600',
+    Icon: SignalMedium,
+  },
+  mendesak: {
+    label: 'Mendesak',
+    pill: 'bg-red-50 text-red-700',
+    iconClass: 'text-red-600',
+    Icon: SignalHigh,
+  },
+};
+
+export interface PriorityBadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
+  priority: PriorityBadgeLevel;
+}
+
+export function PriorityBadge({
+  priority,
+  className,
+  children,
+  ...props
+}: PriorityBadgeProps) {
+  const meta = PRIORITY_BADGE_META[priority] ?? PRIORITY_BADGE_META.normal;
+  const Icon = meta.Icon;
+  return (
+    <span
+      className={cn(
+        'inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[12px] font-medium whitespace-nowrap transition-colors',
+        meta.pill,
+        className
+      )}
+      {...props}
+    >
+      <Icon aria-hidden="true" className={cn('size-3.5 shrink-0', meta.iconClass)} />
+      {children ?? meta.label}
     </span>
   );
 }
