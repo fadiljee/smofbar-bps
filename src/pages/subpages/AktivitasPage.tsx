@@ -13,6 +13,7 @@ import {
   XMarkIcon,
 } from '@heroicons/react/24/outline';
 import { ApiErrorCard, CardGridSkeleton, SubpageLayout } from '../../components';
+import { Badge, type BadgeProps } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
 import { Dialog } from '../../components/ui/dialog';
 import { Input } from '../../components/ui/input';
@@ -40,16 +41,16 @@ interface ActivitiesResponse {
   };
 }
 
-const PRIORITY_STYLE: Record<ActivityPriority, { label: string; cls: string }> = {
-  normal: { label: 'Normal', cls: 'bg-[#F0F0F0] text-[#3D3D3D]' },
-  tinggi: { label: 'Tinggi', cls: 'bg-amber-100 text-amber-900' },
-  mendesak: { label: 'Mendesak', cls: 'bg-[#B91C1C] text-white' },
+const PRIORITY_STYLE: Record<ActivityPriority, { label: string; variant: BadgeProps['variant'] }> = {
+  normal: { label: 'Normal', variant: 'secondary' },
+  tinggi: { label: 'Tinggi', variant: 'warning' },
+  mendesak: { label: 'Mendesak', variant: 'destructive' },
 };
 
-const STATUS_STYLE: Record<ActivityStatus, { label: string; cls: string }> = {
-  open: { label: 'Baru', cls: 'bg-[#DDF1EC] text-[#0A6E61]' },
-  in_progress: { label: 'Dikerjakan', cls: 'bg-sky-100 text-sky-900' },
-  done: { label: 'Selesai', cls: 'bg-[#1C1C1C] text-white' },
+const STATUS_STYLE: Record<ActivityStatus, { label: string; variant: BadgeProps['variant'] }> = {
+  open: { label: 'Baru', variant: 'info' },
+  in_progress: { label: 'Dikerjakan', variant: 'warning' },
+  done: { label: 'Selesai', variant: 'success' },
 };
 
 function formatShortDate(iso: string | null): string {
@@ -223,18 +224,18 @@ export function AktivitasPage(props: PageNavigationProps) {
   const renderTargetBadge = (item: ApiActivity) => {
     if (item.target_type === 'all') {
       return (
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F5F5F5] px-2.5 py-1 text-[11.5px] font-medium text-[#3D3D3D] ring-1 ring-black/6">
-          <UsersIcon aria-hidden="true" className="size-3.5 text-[#0A6E61]" />
+        <Badge variant="outline">
+          <UsersIcon aria-hidden="true" className="size-3.5 text-zinc-500" />
           Seluruh Pegawai
-        </span>
+        </Badge>
       );
     }
     if (item.target_type === 'all_teams') {
       return (
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#DDF1EC]/70 px-2.5 py-1 text-[11.5px] font-semibold text-[#0A6E61]">
-          <UserGroupIcon aria-hidden="true" className="size-3.5" />
+        <Badge variant="outline">
+          <UserGroupIcon aria-hidden="true" className="size-3.5 text-zinc-500" />
           Seluruh Tim Kerja
-        </span>
+        </Badge>
       );
     }
     if (item.target_type === 'team') {
@@ -242,18 +243,18 @@ export function AktivitasPage(props: PageNavigationProps) {
         ? `Tim ${item.target_team.name}`
         : `${item.recipients_total ?? 1} Tim Kerja`;
       return (
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#DDF1EC]/70 px-2.5 py-1 text-[11.5px] font-semibold text-[#0A6E61]">
-          <UserGroupIcon aria-hidden="true" className="size-3.5" />
+        <Badge variant="outline">
+          <UserGroupIcon aria-hidden="true" className="size-3.5 text-zinc-500" />
           {label}
-        </span>
+        </Badge>
       );
     }
     const label = item.target_user?.name ?? `${item.recipients_total ?? 1} Pegawai`;
     return (
-      <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F5F5F5] px-2.5 py-1 text-[11.5px] font-medium text-[#1C1C1C] ring-1 ring-black/6">
-        <UserIcon aria-hidden="true" className="size-3.5 text-[#0A6E61]" />
+      <Badge variant="outline">
+        <UserIcon aria-hidden="true" className="size-3.5 text-zinc-500" />
         {label}
-      </span>
+      </Badge>
     );
   };
 
@@ -425,31 +426,19 @@ export function AktivitasPage(props: PageNavigationProps) {
                   {/* Kiri: Informasi Tugas */}
                   <div className="min-w-0 flex-1 space-y-2">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <span
-                        className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${sBadge.cls}`}
-                      >
-                        {sBadge.label}
-                      </span>
-                      <span
-                        className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${pBadge.cls}`}
-                      >
-                        {pBadge.label}
-                      </span>
+                      <Badge variant={sBadge.variant}>{sBadge.label}</Badge>
+                      <Badge variant={pBadge.variant}>{pBadge.label}</Badge>
                       {isActiveForMe && (
-                        <span className="inline-flex items-center rounded-full bg-[#B91C1C] text-white px-2.5 py-0.5 text-[11px] font-semibold">
-                          Ditugaskan ke Anda
-                        </span>
+                        <Badge variant="destructive">Ditugaskan ke Anda</Badge>
                       )}
                       {renderTargetBadge(item)}
                       {totalRec > 1 && (
-                        <span className="inline-flex items-center rounded-full bg-[#F0F0F0] px-2.5 py-0.5 text-[11px] font-semibold text-[#3D3D3D] tabular-nums">
+                        <Badge variant="secondary" className="tabular-nums">
                           Progres: {doneRec}/{totalRec} selesai
-                        </span>
+                        </Badge>
                       )}
                       {item.closed_manually && (
-                        <span className="inline-flex items-center rounded-full bg-neutral-200 px-2.5 py-0.5 text-[11px] font-semibold text-[#3D3D3D]">
-                          Ditutup Pimpinan
-                        </span>
+                        <Badge variant="secondary">Ditutup Pimpinan</Badge>
                       )}
                       <span className="inline-flex items-center gap-1 text-[11.5px] font-medium text-[#6B6B6B] tabular-nums ml-0.5">
                         <CalendarDaysIcon aria-hidden="true" className="size-3.5 shrink-0" />
