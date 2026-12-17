@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   CameraIcon,
   EyeIcon,
@@ -239,8 +240,18 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
           </div>
         )}
 
-        {tab === 'profile' ? (
-          <form onSubmit={handleSaveProfile} className="space-y-4">
+        <div className="h-[460px] max-h-[62vh] overflow-y-auto pr-1 flex flex-col">
+          <AnimatePresence mode="wait" initial={false}>
+            {tab === 'profile' ? (
+              <motion.form
+                key="tab-profile"
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                onSubmit={handleSaveProfile}
+                className="flex flex-col flex-1 space-y-4"
+              >
             {/* Avatar Upload */}
             <div className="flex items-center gap-4 rounded-2xl bg-[#FAFAFA] p-4 ring-1 ring-[#E6E6E6]">
               <div className="size-16 rounded-full overflow-hidden bg-[#DDF1EC] text-[#0A6E61] font-bold text-lg flex items-center justify-center shrink-0 ring-2 ring-[#0A6E61]/20">
@@ -472,7 +483,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
               </div>
             </div>
 
-            <div className="flex justify-end gap-2 pt-3 border-t border-[#E6E6E6]">
+            <div className="mt-auto flex justify-end gap-2 pt-3 border-t border-[#E6E6E6]">
               <Button type="button" variant="outline" onClick={onClose}>
                 Tutup
               </Button>
@@ -480,9 +491,17 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                 {savingProfile ? 'Menyimpan...' : 'Simpan Profil'}
               </Button>
             </div>
-          </form>
+          </motion.form>
         ) : (
-          <form onSubmit={handleSavePassword} className="space-y-4">
+          <motion.form
+            key="tab-password"
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+            onSubmit={handleSavePassword}
+            className="flex flex-col flex-1 space-y-4"
+          >
             <div className="space-y-1.5">
               <Label htmlFor="profile-curr-pwd">Kata Sandi Saat Ini</Label>
               <div className="relative">
@@ -547,7 +566,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
               />
             </div>
 
-            <div className="flex justify-end gap-2 pt-3 border-t border-[#E6E6E6]">
+            <div className="mt-auto flex justify-end gap-2 pt-3 border-t border-[#E6E6E6]">
               <Button type="button" variant="outline" onClick={onClose}>
                 Tutup
               </Button>
@@ -555,8 +574,10 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                 {savingPassword ? 'Menyimpan...' : 'Simpan Kata Sandi'}
               </Button>
             </div>
-          </form>
+          </motion.form>
         )}
+          </AnimatePresence>
+        </div>
       </div>
     </Dialog>
   );
