@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { LiquidGlassIcon } from '../../components/ui/liquid-glass-icon';
 import {
   ArrowUpRight,
   Building2 as Factory,
@@ -414,9 +415,9 @@ export function StatistikProduksiPage(props: PageNavigationProps) {
                 className="bg-[#F5F5F5] border-b border-[#E6E6E6] px-5 sm:px-7 py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
               >
                 <div className="flex items-center gap-3 mega-header-animate">
-                  <div className="size-9 rounded-xl bg-[#1C1C1C] text-[#4DB6AC] flex items-center justify-center shrink-0">
-                    <CategoryIcon id={currentCategoryObj.id} className="size-4.5" />
-                  </div>
+                  <LiquidGlassIcon tone="dark" size="sm">
+                    <CategoryIcon id={currentCategoryObj.id} className="size-4.5 text-[#86CDB9]" />
+                  </LiquidGlassIcon>
                   <div>
                     <h3 className="font-jakarta font-semibold text-[17px] text-[#1C1C1C]">
                       {currentCategoryObj.title}

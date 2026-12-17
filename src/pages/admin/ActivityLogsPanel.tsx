@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { LiquidGlassIcon } from '../../components/ui/liquid-glass-icon';
 import {
   Download,
   RefreshCw,
@@ -165,9 +166,9 @@ export function ActivityLogsPanel() {
     return (
       <Card>
         <CardContent className="py-10 text-center space-y-2">
-          <div className="mx-auto size-11 rounded-2xl bg-[#FDE8E8] text-[#E5484D] flex items-center justify-center">
+          <LiquidGlassIcon tone="rose" size="lg" className="mx-auto">
             <Lock className="size-5" aria-hidden="true" />
-          </div>
+          </LiquidGlassIcon>
           <p className="font-semibold text-[#1C1C1C]">Akses Terbatas</p>
           <p className="text-sm text-[#3D3D3D]">
             Log Aktivitas Sistem hanya dapat diakses oleh Super Admin atau Kepala BPS.

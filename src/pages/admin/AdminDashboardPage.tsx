@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { LiquidGlassIcon } from '../../components/ui/liquid-glass-icon';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   Download,
@@ -636,9 +637,9 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
                 className="rounded-2xl bg-[#DDF1EC]/75 border border-[#0A6E61]/30 px-4 py-3.5 flex flex-wrap items-center justify-between gap-3"
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <span className="size-9 rounded-xl bg-[#0A6E61] text-white flex items-center justify-center shrink-0">
+                  <LiquidGlassIcon tone="brand" size="sm">
                     <BellAlert className="size-4.5" aria-hidden="true" />
-                  </span>
+                  </LiquidGlassIcon>
                   <div className="min-w-0">
                     <p className="text-[13.5px] font-semibold text-[#1C1C1C]">
                       Anda memiliki {myActiveAssignments} penugasan aktif dari Kepala BPS
