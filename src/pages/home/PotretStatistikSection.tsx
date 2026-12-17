@@ -204,7 +204,7 @@ export function PotretStatistikSection() {
                       alt={currentPotret.title}
                       className="w-full h-full object-cover"
                     />
-                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/35 to-transparent p-5 sm:p-6 text-white">
+                    <div className="absolute inset-x-3 bottom-3 sm:inset-x-5 sm:bottom-5 rounded-[18px] bg-[#1C1C1C]/52 backdrop-blur-xl backdrop-saturate-150 ring-1 ring-white/25 shadow-[0_12px_28px_-8px_rgba(0,0,0,0.32),inset_0_1px_0_rgba(255,255,255,0.22)] p-4 sm:p-5 text-white">
                       <p className="text-[11px] font-semibold text-white/85">
                         {currentPotret.code}
                       </p>

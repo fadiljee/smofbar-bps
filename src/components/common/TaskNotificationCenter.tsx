@@ -384,9 +384,9 @@ export function NavbarNotificationBell({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 4, scale: 0.98 }}
             transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute right-0 mt-2.5 w-[340px] max-w-[calc(100vw-2rem)] rounded-2xl bg-white border border-[#E6E6E6] shadow-[0_20px_48px_-12px_rgba(20,20,20,0.2)] overflow-hidden z-50"
+            className="absolute right-0 mt-2.5 w-[340px] max-w-[calc(100vw-2rem)] rounded-[22px] bg-white/80 backdrop-blur-2xl backdrop-saturate-150 ring-1 ring-white/85 shadow-[0_24px_56px_-12px_rgba(20,20,20,0.22),inset_0_1px_0_rgba(255,255,255,0.95)] overflow-hidden z-50"
           >
-            <div className="px-4 py-3 border-b border-[#EFEFEF] flex items-center justify-between gap-2 bg-[#FAFAFA]">
+            <div className="px-4 py-3 border-b border-black/6 flex items-center justify-between gap-2 bg-white/55">
               <div className="flex items-center gap-2">
                 <ClipboardList className="size-4 text-[#0A6E61]" aria-hidden="true" />
                 <span className="text-[13px] font-semibold text-[#1C1C1C]">
@@ -441,7 +441,7 @@ export function NavbarNotificationBell({
               )}
             </div>
 
-            <div className="p-2.5 border-t border-[#EFEFEF] bg-[#FAFAFA]">
+            <div className="p-2.5 border-t border-black/6 bg-white/55">
               <button
                 type="button"
                 onClick={() => {

@@ -68,14 +68,14 @@ export function SearchModalOverlay({
   return (
     <DialogRoot open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogContent
-        className="top-20 translate-y-0 max-w-[680px] rounded-2xl bg-white border border-[#E6E6E6] p-0 shadow-[0_24px_60px_-12px_rgba(20,20,20,0.22)] overflow-hidden"
+        className="top-20 translate-y-0 max-w-[680px] rounded-[24px] bg-white/82 backdrop-blur-2xl backdrop-saturate-150 border-0 ring-1 ring-white/85 p-0 shadow-[0_24px_60px_-12px_rgba(20,20,20,0.24),inset_0_1px_0_rgba(255,255,255,0.95)] overflow-hidden"
         data-node-id="1:258"
         data-name="Overlay / Pencarian SMOFBAR"
       >
         <DialogTitle className="sr-only">Pencarian SMOFBAR</DialogTitle>
         <div className="flex flex-col gap-3 p-4 sm:p-5 w-full">
           <div
-            className="bg-[#F5F5F5] relative rounded-xl shrink-0 w-full flex items-center justify-between pl-3.5 pr-2 py-1.5 gap-2.5 ring-1 ring-[#E6E6E6] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#0A6E61] transition-colors"
+            className="bg-white/70 relative rounded-xl shrink-0 w-full flex items-center justify-between pl-3.5 pr-2 py-1.5 gap-2.5 ring-1 ring-black/8 focus-within:bg-white focus-within:ring-2 focus-within:ring-[#0A6E61] transition-colors"
             data-node-id="1:259"
           >
             <Search className="size-4 text-[#0A6E61] shrink-0" aria-hidden="true" />
@@ -148,8 +148,8 @@ export function SearchModalOverlay({
                             isActive
                               ? 'bg-[#DDF1EC] border-[#0A6E61] text-[#0A6E61] ring-1 ring-[#0A6E61]/25'
                               : item.isHighlightSage
-                              ? 'bg-[#F5FAF8] border-[#86CDB9] text-[#1C1C1C] hover:bg-[#DDF1EC]/60'
-                              : 'bg-[#FAFAFA] border-[#EAEAEA] text-[#1C1C1C] hover:bg-[#F0F7F5]'
+                              ? 'bg-[#F5FAF8]/80 border-[#86CDB9] text-[#1C1C1C] hover:bg-[#DDF1EC]/75'
+                              : 'bg-white/65 border-black/8 text-[#1C1C1C] hover:bg-white/95'
                           } group border rounded-xl w-full px-3 py-2.5 flex items-center justify-between text-left cursor-pointer transition-colors`}
                         >
                           <span className="font-medium text-[12.5px] truncate">
