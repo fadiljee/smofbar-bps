@@ -410,7 +410,7 @@ export function NavbarNotificationBell({
       >
         <Bell aria-hidden="true" className="size-4 shrink-0" />
         {count > 0 && (
-          <span className="absolute -top-0.5 -right-0.5 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold tabular-nums leading-none ring-2 ring-white">
+          <span className="absolute -top-1 -right-1 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-gradient-to-b from-[#FF453A] to-[#FF2D20] text-white text-[10.5px] font-semibold tabular-nums leading-none ring-2 ring-white shadow-[0_2px_6px_rgba(255,59,48,0.45)]">
             {count > 99 ? '99+' : count}
           </span>
         )}

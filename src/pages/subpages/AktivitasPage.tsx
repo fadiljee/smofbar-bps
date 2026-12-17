@@ -308,7 +308,7 @@ export function AktivitasPage(props: PageNavigationProps) {
                 <TabsTrigger value="mine">
                   <span>Penugasan Saya</span>
                   {myActiveCount > 0 && (
-                    <span className="rounded-full px-1.5 py-0.5 text-[10.5px] font-bold tabular-nums leading-none bg-[#B91C1C] text-white">
+                    <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-gradient-to-b from-[#FF453A] to-[#FF2D20] text-white text-[10.5px] font-semibold tabular-nums leading-none ring-2 ring-white shadow-[0_2px_6px_rgba(255,59,48,0.45)]">
                       {myActiveCount}
                     </span>
                   )}
