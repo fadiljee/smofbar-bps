@@ -5,7 +5,7 @@ import {
   Menu,
   ChevronDown,
   Search,
-  LayoutGrid as DashboardIcon,
+  LayoutDashboard as DashboardIcon,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { usePortalPages } from '../../context/PortalContext';
