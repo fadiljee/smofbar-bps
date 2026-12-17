@@ -205,8 +205,10 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
       onClose={onClose}
       title="Profil Akun"
       description="Ubah nama tampilan, foto profil, atau kata sandi akun Anda."
+      className="h-[640px] max-h-[88vh]"
+      bodyClassName="overflow-hidden flex flex-col"
     >
-      <div className="space-y-4">
+      <div className="flex flex-col flex-1 min-h-0 gap-4">
         {/* Tab Switcher (shadcn Tabs) */}
         <Tabs
           value={tab}
@@ -227,7 +229,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
           </TabsList>
         </Tabs>
 
-        <div className="h-[480px] max-h-[64vh] overflow-y-auto pr-1 flex flex-col gap-4">
+        <div className="flex-1 min-h-0 overflow-y-auto pr-1 flex flex-col gap-4">
           {notice && (
             <div
               role="status"
@@ -322,7 +324,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
             </div>
 
             {/* Data Diri Pegawai (Dapat Diedit) */}
-            <div className="max-h-[42vh] overflow-y-auto pr-1 space-y-4">
+            <div className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1.5 sm:col-span-2">
                   <Label htmlFor="profile-name">Nama Lengkap</Label>

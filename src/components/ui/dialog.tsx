@@ -74,6 +74,7 @@ export interface DialogProps {
   description?: string;
   children: React.ReactNode;
   className?: string;
+  bodyClassName?: string;
 }
 
 export function Dialog({
@@ -83,6 +84,7 @@ export function Dialog({
   description,
   children,
   className,
+  bodyClassName,
 }: DialogProps) {
   return (
     <DialogRoot open={open} onOpenChange={(next) => !next && onClose()}>
@@ -108,7 +110,7 @@ export function Dialog({
         ) : (
           <DialogTitle className="sr-only">Dialog</DialogTitle>
         )}
-        <div className="flex-1 overflow-y-auto p-6">{children}</div>
+        <div className={cn('flex-1 min-h-0 overflow-y-auto p-6', bodyClassName)}>{children}</div>
       </DialogContent>
     </DialogRoot>
   );

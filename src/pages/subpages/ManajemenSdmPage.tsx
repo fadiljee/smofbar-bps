@@ -638,10 +638,11 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
         onClose={() => setSelectedEmployee(null)}
         title="Detail Pegawai"
         description="Informasi lengkap direktori kepegawaian BPS Kabupaten Bangka Barat."
-        className="max-w-[580px]"
+        className="max-w-[580px] h-[640px] max-h-[88vh]"
+        bodyClassName="overflow-hidden flex flex-col"
       >
         {selectedEmployee && (
-          <div className="space-y-5">
+          <div className="flex flex-col flex-1 min-h-0 gap-4">
             <div className="rounded-2xl bg-gradient-to-br from-[#F4FAF8] to-white p-4 ring-1 ring-[#0A6E61]/15">
               <div className="flex items-center gap-4">
                 {renderAvatar(selectedEmployee, 'lg')}
@@ -704,7 +705,7 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
             <Tabs
               value={detailTab}
               onValueChange={(v) => setDetailTab(v as 'kepegawaian' | 'bank' | 'kontak')}
-              className="w-full space-y-4"
+              className="w-full flex-1 min-h-0 flex flex-col gap-3"
             >
               <TabsList className="grid w-full grid-cols-3">
                 <TabsTrigger value="kepegawaian">
@@ -721,7 +722,7 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
                 </TabsTrigger>
               </TabsList>
 
-              <div className="h-[360px] overflow-y-auto pr-1">
+              <div className="flex-1 min-h-0 overflow-y-auto pr-1">
                 <AnimatePresence mode="wait" initial={false}>
                   {detailTab === 'kepegawaian' && (
                     <TabsContent key="tab-kepegawaian" value="kepegawaian" forceMount>
