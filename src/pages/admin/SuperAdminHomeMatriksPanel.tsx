@@ -8,7 +8,7 @@ import {
   TrashIcon as Trash2,
 } from '@heroicons/react/24/outline';
 import { CardGridSkeleton } from '../../components/common/PageSkeletons';
-import { Badge } from '../../components/ui/badge';
+import { Badge, StatusBadge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
 import { Dialog } from '../../components/ui/dialog';
@@ -226,9 +226,9 @@ export function SuperAdminHomeMatriksPanel({
                     <Badge variant="outline" className="tabular-nums text-[10.5px]">
                       #{item.sort_order ?? 0}
                     </Badge>
-                    <Badge variant={item.is_active !== false ? 'success' : 'secondary'} className="text-[10.5px]">
+                    <StatusBadge status={item.is_active !== false ? 'completed' : 'draft'} className="text-[11px]">
                       {item.is_active !== false ? 'Aktif' : 'Nonaktif'}
-                    </Badge>
+                    </StatusBadge>
                   </div>
                 </div>
 

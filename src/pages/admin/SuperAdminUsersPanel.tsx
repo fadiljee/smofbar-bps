@@ -12,7 +12,7 @@ import {
 } from '@heroicons/react/24/outline';
 import { Alert, AlertDescription, AlertTitle } from '../../components/ui/alert';
 import { TableSkeleton } from '../../components/common/PageSkeletons';
-import { Badge } from '../../components/ui/badge';
+import { Badge, StatusBadge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
 import { Dialog } from '../../components/ui/dialog';
@@ -480,9 +480,9 @@ export function SuperAdminUsersPanel({
                         </div>
                       </TableCell>
                       <TableCell>
-                        <Badge variant={u.is_active ? 'success' : 'destructive'}>
+                        <StatusBadge status={u.is_active ? 'completed' : 'error'}>
                           {u.is_active ? 'Aktif' : 'Nonaktif'}
-                        </Badge>
+                        </StatusBadge>
                       </TableCell>
                       <TableCell className="text-right">
                         <div className="inline-flex items-center gap-1.5">

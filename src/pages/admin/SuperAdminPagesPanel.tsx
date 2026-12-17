@@ -5,7 +5,7 @@ import {
   TrashIcon as Trash2,
 } from '@heroicons/react/24/outline';
 import { TableSkeleton } from '../../components/common/PageSkeletons';
-import { Badge } from '../../components/ui/badge';
+import { Badge, StatusBadge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
 import { Input } from '../../components/ui/input';
@@ -204,9 +204,9 @@ export function SuperAdminPagesPanel({
                     </TableCell>
                     <TableCell>
                       <div className="flex flex-wrap gap-1">
-                        <Badge variant={p.is_active ? 'success' : 'secondary'}>
+                        <StatusBadge status={p.is_active ? 'completed' : 'draft'}>
                           {p.is_active ? 'Aktif' : 'Nonaktif'}
-                        </Badge>
+                        </StatusBadge>
                         {p.in_more_menu && <Badge variant="outline">Menu Lainnya</Badge>}
                       </div>
                     </TableCell>

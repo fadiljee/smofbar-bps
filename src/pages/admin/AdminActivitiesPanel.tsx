@@ -27,7 +27,7 @@ import type {
   ApiActivity,
   ApiActivityRecipient,
 } from '../../types/api';
-import { Badge, type BadgeProps } from '../../components/ui/badge';
+import { Badge, StatusBadge, type BadgeProps, type StatusBadgeKind } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
 import { Checkbox } from '../../components/ui/checkbox';
@@ -70,10 +70,10 @@ const PRIORITY_META: Record<ActivityPriority, { label: string; variant: BadgePro
   normal: { label: 'Normal', variant: 'secondary' },
 };
 
-const STATUS_META: Record<ActivityStatus, { label: string; variant: BadgeProps['variant'] }> = {
-  open: { label: 'Baru', variant: 'info' },
-  in_progress: { label: 'Dikerjakan', variant: 'warning' },
-  done: { label: 'Selesai', variant: 'success' },
+const STATUS_META: Record<ActivityStatus, { label: string; kind: StatusBadgeKind }> = {
+  open: { label: 'Baru', kind: 'draft' },
+  in_progress: { label: 'Dikerjakan', kind: 'in_progress' },
+  done: { label: 'Selesai', kind: 'completed' },
 };
 
 function formatDate(iso: string | null): string {
@@ -590,7 +590,7 @@ export const AdminActivitiesPanel: React.FC<AdminActivitiesPanelProps> = ({
                   >
                     <div className="min-w-0 flex-1 space-y-2">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <Badge variant={statusMeta.variant}>{statusMeta.label}</Badge>
+                        <StatusBadge status={statusMeta.kind}>{statusMeta.label}</StatusBadge>
                         <Badge variant={priorityMeta.variant}>{priorityMeta.label}</Badge>
                         {renderTargetBadge(item)}
                         {item.closed_manually && (
@@ -1020,7 +1020,7 @@ export const AdminActivitiesPanel: React.FC<AdminActivitiesPanelProps> = ({
                             <span className="text-[13.5px] font-semibold text-[#1C1C1C]" data-idx={idx}>
                               {r.label}
                             </span>
-                            <Badge variant={sMeta.variant}>{sMeta.label}</Badge>
+                            <StatusBadge status={sMeta.kind}>{sMeta.label}</StatusBadge>
                             {r.status === 'done' && r.duration_seconds !== null && (
                               <span className="text-[11px] font-medium text-[#0A6E61] bg-[#DDF1EC]/60 px-2 py-0.5 rounded-full">
                                 {formatDuration(r.duration_seconds)}

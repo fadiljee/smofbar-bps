@@ -27,7 +27,7 @@ import {
 import { BatchPreviewSkeleton } from '../../components/common/PageSkeletons';
 import { BpsLogoBadge } from '../../components/common/VisualAssets';
 import { ProfileModal } from '../../components/common/ProfileModal';
-import { Badge } from '../../components/ui/badge';
+import { Badge, StatusBadge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
 import { ConfirmDialog } from '../../components/ui/confirm-dialog';
@@ -731,9 +731,9 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
                         <TableRow key={b.id}>
                           <TableCell className="font-medium">{b.filename}</TableCell>
                           <TableCell>
-                            <Badge variant={b.status === 'applied' ? 'success' : 'secondary'}>
+                            <StatusBadge status={b.status === 'applied' ? 'completed' : 'draft'}>
                               {b.status}
-                            </Badge>
+                            </StatusBadge>
                           </TableCell>
                           <TableCell className="font-mono text-xs">
                             {b.total_rows} baris • +{b.new_count} baru • {b.error_count} error

@@ -7,7 +7,7 @@ import {
   XMarkIcon as X,
 } from '@heroicons/react/24/outline';
 import { TableRowsSkeleton } from '../../components/common/PageSkeletons';
-import { Badge } from '../../components/ui/badge';
+import { Badge, StatusBadge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
 import { Input } from '../../components/ui/input';
@@ -354,17 +354,17 @@ export function SuperAdminNewsSyncPanel({ onNotify, onError, onRequestConfirm }:
                         </Badge>
                       </TableCell>
                       <TableCell>
-                        <Badge
-                          variant={
+                        <StatusBadge
+                          status={
                             row.status === 'success'
-                              ? 'success'
+                              ? 'completed'
                               : row.status === 'failed'
-                              ? 'destructive'
-                              : 'secondary'
+                              ? 'error'
+                              : 'in_progress'
                           }
                         >
                           {row.status}
-                        </Badge>
+                        </StatusBadge>
                       </TableCell>
                       <TableCell className="font-mono text-xs">
                         {row.fetched} fetch · +{row.inserted} baru · {row.skipped} skip
