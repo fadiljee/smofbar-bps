@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
+import { LiquidGlassIcon } from '../../components/ui/liquid-glass-icon';
 import {
   ArrowRight as ArrowRightIcon,
   Building2 as BuildingOffice2Icon,
@@ -122,9 +123,9 @@ export function HeroSection({ onScrollToSection }: HeroSectionProps) {
         <div className="flex flex-col gap-6">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4 items-stretch">
             <div className="lg:col-span-3 rounded-[22px] bg-white/52 backdrop-blur-2xl backdrop-saturate-150 p-4 sm:p-5 ring-1 ring-white/80 shadow-[0_12px_28px_-8px_rgba(20,20,20,0.12),inset_0_1px_0_rgba(255,255,255,0.95)] flex items-center gap-3.5 text-left transition-[background-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:bg-white/68">
-              <span className="size-10 rounded-xl bg-[#DDF1EC]/90 text-[#0A6E61] flex items-center justify-center shrink-0">
+              <LiquidGlassIcon tone="mint" size="md">
                 <DocumentTextIcon aria-hidden="true" className="size-5" />
-              </span>
+              </LiquidGlassIcon>
               <div className="min-w-0">
                 <p className="font-display font-semibold text-[18px] text-[#1C1C1C] leading-tight tabular-nums">
                   14 Portal
@@ -136,9 +137,9 @@ export function HeroSection({ onScrollToSection }: HeroSectionProps) {
             </div>
 
             <div className="lg:col-span-3 rounded-[22px] bg-white/52 backdrop-blur-2xl backdrop-saturate-150 p-4 sm:p-5 ring-1 ring-white/80 shadow-[0_12px_28px_-8px_rgba(20,20,20,0.12),inset_0_1px_0_rgba(255,255,255,0.95)] flex items-center gap-3.5 text-left transition-[background-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:bg-white/68">
-              <span className="size-10 rounded-xl bg-[#DDF1EC]/90 text-[#0A6E61] flex items-center justify-center shrink-0">
+              <LiquidGlassIcon tone="mint" size="md">
                 <BuildingOffice2Icon aria-hidden="true" className="size-5" />
-              </span>
+              </LiquidGlassIcon>
               <div className="min-w-0">
                 <p className="font-display font-semibold text-[18px] text-[#1C1C1C] leading-tight tabular-nums">
                   6 Fungsi Utama
@@ -150,9 +151,9 @@ export function HeroSection({ onScrollToSection }: HeroSectionProps) {
             </div>
 
             <div className="lg:col-span-3 rounded-[22px] bg-white/52 backdrop-blur-2xl backdrop-saturate-150 p-4 sm:p-5 ring-1 ring-white/80 shadow-[0_12px_28px_-8px_rgba(20,20,20,0.12),inset_0_1px_0_rgba(255,255,255,0.95)] flex items-center gap-3.5 text-left transition-[background-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:bg-white/68">
-              <span className="size-10 rounded-xl bg-[#DDF1EC]/90 text-[#0A6E61] flex items-center justify-center shrink-0">
+              <LiquidGlassIcon tone="mint" size="md">
                 <CalendarDaysIcon aria-hidden="true" className="size-5" />
-              </span>
+              </LiquidGlassIcon>
               <div className="min-w-0">
                 <p className="font-display font-semibold text-[18px] text-[#1C1C1C] leading-tight tabular-nums">
                   TA 2024/2025
