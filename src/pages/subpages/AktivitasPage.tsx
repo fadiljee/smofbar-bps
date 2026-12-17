@@ -13,7 +13,7 @@ import {
   X as XMarkIcon,
 } from 'lucide-react';
 import { ApiErrorCard, CardGridSkeleton, SubpageLayout } from '../../components';
-import { Badge, StatusBadge, type BadgeProps, type StatusBadgeKind } from '../../components/ui/badge';
+import { Badge, PriorityBadge, StatusBadge, type StatusBadgeKind } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
 import { Dialog } from '../../components/ui/dialog';
 import { Input } from '../../components/ui/input';
@@ -40,12 +40,6 @@ interface ActivitiesResponse {
     can_manage: boolean;
   };
 }
-
-const PRIORITY_STYLE: Record<ActivityPriority, { label: string; variant: BadgeProps['variant'] }> = {
-  normal: { label: 'Normal', variant: 'secondary' },
-  tinggi: { label: 'Tinggi', variant: 'warning' },
-  mendesak: { label: 'Mendesak', variant: 'destructive' },
-};
 
 const STATUS_STYLE: Record<ActivityStatus, { label: string; kind: StatusBadgeKind }> = {
   open: { label: 'Baru', kind: 'draft' },
@@ -402,7 +396,6 @@ export function AktivitasPage(props: PageNavigationProps) {
           <ul className="divide-y divide-[#E6E6E6]">
             {filteredItems.map((item) => {
               const effectiveStatus = getEffectiveStatus(item);
-              const pBadge = PRIORITY_STYLE[item.priority];
               const sBadge = STATUS_STYLE[effectiveStatus];
               const myRec = item.my_recipient;
               const isAssigned = item.is_assigned_to_me && !item.closed_manually;
@@ -427,7 +420,7 @@ export function AktivitasPage(props: PageNavigationProps) {
                   <div className="min-w-0 flex-1 space-y-2">
                     <div className="flex flex-wrap items-center gap-1.5">
                       <StatusBadge status={sBadge.kind}>{sBadge.label}</StatusBadge>
-                      <Badge variant={pBadge.variant}>{pBadge.label}</Badge>
+                      <PriorityBadge priority={item.priority} />
                       {isActiveForMe && (
                         <Badge variant="destructive">Ditugaskan ke Anda</Badge>
                       )}
