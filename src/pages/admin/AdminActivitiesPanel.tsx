@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { safeHref } from '../../lib/utils';
 import {
   ArrowPathIcon,
@@ -961,19 +962,42 @@ export const AdminActivitiesPanel: React.FC<AdminActivitiesPanelProps> = ({
               ))}
             </div>
 
-            {/* Daftar Penerima */}
-            {loadingRecipients ? (
-              <div className="space-y-2.5">
-                {[0, 1, 2].map((i) => (
-                  <Skeleton key={i} className="h-16 w-full rounded-xl" />
-                ))}
-              </div>
-            ) : filteredRecipients.length === 0 ? (
-              <div className="py-8 text-center text-[13px] text-[#6B6B6B]">
-                Tidak ada penerima pada status ini.
-              </div>
-            ) : (
-              <div className="max-h-[55vh] overflow-y-auto divide-y divide-[#EFEFEF] rounded-xl border border-[#E6E6E6]">
+            {/* Daftar Penerima (Fixed Height anti layout-shift) */}
+            <div className="h-[380px] max-h-[55vh] overflow-y-auto rounded-xl border border-[#E6E6E6] bg-white">
+              <AnimatePresence mode="wait" initial={false}>
+                {loadingRecipients ? (
+                  <motion.div
+                    key="rec-loading"
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -4 }}
+                    transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                    className="p-3.5 space-y-2.5"
+                  >
+                    {[0, 1, 2, 3].map((i) => (
+                      <Skeleton key={i} className="h-16 w-full rounded-xl" />
+                    ))}
+                  </motion.div>
+                ) : filteredRecipients.length === 0 ? (
+                  <motion.div
+                    key={`rec-empty-${recipientTab}`}
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -4 }}
+                    transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                    className="h-full flex items-center justify-center px-6 text-center text-[13px] text-[#6B6B6B]"
+                  >
+                    Tidak ada penerima pada status ini.
+                  </motion.div>
+                ) : (
+                  <motion.div
+                    key={`rec-list-${recipientTab}`}
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -4 }}
+                    transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                    className="divide-y divide-[#EFEFEF]"
+                  >
                 {filteredRecipients.map((r, idx) => {
                   const sMeta = STATUS_META[r.status];
                   const isRevising = revisingRecipientId === r.id;
@@ -1129,8 +1153,10 @@ export const AdminActivitiesPanel: React.FC<AdminActivitiesPanelProps> = ({
                     </div>
                   );
                 })}
-              </div>
-            )}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
           <div className="flex justify-end pt-3 border-t border-[#E6E6E6]">
             <Button variant="outline" onClick={() => setProgressActivity(null)}>
               Tutup
