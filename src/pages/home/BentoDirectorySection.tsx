@@ -7,13 +7,13 @@ import {
   PieChart as ChartPieIcon,
   ClipboardCheck as ClipboardDocumentCheckIcon,
   Cpu as CpuChipIcon,
-  Box as CubeIcon,
+  Factory as CubeIcon,
   Lightbulb as LightBulbIcon,
   Megaphone as MegaphoneIcon,
   ShieldCheck as ShieldCheckIcon,
   Truck as TruckIcon,
   Users as UserGroupIcon,
-  Users as UsersIcon,
+  UserCog as UsersIcon,
 } from 'lucide-react';
 import { usePortalPages } from '../../context/PortalContext';
 import { prefetchPageData } from '../../hooks';
