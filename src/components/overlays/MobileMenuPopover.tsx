@@ -28,7 +28,7 @@ export function MobileMenuPopover({
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex items-start justify-end p-4 pt-[78px] transition-all duration-200 ease-out ${
+      className={`fixed inset-0 z-50 flex items-start justify-end p-4 pt-20 transition-opacity duration-200 ease-out ${
         animateIn ? 'bg-black/40 opacity-100' : 'bg-black/0 opacity-0'
       }`}
       onClick={onClose}
@@ -37,7 +37,7 @@ export function MobileMenuPopover({
         role="dialog"
         aria-modal="true"
         aria-label="Menu Navigasi SMOFBAR"
-        className={`bg-white border border-[#E6E6E6] rounded-[20px] p-4 w-[330px] max-w-[calc(100vw-2rem)] max-h-[82vh] overflow-y-auto shadow-[0px_24px_56px_rgba(20,20,20,0.2)] flex flex-col gap-1.5 origin-top-right transition-all duration-200 ease-out ${
+        className={`bg-white border border-[#E6E6E6] rounded-[20px] p-4 w-[330px] max-w-[calc(100vw-2rem)] max-h-[82vh] overflow-y-auto shadow-[0px_24px_56px_rgba(20,20,20,0.2)] flex flex-col gap-1.5 origin-top-right transition-[transform,opacity] duration-200 ease-out ${
           animateIn
             ? 'opacity-100 translate-y-0 scale-100'
             : 'opacity-0 -translate-y-2 scale-95 pointer-events-none'

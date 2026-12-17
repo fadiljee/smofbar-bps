@@ -250,7 +250,7 @@ export function ReformasiBirokrasiPage(props: PageNavigationProps) {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {/* Tahun 2024 */}
             <div className="rounded-[20px] bg-[#F5F5F5] p-4 ring-1 ring-black/5 flex flex-col gap-2.5">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#0A6E61] px-1">
+              <p className="text-[11px] font-semibold r text-[#0A6E61] px-1">
                 Arsip Tahun 2024
               </p>
               {arsip2024Matches.map(({ slot, matched }) => (
@@ -264,7 +264,7 @@ export function ReformasiBirokrasiPage(props: PageNavigationProps) {
 
             {/* Tahun 2025 */}
             <div className="rounded-[20px] bg-[#F5F5F5] p-4 ring-1 ring-black/5 flex flex-col gap-2.5">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#0A6E61] px-1">
+              <p className="text-[11px] font-semibold r text-[#0A6E61] px-1">
                 Arsip Tahun 2025
               </p>
               {arsip2025Matches.map(({ slot, matched }) => (

@@ -17,10 +17,10 @@ export function InflasiSlideArtwork({ slide }: { slide: InflasiSlide }) {
       {/* Center Content: Big Metric + Commodity Contributors */}
       <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center my-auto py-2">
         <div className="sm:col-span-5 bg-[#09252c]/90 border border-[#2b6b79] rounded-[12px] p-4 flex flex-col items-center justify-center text-center">
-          <span className="font-fira text-[9.5px] text-[#9ec0c7] uppercase tracking-wider">
+          <span className="font-fira text-[9.5px] text-[#9ec0c7] r">
             INDIKATOR UTAMA
           </span>
-          <div className="font-jakarta font-extrabold text-[32px] text-[#facc15] tracking-tight my-0.5 tabular-nums">
+          <div className="font-jakarta font-semibold text-[32px] text-[#facc15] tracking-tight my-0.5 tabular-nums">
             {slide.headlineValue}
           </div>
           <p className="font-jakarta text-[11px] text-[#c2d8dc] leading-snug">
@@ -29,7 +29,7 @@ export function InflasiSlideArtwork({ slide }: { slide: InflasiSlide }) {
         </div>
 
         <div className="sm:col-span-7 space-y-2">
-          <h4 className="font-jakarta font-extrabold text-[15px] text-[#f8faf9] leading-snug">
+          <h4 className="font-jakarta font-semibold text-[15px] text-[#f8faf9] leading-snug">
             {slide.title}
           </h4>
           <div className="space-y-1.5">

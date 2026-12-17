@@ -389,7 +389,7 @@ export function AktivitasPage(props: PageNavigationProps) {
           className="rounded-[24px] bg-white shadow-sm ring-1 ring-black/5 overflow-hidden w-full"
         >
           <div className="px-5 py-3.5 border-b border-[#E6E6E6] bg-[#FAFAFA] flex items-center justify-between gap-2">
-            <p className="text-[12px] font-semibold uppercase tracking-wide text-[#6B6B6B]">
+            <p className="text-[12px] font-semibold text-[#6B6B6B]">
               Daftar Penugasan ({filteredItems.length})
             </p>
             <span className="text-[12px] text-[#6B6B6B] tabular-nums">

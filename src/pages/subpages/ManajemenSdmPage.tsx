@@ -192,7 +192,7 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
         }`}
       >
         <div className="min-w-0">
-          <p className="text-[11px] font-medium uppercase tracking-wide text-[#6B6B6B]">
+          <p className="text-[11px] font-medium text-[#6B6B6B]">
             {label}
           </p>
           <p
@@ -426,7 +426,7 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
               className="overflow-x-auto rounded-[20px] ring-1 ring-[#E6E6E6]"
             >
               <table className="w-full text-left border-collapse text-[13px]">
-                <thead className="border-b border-[#E6E6E6] bg-[#FAFAFA] text-[#525252] font-semibold text-[11.5px] uppercase tracking-wide">
+                <thead className="border-b border-[#E6E6E6] bg-[#FAFAFA] text-[#525252] font-semibold text-[11.5px] ">
                   <tr>
                     <th className="px-4 py-3.5">Pegawai</th>
                     <th className="px-4 py-3.5">Fungsi / Subbag</th>
@@ -511,7 +511,7 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
                             </span>
                             <ChevronRightIcon
                               aria-hidden="true"
-                              className="size-4 text-[#8C8C8C] group-hover:text-[#0A6E61] group-hover:translate-x-0.5 transition-all"
+                              className="size-4 text-[#8C8C8C] group-hover:text-[#0A6E61] group-hover:translate-x-0.5 transition-[background-color,border-color,color,box-shadow,transform,opacity]"
                             />
                           </div>
                         </td>
@@ -531,7 +531,7 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
               className="overflow-auto max-h-[560px] rounded-[20px] ring-1 ring-[#E6E6E6]"
             >
               <table className="w-full min-w-[1650px] text-left border-collapse text-[13px]">
-                <thead className="sticky top-0 z-20 border-b border-[#E6E6E6] bg-[#FAFAFA] text-[#525252] font-semibold text-[11.5px] uppercase tracking-wide">
+                <thead className="sticky top-0 z-20 border-b border-[#E6E6E6] bg-[#FAFAFA] text-[#525252] font-semibold text-[11.5px] ">
                   <tr>
                     <th className="sticky left-0 z-30 bg-[#FAFAFA] px-4 py-3.5 whitespace-nowrap shadow-[1px_0_0_#E6E6E6]">
                       Nama

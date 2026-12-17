@@ -21,7 +21,7 @@ export function DataDeletionPage(props: PageNavigationProps) {
   return (
     <SubpageLayout
       pageId="data-deletion"
-      badgeText="HAK SUBJEK DATA  |  ALUR & PERMOHONAN HAPUS DATA PENGGUNA"
+      badgeText="HAK SUBJEK DATA | ALUR & PERMOHONAN HAPUS DATA PENGGUNA"
       title="Permohonan Hapus & Koreksi Data"
       subtitle="Formulir resmi penghapusan atau pencabutan data profil pegawai/mitra pada direktori internal SMOFBAR BPS Kabupaten Bangka Barat."
       {...props}
@@ -32,7 +32,7 @@ export function DataDeletionPage(props: PageNavigationProps) {
             <p className="font-fira font-bold text-[#134f5c] text-[11px]">
               TIKET PERMOHONAN TERCATAT • TIM PTI &amp; SUBBAGIAN UMUM
             </p>
-            <h3 className="font-jakarta font-extrabold text-[#0e1d21] text-[20px]">
+            <h3 className="font-jakarta font-semibold text-[#0e1d21] text-[20px]">
               Permohonan Penghapusan / Pemutakhiran Data Berhasil Dikirim
             </h3>
             <p className="font-jakarta text-[14px] text-[#3d5258]">

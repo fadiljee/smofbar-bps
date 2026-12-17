@@ -63,14 +63,14 @@ export function PtiSpreadsheetViewer({
           </div>
           <div className="space-y-0.5">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-fira font-bold text-[10px] text-[#4DB6AC] uppercase tracking-wider">
+              <span className="font-fira font-bold text-[10px] text-[#4DB6AC] r">
                 LIVE SPREADSHEET • TAMPIL LANGSUNG DI HALAMAN
               </span>
               <span className="font-fira text-[10px] bg-[#0A6E61] border border-[#3D3D3D] text-[#DDF1EC] px-2 py-0.5 rounded">
                 {activeSheet.pilar}
               </span>
             </div>
-            <h2 className="font-jakarta font-extrabold text-[18px] sm:text-[20px] text-white leading-snug">
+            <h2 className="font-jakarta font-semibold text-[18px] sm:text-[20px] text-white leading-snug">
               {activeSheet.title}
             </h2>
             <p className="font-jakarta text-[12.5px] text-[#DDF1EC]">
@@ -180,7 +180,7 @@ export function PtiSpreadsheetViewer({
                 {activeSheet.columns.map((col, colIdx) => (
                   <th
                     key={col}
-                    className="px-3.5 py-2.5 font-jakarta font-extrabold text-[12px] text-[#1C1C1C] border-r border-[#E6E6E6] last:border-r-0"
+                    className="px-3.5 py-2.5 font-jakarta font-semibold text-[12px] text-[#1C1C1C] border-r border-[#E6E6E6] last:border-r-0"
                   >
                     <div className="flex items-center gap-1.5">
                       <span className="font-fira text-[10px] text-[#3D3D3D] font-semibold">

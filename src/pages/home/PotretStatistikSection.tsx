@@ -143,7 +143,7 @@ export function PotretStatistikSection() {
                   {hasLink && (
                     <ArrowUpRightIcon
                       aria-hidden="true"
-                      className="size-4 text-[#0A6E61] opacity-65 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0"
+                      className="size-4 text-[#0A6E61] opacity-65 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-[background-color,border-color,color,box-shadow,transform,opacity] shrink-0"
                     />
                   )}
                 </div>
@@ -158,7 +158,7 @@ export function PotretStatistikSection() {
                   target="_blank"
                   rel="noopener noreferrer"
                   title={`Lihat sumber data ${item.label}`}
-                  className="group rounded-[24px] bg-white p-5 shadow-sm ring-1 ring-black/5 hover:ring-[#4DB6AC] hover:shadow-card transition-all flex flex-col justify-between h-full"
+                  className="group rounded-[24px] bg-white p-5 shadow-sm ring-1 ring-black/5 hover:ring-[#4DB6AC] hover:shadow-card transition-[background-color,border-color,color,box-shadow,transform,opacity] flex flex-col justify-between h-full"
                 >
                   {cardBody}
                 </a>
@@ -195,7 +195,7 @@ export function PotretStatistikSection() {
                   className="w-full h-full object-cover"
                 />
                 <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/35 to-transparent p-5 sm:p-6 text-white">
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-[#1C1C1C]">
+                  <p className="text-[11px] font-semibold r text-[#1C1C1C]">
                     {currentPotret.code}
                   </p>
                   <h3 className="mt-1 text-lg sm:text-xl font-bold leading-snug">

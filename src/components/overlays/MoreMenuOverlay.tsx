@@ -28,7 +28,7 @@ export function MoreMenuOverlay({
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex items-start justify-end pt-[78px] pr-4 sm:pr-8 lg:pr-[72px] transition-all duration-200 ease-out ${
+      className={`fixed inset-0 z-50 flex items-start justify-end pt-20 pr-4 sm:pr-8 lg:pr-[72px] transition-opacity duration-200 ease-out ${
         animateIn ? 'bg-black/30 opacity-100' : 'bg-black/0 opacity-0'
       }`}
       onClick={onClose}
@@ -37,7 +37,7 @@ export function MoreMenuOverlay({
         role="dialog"
         aria-modal="true"
         aria-label="Menu Lainnya"
-        className={`bg-white border border-[#E6E6E6] flex flex-col gap-[6px] items-start overflow-clip p-[16px] relative rounded-[20px] shadow-[0px_20px_48px_rgba(20,20,20,0.16)] w-[350px] max-w-[calc(100vw-2rem)] origin-top-right transition-all duration-200 ease-out ${
+        className={`bg-white border border-[#E6E6E6] flex flex-col gap-1.5 items-start overflow-clip p-4 relative rounded-[20px] shadow-[0px_20px_48px_rgba(20,20,20,0.16)] w-[350px] max-w-[calc(100vw-2rem)] origin-top-right transition-[transform,opacity] duration-200 ease-out ${
           animateIn
             ? 'opacity-100 translate-y-0 scale-100'
             : 'opacity-0 -translate-y-2 scale-95 pointer-events-none'

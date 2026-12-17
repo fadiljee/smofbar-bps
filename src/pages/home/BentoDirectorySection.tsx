@@ -198,7 +198,7 @@ export function BentoDirectorySection({ onNavigate }: BentoDirectorySectionProps
                 onClick={() => onNavigate(unit.id)}
                 onMouseEnter={() => prefetchPageData(unit.id)}
                 onFocus={() => prefetchPageData(unit.id)}
-                className="card group flex h-full min-w-0 flex-col text-left transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_34px_-8px_rgba(20,20,20,0.12),0_2px_6px_rgba(20,20,20,0.05)] active:scale-[0.99]"
+                className="card group flex h-full min-w-0 flex-col text-left transition-[background-color,border-color,color,box-shadow,transform,opacity] duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_34px_-8px_rgba(20,20,20,0.12),0_2px_6px_rgba(20,20,20,0.05)] active:scale-[0.99]"
               >
                 <div className="flex items-center justify-between w-full">
                   <span className="grid size-11 place-items-center rounded-2xl bg-[#DDF1EC] text-[#0A6E61]">

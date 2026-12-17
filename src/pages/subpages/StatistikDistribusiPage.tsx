@@ -157,11 +157,11 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
   return (
     <SubpageLayout
       pageId="06"
-      badgeText="BERANDA / MORE / STATISTIK DISTRIBUSI  |  BRS, 3 SUBFUNGSI, SAMPEL, ANGGARAN, DOKUMENTASI & INFLASI"
+      badgeText="BERANDA / MORE / STATISTIK DISTRIBUSI | BRS, 3 SUBFUNGSI, SAMPEL, ANGGARAN, DOKUMENTASI & INFLASI"
       title={pageRes.data?.page.title || 'Statistik Distribusi'}
       subtitle={
         pageRes.data?.page.subtitle ||
-        'Tim Statistik Distribusi: Diah Novita Sari, S.Tr.Stat  |  Muhammad Sefta Aquinaldo Muslimin, A.Md.  |  Aldi Rochman Nulkarim, S.Tr.Stat.'
+        'Tim Statistik Distribusi: Diah Novita Sari, S.Tr.Stat | Muhammad Sefta Aquinaldo Muslimin, A.Md. | Aldi Rochman Nulkarim, S.Tr.Stat.'
       }
       {...props}
     >
@@ -175,10 +175,10 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
             <CalendarClock className="size-5" aria-hidden="true" />
           </div>
           <div className="space-y-1">
-            <p className="font-fira font-bold text-[10.5px] text-[#1C1C1C] tracking-wider uppercase">
+            <p className="font-fira font-bold text-[10.5px] text-[#1C1C1C] ">
               BERITA RILIS STATISTIK (BRS)
             </p>
-            <h2 className="font-jakarta font-extrabold text-[21px] sm:text-[23px] text-[#1C1C1C] tracking-tight">
+            <h2 className="font-jakarta font-semibold text-[21px] sm:text-[23px] text-[#1C1C1C] tracking-tight">
               {brsMeta.title}
             </h2>
             <p className="font-jakarta text-[13.5px] text-[#3D3D3D] max-w-2xl leading-relaxed">
@@ -217,10 +217,10 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
       >
         <div className="px-5 sm:px-7 py-4 border-b border-[#E6E6E6] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div className="space-y-0.5">
-            <p className="font-fira font-bold text-[#0A6E61] text-[10.5px] tracking-wide uppercase">
+            <p className="font-fira font-bold text-[#0A6E61] text-[10.5px] ">
               3 SUBFUNGSI STATISTIK DISTRIBUSI
             </p>
-            <h2 className="font-jakarta font-extrabold text-[#1C1C1C] text-[20px]">
+            <h2 className="font-jakarta font-semibold text-[#1C1C1C] text-[20px]">
               Portal Aplikasi Entri &amp; Survei
             </h2>
           </div>
@@ -239,7 +239,7 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
                 </span>
                 <Database className="size-4 text-[#0A6E61]" aria-hidden="true" />
               </div>
-              <h3 className="font-jakarta font-extrabold text-[17px] text-[#1C1C1C]">
+              <h3 className="font-jakarta font-semibold text-[17px] text-[#1C1C1C]">
                 Statistik Distribusi
               </h3>
               <p className="font-jakarta text-[12.5px] text-[#3D3D3D] leading-relaxed">
@@ -259,11 +259,11 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
                     {faxAlLink?.badge || 'FAX-AL / WEBENTRY BPS'}
                   </span>
                   <ArrowUpRight
-                    className="size-4 text-[#3D3D3D] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 group-hover:text-[#86CDB9] transition-all duration-150"
+                    className="size-4 text-[#3D3D3D] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 group-hover:text-[#86CDB9] transition-[background-color,border-color,color,box-shadow,transform,opacity] duration-150"
                     aria-hidden="true"
                   />
                 </div>
-                <p className="font-jakarta font-extrabold text-[16px] text-[#1C1C1C] group-hover:text-white transition-colors">
+                <p className="font-jakarta font-semibold text-[16px] text-[#1C1C1C] group-hover:text-white transition-colors">
                   {faxAlLink?.title || 'Entri FAX-AL'}
                 </p>
                 <p className="font-jakarta text-[12.5px] text-[#3D3D3D] group-hover:text-[#DDF1EC] leading-relaxed transition-colors">
@@ -286,7 +286,7 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
                 </span>
                 <TrendingUp className="size-4 text-[#0A6E61]" aria-hidden="true" />
               </div>
-              <h3 className="font-jakarta font-extrabold text-[17px] text-[#1C1C1C]">
+              <h3 className="font-jakarta font-semibold text-[17px] text-[#1C1C1C]">
                 Statistik Harga
               </h3>
               <p className="font-jakarta text-[12.5px] text-[#3D3D3D] leading-relaxed">
@@ -310,7 +310,7 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
                       {srv.code}
                     </span>
                     <ArrowUpRight
-                      className="size-4 text-[#3D3D3D] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 group-hover:text-[#86CDB9] transition-all duration-150"
+                      className="size-4 text-[#3D3D3D] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 group-hover:text-[#86CDB9] transition-[background-color,border-color,color,box-shadow,transform,opacity] duration-150"
                       aria-hidden="true"
                     />
                   </div>
@@ -336,7 +336,7 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
                 </span>
                 <Building2 className="size-4 text-[#1C1C1C]" aria-hidden="true" />
               </div>
-              <h3 className="font-jakarta font-extrabold text-[16px] text-[#1C1C1C] leading-snug">
+              <h3 className="font-jakarta font-semibold text-[16px] text-[#1C1C1C] leading-snug">
                 Statistik Keuangan, Teknologi Informasi dan Pariwisata
               </h3>
               <p className="font-jakarta text-[12.5px] text-[#3D3D3D] leading-relaxed">
@@ -356,11 +356,11 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
                     {vhtsLink?.badge || 'VHTS / WEBENTRY BPS'}
                   </span>
                   <ArrowUpRight
-                    className="size-4 text-[#1C1C1C] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 group-hover:text-[#86CDB9] transition-all duration-150"
+                    className="size-4 text-[#1C1C1C] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 group-hover:text-[#86CDB9] transition-[background-color,border-color,color,box-shadow,transform,opacity] duration-150"
                     aria-hidden="true"
                   />
                 </div>
-                <p className="font-jakarta font-extrabold text-[15.5px] text-[#1C1C1C] group-hover:text-white leading-snug transition-colors">
+                <p className="font-jakarta font-semibold text-[15.5px] text-[#1C1C1C] group-hover:text-white leading-snug transition-colors">
                   {vhtsLink?.title || 'Survei Jasa Akomodasi Bulanan (VHTS)'}
                 </p>
                 <p className="font-jakarta text-[12.5px] text-[#3D3D3D] group-hover:text-[#DDF1EC] leading-relaxed transition-colors">
@@ -397,7 +397,7 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
               </span>
               <Layers className="size-4.5 text-[#0A6E61]" aria-hidden="true" />
             </div>
-            <h2 className="font-jakarta font-extrabold text-[#1C1C1C] text-[20px]">
+            <h2 className="font-jakarta font-semibold text-[#1C1C1C] text-[20px]">
               Alokasi Sampel
             </h2>
             <p className="font-jakarta font-normal text-[#3D3D3D] text-[13.5px] leading-relaxed">
@@ -433,7 +433,7 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
               </span>
               <Wallet className="size-4.5 text-[#1C1C1C]" aria-hidden="true" />
             </div>
-            <h2 className="font-jakarta font-extrabold text-[#1C1C1C] text-[20px]">
+            <h2 className="font-jakarta font-semibold text-[#1C1C1C] text-[20px]">
               Anggaran Distribusi
             </h2>
             <p className="font-jakarta font-normal text-[#3D3D3D] text-[13.5px] leading-relaxed">
@@ -513,7 +513,7 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
               <p className="font-fira font-bold text-[#0A6E61] text-[10.5px]">
                 DOKUMENTASI LAPANGAN
               </p>
-              <h2 className="font-jakarta font-extrabold text-[#1C1C1C] text-[20px]">
+              <h2 className="font-jakarta font-semibold text-[#1C1C1C] text-[20px]">
                 Dokumentasi Kegiatan Distribusi
               </h2>
             </div>
@@ -619,7 +619,7 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
               <p className="font-fira font-bold text-[#1C1C1C] text-[10.5px]">
                 INDIKATOR HARGA DAERAH
               </p>
-              <h2 className="font-jakarta font-extrabold text-[#1C1C1C] text-[20px]">
+              <h2 className="font-jakarta font-semibold text-[#1C1C1C] text-[20px]">
                 Inflasi &amp; Perkembangan Harga
               </h2>
             </div>

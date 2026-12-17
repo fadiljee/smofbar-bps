@@ -9,11 +9,11 @@ export const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          'text-white bg-gradient-to-b from-[#0d8274] via-[#0b7366] to-[#085e53] ring-1 ring-white/30 shadow-[0_8px_18px_-6px_rgba(8,94,83,0.42),inset_0_1px_0_rgba(255,255,255,0.35),inset_0_-3px_0_rgba(5,48,42,0.28)] hover:brightness-105 active:translate-y-px',
+          'text-white bg-[#0A6E61] shadow-xs hover:bg-[#085A4F] active:scale-[0.99]',
         destructive:
-          'text-white bg-gradient-to-b from-[#dc3d43] to-[#b9252b] ring-1 ring-white/25 shadow-[0_6px_16px_-4px_rgba(185,37,43,0.4),inset_0_1px_0_rgba(255,255,255,0.3),inset_0_-2px_0_rgba(90,14,18,0.25)] hover:brightness-105 active:translate-y-px',
+          'text-white bg-[#C81E1E] shadow-xs hover:bg-[#A61B1B] active:scale-[0.99]',
         outline:
-          'text-[#1C1C1C] bg-white ring-1 ring-black/12 shadow-[0_4px_12px_-4px_rgba(20,20,20,0.08),inset_0_1px_0_rgba(255,255,255,0.95),inset_0_-2px_0_rgba(20,20,20,0.05)] hover:bg-[#F5F5F5] active:translate-y-px',
+          'text-[#1C1C1C] bg-white ring-1 ring-black/10 shadow-xs hover:bg-[#F5F5F5] active:scale-[0.99]',
         secondary:
           'bg-[#DDF1EC] text-[#0A6E61] hover:bg-[#cdeae2]',
         ghost:

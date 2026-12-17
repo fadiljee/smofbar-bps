@@ -6,7 +6,7 @@ export function TermsConditionsPage(props: PageNavigationProps) {
   return (
     <SubpageLayout
       pageId="terms"
-      badgeText="TATA KELOLA PORTAL INTERNAL  |  SYARAT & KETENTUAN PENGGUNAAN"
+      badgeText="TATA KELOLA PORTAL INTERNAL | SYARAT & KETENTUAN PENGGUNAAN"
       title="Syarat & Ketentuan (Terms & Conditions)"
       subtitle="Pedoman etika, tata tertib akses, dan tanggung jawab penggunaan portal SMOFBAR BPS Kabupaten Bangka Barat."
       {...props}

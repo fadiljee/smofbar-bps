@@ -168,7 +168,7 @@ export const HeadProgressPanel: React.FC = () => {
       1: {
         pedestalLabel: '1st',
         pedestalCls:
-          'h-14 bg-gradient-to-b from-[#0d8274] via-[#0b7366] to-[#085e53] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.28)]',
+          'h-14 bg-[#0A6E61] text-white',
         cardCls:
           'bg-gradient-to-b from-[#DDF1EC]/65 via-white to-white border-[#0A6E61]/30 pt-5 pb-4',
         avatarRing: 'ring-4 ring-[#0A6E61]/25 size-16 sm:size-20',
@@ -515,7 +515,7 @@ export const HeadProgressPanel: React.FC = () => {
                         </div>
 
                         <div className="text-right shrink-0">
-                          <p className="text-[14px] font-extrabold text-[#0A6E61] tabular-nums leading-tight">
+                          <p className="text-[14px] font-semibold text-[#0A6E61] tabular-nums leading-tight">
                             {formatDuration(item.duration_seconds)}
                           </p>
                           {delta && (

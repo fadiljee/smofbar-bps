@@ -23,7 +23,7 @@ export function MobileBerandaPage({
 }: PageNavigationProps) {
   return (
     <MobilePreviewShell
-      topLabel="ALUR 05  |  RESPONSIF MOBILE (390px): M1 BERANDA"
+      topLabel="ALUR 05 | RESPONSIF MOBILE (390px): M1 BERANDA"
       topAction={
         <button
           onClick={() => onNavigate('00')}
@@ -42,7 +42,7 @@ export function MobileBerandaPage({
         <div className="h-[190px] w-full rounded-[12px] relative overflow-hidden border border-[#245866]">
           <HeroVisualArtwork slide={1} />
         </div>
-        <h1 className="font-jakarta font-extrabold text-[24px] leading-tight text-white">
+        <h1 className="font-jakarta font-semibold text-[24px] leading-tight text-white">
           Satu Kendali Kerja &amp; Data Statistik Bangka Barat.
         </h1>
         <p className="font-jakarta text-[13px] text-[#c2d8dc]">

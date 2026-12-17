@@ -377,7 +377,7 @@ export function SuperAdminInnovationsPanel({
               {rows.map((item) => (
                 <div
                   key={item.id}
-                  className="rounded-[24px] bg-[#F5F5F5]/70 hover:bg-white p-5 sm:p-6 ring-1 ring-black/6 hover:shadow-sm transition-all flex flex-col gap-4 min-w-0"
+                  className="rounded-[24px] bg-[#F5F5F5]/70 hover:bg-white p-5 sm:p-6 ring-1 ring-black/6 hover:shadow-sm transition-[background-color,border-color,color,box-shadow,transform,opacity] flex flex-col gap-4 min-w-0"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-1.5 flex-wrap">

@@ -135,23 +135,23 @@
   }
 
   .card-feature {
-    @apply rounded-[40px] bg-gradient-to-b from-[#E9E9E9] to-[#F7F7F7] p-7 shadow-card ring-4 ring-white;
+    @apply rounded-[28px] bg-[#F3F4F4] p-7 ring-1 ring-black/6;
   }
 
   .btn {
-    @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-xl px-5 text-[13px] font-semibold transition duration-200;
+    @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-xl px-5 text-[13px] font-semibold transition-colors duration-150;
   }
 
   .btn-brand {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 text-[13px] font-semibold text-white bg-gradient-to-b from-[#0d8274] via-[#0b7366] to-[#085e53] ring-1 ring-white/30 shadow-[0_8px_20px_-6px_rgba(8,94,83,0.42),0_2px_4px_rgba(8,94,83,0.16),inset_0_1px_0_rgba(255,255,255,0.35),inset_0_-3px_0_rgba(5,48,42,0.28)] transition duration-150 hover:brightness-105 active:translate-y-px active:shadow-[0_3px_10px_-4px_rgba(8,94,83,0.38),inset_0_1px_0_rgba(255,255,255,0.28),inset_0_-1px_0_rgba(5,48,42,0.28)];
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 text-[13px] font-semibold text-white bg-[#0A6E61] shadow-xs transition-[background-color,transform] duration-150 hover:bg-[#085A4F] active:scale-[0.99];
   }
 
   .btn-white {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 text-[13px] font-semibold text-[#1C1C1C] bg-white/88 ring-1 ring-black/10 shadow-[0_6px_16px_-4px_rgba(20,20,20,0.10),inset_0_1px_0_rgba(255,255,255,0.95),inset_0_-2px_0_rgba(20,20,20,0.06)] transition duration-150 hover:bg-white active:translate-y-px;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 text-[13px] font-semibold text-[#1C1C1C] bg-white ring-1 ring-black/10 shadow-xs transition-[background-color,transform] duration-150 hover:bg-[#F5F5F5] active:scale-[0.99];
   }
 
   .btn-mint {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl px-5 text-[13px] font-semibold text-[#1C1C1C] bg-gradient-to-b from-[#d2efe8] to-[#b8e2d8] ring-1 ring-black/8 shadow-[0_6px_14px_-4px_rgba(134,205,185,0.38),inset_0_1px_0_rgba(255,255,255,0.75),inset_0_-2px_0_rgba(32,96,88,0.12)] transition duration-150 hover:brightness-[1.02] active:translate-y-px;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 text-[13px] font-semibold text-[#0A6E61] bg-[#DDF1EC] ring-1 ring-[#0A6E61]/15 transition-[background-color,transform] duration-150 hover:bg-[#cdeae2] active:scale-[0.99];
   }
 
   .chip {
@@ -159,7 +159,7 @@
   }
 
   .label-kartu {
-    @apply text-[12px] font-semibold uppercase tracking-wide text-[#6B6B6B];
+    @apply text-[12px] font-medium text-[#595959];
   }
 }
 

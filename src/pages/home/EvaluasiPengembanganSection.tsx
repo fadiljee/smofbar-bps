@@ -18,7 +18,7 @@ export function EvaluasiPengembanganSection({ onNavigate }: EvaluasiPengembangan
         <div className="rounded-[40px] bg-[#1C1C1C] p-8 sm:p-10 lg:p-12 text-white shadow-[0_12px_32px_-8px_rgba(20,20,20,0.16)]">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-7 space-y-4">
-              <p className="text-[12px] font-semibold uppercase tracking-wide text-[#86CDB9]">
+              <p className="text-[12px] font-semibold text-[#86CDB9]">
                 Evaluasi &amp; Pengembangan Portal
               </p>
               <h2 className="font-display font-bold text-[28px] sm:text-[36px] leading-[1.12] text-white">
@@ -42,7 +42,7 @@ export function EvaluasiPengembanganSection({ onNavigate }: EvaluasiPengembangan
             </div>
 
             <div className="lg:col-span-5 flex flex-col gap-3 rounded-[28px] bg-[#262626] p-6 ring-1 ring-white/10">
-              <p className="text-[12px] font-semibold uppercase tracking-wide text-[#86CDB9]">
+              <p className="text-[12px] font-semibold text-[#86CDB9]">
                 Backlog &amp; Pemutakhiran
               </p>
               <h3 className="text-[19px] font-semibold text-white leading-snug">

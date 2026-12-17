@@ -699,7 +699,7 @@ export function SuperAdminUsersPanel({
           </div>
 
           <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-3">
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">
+            <p className="text-xs font-semibold text-slate-600">
               Kepegawaian &amp; Kendaraan Dinas
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -761,7 +761,7 @@ export function SuperAdminUsersPanel({
           </div>
 
           <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-3">
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">
+            <p className="text-xs font-semibold text-slate-600">
               Keuangan &amp; Identitas Pribadi
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

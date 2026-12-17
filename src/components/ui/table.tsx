@@ -38,7 +38,7 @@ export function TableHead({ className, ...props }: React.ThHTMLAttributes<HTMLTa
   return (
     <th
       className={cn(
-        'h-11 px-4 text-left align-middle font-semibold text-[#6B6B6B] text-[12px] uppercase tracking-wide',
+        'h-11 px-4 text-left align-middle font-semibold text-[#6B6B6B] text-[12px] ',
         className
       )}
       {...props}
