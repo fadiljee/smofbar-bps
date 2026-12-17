@@ -68,7 +68,7 @@ export function HeroSection({ onScrollToSection }: HeroSectionProps) {
         {/* Top Editorial Headline */}
         <div className="pt-4 sm:pt-8">
           <div className="max-w-[560px] flex flex-col items-start text-left">
-            <p className="text-[13px] font-semibold text-[#0A6E61]">
+            <p className="inline-flex items-center rounded-full bg-white/60 backdrop-blur-md px-3.5 py-1 text-[13px] font-semibold text-[#0A6E61] ring-1 ring-white/80 shadow-[0_4px_12px_-4px_rgba(20,20,20,0.08),inset_0_1px_0_rgba(255,255,255,0.9)]">
               Portal Smart Office · BPS 1903
             </p>
 
@@ -118,53 +118,53 @@ export function HeroSection({ onScrollToSection }: HeroSectionProps) {
           </div>
         </div>
 
-        {/* Bottom Stat Cards Row (Calm Surfaces) */}
+        {/* Bottom Stat Cards Row (Liquid Glass Surfaces) */}
         <div className="flex flex-col gap-6">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4 items-stretch">
-            <div className="lg:col-span-3 rounded-[20px] bg-white/92 backdrop-blur-sm p-4 sm:p-5 ring-1 ring-black/8 shadow-sm flex items-center gap-3.5 text-left transition-colors duration-150 hover:bg-white">
-              <span className="size-10 rounded-xl bg-[#DDF1EC] text-[#0A6E61] flex items-center justify-center shrink-0">
+            <div className="lg:col-span-3 rounded-[22px] bg-white/52 backdrop-blur-2xl backdrop-saturate-150 p-4 sm:p-5 ring-1 ring-white/80 shadow-[0_12px_28px_-8px_rgba(20,20,20,0.12),inset_0_1px_0_rgba(255,255,255,0.95)] flex items-center gap-3.5 text-left transition-[background-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:bg-white/68">
+              <span className="size-10 rounded-xl bg-[#DDF1EC]/90 text-[#0A6E61] flex items-center justify-center shrink-0">
                 <DocumentTextIcon aria-hidden="true" className="size-5" />
               </span>
               <div className="min-w-0">
                 <p className="font-display font-semibold text-[18px] text-[#1C1C1C] leading-tight tabular-nums">
                   14 Portal
                 </p>
-                <p className="text-[12px] text-[#595959] leading-snug mt-0.5">
+                <p className="text-[12px] text-[#3D3D3D] leading-snug mt-0.5">
                   Halaman &amp; kanal fungsi
                 </p>
               </div>
             </div>
 
-            <div className="lg:col-span-3 rounded-[20px] bg-white/92 backdrop-blur-sm p-4 sm:p-5 ring-1 ring-black/8 shadow-sm flex items-center gap-3.5 text-left transition-colors duration-150 hover:bg-white">
-              <span className="size-10 rounded-xl bg-[#DDF1EC] text-[#0A6E61] flex items-center justify-center shrink-0">
+            <div className="lg:col-span-3 rounded-[22px] bg-white/52 backdrop-blur-2xl backdrop-saturate-150 p-4 sm:p-5 ring-1 ring-white/80 shadow-[0_12px_28px_-8px_rgba(20,20,20,0.12),inset_0_1px_0_rgba(255,255,255,0.95)] flex items-center gap-3.5 text-left transition-[background-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:bg-white/68">
+              <span className="size-10 rounded-xl bg-[#DDF1EC]/90 text-[#0A6E61] flex items-center justify-center shrink-0">
                 <BuildingOffice2Icon aria-hidden="true" className="size-5" />
               </span>
               <div className="min-w-0">
                 <p className="font-display font-semibold text-[18px] text-[#1C1C1C] leading-tight tabular-nums">
                   6 Fungsi Utama
                 </p>
-                <p className="text-[12px] text-[#595959] leading-snug mt-0.5 truncate">
+                <p className="text-[12px] text-[#3D3D3D] leading-snug mt-0.5 truncate">
                   Umum, Sosial, Prod, Dist, Nerwilis, PTI
                 </p>
               </div>
             </div>
 
-            <div className="lg:col-span-3 rounded-[20px] bg-white/92 backdrop-blur-sm p-4 sm:p-5 ring-1 ring-black/8 shadow-sm flex items-center gap-3.5 text-left transition-colors duration-150 hover:bg-white">
-              <span className="size-10 rounded-xl bg-[#DDF1EC] text-[#0A6E61] flex items-center justify-center shrink-0">
+            <div className="lg:col-span-3 rounded-[22px] bg-white/52 backdrop-blur-2xl backdrop-saturate-150 p-4 sm:p-5 ring-1 ring-white/80 shadow-[0_12px_28px_-8px_rgba(20,20,20,0.12),inset_0_1px_0_rgba(255,255,255,0.95)] flex items-center gap-3.5 text-left transition-[background-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:bg-white/68">
+              <span className="size-10 rounded-xl bg-[#DDF1EC]/90 text-[#0A6E61] flex items-center justify-center shrink-0">
                 <CalendarDaysIcon aria-hidden="true" className="size-5" />
               </span>
               <div className="min-w-0">
                 <p className="font-display font-semibold text-[18px] text-[#1C1C1C] leading-tight tabular-nums">
                   TA 2024/2025
                 </p>
-                <p className="text-[12px] text-[#595959] leading-snug mt-0.5">
+                <p className="text-[12px] text-[#3D3D3D] leading-snug mt-0.5">
                   Matriks, RPD &amp; FRA aktif
                 </p>
               </div>
             </div>
 
-            {/* Dark Identity Card (bottom-right) */}
-            <div className="lg:col-span-3 rounded-[20px] bg-[#1C1C1C]/92 backdrop-blur-sm p-4 sm:p-5 ring-1 ring-white/12 shadow-sm flex flex-col justify-center text-left text-white transition-colors duration-150 hover:bg-[#1C1C1C]">
+            {/* Dark Liquid Glass Identity Card (bottom-right) */}
+            <div className="lg:col-span-3 rounded-[22px] bg-[#1C1C1C]/52 backdrop-blur-2xl backdrop-saturate-150 p-4 sm:p-5 ring-1 ring-white/30 shadow-[0_12px_28px_-8px_rgba(20,20,20,0.22),inset_0_1px_0_rgba(255,255,255,0.28)] flex flex-col justify-center text-left text-white transition-[background-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:bg-[#1C1C1C]/66">
               <div className="flex items-center gap-2">
                 <MapPinIcon aria-hidden="true" className="size-5 text-[#86CDB9] shrink-0" />
                 <span className="font-display font-semibold text-[22px] leading-none tabular-nums">
@@ -174,7 +174,7 @@ export function HeroSection({ onScrollToSection }: HeroSectionProps) {
               <p className="text-[13px] font-semibold text-white mt-1.5 leading-tight">
                 BPS Kab. Bangka Barat
               </p>
-              <p className="text-[12px] text-white/75 mt-0.5">
+              <p className="text-[12px] text-white/80 mt-0.5">
                 Mentok, Kep. Bangka Belitung
               </p>
             </div>
@@ -186,7 +186,7 @@ export function HeroSection({ onScrollToSection }: HeroSectionProps) {
               type="button"
               onClick={() => onScrollToSection('section-direktori')}
               aria-label="Gulir ke Direktori Unit Kerja"
-              className="h-9 w-6 rounded-full border border-[#1C1C1C]/30 bg-white/80 flex items-center justify-center text-[#1C1C1C] hover:bg-white transition-colors cursor-pointer"
+              className="h-9 w-6 rounded-full border border-white/80 bg-white/55 backdrop-blur-md shadow-[0_4px_12px_-4px_rgba(20,20,20,0.12),inset_0_1px_0_rgba(255,255,255,0.9)] flex items-center justify-center text-[#1C1C1C] hover:bg-white/80 transition-colors cursor-pointer"
             >
               <ChevronDownIcon aria-hidden="true" className="size-3.5" />
             </button>
