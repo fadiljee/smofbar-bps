@@ -99,7 +99,7 @@ export function MobileSubbagianUmumPage({
       <div className="bg-[#141c1e] p-[16px] flex flex-col gap-[10px]">
         <button
           onClick={() => onNavigate('M1')}
-          className="bg-[#134f5c] rounded-[8px] py-[9px] font-jakarta font-bold text-[12px] text-white cursor-pointer flex items-center justify-center gap-1.5"
+          className="bg-[#134f5c] rounded-[8px] py-2 font-jakarta font-bold text-[12px] text-white cursor-pointer flex items-center justify-center gap-1.5"
         >
           <ChevronLeft className="size-3.5 text-[#facc15]" />
           <span>Kembali ke Mobile Beranda (M1)</span>

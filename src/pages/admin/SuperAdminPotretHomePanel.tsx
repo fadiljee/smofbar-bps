@@ -45,9 +45,9 @@ export function SuperAdminPotretHomePanel({
 
   const indicators = useMemo(
     () =>
-      (indicatorsRes.data?.data ?? [])
-        .slice()
-        .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0) || a.id - b.id),
+      (indicatorsRes.data?.data ?? []).toSorted(
+        (a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0) || a.id - b.id
+      ),
     [indicatorsRes.data]
   );
 

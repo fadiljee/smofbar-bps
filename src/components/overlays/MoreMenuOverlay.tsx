@@ -94,7 +94,7 @@ export function MoreMenuOverlay({
             currentPage === '14'
               ? 'bg-[#1C1C1C] text-[#E6E6E6]'
               : 'bg-[#E6E6E6] hover:bg-[#4DB6AC] text-[#1C1C1C] hover:text-white'
-          } cursor-pointer rounded-[12px] w-full px-[13px] py-[10px] mt-1 flex items-center justify-between text-left transition-colors`}
+          } cursor-pointer rounded-[12px] w-full px-3 py-2.5 mt-1 flex items-center justify-between text-left transition-colors`}
         >
           <span className="font-jakarta font-semibold text-[13px]">
             Analisis Angket Evaluasi SMOFBAR
