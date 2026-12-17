@@ -111,6 +111,7 @@ export function AktivitasPage(props: PageNavigationProps) {
 
   const openStatusModal = (item: ApiActivity, preferred?: ActivityStatus) => {
     const current = getEffectiveStatus(item);
+    if (current === 'done') return;
     setStatusModal(item);
     setNextStatus(preferred ?? (current === 'open' ? 'in_progress' : current));
     setProgressNote(item.my_recipient?.progress_note ?? item.progress_note ?? '');
@@ -517,7 +518,7 @@ export function AktivitasPage(props: PageNavigationProps) {
                       )}
                     </div>
 
-                    {isAssigned && (
+                    {isAssigned && effectiveStatus !== 'done' && (
                       <div className="flex flex-wrap items-center gap-2 shrink-0 justify-end">
                         {effectiveStatus === 'open' && (
                           <button
@@ -529,24 +530,14 @@ export function AktivitasPage(props: PageNavigationProps) {
                             Dikerjakan
                           </button>
                         )}
-                        {effectiveStatus !== 'done' ? (
-                          <button
-                            type="button"
-                            onClick={() => openStatusModal(item, 'done')}
-                            className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-[#0A6E61] hover:bg-[#085A4F] text-white text-[12.5px] font-semibold cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A6E61] focus-visible:ring-offset-2"
-                          >
-                            <CheckCircleIcon aria-hidden="true" className="size-4" />
-                            <span>Tandai Selesai</span>
-                          </button>
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={() => openStatusModal(item, 'done')}
-                            className="btn-white h-9 min-h-9 px-3.5 text-[12.5px] cursor-pointer"
-                          >
-                            Ubah Catatan / Bukti
-                          </button>
-                        )}
+                        <button
+                          type="button"
+                          onClick={() => openStatusModal(item, 'done')}
+                          className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-[#0A6E61] hover:bg-[#085A4F] text-white text-[12.5px] font-semibold cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A6E61] focus-visible:ring-offset-2"
+                        >
+                          <CheckCircleIcon aria-hidden="true" className="size-4" />
+                          <span>Tandai Selesai</span>
+                        </button>
                       </div>
                     )}
                   </div>
