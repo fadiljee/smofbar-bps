@@ -6,14 +6,18 @@ import {
   Users,
 } from 'lucide-react';
 import { ApiLinkButton, SubpageLayout, TableSkeleton } from '../../components';
+import { PaginationBar } from '../../components/ui/pagination';
 import { useApiQuery } from '../../hooks';
 import { getCardMeta, resolvePageCards } from '../../lib/pageCards';
 import { ApiPageDetail, ApiPartner, PageNavigationProps, PaginatedResponse } from '../../types';
 
 export function LapanganMitraPage(props: PageNavigationProps) {
-  const pageRes = useApiQuery<ApiPageDetail>('/api/pages/manajemen-lapangan-dan-mitra');
-  const partnersRes = useApiQuery<PaginatedResponse<ApiPartner>>('/api/partners?per_page=100');
   const [partnerSearch, setPartnerSearch] = useState('');
+  const [partnerPage, setPartnerPage] = useState(1);
+  const pageRes = useApiQuery<ApiPageDetail>('/api/pages/manajemen-lapangan-dan-mitra');
+  const partnersRes = useApiQuery<PaginatedResponse<ApiPartner>>(
+    `/api/partners?per_page=15&page=${partnerPage}${partnerSearch.trim() ? `&q=${encodeURIComponent(partnerSearch.trim())}` : ''}`
+  );
 
   const pageLoaded = pageRes.data !== null && !pageRes.error;
   const linksBySection = pageRes.data?.links ?? {};
@@ -199,7 +203,7 @@ export function LapanganMitraPage(props: PageNavigationProps) {
           <TableSkeleton rows={4} cols={4} />
         </article>
       )}
-      {(partnersRes.data?.data?.length ?? 0) > 0 && (
+      {((partnersRes.data?.data?.length ?? 0) > 0 || partnerSearch.trim().length > 0) && (
         <article className="card w-full flex flex-col gap-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="space-y-1">
@@ -208,7 +212,7 @@ export function LapanganMitraPage(props: PageNavigationProps) {
                 <p className="label-kartu text-[#0A6E61]">Direktori Mitra Statistik Aktif</p>
               </div>
               <h2 className="text-[20px] font-semibold tracking-tight text-[#1C1C1C]">
-                Daftar Mitra Lapangan ({partners.length})
+                Daftar Mitra Lapangan ({partnersRes.data?.meta?.total ?? partnersRes.data?.total ?? partners.length})
               </h2>
             </div>
 
@@ -220,7 +224,10 @@ export function LapanganMitraPage(props: PageNavigationProps) {
               <input
                 type="search"
                 value={partnerSearch}
-                onChange={(e) => setPartnerSearch(e.target.value)}
+                onChange={(e) => {
+                  setPartnerSearch(e.target.value);
+                  setPartnerPage(1);
+                }}
                 placeholder="Cari nama, ID SOBAT, kecamatan..."
                 className="w-full h-10 rounded-xl bg-[#F5F5F5] pl-9 pr-3 text-[13px] text-[#1C1C1C] ring-1 ring-[#E6E6E6] focus:ring-2 focus:ring-[#0F9D8A] focus:bg-white focus:outline-none"
               />
@@ -260,6 +267,12 @@ export function LapanganMitraPage(props: PageNavigationProps) {
               </tbody>
             </table>
           </div>
+          <PaginationBar
+            currentPage={partnersRes.data?.meta?.current_page ?? partnersRes.data?.current_page ?? partnerPage}
+            lastPage={partnersRes.data?.meta?.last_page ?? partnersRes.data?.last_page ?? 1}
+            total={partnersRes.data?.meta?.total ?? partnersRes.data?.total}
+            onPageChange={setPartnerPage}
+          />
         </article>
       )}
     </SubpageLayout>

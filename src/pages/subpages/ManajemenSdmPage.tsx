@@ -22,6 +22,7 @@ import {
 } from '../../components';
 import { Badge, type BadgeProps } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
+import { PaginationBar } from '../../components/ui/pagination';
 import {
   Select,
   SelectContent,
@@ -94,6 +95,7 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
   const canManageSdm = isTeamAdmin('sdm');
   const [empQuery, setEmpQuery] = useState('');
   const [divisionFilter, setDivisionFilter] = useState('__all__');
+  const [empPage, setEmpPage] = useState(1);
   const [showAllColumns, setShowAllColumns] = useState(false);
   const [selectedEmployee, setSelectedEmployee] = useState<ApiEmployee | null>(null);
   const [detailTab, setDetailTab] = useState<'kepegawaian' | 'bank' | 'kontak'>('kepegawaian');
@@ -137,6 +139,14 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
     if (divisionFilter === '__all__') return employees;
     return employees.filter((emp) => (emp.division?.trim() || '') === divisionFilter);
   }, [employees, divisionFilter]);
+
+  const EMP_PER_PAGE = 15;
+  const empLastPage = Math.max(1, Math.ceil(filteredEmployees.length / EMP_PER_PAGE));
+  const safeEmpPage = Math.min(empPage, empLastPage);
+  const pagedEmployees = useMemo(() => {
+    const start = (safeEmpPage - 1) * EMP_PER_PAGE;
+    return filteredEmployees.slice(start, start + EMP_PER_PAGE);
+  }, [filteredEmployees, safeEmpPage]);
 
   const handleCopy = (key: string, value?: string | null) => {
     const text = value?.trim();
@@ -334,7 +344,13 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
             <div className="flex flex-wrap items-center gap-2.5">
               {divisionOptions.length > 0 && (
                 <div className="w-full sm:w-[210px]">
-                  <Select value={divisionFilter} onValueChange={setDivisionFilter}>
+                  <Select
+                    value={divisionFilter}
+                    onValueChange={(v) => {
+                      setDivisionFilter(v);
+                      setEmpPage(1);
+                    }}
+                  >
                     <SelectTrigger aria-label="Filter fungsi atau subbag">
                       <SelectValue placeholder="Semua Fungsi/Subbag" />
                     </SelectTrigger>
@@ -358,7 +374,10 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
                 <input
                   type="text"
                   value={empQuery}
-                  onChange={(e) => setEmpQuery(e.target.value)}
+                  onChange={(e) => {
+                    setEmpQuery(e.target.value);
+                    setEmpPage(1);
+                  }}
                   placeholder="Cari nama, NIP, jabatan..."
                   className="w-full h-11 bg-[#F5F5F5] ring-1 ring-[#E6E6E6] focus:ring-2 focus:ring-[#0A6E61] focus:bg-white focus:outline-none rounded-[12px] pl-10 pr-9 text-[13.5px] text-[#1C1C1C] placeholder:text-[#6B6B6B] transition"
                 />
@@ -438,7 +457,7 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#EFEFEF] bg-white">
-                  {filteredEmployees.map((emp) => {
+                  {pagedEmployees.map((emp) => {
                     const rankGrade =
                       emp.rank_grade ||
                       [emp.rank, emp.grade].filter(Boolean).join(' / ') ||
@@ -554,7 +573,7 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#EFEFEF] bg-white">
-                  {filteredEmployees.map((emp) => {
+                  {pagedEmployees.map((emp) => {
                     const rankGrade =
                       emp.rank_grade ||
                       [emp.rank, emp.grade].filter(Boolean).join(' / ') ||
@@ -603,6 +622,14 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
             </motion.div>
           )}
         </AnimatePresence>
+        {!employeesRes.loading && filteredEmployees.length > 0 && (
+          <PaginationBar
+            currentPage={safeEmpPage}
+            lastPage={empLastPage}
+            total={filteredEmployees.length}
+            onPageChange={setEmpPage}
+          />
+        )}
       </article>
 
       {/* Sheet Detail Pegawai (19 Field + 1-Klik Copy) */}

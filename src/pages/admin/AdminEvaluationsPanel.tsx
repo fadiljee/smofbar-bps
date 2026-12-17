@@ -15,6 +15,7 @@ import { Badge, StatusBadge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
 import { Input } from '../../components/ui/input';
+import { PaginationBar } from '../../components/ui/pagination';
 import { SelectField } from '../../components/ui/select';
 import { Sheet } from '../../components/ui/sheet';
 import {
@@ -100,11 +101,12 @@ export function AdminEvaluationsPanel({
 }: AdminEvaluationsPanelProps) {
   const [subTab, setSubTab] = useState<'periods' | 'responses'>('periods');
   const [filterPeriodId, setFilterPeriodId] = useState('');
+  const [responsesPage, setResponsesPage] = useState(1);
 
   const periodsRes = useApiQuery<{ data: EvaluationPeriodRow[] }>('/api/evaluations/periods');
   const responsesPath =
     subTab === 'responses'
-      ? `/api/evaluations/responses${filterPeriodId ? `?evaluation_period_id=${filterPeriodId}` : ''}`
+      ? `/api/evaluations/responses?page=${responsesPage}${filterPeriodId ? `&evaluation_period_id=${filterPeriodId}` : ''}`
       : null;
   const responsesRes = useApiQuery<PaginatedResponse<EvaluationResponseRow>>(responsesPath);
 
@@ -227,7 +229,10 @@ export function AdminEvaluationsPanel({
               <SelectField
                 aria-label="Filter periode evaluasi"
                 value={filterPeriodId}
-                onValueChange={setFilterPeriodId}
+                onValueChange={(v) => {
+                  setFilterPeriodId(v);
+                  setResponsesPage(1);
+                }}
                 className="h-9 w-52 text-xs font-medium"
                 options={[
                   { value: '', label: 'Semua Periode' },
@@ -317,6 +322,7 @@ export function AdminEvaluationsPanel({
                               type="button"
                               onClick={() => {
                                 setFilterPeriodId(String(p.id));
+                                setResponsesPage(1);
                                 setSubTab('responses');
                               }}
                               title="Lihat hasil responden periode ini"
@@ -539,6 +545,12 @@ export function AdminEvaluationsPanel({
                   </TableBody>
                 </Table>
               </div>
+              <PaginationBar
+                currentPage={responsesRes.data?.meta?.current_page ?? responsesRes.data?.current_page ?? responsesPage}
+                lastPage={responsesRes.data?.meta?.last_page ?? responsesRes.data?.last_page ?? 1}
+                total={responsesRes.data?.meta?.total ?? responsesRes.data?.total}
+                onPageChange={setResponsesPage}
+              />
             </motion.div>
           )}
         </AnimatePresence>
