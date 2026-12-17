@@ -1,8 +1,9 @@
-import React, { Component, useEffect, useRef } from 'react';
+import React, { Component, Suspense, lazy, useEffect, useRef } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import {
   AppShellSkeleton,
   BackToTopButton,
+  CardGridSkeleton,
   MobileMenuPopover,
   MoreMenuOverlay,
   Navbar,
@@ -21,9 +22,22 @@ import {
   pushUrl,
 } from './lib/routes';
 import { PAGE_REGISTRY } from './pages';
-import { ChangePasswordPage } from './pages/auth/ChangePasswordPage';
-import { LoginPage } from './pages/auth/LoginPage';
 import { PageNavigationProps } from './types';
+
+const ChangePasswordPage = lazy(() =>
+  import('./pages/auth/ChangePasswordPage').then((m) => ({ default: m.ChangePasswordPage }))
+);
+const LoginPage = lazy(() =>
+  import('./pages/auth/LoginPage').then((m) => ({ default: m.LoginPage }))
+);
+
+function LazySubpageFallback() {
+  return (
+    <div className="container-smofbar py-10">
+      <CardGridSkeleton count={4} cols={2} pills={2} />
+    </div>
+  );
+}
 
 class PageErrorBoundary extends Component<
   { resetKey: string; onGoHome: () => void; children: React.ReactNode },
@@ -166,7 +180,9 @@ function AuthenticatedPortal({ intendedPath }: { intendedPath?: string | null })
               className="relative z-10 w-full flex-1 flex flex-col"
             >
               <PageErrorBoundary resetKey={effectivePage} onGoHome={() => handleNavigate('01')}>
-                <ActivePage {...navigationProps} />
+                <Suspense fallback={<LazySubpageFallback />}>
+                  <ActivePage {...navigationProps} />
+                </Suspense>
               </PageErrorBoundary>
             </motion.div>
           </AnimatePresence>
@@ -183,7 +199,9 @@ function AuthenticatedPortal({ intendedPath }: { intendedPath?: string | null })
             transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
             className="w-full"
           >
-            <ActivePage {...navigationProps} />
+            <Suspense fallback={<AppShellSkeleton />}>
+              <ActivePage {...navigationProps} />
+            </Suspense>
           </motion.div>
         </AnimatePresence>
       )}
@@ -240,11 +258,19 @@ function AuthGate() {
   }
 
   if (status === 'unauthenticated') {
-    return <LoginPage />;
+    return (
+      <Suspense fallback={<AppShellSkeleton />}>
+        <LoginPage />
+      </Suspense>
+    );
   }
 
   if (status === 'password_required') {
-    return <ChangePasswordPage />;
+    return (
+      <Suspense fallback={<AppShellSkeleton />}>
+        <ChangePasswordPage />
+      </Suspense>
+    );
   }
 
   return <AuthenticatedPortal intendedPath={intendedPathRef.current} />;
