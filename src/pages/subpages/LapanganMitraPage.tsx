@@ -234,7 +234,7 @@ export function LapanganMitraPage(props: PageNavigationProps) {
             </div>
           </div>
 
-          <div className="overflow-x-auto rounded-2xl border border-[#E6E6E6]">
+          <div className="overflow-x-auto min-h-[360px] bg-white rounded-2xl border border-[#E6E6E6]">
             <table className="w-full text-left text-[13px]">
               <thead className="bg-[#F5F5F5] text-[11px] font-semibold text-[#6B6B6B]">
                 <tr>

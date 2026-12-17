@@ -443,7 +443,7 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -4 }}
               transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-              className="overflow-x-auto rounded-[20px] ring-1 ring-[#E6E6E6]"
+              className="overflow-x-auto min-h-[360px] bg-white rounded-[20px] ring-1 ring-[#E6E6E6]"
             >
               <table className="w-full text-left border-collapse text-[13px]">
                 <thead className="border-b border-[#E6E6E6] bg-[#FAFAFA] text-[#525252] font-semibold text-[11.5px] ">
@@ -544,7 +544,7 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -4 }}
               transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-              className="overflow-auto max-h-[560px] rounded-[20px] ring-1 ring-[#E6E6E6]"
+              className="overflow-auto min-h-[360px] max-h-[560px] bg-white rounded-[20px] ring-1 ring-[#E6E6E6]"
             >
               <table className="w-full min-w-[1650px] text-left border-collapse text-[13px]">
                 <thead className="sticky top-0 z-20 border-b border-[#E6E6E6] bg-[#FAFAFA] text-[#525252] font-semibold text-[11.5px] ">
