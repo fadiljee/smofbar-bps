@@ -154,7 +154,7 @@ export function Navbar({
                 {nav.id === '15' && activeAssignmentCount > 0 && (
                   <span
                     aria-label={`${activeAssignmentCount} penugasan aktif`}
-                    className="relative z-10 inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-[#B91C1C] text-white text-[10.5px] font-bold tabular-nums leading-none"
+                    className="absolute -top-1 -right-1 z-20 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-gradient-to-b from-[#FF453A] to-[#FF2D20] text-white text-[10.5px] font-semibold tabular-nums leading-none ring-2 ring-white shadow-[0_2px_6px_rgba(255,59,48,0.45)]"
                   >
                     {activeAssignmentCount > 99 ? '99+' : activeAssignmentCount}
                   </span>
