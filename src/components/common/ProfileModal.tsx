@@ -227,20 +227,20 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
           </TabsList>
         </Tabs>
 
-        {notice && (
-          <div
-            role="status"
-            className={`rounded-[12px] px-3.5 py-2.5 text-[12.5px] font-medium ring-1 ${
-              notice.kind === 'success'
-                ? 'bg-[#DDF1EC] text-[#0A6E61] ring-[#0A6E61]/25'
-                : 'bg-red-50 text-red-800 ring-red-200'
-            }`}
-          >
-            {notice.text}
-          </div>
-        )}
+        <div className="h-[480px] max-h-[64vh] overflow-y-auto pr-1 flex flex-col gap-4">
+          {notice && (
+            <div
+              role="status"
+              className={`rounded-xl px-3.5 py-2.5 text-[12.5px] font-medium ring-1 shrink-0 ${
+                notice.kind === 'success'
+                  ? 'bg-[#DDF1EC] text-[#0A6E61] ring-[#0A6E61]/25'
+                  : 'bg-red-50 text-red-800 ring-red-200'
+              }`}
+            >
+              {notice.text}
+            </div>
+          )}
 
-        <div className="h-[460px] max-h-[62vh] overflow-y-auto pr-1 flex flex-col">
           <AnimatePresence mode="wait" initial={false}>
             {tab === 'profile' ? (
               <motion.form
