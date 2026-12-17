@@ -86,6 +86,12 @@
     color: var(--color-body);
   }
 
+  /* Prevent Radix react-remove-scroll double-shifting layout when html reserves scrollbar-gutter */
+  body[data-scroll-locked] {
+    margin-right: 0 !important;
+    padding-right: 0 !important;
+  }
+
   h1,
   h2,
   h3 {
@@ -271,6 +277,63 @@
     transparent 100%
   );
   animation: smofbarShimmer 1.45s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+/* Smooth Radix Dialog / AlertDialog open & close transitions */
+@keyframes smofbarOverlayIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes smofbarOverlayOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes smofbarDialogIn {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes smofbarDialogOut {
+  from {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.98) translateY(4px);
+  }
+}
+
+.dialog-overlay-anim[data-state='open'] {
+  animation: smofbarOverlayIn 160ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.dialog-overlay-anim[data-state='closed'] {
+  animation: smofbarOverlayOut 130ms ease-in both;
+}
+
+.dialog-content-anim[data-state='open'] {
+  animation: smofbarDialogIn 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.dialog-content-anim[data-state='closed'] {
+  animation: smofbarDialogOut 130ms ease-in both;
 }
 
 @media (prefers-reduced-motion: reduce) {

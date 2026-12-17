@@ -36,12 +36,12 @@ export function ConfirmDialog({
       }}
     >
       <AlertDialogPrimitive.Portal>
-        <AlertDialogPrimitive.Overlay className="fixed inset-0 z-[60] bg-black/40 backdrop-blur-[2px]" />
+        <AlertDialogPrimitive.Overlay className="dialog-overlay-anim fixed inset-0 z-[60] bg-black/40 backdrop-blur-[2px]" />
         <AlertDialogPrimitive.Content
           onEscapeKeyDown={(e) => {
             if (loading) e.preventDefault();
           }}
-          className="fixed left-1/2 top-1/2 z-[60] -translate-x-1/2 -translate-y-1/2 w-[calc(100%-2rem)] max-w-[400px] rounded-2xl border border-[#E6E6E6] bg-white px-6 py-7 sm:px-7 shadow-[0_24px_60px_-12px_rgba(20,20,20,0.22)] overflow-hidden focus:outline-none"
+          className="dialog-content-anim fixed left-1/2 top-1/2 z-[60] -translate-x-1/2 -translate-y-1/2 w-[calc(100%-2rem)] max-w-[400px] rounded-2xl border border-[#E6E6E6] bg-white px-6 py-7 sm:px-7 shadow-[0_24px_60px_-12px_rgba(20,20,20,0.22)] overflow-hidden focus:outline-none"
         >
           <div className="flex flex-col items-center text-center">
             <div
