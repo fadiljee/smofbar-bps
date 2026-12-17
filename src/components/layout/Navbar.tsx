@@ -1,12 +1,12 @@
 import React, { useMemo, useState } from 'react';
 import { motion } from 'motion/react';
 import {
-  ArrowRightStartOnRectangleIcon as LogOut,
-  Bars3Icon as Menu,
-  ChevronDownIcon as ChevronDown,
-  MagnifyingGlassIcon as Search,
-  Squares2X2Icon as DashboardIcon,
-} from '@heroicons/react/24/outline';
+  LogOut,
+  Menu,
+  ChevronDown,
+  Search,
+  LayoutGrid as DashboardIcon,
+} from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { usePortalPages } from '../../context/PortalContext';
 import { prefetchPageData, useApiQuery } from '../../hooks';

@@ -1,10 +1,10 @@
 import React, { useMemo, useState } from 'react';
 import { safeHref } from '../../lib/utils';
 import {
-  ArrowRightIcon as ArrowRight,
-  MagnifyingGlassIcon as Search,
-  UsersIcon as Users,
-} from '@heroicons/react/24/outline';
+  ArrowRight,
+  Search,
+  Users,
+} from 'lucide-react';
 import { ApiLinkButton, SubpageLayout, TableSkeleton } from '../../components';
 import { useApiQuery } from '../../hooks';
 import { getCardMeta, resolvePageCards } from '../../lib/pageCards';

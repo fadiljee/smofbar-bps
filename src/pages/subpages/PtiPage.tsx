@@ -1,21 +1,21 @@
 import React, { useMemo, useRef, useState } from 'react';
 import {
-  ArrowRightIcon as ArrowRight,
-  ArrowUpRightIcon as ArrowUpRight,
-  BookOpenIcon as BookOpen,
-  ChatBubbleLeftRightIcon as Headset,
-  CircleStackIcon as Database,
-  ClipboardDocumentCheckIcon as ClipboardCheck,
-  ComputerDesktopIcon as Laptop,
-  DocumentChartBarIcon as FileSpreadsheet,
-  GlobeAltIcon as Globe,
-  MapIcon as Map,
-  MapPinIcon as MapPin,
-  ServerStackIcon as Server,
-  ShieldCheckIcon as ShieldCheck,
-  TableCellsIcon as Table2,
-  ViewColumnsIcon as FolderKanban,
-} from '@heroicons/react/24/outline';
+  ArrowRight,
+  ArrowUpRight,
+  BookOpen,
+  MessagesSquare as Headset,
+  Database,
+  ClipboardCheck,
+  Monitor as Laptop,
+  FileBarChart2 as FileSpreadsheet,
+  Globe,
+  Map,
+  MapPin,
+  Server,
+  ShieldCheck,
+  Table2,
+  Columns3 as FolderKanban,
+} from 'lucide-react';
 import { ApiLinkButton, SubpageLayout } from '../../components';
 import { PtiSpreadsheetViewer } from '../../components/pti/PtiSpreadsheetViewer';
 import {

@@ -1,11 +1,11 @@
 import React, { useMemo, useState } from 'react';
 import {
-  ArchiveBoxIcon as ArchiveBox,
-  ArrowPathIcon as RefreshCw,
-  MagnifyingGlassIcon as Search,
-  NewspaperIcon as Newspaper,
-  XMarkIcon as X,
-} from '@heroicons/react/24/outline';
+  Archive as ArchiveBox,
+  RefreshCw,
+  Search,
+  Newspaper,
+  X,
+} from 'lucide-react';
 import { TableRowsSkeleton } from '../../components/common/PageSkeletons';
 import { Badge, StatusBadge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';

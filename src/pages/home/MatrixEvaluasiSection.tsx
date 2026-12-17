@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { ArrowUpRightIcon } from '@heroicons/react/24/outline';
+import { ArrowUpRight as ArrowUpRightIcon } from 'lucide-react';
 import { MatrixCardArtwork } from '../../components';
 import { sanitizeHref } from '../../components/common/ApiStateFeedback';
 import { useApiQuery } from '../../hooks';

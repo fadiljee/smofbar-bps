@@ -1,14 +1,14 @@
 import React, { useMemo, useState } from 'react';
 import { safeHref } from '../../lib/utils';
 import {
-  ArrowTopRightOnSquareIcon as ExternalLink,
-  CheckIcon as Save,
-  FolderPlusIcon as FolderPlus,
-  MagnifyingGlassIcon as Search,
-  PencilSquareIcon as Pencil,
-  PlusIcon as Plus,
-  TrashIcon as Trash2,
-} from '@heroicons/react/24/outline';
+  ExternalLink,
+  Check as Save,
+  FolderPlus,
+  Search,
+  SquarePen as Pencil,
+  Plus,
+  Trash2,
+} from 'lucide-react';
 import { CardGridSkeleton } from '../../components/common/PageSkeletons';
 import { Alert, AlertDescription } from '../../components/ui/alert';
 import { Badge } from '../../components/ui/badge';

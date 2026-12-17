@@ -2,22 +2,22 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { safeHref } from '../../lib/utils';
 import {
-  ArrowPathIcon,
-  ArrowTopRightOnSquareIcon,
-  CalendarDaysIcon,
-  CheckCircleIcon,
-  ClipboardDocumentListIcon,
-  ClockIcon,
-  LockClosedIcon,
-  LockOpenIcon,
-  PencilSquareIcon,
-  PhotoIcon,
-  PlusIcon,
-  TrashIcon,
-  UserGroupIcon,
-  UserIcon,
-  UsersIcon,
-} from '@heroicons/react/24/outline';
+  RefreshCw as ArrowPathIcon,
+  ExternalLink as ArrowTopRightOnSquareIcon,
+  CalendarDays as CalendarDaysIcon,
+  CheckCircle2 as CheckCircleIcon,
+  ClipboardList as ClipboardDocumentListIcon,
+  Clock as ClockIcon,
+  Lock as LockClosedIcon,
+  LockOpen as LockOpenIcon,
+  SquarePen as PencilSquareIcon,
+  Image as PhotoIcon,
+  Plus as PlusIcon,
+  Trash2 as TrashIcon,
+  Users as UserGroupIcon,
+  User as UserIcon,
+  Users as UsersIcon,
+} from 'lucide-react';
 import { api, extractErrorMessage } from '../../lib/api';
 import { useApiQuery } from '../../hooks/useApiQuery';
 import type {

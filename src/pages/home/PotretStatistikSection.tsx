@@ -1,9 +1,9 @@
 import React, { useMemo } from 'react';
 import {
-  ArrowUpRightIcon,
-  ChevronLeftIcon as ChevronLeft,
-  ChevronRightIcon as ChevronRight,
-} from '@heroicons/react/24/outline';
+  ArrowUpRight as ArrowUpRightIcon,
+  ChevronLeft,
+  ChevronRight,
+} from 'lucide-react';
 import { PotretSlideVisual } from '../../components';
 import { sanitizeHref } from '../../components/common/ApiStateFeedback';
 import { POTRET_SLIDES } from '../../data/portalData';

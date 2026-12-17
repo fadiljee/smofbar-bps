@@ -1,23 +1,23 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { safeHref } from '../../lib/utils';
 import {
-  ArrowRightIcon,
-  ArrowUpRightIcon,
-  BookOpenIcon,
-  BuildingOffice2Icon,
-  CheckIcon,
-  CursorArrowRaysIcon,
-  DevicePhoneMobileIcon,
-  DocumentDuplicateIcon,
-  DocumentTextIcon,
-  FaceSmileIcon,
-  GlobeAltIcon,
-  InformationCircleIcon,
-  MagnifyingGlassIcon,
-  PresentationChartLineIcon,
-  Squares2X2Icon,
-  XMarkIcon,
-} from '@heroicons/react/24/outline';
+  ArrowRight as ArrowRightIcon,
+  ArrowUpRight as ArrowUpRightIcon,
+  BookOpen as BookOpenIcon,
+  Building2 as BuildingOffice2Icon,
+  Check as CheckIcon,
+  MousePointerClick as CursorArrowRaysIcon,
+  Smartphone as DevicePhoneMobileIcon,
+  Copy as DocumentDuplicateIcon,
+  FileText as DocumentTextIcon,
+  Smile as FaceSmileIcon,
+  Globe as GlobeAltIcon,
+  Info as InformationCircleIcon,
+  Search as MagnifyingGlassIcon,
+  Presentation as PresentationChartLineIcon,
+  LayoutGrid as Squares2X2Icon,
+  X as XMarkIcon,
+} from 'lucide-react';
 import { SubpageLayout } from '../../components';
 import {
   INOVASI_CATEGORIES,

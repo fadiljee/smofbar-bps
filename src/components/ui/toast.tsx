@@ -1,9 +1,9 @@
 import React, { useEffect } from 'react';
 import {
-  CheckCircleIcon,
-  ExclamationCircleIcon,
-  XMarkIcon,
-} from '@heroicons/react/24/outline';
+  CheckCircle2 as CheckCircleIcon,
+  AlertCircle as ExclamationCircleIcon,
+  X as XMarkIcon,
+} from 'lucide-react';
 
 interface FloatingToastProps {
   message: string | null;

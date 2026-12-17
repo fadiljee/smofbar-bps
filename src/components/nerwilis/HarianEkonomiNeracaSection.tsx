@@ -1,18 +1,18 @@
 import React, { useMemo, useState } from 'react';
 import { safeHref } from '../../lib/utils';
 import {
-  ArchiveBoxIcon as ArchiveBox,
-  ArrowPathIcon as ResetIcon,
-  ArrowUpRightIcon as ArrowUpRight,
-  CalendarDaysIcon as CalendarDays,
-  ChevronLeftIcon as ChevronLeft,
-  ChevronRightIcon as ChevronRight,
-  ClockIcon as Clock,
-  MagnifyingGlassIcon as Search,
-  MapPinIcon as MapPin,
-  NewspaperIcon as Newspaper,
-  XMarkIcon as X,
-} from '@heroicons/react/24/outline';
+  Archive as ArchiveBox,
+  RefreshCw as ResetIcon,
+  ArrowUpRight,
+  CalendarDays,
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  Search,
+  MapPin,
+  Newspaper,
+  X,
+} from 'lucide-react';
 import { useApiQuery } from '../../hooks';
 import { api } from '../../lib/api';
 import { ApiNewsItem, PaginatedResponse } from '../../types';

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowRightIcon as ArrowRight } from '@heroicons/react/24/outline';
+import { ArrowRight } from 'lucide-react';
 import { SubpageLayout } from '../../components';
 import { SelectField } from '../../components/ui/select';
 import { Textarea } from '../../components/ui/textarea';

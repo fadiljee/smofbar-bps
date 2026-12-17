@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRightIcon as ArrowRight, XMarkIcon as X } from '@heroicons/react/24/outline';
+import { ArrowRight, X } from 'lucide-react';
 import { ORDERED_PAGE_IDS, PAGES_META } from '../../data/portalData';
 import { useAnimatedOverlay } from '../../hooks';
 import { PageId } from '../../types';

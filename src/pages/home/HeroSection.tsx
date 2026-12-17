@@ -1,13 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import {
-  ArrowRightIcon,
-  BuildingOffice2Icon,
-  CalendarDaysIcon,
-  ChevronDownIcon,
-  DocumentTextIcon,
-  MapPinIcon,
-} from '@heroicons/react/24/outline';
+  ArrowRight as ArrowRightIcon,
+  Building2 as BuildingOffice2Icon,
+  CalendarDays as CalendarDaysIcon,
+  ChevronDown as ChevronDownIcon,
+  FileText as DocumentTextIcon,
+  MapPin as MapPinIcon,
+} from 'lucide-react';
 
 interface HeroSectionProps {
   onScrollToSection: (id: string) => void;

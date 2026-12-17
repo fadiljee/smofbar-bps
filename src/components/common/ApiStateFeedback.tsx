@@ -1,8 +1,8 @@
 import React from 'react';
 import {
-  ArrowUpRightIcon as ArrowUpRight,
-  ExclamationCircleIcon as AlertCircle,
-} from '@heroicons/react/24/outline';
+  ArrowUpRight,
+  AlertCircle,
+} from 'lucide-react';
 import { ApiLink } from '../../types/api';
 import { Skeleton } from '../ui/skeleton';
 

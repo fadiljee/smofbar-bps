@@ -1,19 +1,19 @@
 import React from 'react';
 import { safeHref } from '../../lib/utils';
 import {
-  ArrowTopRightOnSquareIcon as ExternalLink,
-  ArrowUpRightIcon as ArrowUpRight,
-  BookOpenIcon as BookOpen,
-  CalendarIcon as Calendar,
-  ChartBarSquareIcon as ChartBar,
-  CircleStackIcon as Database,
-  ClipboardDocumentListIcon as ClipboardList,
-  FolderOpenIcon as FolderOpen,
-  GlobeAltIcon as Globe,
-  LinkIcon as LinkIcon,
-  TableCellsIcon as TableCells,
-  VideoCameraIcon as Video,
-} from '@heroicons/react/24/outline';
+  ExternalLink,
+  ArrowUpRight,
+  BookOpen,
+  Calendar,
+  BarChart2 as ChartBar,
+  Database,
+  ClipboardList,
+  FolderOpen,
+  Globe,
+  Link2 as LinkIcon,
+  Table2 as TableCells,
+  Video,
+} from 'lucide-react';
 import { ApiErrorCard, ApiLinkButton, CardGridSkeleton, SubpageLayout } from '../../components';
 import { useApiQuery } from '../../hooks';
 import { getCardMeta, resolvePageCards } from '../../lib/pageCards';

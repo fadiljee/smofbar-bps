@@ -1,13 +1,13 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  ArrowUpRightIcon as ArrowUpRight,
-  BuildingOffice2Icon as Factory,
-  ChevronDownIcon as ChevronDown,
-  MagnifyingGlassIcon as Search,
-  SunIcon as Sprout,
-  WrenchScrewdriverIcon as HardHat,
-  XMarkIcon as X,
-} from '@heroicons/react/24/outline';
+  ArrowUpRight,
+  Building2 as Factory,
+  ChevronDown,
+  Search,
+  Sun as Sprout,
+  Wrench as HardHat,
+  X,
+} from 'lucide-react';
 import { ApiLinkButton, SubpageLayout } from '../../components';
 import {
   PRODUKSI_CATEGORIES,

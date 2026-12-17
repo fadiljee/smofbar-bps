@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 import {
-  CalendarDaysIcon,
-  CheckCircleIcon as CheckCircle2,
-  LockClosedIcon,
-  PaperAirplaneIcon as Send,
-} from '@heroicons/react/24/outline';
+  CalendarDays as CalendarDaysIcon,
+  CheckCircle2,
+  Lock as LockClosedIcon,
+  Send,
+} from 'lucide-react';
 import { SelectField } from '../../components/ui/select';
 import { Textarea } from '../../components/ui/textarea';
 import {

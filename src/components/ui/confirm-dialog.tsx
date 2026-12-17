@@ -1,6 +1,6 @@
 import * as React from 'react';
 import * as AlertDialogPrimitive from '@radix-ui/react-alert-dialog';
-import { ExclamationTriangleIcon as AlertTriangle } from '@heroicons/react/24/outline';
+import { AlertTriangle } from 'lucide-react';
 import { Button } from './button';
 
 interface ConfirmDialogProps {
