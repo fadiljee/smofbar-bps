@@ -381,7 +381,7 @@ export function AktivitasPage(props: PageNavigationProps) {
       {!activitiesRes.loading && !activitiesRes.error && filteredItems.length > 0 && (
         <section
           aria-label="Daftar tugas dan penugasan"
-          className="rounded-[24px] bg-white shadow-sm ring-1 ring-black/5 overflow-hidden w-full"
+          className="rounded-[24px] bg-white shadow-sm ring-1 ring-black/5 overflow-hidden w-full min-h-[320px]"
         >
           <div className="px-5 py-3.5 border-b border-[#E6E6E6] bg-[#FAFAFA] flex items-center justify-between gap-2">
             <p className="text-[12px] font-semibold text-[#6B6B6B]">
@@ -590,19 +590,25 @@ export function AktivitasPage(props: PageNavigationProps) {
             />
           </div>
 
-          {nextStatus === 'done' && (
-            <div
-              className={`rounded-xl px-3 py-2 text-[12px] ring-1 ${
-                hasEvidence
-                  ? 'bg-[#DDF1EC]/60 text-[#0A6E61] ring-[#0A6E61]/25'
-                  : 'bg-amber-50 text-amber-900 ring-amber-200'
-              }`}
-            >
-              {hasEvidence
-                ? 'Bukti penyelesaian sudah siap. Anda dapat menyimpan status Selesai.'
-                : 'Wajib melampirkan minimal salah satu (Tautan Bukti atau Foto Bukti) sebelum menandai tugas selesai.'}
-            </div>
-          )}
+          <div className="min-h-[44px] flex items-center">
+            {nextStatus === 'done' ? (
+              <div
+                className={`w-full rounded-xl px-3 py-2 text-[12px] ring-1 ${
+                  hasEvidence
+                    ? 'bg-[#DDF1EC]/60 text-[#0A6E61] ring-[#0A6E61]/25'
+                    : 'bg-amber-50 text-amber-900 ring-amber-200'
+                }`}
+              >
+                {hasEvidence
+                  ? 'Bukti penyelesaian sudah siap. Anda dapat menyimpan status Selesai.'
+                  : 'Wajib melampirkan minimal salah satu (Tautan Bukti atau Foto Bukti) sebelum menandai tugas selesai.'}
+              </div>
+            ) : (
+              <p className="text-[12px] text-[#6B6B6B]">
+                Bukti tautan atau foto bersifat opsional selama status belum Selesai.
+              </p>
+            )}
+          </div>
 
           <div className="space-y-1.5">
             <Label htmlFor="act-evidence">

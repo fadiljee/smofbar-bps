@@ -847,7 +847,7 @@ export function InovasiPage(props: PageNavigationProps) {
           </section>
         </div>
       ) : filteredItems.length > 0 ? (
-        <section className="flex flex-col gap-4">
+        <section className="flex flex-col gap-4 min-h-[420px]">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-[13px] font-medium text-[#3D3D3D] tabular-nums">
               Menampilkan <span className="font-semibold text-[#1C1C1C]">{filteredItems.length}</span> inovasi
@@ -879,7 +879,7 @@ export function InovasiPage(props: PageNavigationProps) {
           </div>
         </section>
       ) : (
-        <section className="rounded-[28px] bg-white shadow-xs ring-1 ring-black/5 p-10 flex flex-col items-center justify-center text-center gap-3">
+        <section className="min-h-[420px] rounded-[28px] bg-white shadow-xs ring-1 ring-black/5 p-10 flex flex-col items-center justify-center text-center gap-3">
           <p className="text-[18px] font-semibold text-[#1C1C1C]">
             Inovasi Tidak Ditemukan
           </p>

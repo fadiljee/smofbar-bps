@@ -69,7 +69,7 @@ export function StrukturTimSection() {
               type="button"
               onClick={() => setIsZoomOpen(true)}
               aria-label="Perbesar Bagan Struktur Tim Kerja BPS Kabupaten Bangka Barat"
-              className="w-full flex items-center justify-center cursor-zoom-in rounded-[20px] overflow-hidden"
+              className="w-full aspect-[16/9] max-h-[640px] flex items-center justify-center cursor-zoom-in rounded-[20px] overflow-hidden bg-[#FAFAFA]"
             >
               <img
                 src={imageSrc}
@@ -78,7 +78,7 @@ export function StrukturTimSection() {
                 height={900}
                 loading="lazy"
                 onError={() => setImageError(true)}
-                className="w-full max-h-[640px] object-contain"
+                className="size-full object-contain"
               />
             </button>
           ) : (
