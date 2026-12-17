@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   TrendingUp,
   ArrowUpRight,
@@ -531,28 +532,39 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
             </a>
           </div>
 
-          <div className="border border-[#E6E6E6] h-[290px] sm:h-[310px] rounded-[20px] w-full overflow-hidden relative">
-            {currentApiDoc && currentApiDoc.image_url ? (
-              <div className="relative w-full h-full">
-                <img
-                  src={currentApiDoc.image_url}
-                  alt={currentApiDoc.title}
-                  className="w-full h-full object-cover"
-                />
-                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/35 to-transparent p-4 text-white">
-                  <p className="text-sm font-bold leading-snug">{currentApiDoc.title}</p>
-                  {currentApiDoc.caption && (
-                    <p className="mt-0.5 text-xs text-white/85 line-clamp-2">{currentApiDoc.caption}</p>
-                  )}
-                </div>
-              </div>
-            ) : currentDoc ? (
-              <DokumentasiSlideArtwork slide={currentDoc} />
-            ) : (
-              <div className="flex h-full w-full items-center justify-center bg-[#F5F5F5] p-6 text-center text-[13.5px] text-[#6B6B6B]">
-                Belum ada slide dokumentasi yang aktif.
-              </div>
-            )}
+          <div className="border border-[#E6E6E6] h-[290px] sm:h-[310px] rounded-[20px] w-full overflow-hidden relative bg-[#F5F5F5]">
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={`dist-doc-${docSlider.index}-${currentApiDoc?.id ?? currentDoc?.id ?? 'empty'}`}
+                initial={{ opacity: 0, x: 18 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -18 }}
+                transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                className="w-full h-full"
+              >
+                {currentApiDoc && currentApiDoc.image_url ? (
+                  <div className="relative w-full h-full">
+                    <img
+                      src={currentApiDoc.image_url}
+                      alt={currentApiDoc.title}
+                      className="w-full h-full object-cover"
+                    />
+                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/35 to-transparent p-4 text-white">
+                      <p className="text-sm font-bold leading-snug">{currentApiDoc.title}</p>
+                      {currentApiDoc.caption && (
+                        <p className="mt-0.5 text-xs text-white/85 line-clamp-2">{currentApiDoc.caption}</p>
+                      )}
+                    </div>
+                  </div>
+                ) : currentDoc ? (
+                  <DokumentasiSlideArtwork slide={currentDoc} />
+                ) : (
+                  <div className="flex h-full w-full items-center justify-center bg-[#F5F5F5] p-6 text-center text-[13.5px] text-[#6B6B6B]">
+                    Belum ada slide dokumentasi yang aktif.
+                  </div>
+                )}
+              </motion.div>
+            </AnimatePresence>
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
@@ -637,28 +649,39 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
             </a>
           </div>
 
-          <div className="border border-[#4DB6AC] h-[290px] sm:h-[310px] rounded-[20px] w-full overflow-hidden relative">
-            {currentApiInflasi && currentApiInflasi.image_url ? (
-              <div className="relative w-full h-full">
-                <img
-                  src={currentApiInflasi.image_url}
-                  alt={currentApiInflasi.title}
-                  className="w-full h-full object-cover"
-                />
-                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/35 to-transparent p-4 text-white">
-                  <p className="text-sm font-bold leading-snug">{currentApiInflasi.title}</p>
-                  {currentApiInflasi.caption && (
-                    <p className="mt-0.5 text-xs text-white/85 line-clamp-2">{currentApiInflasi.caption}</p>
-                  )}
-                </div>
-              </div>
-            ) : currentInflasi ? (
-              <InflasiSlideArtwork slide={currentInflasi} />
-            ) : (
-              <div className="flex h-full w-full items-center justify-center bg-white/70 p-6 text-center text-[13.5px] text-[#3D3D3D]">
-                Belum ada slide inflasi yang aktif.
-              </div>
-            )}
+          <div className="border border-[#4DB6AC] h-[290px] sm:h-[310px] rounded-[20px] w-full overflow-hidden relative bg-[#0C343D]/10">
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={`dist-inf-${inflasiSlider.index}-${currentApiInflasi?.id ?? currentInflasi?.id ?? 'empty'}`}
+                initial={{ opacity: 0, x: 18 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -18 }}
+                transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                className="w-full h-full"
+              >
+                {currentApiInflasi && currentApiInflasi.image_url ? (
+                  <div className="relative w-full h-full">
+                    <img
+                      src={currentApiInflasi.image_url}
+                      alt={currentApiInflasi.title}
+                      className="w-full h-full object-cover"
+                    />
+                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/35 to-transparent p-4 text-white">
+                      <p className="text-sm font-bold leading-snug">{currentApiInflasi.title}</p>
+                      {currentApiInflasi.caption && (
+                        <p className="mt-0.5 text-xs text-white/85 line-clamp-2">{currentApiInflasi.caption}</p>
+                      )}
+                    </div>
+                  </div>
+                ) : currentInflasi ? (
+                  <InflasiSlideArtwork slide={currentInflasi} />
+                ) : (
+                  <div className="flex h-full w-full items-center justify-center bg-white/70 p-6 text-center text-[13.5px] text-[#3D3D3D]">
+                    Belum ada slide inflasi yang aktif.
+                  </div>
+                )}
+              </motion.div>
+            </AnimatePresence>
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-2 pt-1">

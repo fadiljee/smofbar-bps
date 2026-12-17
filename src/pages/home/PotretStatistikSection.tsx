@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowUpRight as ArrowUpRightIcon,
   ChevronLeft,
@@ -187,30 +188,41 @@ export function PotretStatistikSection() {
             className="border border-[#E6E6E6] h-[340px] sm:h-[420px] relative rounded-[20px] shrink-0 w-full overflow-hidden bg-[#F5F5F5]"
             data-node-id="1:1776"
           >
-            {currentPotret.fromApi && currentPotret.imageUrl ? (
-              <div className="relative w-full h-full">
-                <img
-                  src={currentPotret.imageUrl}
-                  alt={currentPotret.title}
-                  className="w-full h-full object-cover"
-                />
-                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/35 to-transparent p-5 sm:p-6 text-white">
-                  <p className="text-[11px] font-semibold text-white/85">
-                    {currentPotret.code}
-                  </p>
-                  <h3 className="mt-1 text-lg sm:text-xl font-bold leading-snug">
-                    {currentPotret.title}
-                  </h3>
-                  {currentPotret.caption && (
-                    <p className="mt-1 text-xs sm:text-sm text-white/85 line-clamp-2 max-w-2xl">
-                      {currentPotret.caption}
-                    </p>
-                  )}
-                </div>
-              </div>
-            ) : (
-              <PotretSlideVisual slideNumber={potretSlide} />
-            )}
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={`potret-slide-${potretSlide}-${currentPotret.imageUrl || 'visual'}`}
+                initial={{ opacity: 0, x: 18 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -18 }}
+                transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                className="w-full h-full"
+              >
+                {currentPotret.fromApi && currentPotret.imageUrl ? (
+                  <div className="relative w-full h-full">
+                    <img
+                      src={currentPotret.imageUrl}
+                      alt={currentPotret.title}
+                      className="w-full h-full object-cover"
+                    />
+                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/35 to-transparent p-5 sm:p-6 text-white">
+                      <p className="text-[11px] font-semibold text-white/85">
+                        {currentPotret.code}
+                      </p>
+                      <h3 className="mt-1 text-lg sm:text-xl font-bold leading-snug">
+                        {currentPotret.title}
+                      </h3>
+                      {currentPotret.caption && (
+                        <p className="mt-1 text-xs sm:text-sm text-white/85 line-clamp-2 max-w-2xl">
+                          {currentPotret.caption}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                ) : (
+                  <PotretSlideVisual slideNumber={potretSlide} />
+                )}
+              </motion.div>
+            </AnimatePresence>
           </div>
 
           <div
