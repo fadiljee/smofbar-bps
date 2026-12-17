@@ -57,14 +57,17 @@ function formatDueDate(iso: string | null): string {
 
 export interface TaskAlertBannerProps {
   tone?: 'urgent' | 'brand';
+  appLabel?: string;
   title: string;
   description: string;
+  timeLabel?: string;
   primaryLabel?: string;
   secondaryLabel?: string;
   onPrimary?: () => void;
   onSecondary?: () => void;
   onClose?: () => void;
   countdownSeconds?: number | null;
+  stacked?: boolean;
   onMouseEnter?: () => void;
   onMouseLeave?: () => void;
   className?: string;
@@ -72,19 +75,25 @@ export interface TaskAlertBannerProps {
 
 export function TaskAlertBanner({
   tone = 'brand',
+  appLabel,
   title,
   description,
-  primaryLabel = 'Lihat Tugas',
+  timeLabel,
+  primaryLabel,
   secondaryLabel,
   onPrimary,
   onSecondary,
   onClose,
   countdownSeconds = null,
+  stacked = false,
   onMouseEnter,
   onMouseLeave,
   className = '',
 }: TaskAlertBannerProps) {
   const isUrgent = tone === 'urgent';
+  const resolvedAppLabel = appLabel ?? (isUrgent ? 'Penugasan Mendesak' : 'SMOFBAR Aktivitas');
+  const resolvedTime =
+    timeLabel ?? (countdownSeconds !== null ? `${countdownSeconds} dtk` : 'Aktif');
 
   return (
     <div
@@ -92,73 +101,109 @@ export function TaskAlertBanner({
       aria-live="polite"
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
-      className={`rounded-[22px] p-1.5 backdrop-blur-2xl backdrop-saturate-150 shadow-[0_18px_44px_-12px_rgba(20,20,20,0.20),inset_0_1px_0_rgba(255,255,255,0.85)] ${
-        isUrgent ? 'bg-rose-100/65' : 'bg-[#DDF1EC]/65'
-      } ${className}`}
+      className={`relative ${stacked ? 'pb-3.5' : ''} ${className}`}
     >
-      <div className="rounded-[16px] bg-white/78 backdrop-blur-xl px-4 py-3.5 shadow-[0_6px_20px_-6px_rgba(20,20,20,0.10),inset_0_1px_0_rgba(255,255,255,0.95)] flex flex-col sm:flex-row sm:items-center gap-3.5">
-        <div className="flex items-start gap-3 min-w-0 flex-1">
-          <span
-            className={`size-9 rounded-full flex items-center justify-center shrink-0 mt-0.5 ${
-              isUrgent ? 'bg-rose-500/12 text-rose-600' : 'bg-[#0A6E61]/12 text-[#0A6E61]'
+      {/* iOS Liquid Glass stacked back layers */}
+      {stacked && (
+        <>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-6 bottom-0 h-10 rounded-[22px] bg-white/30 backdrop-blur-xl shadow-[0_12px_28px_-10px_rgba(20,20,20,0.18),inset_0_1px_0_rgba(255,255,255,0.6)]"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-3 bottom-1.5 h-10 rounded-[23px] bg-white/42 backdrop-blur-xl shadow-[0_14px_32px_-10px_rgba(20,20,20,0.20),inset_0_1px_0_rgba(255,255,255,0.75)]"
+          />
+        </>
+      )}
+
+      {/* Primary Liquid Glass Card */}
+      <div
+        onClick={onPrimary}
+        className={`group relative rounded-[24px] px-4 py-3.5 backdrop-blur-2xl backdrop-saturate-150 shadow-[0_20px_48px_-14px_rgba(20,20,20,0.22),inset_0_1px_1px_rgba(255,255,255,0.92),inset_0_-1px_1px_rgba(255,255,255,0.35)] transition-[background-color,transform] duration-200 ${
+          isUrgent ? 'bg-rose-50/72 hover:bg-rose-50/82' : 'bg-white/64 hover:bg-white/76'
+        } ${onPrimary ? 'cursor-pointer' : ''}`}
+      >
+        <div className="flex items-start gap-3.5">
+          {/* App Squircle Icon (iOS style) */}
+          <div
+            className={`size-11 rounded-[12px] flex items-center justify-center shrink-0 mt-0.5 shadow-[0_6px_16px_-4px_rgba(0,0,0,0.28),inset_0_1px_0_rgba(255,255,255,0.35)] ${
+              isUrgent
+                ? 'bg-gradient-to-br from-rose-500 to-rose-700 text-white'
+                : 'bg-gradient-to-br from-[#0E8A7A] to-[#085A4F] text-white'
             }`}
           >
-            <BellRing className="size-4" aria-hidden="true" />
-          </span>
+            <BellRing className="size-5" aria-hidden="true" />
+          </div>
+
+          {/* 3-line iOS Notification Text Block */}
           <div className="min-w-0 flex-1">
-            <p className="text-[14px] font-semibold text-[#1C1C1C] leading-snug break-words">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-[13.5px] font-semibold text-[#1C1C1C] leading-tight truncate">
+                {resolvedAppLabel}
+              </p>
+              <div className="flex items-center gap-1.5 shrink-0">
+                <span className="text-[12px] font-medium text-[#595959] tabular-nums">
+                  {resolvedTime}
+                </span>
+                {onClose && (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onClose();
+                    }}
+                    aria-label="Tutup notifikasi"
+                    className="size-6 rounded-full bg-black/6 hover:bg-black/14 text-[#3D3D3D] inline-flex items-center justify-center cursor-pointer transition-colors"
+                  >
+                    <X className="size-3.5" aria-hidden="true" />
+                  </button>
+                )}
+              </div>
+            </div>
+
+            <p className="text-[14px] font-semibold text-[#1C1C1C] leading-snug mt-0.5 line-clamp-1">
               {title}
             </p>
-            <p className="text-[12.5px] text-[#4A4A4A] leading-relaxed mt-0.5 break-words">
+            <p className="text-[13px] text-[#3D3D3D] leading-snug mt-0.5 line-clamp-2">
               {description}
             </p>
+
+            {(primaryLabel || secondaryLabel) && (
+              <div className="flex flex-wrap items-center gap-2 mt-2.5">
+                {primaryLabel && onPrimary && (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onPrimary();
+                    }}
+                    className={`h-7 px-3 rounded-full text-[12px] font-semibold cursor-pointer transition-colors ${
+                      isUrgent
+                        ? 'bg-rose-600/12 text-rose-700 hover:bg-rose-600/20'
+                        : 'bg-[#0A6E61]/12 text-[#0A6E61] hover:bg-[#0A6E61]/20'
+                    }`}
+                  >
+                    {primaryLabel}
+                  </button>
+                )}
+                {secondaryLabel && onSecondary && (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onSecondary();
+                    }}
+                    className="h-7 px-3 rounded-full bg-black/6 hover:bg-black/12 text-[#3D3D3D] text-[12px] font-medium cursor-pointer transition-colors"
+                  >
+                    {secondaryLabel}
+                  </button>
+                )}
+              </div>
+            )}
           </div>
         </div>
-
-        <div className="flex items-center gap-2 shrink-0 justify-end">
-          {onPrimary && (
-            <button
-              type="button"
-              onClick={onPrimary}
-              className={`h-9 px-3.5 rounded-xl text-[12.5px] font-semibold cursor-pointer transition-colors ${
-                isUrgent
-                  ? 'bg-rose-500/12 text-rose-700 hover:bg-rose-500/20'
-                  : 'bg-[#0A6E61]/12 text-[#0A6E61] hover:bg-[#0A6E61]/20'
-              }`}
-            >
-              {primaryLabel}
-            </button>
-          )}
-          {secondaryLabel && onSecondary && (
-            <button
-              type="button"
-              onClick={onSecondary}
-              className="h-9 px-3.5 rounded-xl bg-white/65 hover:bg-white text-[#525252] hover:text-[#1C1C1C] text-[12.5px] font-medium cursor-pointer transition-colors"
-            >
-              {secondaryLabel}
-            </button>
-          )}
-          {onClose && (
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="Tutup notifikasi"
-              className="size-9 rounded-full bg-white/65 hover:bg-white text-[#525252] hover:text-[#1C1C1C] inline-flex items-center justify-center cursor-pointer transition-colors shrink-0"
-            >
-              <X className="size-4" aria-hidden="true" />
-            </button>
-          )}
-        </div>
       </div>
-
-      {countdownSeconds !== null && (
-        <p className="py-1.5 text-center text-[11.5px] font-medium text-[#6B6B6B] tabular-nums">
-          Pesan ini otomatis tertutup dalam{' '}
-          <span className={`font-semibold ${isUrgent ? 'text-rose-600' : 'text-[#0A6E61]'}`}>
-            {countdownSeconds} dtk
-          </span>
-        </p>
-      )}
     </div>
   );
 }
@@ -291,27 +336,26 @@ export function TaskNotificationToast({
   }, [activeAlert, lead]);
 
   return (
-    <div className="pointer-events-none fixed bottom-5 right-4 sm:right-5 z-[55] w-[calc(100vw-2rem)] sm:w-[540px] max-w-[540px]">
+    <div className="pointer-events-none fixed bottom-5 right-4 sm:right-5 z-[55] w-[calc(100vw-2rem)] sm:w-[400px] max-w-[400px]">
       <AnimatePresence>
         {activeAlert && lead && (
           <motion.div
             key={lead.id}
-            initial={{ opacity: 0, y: 20, scale: 0.98 }}
+            initial={{ opacity: 0, y: 20, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 12, scale: 0.98 }}
-            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            exit={{ opacity: 0, y: 12, scale: 0.96 }}
+            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
             className="pointer-events-auto"
           >
             <TaskAlertBanner
               tone={hasUrgent ? 'urgent' : 'brand'}
+              appLabel={hasUrgent ? 'Penugasan Mendesak' : 'SMOFBAR Aktivitas'}
               title={alertTitle}
               description={alertDescription}
-              primaryLabel="Buka Tugas"
-              secondaryLabel="Nanti"
               onPrimary={handleOpenAktivitas}
-              onSecondary={handleClose}
               onClose={handleClose}
               countdownSeconds={secondsLeft}
+              stacked
               onMouseEnter={() => setPaused(true)}
               onMouseLeave={() => setPaused(false)}
             />
