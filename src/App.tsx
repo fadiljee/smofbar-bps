@@ -33,7 +33,12 @@ const LoginPage = lazy(() =>
 
 function LazySubpageFallback() {
   return (
-    <div className="container-smofbar py-10">
+    <div className="container-smofbar py-10 min-h-[calc(100vh-88px)] space-y-8">
+      <div className="space-y-3 max-w-2xl">
+        <div className="h-4 w-44 rounded-full bg-[#E6E6E6] skeleton-shimmer" />
+        <div className="h-10 w-80 max-w-full rounded-xl bg-[#E6E6E6] skeleton-shimmer" />
+        <div className="h-4 w-96 max-w-full rounded-lg bg-[#EBEBEB] skeleton-shimmer" />
+      </div>
       <CardGridSkeleton count={4} cols={2} pills={2} />
     </div>
   );
@@ -170,14 +175,22 @@ function AuthenticatedPortal({ intendedPath }: { intendedPath?: string | null })
             onOpenMobileMenu={openMobileMenu}
           />
 
-          <AnimatePresence mode="wait">
+          <AnimatePresence
+            mode="wait"
+            initial={false}
+            onExitComplete={() => {
+              if (!window.location.hash) {
+                window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+              }
+            }}
+          >
             <motion.div
               key={effectivePage}
-              initial={{ opacity: 0, y: 8 }}
+              initial={{ opacity: 0, y: 4 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -4 }}
-              transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-              className="relative z-10 w-full flex-1 flex flex-col"
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+              className="relative z-10 w-full flex-1 flex flex-col min-h-[calc(100vh-88px)]"
             >
               <PageErrorBoundary resetKey={effectivePage} onGoHome={() => handleNavigate('01')}>
                 <Suspense fallback={<LazySubpageFallback />}>
