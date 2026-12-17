@@ -122,7 +122,7 @@ export function DashboardOverviewPanel({
   const [moduleFilter, setModuleFilter] = useState<'all' | 'teams'>('all');
 
   const daysCount = range === '7d' ? 7 : range === '14d' ? 14 : 30;
-  const firstName = userName.trim().split(/\s+/)[0] || 'Admin';
+  const displayName = userName.trim() || 'Admin';
 
   // Seri aktivitas harian dari log aktual
   const chartPoints = useMemo(() => {
@@ -385,7 +385,7 @@ export function DashboardOverviewPanel({
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
           <h1 className="font-display text-2xl sm:text-[26px] font-bold tracking-tight text-[var(--adm-ink)]">
-            {getGreeting()}, {firstName}
+            {getGreeting()}, {displayName}
           </h1>
           <p className="text-[13.5px] text-[var(--adm-muted)] mt-0.5">
             {isSuperAdmin ? (
