@@ -291,7 +291,7 @@ export function TaskNotificationToast({
   }, [activeAlert, lead]);
 
   return (
-    <div className="pointer-events-none fixed bottom-5 left-1/2 -translate-x-1/2 z-[55] w-[calc(100%-2rem)] max-w-[620px]">
+    <div className="pointer-events-none fixed bottom-5 right-4 sm:right-5 z-[55] w-[calc(100vw-2rem)] sm:w-[540px] max-w-[540px]">
       <AnimatePresence>
         {activeAlert && lead && (
           <motion.div
