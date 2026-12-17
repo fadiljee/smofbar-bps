@@ -705,88 +705,90 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
                 </TabsTrigger>
               </TabsList>
 
-              <AnimatePresence mode="wait" initial={false}>
-                {detailTab === 'kepegawaian' && (
-                  <TabsContent key="tab-kepegawaian" value="kepegawaian" forceMount>
-                    <motion.div
-                      initial={{ opacity: 0, y: 6 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -4 }}
-                      transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-                      className="grid grid-cols-1 sm:grid-cols-2 gap-2.5"
-                    >
-                      {renderDetailField('nip', 'NIP', selectedEmployee.nip, { mono: true, copyable: true })}
-                      {renderDetailField('nip_bps', 'NIP BPS', selectedEmployee.nip_bps, { mono: true, copyable: true })}
-                      {renderDetailField('position', 'Jabatan', selectedEmployee.position, { fullWidth: true })}
-                      {renderDetailField('division', 'Fungsi / Subbag', selectedEmployee.division, { fullWidth: true })}
-                      {renderDetailField('grade', 'Golongan', selectedEmployee.grade)}
-                      {renderDetailField('rank', 'Pangkat', selectedEmployee.rank)}
-                      {renderDetailField(
-                        'rank_grade',
-                        'Pangkat / Gol Ruang',
-                        selectedEmployee.rank_grade ||
-                          [selectedEmployee.rank, selectedEmployee.grade].filter(Boolean).join(' / ') ||
-                          null
-                      )}
-                      {renderDetailField('tmt_bps_babar', 'TMT BPS Babar', selectedEmployee.tmt_bps_babar, { mono: true })}
-                      {renderDetailField('status', 'Status Pegawai', formatStatusLabel(selectedEmployee.status), {
-                        fullWidth: true,
-                      })}
-                    </motion.div>
-                  </TabsContent>
-                )}
+              <div className="h-[360px] overflow-y-auto pr-1">
+                <AnimatePresence mode="wait" initial={false}>
+                  {detailTab === 'kepegawaian' && (
+                    <TabsContent key="tab-kepegawaian" value="kepegawaian" forceMount>
+                      <motion.div
+                        initial={{ opacity: 0, y: 6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -4 }}
+                        transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                        className="grid grid-cols-1 sm:grid-cols-2 gap-2.5"
+                      >
+                        {renderDetailField('nip', 'NIP', selectedEmployee.nip, { mono: true, copyable: true })}
+                        {renderDetailField('nip_bps', 'NIP BPS', selectedEmployee.nip_bps, { mono: true, copyable: true })}
+                        {renderDetailField('position', 'Jabatan', selectedEmployee.position, { fullWidth: true })}
+                        {renderDetailField('division', 'Fungsi / Subbag', selectedEmployee.division, { fullWidth: true })}
+                        {renderDetailField('grade', 'Golongan', selectedEmployee.grade)}
+                        {renderDetailField('rank', 'Pangkat', selectedEmployee.rank)}
+                        {renderDetailField(
+                          'rank_grade',
+                          'Pangkat / Gol Ruang',
+                          selectedEmployee.rank_grade ||
+                            [selectedEmployee.rank, selectedEmployee.grade].filter(Boolean).join(' / ') ||
+                            null
+                        )}
+                        {renderDetailField('tmt_bps_babar', 'TMT BPS Babar', selectedEmployee.tmt_bps_babar, { mono: true })}
+                        {renderDetailField('status', 'Status Pegawai', formatStatusLabel(selectedEmployee.status), {
+                          fullWidth: true,
+                        })}
+                      </motion.div>
+                    </TabsContent>
+                  )}
 
-                {detailTab === 'bank' && (
-                  <TabsContent key="tab-bank" value="bank" forceMount>
-                    <motion.div
-                      initial={{ opacity: 0, y: 6 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -4 }}
-                      transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-                      className="grid grid-cols-1 sm:grid-cols-2 gap-2.5"
-                    >
-                      {renderDetailField('bank_name', 'Nama Bank', selectedEmployee.bank_name)}
-                      {renderDetailField('bank_account_number', 'Nomor Rekening', selectedEmployee.bank_account_number, {
-                        mono: true,
-                        copyable: true,
-                      })}
-                      {renderDetailField('npwp', 'NPWP', selectedEmployee.npwp, { mono: true, copyable: true })}
-                      {renderDetailField('nik', 'NIK', selectedEmployee.nik, { mono: true, copyable: true })}
-                    </motion.div>
-                  </TabsContent>
-                )}
+                  {detailTab === 'bank' && (
+                    <TabsContent key="tab-bank" value="bank" forceMount>
+                      <motion.div
+                        initial={{ opacity: 0, y: 6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -4 }}
+                        transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                        className="grid grid-cols-1 sm:grid-cols-2 gap-2.5"
+                      >
+                        {renderDetailField('bank_name', 'Nama Bank', selectedEmployee.bank_name)}
+                        {renderDetailField('bank_account_number', 'Nomor Rekening', selectedEmployee.bank_account_number, {
+                          mono: true,
+                          copyable: true,
+                        })}
+                        {renderDetailField('npwp', 'NPWP', selectedEmployee.npwp, { mono: true, copyable: true })}
+                        {renderDetailField('nik', 'NIK', selectedEmployee.nik, { mono: true, copyable: true })}
+                      </motion.div>
+                    </TabsContent>
+                  )}
 
-                {detailTab === 'kontak' && (
-                  <TabsContent key="tab-kontak" value="kontak" forceMount>
-                    <motion.div
-                      initial={{ opacity: 0, y: 6 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -4 }}
-                      transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-                      className="grid grid-cols-1 sm:grid-cols-2 gap-2.5"
-                    >
-                      {renderDetailField('official_vehicle', 'Kendaraan Dinas', selectedEmployee.official_vehicle)}
-                      {renderDetailField('vehicle_plate', 'Nomor Plat', selectedEmployee.vehicle_plate, {
-                        mono: true,
-                        copyable: true,
-                      })}
-                      {renderDetailField('email', 'Email BPS', selectedEmployee.email, {
-                        copyable: true,
-                        fullWidth: true,
-                      })}
-                      {renderDetailField('personal_email', 'Gmail', selectedEmployee.personal_email, {
-                        copyable: true,
-                        fullWidth: true,
-                      })}
-                      {renderDetailField('phone', 'No. HP', selectedEmployee.phone, {
-                        mono: true,
-                        copyable: true,
-                        fullWidth: true,
-                      })}
-                    </motion.div>
-                  </TabsContent>
-                )}
-              </AnimatePresence>
+                  {detailTab === 'kontak' && (
+                    <TabsContent key="tab-kontak" value="kontak" forceMount>
+                      <motion.div
+                        initial={{ opacity: 0, y: 6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -4 }}
+                        transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                        className="grid grid-cols-1 sm:grid-cols-2 gap-2.5"
+                      >
+                        {renderDetailField('official_vehicle', 'Kendaraan Dinas', selectedEmployee.official_vehicle)}
+                        {renderDetailField('vehicle_plate', 'Nomor Plat', selectedEmployee.vehicle_plate, {
+                          mono: true,
+                          copyable: true,
+                        })}
+                        {renderDetailField('email', 'Email BPS', selectedEmployee.email, {
+                          copyable: true,
+                          fullWidth: true,
+                        })}
+                        {renderDetailField('personal_email', 'Gmail', selectedEmployee.personal_email, {
+                          copyable: true,
+                          fullWidth: true,
+                        })}
+                        {renderDetailField('phone', 'No. HP', selectedEmployee.phone, {
+                          mono: true,
+                          copyable: true,
+                          fullWidth: true,
+                        })}
+                      </motion.div>
+                    </TabsContent>
+                  )}
+                </AnimatePresence>
+              </div>
             </Tabs>
           </div>
         )}
