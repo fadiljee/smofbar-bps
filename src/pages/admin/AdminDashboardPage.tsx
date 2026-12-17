@@ -15,7 +15,7 @@ import {
   Factory,
   FileText as DocumentText,
   Eye,
-  Home as LayoutDashboard,
+  LayoutDashboard,
   Lightbulb as LightBulb,
   Network,
   Newspaper,
