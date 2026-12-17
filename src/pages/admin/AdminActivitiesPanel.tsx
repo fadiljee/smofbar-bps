@@ -13,6 +13,7 @@ import {
   SquarePen as PencilSquareIcon,
   Image as PhotoIcon,
   Plus as PlusIcon,
+  Search as MagnifyingGlassIcon,
   Trash2 as TrashIcon,
   Users as UserGroupIcon,
   User as UserIcon,
@@ -136,6 +137,7 @@ export const AdminActivitiesPanel: React.FC<AdminActivitiesPanelProps> = ({
   const [recipientsMeta, setRecipientsMeta] = useState({ total: 0, done: 0, in_progress: 0, open: 0 });
   const [loadingRecipients, setLoadingRecipients] = useState(false);
   const [recipientTab, setRecipientTab] = useState<'all' | ActivityStatus>('all');
+  const [recipientSearch, setRecipientSearch] = useState('');
   const [revisingRecipientId, setRevisingRecipientId] = useState<number | null>(null);
   const [revisionNote, setRevisionNote] = useState('');
   const [submittingRevision, setSubmittingRevision] = useState(false);
@@ -181,9 +183,19 @@ export const AdminActivitiesPanel: React.FC<AdminActivitiesPanelProps> = ({
   }, [users, userSearch]);
 
   const filteredRecipients = useMemo(() => {
-    if (recipientTab === 'all') return recipients;
-    return recipients.filter((r) => r.status === recipientTab);
-  }, [recipients, recipientTab]);
+    const q = recipientSearch.trim().toLowerCase();
+    return recipients.filter((r) => {
+      if (recipientTab !== 'all' && r.status !== recipientTab) return false;
+      if (!q) return true;
+      return (
+        r.label.toLowerCase().includes(q) ||
+        (r.nip ?? '').toLowerCase().includes(q) ||
+        (r.position ?? '').toLowerCase().includes(q) ||
+        (r.team_name ?? '').toLowerCase().includes(q) ||
+        (r.progress_note ?? '').toLowerCase().includes(q)
+      );
+    });
+  }, [recipients, recipientTab, recipientSearch]);
 
   const fetchRecipients = async (activityId: number) => {
     setLoadingRecipients(true);
@@ -201,6 +213,7 @@ export const AdminActivitiesPanel: React.FC<AdminActivitiesPanelProps> = ({
   useEffect(() => {
     if (progressActivity) {
       setRecipientTab('all');
+      setRecipientSearch('');
       setRevisingRecipientId(null);
       setRevisionNote('');
       fetchRecipients(progressActivity.id);
@@ -925,29 +938,45 @@ export const AdminActivitiesPanel: React.FC<AdminActivitiesPanelProps> = ({
         bodyClassName="overflow-hidden flex flex-col"
       >
         <div className="flex flex-col flex-1 min-h-0 gap-4">
-            {/* Filter Status Penerima */}
-            <div className="flex flex-wrap items-center gap-1.5">
-              {(
-                [
-                  { key: 'all', label: `Semua (${recipientsMeta.total})` },
-                  { key: 'done', label: `Selesai (${recipientsMeta.done})` },
-                  { key: 'in_progress', label: `Dikerjakan (${recipientsMeta.in_progress})` },
-                  { key: 'open', label: `Belum (${recipientsMeta.open})` },
-                ] as const
-              ).map((tab) => (
-                <button
-                  key={tab.key}
-                  type="button"
-                  onClick={() => setRecipientTab(tab.key)}
-                  className={`rounded-full px-3 py-1.5 text-[12px] font-medium cursor-pointer transition-colors ${
-                    recipientTab === tab.key
-                      ? 'bg-[#0A6E61] text-white'
-                      : 'bg-[#F5F5F5] text-[#525252] hover:bg-[#EBEBEB]'
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              ))}
+            {/* Filter Status & Pencarian Penerima */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <div className="flex flex-wrap items-center gap-1.5">
+                {(
+                  [
+                    { key: 'all', label: `Semua (${recipientsMeta.total})` },
+                    { key: 'done', label: `Selesai (${recipientsMeta.done})` },
+                    { key: 'in_progress', label: `Dikerjakan (${recipientsMeta.in_progress})` },
+                    { key: 'open', label: `Belum (${recipientsMeta.open})` },
+                  ] as const
+                ).map((tab) => (
+                  <button
+                    key={tab.key}
+                    type="button"
+                    onClick={() => setRecipientTab(tab.key)}
+                    className={`rounded-full px-3 py-1.5 text-[12px] font-medium cursor-pointer transition-colors ${
+                      recipientTab === tab.key
+                        ? 'bg-[#0A6E61] text-white'
+                        : 'bg-[#F5F5F5] text-[#525252] hover:bg-[#EBEBEB]'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+              <div className="relative w-full sm:w-[220px] shrink-0">
+                <MagnifyingGlassIcon
+                  aria-hidden="true"
+                  className="size-3.5 text-[#6B6B6B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                />
+                <Input
+                  type="search"
+                  value={recipientSearch}
+                  onChange={(e) => setRecipientSearch(e.target.value)}
+                  placeholder="Cari nama atau NIP..."
+                  aria-label="Cari penerima tugas"
+                  className="h-9 pl-8 text-[12.5px]"
+                />
+              </div>
             </div>
 
             {/* Daftar Penerima (Single Scroll, Fixed Modal Height) */}

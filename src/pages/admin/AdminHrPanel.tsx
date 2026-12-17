@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Plus, Trash2 } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { Plus, Search, Trash2 } from 'lucide-react';
 import { TableRowsSkeleton } from '../../components/common/PageSkeletons';
 import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
@@ -64,6 +64,7 @@ interface AdminHrPanelProps {
 
 export function AdminHrPanel({ onNotify, onError, onRequestConfirm }: AdminHrPanelProps) {
   const [subTab, setSubTab] = useState<'discipline' | 'awards' | 'ppnpn'>('discipline');
+  const [search, setSearch] = useState('');
   const [disciplinePage, setDisciplinePage] = useState(1);
   const [ppnpnPage, setPpnpnPage] = useState(1);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -79,6 +80,45 @@ export function AdminHrPanel({ onNotify, onError, onRequestConfirm }: AdminHrPan
   );
 
   const employees = employeesRes.data?.data ?? [];
+
+  const filteredDiscipline = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    const list = disciplineRes.data?.data ?? [];
+    if (!q) return list;
+    return list.filter(
+      (r) =>
+        (r.employee?.name ?? '').toLowerCase().includes(q) ||
+        (r.employee?.nip ?? '').toLowerCase().includes(q) ||
+        r.period.toLowerCase().includes(q) ||
+        r.type.toLowerCase().includes(q) ||
+        (r.notes ?? '').toLowerCase().includes(q)
+    );
+  }, [disciplineRes.data, search]);
+
+  const filteredAwards = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    const list = awardsRes.data?.data ?? [];
+    if (!q) return list;
+    return list.filter(
+      (a) =>
+        (a.employee?.name ?? '').toLowerCase().includes(q) ||
+        String(a.year).includes(q) ||
+        `tw ${a.quarter}`.includes(q)
+    );
+  }, [awardsRes.data, search]);
+
+  const filteredPpnpn = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    const list = ppnpnRes.data?.data ?? [];
+    if (!q) return list;
+    return list.filter(
+      (p) =>
+        (p.employee?.name ?? '').toLowerCase().includes(q) ||
+        (p.employee?.nip ?? '').toLowerCase().includes(q) ||
+        String(p.year).includes(q) ||
+        (p.notes ?? '').toLowerCase().includes(q)
+    );
+  }, [ppnpnRes.data, search]);
 
   // Form states
   const [employeeId, setEmployeeId] = useState('');
@@ -195,27 +235,44 @@ export function AdminHrPanel({ onNotify, onError, onRequestConfirm }: AdminHrPan
       </CardHeader>
 
       <CardContent className="space-y-4">
-        <div className="inline-flex items-center rounded-full bg-[#F0F0F0] p-1">
-          {(
-            [
-              { id: 'discipline', label: 'Disiplin Pegawai' },
-              { id: 'awards', label: 'Pegawai Terbaik' },
-              { id: 'ppnpn', label: 'Evaluasi PPNPN' },
-            ] as const
-          ).map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              onClick={() => setSubTab(t.id)}
-              className={`min-h-9 px-4 rounded-full text-xs font-semibold transition-colors ${
-                subTab === t.id
-                  ? 'bg-white text-[#0A6E61] shadow-xs'
-                  : 'text-[#3D3D3D] hover:text-[#1C1C1C]'
-              }`}
-            >
-              {t.label}
-            </button>
-          ))}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="inline-flex items-center rounded-full bg-[#F0F0F0] p-1 self-start">
+            {(
+              [
+                { id: 'discipline', label: 'Disiplin Pegawai' },
+                { id: 'awards', label: 'Pegawai Terbaik' },
+                { id: 'ppnpn', label: 'Evaluasi PPNPN' },
+              ] as const
+            ).map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => setSubTab(t.id)}
+                className={`min-h-9 px-4 rounded-full text-xs font-semibold cursor-pointer transition-colors ${
+                  subTab === t.id
+                    ? 'bg-white text-[#0A6E61] shadow-xs'
+                    : 'text-[#3D3D3D] hover:text-[#1C1C1C]'
+                }`}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="relative w-full sm:w-[260px]">
+            <Search
+              aria-hidden="true"
+              className="size-4 text-[#6B6B6B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+            />
+            <Input
+              type="search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Cari nama pegawai, periode, catatan..."
+              aria-label="Cari data SDM"
+              className="h-9 pl-9 text-xs"
+            />
+          </div>
         </div>
 
         {/* Disiplin */}
@@ -236,14 +293,14 @@ export function AdminHrPanel({ onNotify, onError, onRequestConfirm }: AdminHrPan
               <TableBody>
                 {disciplineRes.loading && !disciplineRes.data ? (
                   <TableRowsSkeleton rows={4} cols={6} />
-                ) : (disciplineRes.data?.data ?? []).length === 0 ? (
+                ) : filteredDiscipline.length === 0 ? (
                   <TableRow>
                     <TableCell colSpan={6} className="text-center text-xs text-[#6B6B6B] py-6">
-                      Belum ada catatan disiplin pegawai.
+                      {search ? 'Tidak ada catatan disiplin yang cocok dengan pencarian.' : 'Belum ada catatan disiplin pegawai.'}
                     </TableCell>
                   </TableRow>
                 ) : (
-                  (disciplineRes.data?.data ?? []).map((r) => (
+                  filteredDiscipline.map((r) => (
                     <TableRow key={r.id}>
                       <TableCell className="font-medium text-xs">
                         {r.employee?.name || `#${r.employee_id}`}
@@ -301,14 +358,14 @@ export function AdminHrPanel({ onNotify, onError, onRequestConfirm }: AdminHrPan
               <TableBody>
                 {awardsRes.loading && !awardsRes.data ? (
                   <TableRowsSkeleton rows={4} cols={5} />
-                ) : (awardsRes.data?.data ?? []).length === 0 ? (
+                ) : filteredAwards.length === 0 ? (
                   <TableRow>
                     <TableCell colSpan={5} className="text-center text-xs text-[#6B6B6B] py-6">
-                      Belum ada data penghargaan Pegawai Terbaik.
+                      {search ? 'Tidak ada data penghargaan yang cocok dengan pencarian.' : 'Belum ada data penghargaan Pegawai Terbaik.'}
                     </TableCell>
                   </TableRow>
                 ) : (
-                  (awardsRes.data?.data ?? []).map((a) => (
+                  filteredAwards.map((a) => (
                     <TableRow key={a.id}>
                       <TableCell className="font-medium text-xs">
                         {a.employee?.name || `#${a.employee_id}`}
@@ -357,14 +414,14 @@ export function AdminHrPanel({ onNotify, onError, onRequestConfirm }: AdminHrPan
               <TableBody>
                 {ppnpnRes.loading && !ppnpnRes.data ? (
                   <TableRowsSkeleton rows={4} cols={5} />
-                ) : (ppnpnRes.data?.data ?? []).length === 0 ? (
+                ) : filteredPpnpn.length === 0 ? (
                   <TableRow>
                     <TableCell colSpan={5} className="text-center text-xs text-[#6B6B6B] py-6">
-                      Belum ada data evaluasi PPNPN.
+                      {search ? 'Tidak ada data evaluasi PPNPN yang cocok dengan pencarian.' : 'Belum ada data evaluasi PPNPN.'}
                     </TableCell>
                   </TableRow>
                 ) : (
-                  (ppnpnRes.data?.data ?? []).map((ev) => (
+                  filteredPpnpn.map((ev) => (
                     <TableRow key={ev.id}>
                       <TableCell className="font-medium text-xs">
                         {ev.employee?.name || `#${ev.employee_id}`}
