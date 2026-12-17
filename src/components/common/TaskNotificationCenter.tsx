@@ -92,15 +92,15 @@ export function TaskAlertBanner({
       aria-live="polite"
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
-      className={`rounded-[22px] p-1.5 shadow-[0_18px_44px_-12px_rgba(20,20,20,0.18)] ${
-        isUrgent ? 'bg-rose-100/95' : 'bg-[#DDF1EC]/95'
+      className={`rounded-[22px] p-1.5 backdrop-blur-2xl backdrop-saturate-150 shadow-[0_18px_44px_-12px_rgba(20,20,20,0.20),inset_0_1px_0_rgba(255,255,255,0.85)] ${
+        isUrgent ? 'bg-rose-100/65' : 'bg-[#DDF1EC]/65'
       } ${className}`}
     >
-      <div className="rounded-[16px] bg-white px-4 py-3.5 shadow-xs ring-1 ring-black/5 flex flex-col sm:flex-row sm:items-center gap-3.5">
+      <div className="rounded-[16px] bg-white/78 backdrop-blur-xl px-4 py-3.5 shadow-[0_6px_20px_-6px_rgba(20,20,20,0.10),inset_0_1px_0_rgba(255,255,255,0.95)] flex flex-col sm:flex-row sm:items-center gap-3.5">
         <div className="flex items-start gap-3 min-w-0 flex-1">
           <span
             className={`size-9 rounded-full flex items-center justify-center shrink-0 mt-0.5 ${
-              isUrgent ? 'bg-rose-100 text-rose-600' : 'bg-[#DDF1EC] text-[#0A6E61]'
+              isUrgent ? 'bg-rose-500/12 text-rose-600' : 'bg-[#0A6E61]/12 text-[#0A6E61]'
             }`}
           >
             <BellRing className="size-4" aria-hidden="true" />
@@ -109,7 +109,7 @@ export function TaskAlertBanner({
             <p className="text-[14px] font-semibold text-[#1C1C1C] leading-snug break-words">
               {title}
             </p>
-            <p className="text-[12.5px] text-[#595959] leading-relaxed mt-0.5 break-words">
+            <p className="text-[12.5px] text-[#4A4A4A] leading-relaxed mt-0.5 break-words">
               {description}
             </p>
           </div>
@@ -122,8 +122,8 @@ export function TaskAlertBanner({
               onClick={onPrimary}
               className={`h-9 px-3.5 rounded-xl text-[12.5px] font-semibold cursor-pointer transition-colors ${
                 isUrgent
-                  ? 'bg-rose-50 text-rose-700 ring-1 ring-rose-200 hover:bg-rose-100'
-                  : 'bg-[#F5F5F5] text-[#1C1C1C] ring-1 ring-[#E0E0E0] hover:bg-[#DDF1EC] hover:text-[#0A6E61] hover:ring-[#0A6E61]/25'
+                  ? 'bg-rose-500/12 text-rose-700 hover:bg-rose-500/20'
+                  : 'bg-[#0A6E61]/12 text-[#0A6E61] hover:bg-[#0A6E61]/20'
               }`}
             >
               {primaryLabel}
@@ -133,7 +133,7 @@ export function TaskAlertBanner({
             <button
               type="button"
               onClick={onSecondary}
-              className="h-9 px-3.5 rounded-xl bg-white text-[#525252] ring-1 ring-[#E0E0E0] hover:bg-[#F5F5F5] hover:text-[#1C1C1C] text-[12.5px] font-medium cursor-pointer transition-colors"
+              className="h-9 px-3.5 rounded-xl bg-white/65 hover:bg-white text-[#525252] hover:text-[#1C1C1C] text-[12.5px] font-medium cursor-pointer transition-colors"
             >
               {secondaryLabel}
             </button>
@@ -143,7 +143,7 @@ export function TaskAlertBanner({
               type="button"
               onClick={onClose}
               aria-label="Tutup notifikasi"
-              className="size-9 rounded-full bg-white text-[#525252] ring-1 ring-[#E0E0E0] hover:bg-[#F5F5F5] hover:text-[#1C1C1C] inline-flex items-center justify-center cursor-pointer transition-colors shrink-0"
+              className="size-9 rounded-full bg-white/65 hover:bg-white text-[#525252] hover:text-[#1C1C1C] inline-flex items-center justify-center cursor-pointer transition-colors shrink-0"
             >
               <X className="size-4" aria-hidden="true" />
             </button>
