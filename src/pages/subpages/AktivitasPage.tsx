@@ -411,7 +411,7 @@ export function AktivitasPage(props: PageNavigationProps) {
                   key={item.id}
                   className={`rounded-[20px] bg-white p-5 shadow-xs ring-1 transition-[border-color,box-shadow] ${
                     isActiveForMe
-                      ? 'ring-[#0A6E61]/20 border-l-[4px] border-l-[#0A6E61] hover:shadow-sm'
+                      ? 'ring-black/8 hover:shadow-sm'
                       : 'ring-black/6 hover:ring-black/12'
                   }`}
                 >
