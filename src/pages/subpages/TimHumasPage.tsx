@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { LiquidGlassIcon } from '../../components/ui/liquid-glass-icon';
 import { safeHref } from '../../lib/utils';
 import {
   ArrowUpRight,
@@ -190,9 +191,9 @@ export function TimHumasPage(props: PageNavigationProps) {
                   {channel.type ? (
                     <SocialIconBadge type={channel.type} />
                   ) : (
-                    <span className="size-9 rounded-xl bg-[#DDF1EC] text-[#0A6E61] flex items-center justify-center shrink-0">
+                    <LiquidGlassIcon tone="mint" size="sm">
                       <Megaphone className="size-4" aria-hidden="true" />
-                    </span>
+                    </LiquidGlassIcon>
                   )}
                   <div className="min-w-0">
                     <p className="font-semibold text-[14px] text-[#1C1C1C] group-hover:text-[#0A6E61] transition-colors">

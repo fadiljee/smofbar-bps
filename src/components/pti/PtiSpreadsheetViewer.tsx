@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { LiquidGlassIcon } from '../ui/liquid-glass-icon';
 import {
   Minimize2,
   Maximize2,
@@ -58,9 +59,9 @@ export function PtiSpreadsheetViewer({
       {/* Top Toolbar */}
       <div className="bg-[#1C1C1C] px-5 sm:px-6 py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[#3D3D3D]">
         <div className="flex items-start gap-3">
-          <div className="size-10 rounded-xl bg-[#0A6E61] border border-[#3D3D3D] flex items-center justify-center text-[#4DB6AC] shrink-0 mt-0.5">
+          <LiquidGlassIcon tone="brand" size="md" className="mt-0.5">
             <Table2 className="size-5" aria-hidden="true" />
-          </div>
+          </LiquidGlassIcon>
           <div className="space-y-0.5">
             <div className="flex flex-wrap items-center gap-2">
               <span className="font-fira font-bold text-[10px] text-[#4DB6AC] r">

@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { LiquidGlassIcon } from '../../components/ui/liquid-glass-icon';
 import { safeHref } from '../../lib/utils';
 import {
   ExternalLink,
@@ -406,9 +407,9 @@ export function SuperAdminInnovationsPanel({
                           loading="lazy"
                         />
                       ) : (
-                        <div className="size-10 rounded-xl bg-[#DDF1EC] text-[#0A6E61] flex items-center justify-center shrink-0">
+                        <LiquidGlassIcon tone="mint" size="md">
                           <PhotoIcon className="size-5" aria-hidden="true" />
-                        </div>
+                        </LiquidGlassIcon>
                       )}
                       <h3 className="font-semibold text-[15.5px] text-[#1C1C1C] leading-snug break-words min-w-0">
                         {item.name}

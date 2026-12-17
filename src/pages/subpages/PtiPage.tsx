@@ -1,4 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
+import { LiquidGlassIcon } from '../../components/ui/liquid-glass-icon';
 import {
   ArrowRight,
   ArrowUpRight,
@@ -664,9 +665,9 @@ export function PtiPage(props: PageNavigationProps) {
               className="group bg-[#1C1C1C] hover:bg-[#0A6E61] border-t border-[#3D3D3D] px-5 py-3.5 flex items-center justify-between gap-3 text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#4DB6AC]"
             >
               <div className="flex items-center gap-3 min-w-0">
-                <div className="size-8 rounded-xl bg-[#0A6E61] border border-[#3D3D3D] flex items-center justify-center text-[#4DB6AC] shrink-0">
+                <LiquidGlassIcon tone="brand" size="sm">
                   <FolderKanban className="size-4" aria-hidden="true" />
-                </div>
+                </LiquidGlassIcon>
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
                     <span className="font-jakarta font-semibold text-[14px] text-white">

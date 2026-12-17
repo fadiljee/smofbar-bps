@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { LiquidGlassIcon } from '../../components/ui/liquid-glass-icon';
 import {
   ZoomIn,
   Image as ImageIcon,
@@ -83,9 +84,9 @@ export function StrukturTimSection() {
             </button>
           ) : (
             <div className="w-full min-h-[260px] rounded-[20px] border border-dashed border-[#E6E6E6] bg-[#F5F5F5] p-6 sm:p-10 flex flex-col items-center justify-center text-center gap-3">
-              <div className="size-12 rounded-2xl bg-[#DDF1EC] flex items-center justify-center text-[#0A6E61]">
+              <LiquidGlassIcon tone="mint" size="lg">
                 <ImageIcon className="size-5" aria-hidden="true" />
-              </div>
+              </LiquidGlassIcon>
               <div className="space-y-1 max-w-[440px]">
                 <h3 className="text-[18px] font-semibold text-[#1C1C1C]">
                   Bagan Struktur Tim Kerja Sedang Disiapkan

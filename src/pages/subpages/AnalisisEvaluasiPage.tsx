@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { LiquidGlassIcon } from '../../components/ui/liquid-glass-icon';
 import {
   CalendarDays as CalendarDaysIcon,
   CheckCircle2,
@@ -278,9 +279,9 @@ export function AnalisisEvaluasiPage(props: PageNavigationProps) {
 
               {hasSubmitted ? (
                 <div className="rounded-[22px] bg-[#DDF1EC]/55 border border-[#0A6E61]/25 p-5 flex items-start gap-4">
-                  <span className="size-10 rounded-2xl bg-[#0A6E61] text-white flex items-center justify-center shrink-0 shadow-xs">
+                  <LiquidGlassIcon tone="brand" size="md">
                     <CheckCircle2 aria-hidden="true" className="size-5" />
-                  </span>
+                  </LiquidGlassIcon>
                   <div className="min-w-0 space-y-1">
                     <p className="text-[14.5px] font-semibold text-[#1C1C1C]">
                       Penilaian Anda Sudah Tercatat
