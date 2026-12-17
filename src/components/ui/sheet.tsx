@@ -12,6 +12,7 @@ interface SheetProps {
   description?: string;
   children: React.ReactNode;
   className?: string;
+  bodyClassName?: string;
 }
 
 export function Sheet({
@@ -22,6 +23,7 @@ export function Sheet({
   description,
   children,
   className,
+  bodyClassName,
 }: SheetProps) {
   if (side !== 'left') {
     return (
@@ -31,6 +33,7 @@ export function Sheet({
         title={title}
         description={description}
         className={className}
+        bodyClassName={bodyClassName}
       >
         {children}
       </Dialog>

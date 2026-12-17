@@ -921,8 +921,10 @@ export const AdminActivitiesPanel: React.FC<AdminActivitiesPanelProps> = ({
         onClose={() => setProgressActivity(null)}
         title="Progres Penerima Tugas"
         description={progressActivity?.title || ''}
+        className="h-[580px] max-h-[86vh]"
+        bodyClassName="overflow-hidden flex flex-col"
       >
-        <div className="space-y-4">
+        <div className="flex flex-col flex-1 min-h-0 gap-4">
             {/* Filter Status Penerima */}
             <div className="flex flex-wrap items-center gap-1.5">
               {(
@@ -948,8 +950,8 @@ export const AdminActivitiesPanel: React.FC<AdminActivitiesPanelProps> = ({
               ))}
             </div>
 
-            {/* Daftar Penerima (Fixed Height anti layout-shift) */}
-            <div className="h-[380px] max-h-[55vh] overflow-y-auto rounded-xl border border-[#E6E6E6] bg-white">
+            {/* Daftar Penerima (Single Scroll, Fixed Modal Height) */}
+            <div className="flex-1 min-h-0 overflow-y-auto rounded-xl border border-[#E6E6E6] bg-white">
               <AnimatePresence mode="wait" initial={false}>
                 {loadingRecipients ? (
                   <motion.div
