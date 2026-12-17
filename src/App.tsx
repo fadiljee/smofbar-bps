@@ -10,6 +10,7 @@ import {
   SearchModalOverlay,
 } from './components';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { TaskNotificationToast } from './components/common/TaskNotificationCenter';
 import { TopProgressBar } from './components/common/TopProgressBar';
 import { PortalProvider } from './context/PortalContext';
 import { usePortalNavigation } from './hooks';
@@ -238,6 +239,8 @@ function AuthenticatedPortal({ intendedPath }: { intendedPath?: string | null })
         onClose={closeMobileMenu}
         onNavigate={handleNavigate}
       />
+
+      <TaskNotificationToast onNavigate={handleNavigate} />
     </PortalProvider>
   );
 }
