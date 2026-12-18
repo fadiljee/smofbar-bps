@@ -1,3 +1,4 @@
+import { withBasePath } from '../lib/routes';
 import { PageId } from '../types';
 
 export type InovasiCategory = 'Layanan & Portal' | 'Monitoring & Survei' | 'Administrasi & Data';
@@ -55,7 +56,7 @@ export const INOVASI_ITEMS: InovasiItem[] = [
     ],
     audience: 'Masyarakat umum, perangkat daerah, peneliti, dan mahasiswa pengguna data',
     href: 'https://bangkabaratkab.bps.go.id/',
-    logoSrc: '/images/inovasi/istimewa.svg',
+    logoSrc: withBasePath('/images/inovasi/istimewa.svg'),
     iconKey: 'smile',
     isFlagship: true,
     flagshipStyle: 'dark',
@@ -77,7 +78,7 @@ export const INOVASI_ITEMS: InovasiItem[] = [
     ],
     audience: 'Seluruh pegawai, ketua tim kerja, dan tim reformasi birokrasi internal',
     href: 'https://bangkabaratkab.bps.go.id/',
-    logoSrc: '/images/inovasi/sopacak.svg',
+    logoSrc: withBasePath('/images/inovasi/sopacak.svg'),
     iconKey: 'file-text',
     isFlagship: true,
     flagshipStyle: 'mint',
@@ -99,7 +100,7 @@ export const INOVASI_ITEMS: InovasiItem[] = [
     ],
     audience: 'Pengguna data eksternal dan petugas Pelayanan Statistik Terpadu (PST)',
     href: 'https://bangkabaratkab.bps.go.id/',
-    logoSrc: '/images/inovasi/all-in-1-pst.svg',
+    logoSrc: withBasePath('/images/inovasi/all-in-1-pst.svg'),
     iconKey: 'globe',
   },
   {
@@ -119,7 +120,7 @@ export const INOVASI_ITEMS: InovasiItem[] = [
     audience: 'Seluruh pegawai, ketua tim, dan admin sistem BPS Kabupaten Bangka Barat',
     href: 'https://bangkabaratkab.bps.go.id/',
     internalPageId: '01',
-    logoSrc: '/images/inovasi/smofbar.svg',
+    logoSrc: withBasePath('/images/inovasi/smofbar.svg'),
     iconKey: 'layout',
   },
   {
@@ -138,7 +139,7 @@ export const INOVASI_ITEMS: InovasiItem[] = [
     ],
     audience: 'Subbagian Umum, pimpinan, dan penanggung jawab administrasi tim',
     href: 'https://bangkabaratkab.bps.go.id/',
-    logoSrc: '/images/inovasi/simorat.svg',
+    logoSrc: withBasePath('/images/inovasi/simorat.svg'),
     iconKey: 'file-text',
   },
   {
@@ -157,7 +158,7 @@ export const INOVASI_ITEMS: InovasiItem[] = [
     ],
     audience: 'Tim Statistik Distribusi, pengawas, dan petugas pencacah VHTS',
     href: 'https://bangkabaratkab.bps.go.id/',
-    logoSrc: '/images/inovasi/vhts-early-check.svg',
+    logoSrc: withBasePath('/images/inovasi/vhts-early-check.svg'),
     iconKey: 'building',
   },
   {
@@ -176,7 +177,7 @@ export const INOVASI_ITEMS: InovasiItem[] = [
     ],
     audience: 'Petugas pencacah lapangan dan pengawas Survei Harga Perdagangan Besar',
     href: 'https://bangkabaratkab.bps.go.id/',
-    logoSrc: '/images/inovasi/shpb-online-mobile.svg',
+    logoSrc: withBasePath('/images/inovasi/shpb-online-mobile.svg'),
     iconKey: 'smartphone',
   },
   {
@@ -195,7 +196,7 @@ export const INOVASI_ITEMS: InovasiItem[] = [
     ],
     audience: 'Tim diseminasi publikasi DDA/KCDA dan koordinator data sektoral',
     href: 'https://bangkabaratkab.bps.go.id/publication',
-    logoSrc: '/images/inovasi/simodda.svg',
+    logoSrc: withBasePath('/images/inovasi/simodda.svg'),
     iconKey: 'book-open',
   },
   {
@@ -214,7 +215,7 @@ export const INOVASI_ITEMS: InovasiItem[] = [
     ],
     audience: 'Tim Nerwilis (Neraca Wilayah dan Analisis Statistik) & pengawas lapangan',
     href: 'https://bangkabaratkab.bps.go.id/',
-    logoSrc: '/images/inovasi/sigap-nr.svg',
+    logoSrc: withBasePath('/images/inovasi/sigap-nr.svg'),
     iconKey: 'activity',
   },
 ];

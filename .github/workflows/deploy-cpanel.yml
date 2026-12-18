@@ -1,0 +1,100 @@
+name: Deploy Frontend to cPanel (SSH)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-frontend-cpanel
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    name: Build & Rsync to cPanel
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check cPanel SSH secrets
+        id: check
+        env:
+          SSH_HOST: ${{ secrets.CPANEL_SSH_HOST }}
+          SSH_USER: ${{ secrets.CPANEL_SSH_USER }}
+          SSH_KEY: ${{ secrets.CPANEL_SSH_KEY }}
+        run: |
+          if [ -z "$SSH_HOST" ] || [ -z "$SSH_USER" ] || [ -z "$SSH_KEY" ]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "Skipping cPanel deploy: CPANEL_SSH_HOST / CPANEL_SSH_USER / CPANEL_SSH_KEY secrets not configured yet."
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout repository
+        if: steps.check.outputs.ready == 'true'
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        if: steps.check.outputs.ready == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        if: steps.check.outputs.ready == 'true'
+        run: npm ci
+
+      - name: Build production bundle for subfolder
+        if: steps.check.outputs.ready == 'true'
+        env:
+          VITE_BASE_PATH: ${{ vars.CPANEL_BASE_PATH || '/smofbar/' }}
+          VITE_API_URL: ${{ vars.CPANEL_API_URL || 'https://babar.web.bps.go.id/smofbar-api' }}
+        run: npm run build
+
+      - name: Generate Apache SPA .htaccess in dist
+        if: steps.check.outputs.ready == 'true'
+        env:
+          BASE_PATH: ${{ vars.CPANEL_BASE_PATH || '/smofbar/' }}
+        run: |
+          cat <<EOF > dist/.htaccess
+          Options -Indexes
+
+          <IfModule mod_headers.c>
+            Header always set X-Frame-Options "DENY"
+            Header always set X-Content-Type-Options "nosniff"
+            Header always set Referrer-Policy "strict-origin-when-cross-origin"
+            Header always set Permissions-Policy "geolocation=(), microphone=(), camera=()"
+          </IfModule>
+
+          <IfModule mod_rewrite.c>
+            RewriteEngine On
+            RewriteBase ${BASE_PATH}
+            RewriteCond %{REQUEST_FILENAME} !-f
+            RewriteCond %{REQUEST_FILENAME} !-d
+            RewriteRule ^ index.html [L]
+          </IfModule>
+          EOF
+
+      - name: Configure SSH key
+        if: steps.check.outputs.ready == 'true'
+        env:
+          SSH_HOST: ${{ secrets.CPANEL_SSH_HOST }}
+          SSH_PORT: ${{ secrets.CPANEL_SSH_PORT || '22' }}
+          SSH_KEY: ${{ secrets.CPANEL_SSH_KEY }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+          ssh-keyscan -p "$SSH_PORT" -H "$SSH_HOST" >> ~/.ssh/known_hosts 2>/dev/null || true
+
+      - name: Rsync dist/ to cPanel
+        if: steps.check.outputs.ready == 'true'
+        env:
+          SSH_HOST: ${{ secrets.CPANEL_SSH_HOST }}
+          SSH_PORT: ${{ secrets.CPANEL_SSH_PORT || '22' }}
+          SSH_USER: ${{ secrets.CPANEL_SSH_USER }}
+          REMOTE_DIR: ${{ vars.CPANEL_FRONTEND_DIR || '/home/babarweb/public_html/smofbar' }}
+        run: |
+          ssh -i ~/.ssh/id_deploy -p "$SSH_PORT" -o StrictHostKeyChecking=no "${SSH_USER}@${SSH_HOST}" "mkdir -p '${REMOTE_DIR}'"
+          rsync -az --delete \
+            -e "ssh -i ~/.ssh/id_deploy -p ${SSH_PORT} -o StrictHostKeyChecking=no" \
+            dist/ "${SSH_USER}@${SSH_HOST}:${REMOTE_DIR}/"
