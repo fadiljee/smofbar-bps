@@ -48,13 +48,18 @@ jobs:
             fs.writeFileSync('/tmp/ingest-payload.json', JSON.stringify({ trigger: 'github-actions', items }));
             console.log('[INGEST] Prepared', items.length, 'items');
           "
-          RESP=$(curl -sS -k --fail-with-body \
+          HTTP_CODE=$(curl -sS -k -o /tmp/ingest-response.txt -w "%{http_code}" \
             -X POST "$NEWS_INGEST_URL" \
             -H "Content-Type: application/json" \
             -H "Accept: application/json" \
             -H "X-Sync-Token: $NEWS_INGEST_TOKEN" \
-            --data-binary @/tmp/ingest-payload.json)
-          echo "[INGEST] Response: $RESP"
+            --data-binary @/tmp/ingest-payload.json || true)
+          echo "[INGEST] HTTP $HTTP_CODE"
+          head -c 600 /tmp/ingest-response.txt || true
+          echo
+          if [ "$HTTP_CODE" != "200" ]; then
+            exit 1
+          fi
 
       - name: Commit and push updated news JSON
         run: |
