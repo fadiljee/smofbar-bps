@@ -27,8 +27,11 @@ jobs:
           NEWS_INGEST_TOKEN: ${{ secrets.NEWS_INGEST_TOKEN }}
         run: |
           curl -fsSL http://crt.sectigo.com/SectigoPublicServerAuthenticationCADVR36.crt -o /tmp/sectigo-r36.crt
+          curl -fsSL http://crt.sectigo.com/SectigoPublicServerAuthenticationRootR46.crt -o /tmp/sectigo-r46.crt
           openssl x509 -inform DER -in /tmp/sectigo-r36.crt -out /tmp/sectigo-r36.pem
-          NODE_EXTRA_CA_CERTS=/tmp/sectigo-r36.pem node scripts/fetch-nerwilis-news.mjs
+          openssl x509 -inform DER -in /tmp/sectigo-r46.crt -out /tmp/sectigo-r46.pem
+          cat /tmp/sectigo-r36.pem /tmp/sectigo-r46.pem > /tmp/sectigo-chain.pem
+          NODE_EXTRA_CA_CERTS=/tmp/sectigo-chain.pem node scripts/fetch-nerwilis-news.mjs
 
       - name: Commit and push updated news JSON
         run: |
