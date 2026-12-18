@@ -25,7 +25,7 @@ jobs:
         env:
           NEWS_INGEST_URL: ${{ vars.NEWS_INGEST_URL || 'https://babar.web.bps.go.id/smofbar-api/api/news/ingest' }}
           NEWS_INGEST_TOKEN: ${{ secrets.NEWS_INGEST_TOKEN }}
-        run: node scripts/fetch-nerwilis-news.mjs
+        run: node --use-openssl-ca scripts/fetch-nerwilis-news.mjs
 
       - name: Commit and push updated news JSON
         run: |
