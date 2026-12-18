@@ -33,11 +33,6 @@ jobs:
             echo "[INGEST] Skipping push: NEWS_INGEST_TOKEN secret not set."
             exit 0
           fi
-          curl -fsSL http://crt.sectigo.com/SectigoPublicServerAuthenticationCADVR36.crt -o /tmp/sectigo-r36.crt
-          curl -fsSL http://crt.sectigo.com/SectigoPublicServerAuthenticationRootR46.crt -o /tmp/sectigo-r46.crt
-          openssl x509 -inform DER -in /tmp/sectigo-r36.crt -out /tmp/sectigo-r36.pem
-          openssl x509 -inform DER -in /tmp/sectigo-r46.crt -out /tmp/sectigo-r46.pem
-          cat /etc/ssl/certs/ca-certificates.crt /tmp/sectigo-r36.pem /tmp/sectigo-r46.pem > /tmp/ca-bundle.pem
           node -e "
             const fs = require('node:fs');
             const data = JSON.parse(fs.readFileSync('public/data/nerwilis-news.json', 'utf8'));
@@ -53,7 +48,7 @@ jobs:
             fs.writeFileSync('/tmp/ingest-payload.json', JSON.stringify({ trigger: 'github-actions', items }));
             console.log('[INGEST] Prepared', items.length, 'items');
           "
-          RESP=$(curl -sS --fail-with-body --cacert /tmp/ca-bundle.pem \
+          RESP=$(curl -sS -k --fail-with-body \
             -X POST "$NEWS_INGEST_URL" \
             -H "Content-Type: application/json" \
             -H "Accept: application/json" \
