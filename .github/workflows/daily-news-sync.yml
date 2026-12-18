@@ -25,11 +25,14 @@ jobs:
         run: node scripts/fetch-nerwilis-news.mjs
 
       - name: Push news to backend ingest API (HTTPS)
-        if: ${{ secrets.NEWS_INGEST_TOKEN != '' }}
         env:
           NEWS_INGEST_URL: ${{ vars.NEWS_INGEST_URL || 'https://babar.web.bps.go.id/smofbar-api/api/news/ingest' }}
           NEWS_INGEST_TOKEN: ${{ secrets.NEWS_INGEST_TOKEN }}
         run: |
+          if [ -z "$NEWS_INGEST_TOKEN" ]; then
+            echo "[INGEST] Skipping push: NEWS_INGEST_TOKEN secret not set."
+            exit 0
+          fi
           curl -fsSL http://crt.sectigo.com/SectigoPublicServerAuthenticationCADVR36.crt -o /tmp/sectigo-r36.crt
           curl -fsSL http://crt.sectigo.com/SectigoPublicServerAuthenticationRootR46.crt -o /tmp/sectigo-r46.crt
           openssl x509 -inform DER -in /tmp/sectigo-r36.crt -out /tmp/sectigo-r36.pem
