@@ -1,5 +1,3 @@
-import { withBasePath } from '../lib/routes';
-
 export type ProduksiCategoryId = 'hayati' | 'mineral' | 'industri';
 
 export interface SurveySubItem {
@@ -45,7 +43,7 @@ export const PRODUKSI_CATEGORIES: ProduksiCategory[] = [
     accentText: '#a3e635',
     photos: [
       {
-        src: withBasePath('/images/produksi/pilar-hayati.jpg'),
+        src: '/images/produksi/pilar-hayati.jpg',
         alt: 'Dokumentasi sektor pertanian dan sumber daya hayati BPS Kabupaten Bangka Barat',
         title: 'Pengambilan Amatan KSA & Survei Pertanian',
         caption: 'Dokumentasi kegiatan lapangan survei tanaman pangan, perkebunan, dan sumber daya hayati.',
@@ -233,7 +231,7 @@ export const PRODUKSI_CATEGORIES: ProduksiCategory[] = [
     accentText: '#facc15',
     photos: [
       {
-        src: withBasePath('/images/produksi/pilar-mineral-konstruksi.jpg'),
+        src: '/images/produksi/pilar-mineral-konstruksi.jpg',
         alt: 'Dokumentasi sektor pertambangan, energi, dan konstruksi BPS Kabupaten Bangka Barat',
         title: 'Pendataan Konstruksi, Energi & Pertambangan',
         caption: 'Dokumentasi pemutakhiran direktori perusahaan konstruksi, pertambangan, dan galian.',
@@ -327,7 +325,7 @@ export const PRODUKSI_CATEGORIES: ProduksiCategory[] = [
     accentText: '#38bdf8',
     photos: [
       {
-        src: withBasePath('/images/produksi/pilar-industri.jpg'),
+        src: '/images/produksi/pilar-industri.jpg',
         alt: 'Dokumentasi sektor industri pengolahan dan UMKM BPS Kabupaten Bangka Barat',
         title: 'Pencacahan Industri Manufaktur & UMKM',
         caption: 'Dokumentasi pendataan kinerja industri besar sedang (IBS) serta industri mikro dan kecil (IMK).',
