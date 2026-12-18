@@ -25,7 +25,10 @@ jobs:
         env:
           NEWS_INGEST_URL: ${{ vars.NEWS_INGEST_URL || 'https://babar.web.bps.go.id/smofbar-api/api/news/ingest' }}
           NEWS_INGEST_TOKEN: ${{ secrets.NEWS_INGEST_TOKEN }}
-        run: node --use-openssl-ca scripts/fetch-nerwilis-news.mjs
+        run: |
+          curl -fsSL http://crt.sectigo.com/SectigoPublicServerAuthenticationCADVR36.crt -o /tmp/sectigo-r36.crt
+          openssl x509 -inform DER -in /tmp/sectigo-r36.crt -out /tmp/sectigo-r36.pem
+          NODE_EXTRA_CA_CERTS=/tmp/sectigo-r36.pem node scripts/fetch-nerwilis-news.mjs
 
       - name: Commit and push updated news JSON
         run: |
