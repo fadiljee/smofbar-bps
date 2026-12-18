@@ -21,7 +21,11 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Fetch daily Bangka Barat news RSS and push to backend
+      - name: Fetch daily Bangka Barat news RSS
+        run: node scripts/fetch-nerwilis-news.mjs
+
+      - name: Push news to backend ingest API (HTTPS)
+        if: ${{ secrets.NEWS_INGEST_TOKEN != '' }}
         env:
           NEWS_INGEST_URL: ${{ vars.NEWS_INGEST_URL || 'https://babar.web.bps.go.id/smofbar-api/api/news/ingest' }}
           NEWS_INGEST_TOKEN: ${{ secrets.NEWS_INGEST_TOKEN }}
@@ -30,8 +34,29 @@ jobs:
           curl -fsSL http://crt.sectigo.com/SectigoPublicServerAuthenticationRootR46.crt -o /tmp/sectigo-r46.crt
           openssl x509 -inform DER -in /tmp/sectigo-r36.crt -out /tmp/sectigo-r36.pem
           openssl x509 -inform DER -in /tmp/sectigo-r46.crt -out /tmp/sectigo-r46.pem
-          cat /tmp/sectigo-r36.pem /tmp/sectigo-r46.pem > /tmp/sectigo-chain.pem
-          NODE_EXTRA_CA_CERTS=/tmp/sectigo-chain.pem node scripts/fetch-nerwilis-news.mjs
+          cat /etc/ssl/certs/ca-certificates.crt /tmp/sectigo-r36.pem /tmp/sectigo-r46.pem > /tmp/ca-bundle.pem
+          node -e "
+            const fs = require('node:fs');
+            const data = JSON.parse(fs.readFileSync('public/data/nerwilis-news.json', 'utf8'));
+            const items = (data.items || []).slice(0, 250).map((item) => ({
+              title: item.title,
+              url: item.url,
+              source: item.source || 'RSS',
+              region: item.region || 'Bangka Barat',
+              category_slug: (item.category || 'umum').toLowerCase(),
+              summary: item.summary || null,
+              published_at: item.publishedIso || null,
+            }));
+            fs.writeFileSync('/tmp/ingest-payload.json', JSON.stringify({ trigger: 'github-actions', items }));
+            console.log('[INGEST] Prepared', items.length, 'items');
+          "
+          RESP=$(curl -sS --fail-with-body --cacert /tmp/ca-bundle.pem \
+            -X POST "$NEWS_INGEST_URL" \
+            -H "Content-Type: application/json" \
+            -H "Accept: application/json" \
+            -H "X-Sync-Token: $NEWS_INGEST_TOKEN" \
+            --data-binary @/tmp/ingest-payload.json)
+          echo "[INGEST] Response: $RESP"
 
       - name: Commit and push updated news JSON
         run: |
