@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { LiquidGlassIcon } from '../../components/ui/liquid-glass-icon';
+import { withBasePath } from '../../lib/routes';
 import {
   ArrowRight as ArrowRightIcon,
   Building2 as BuildingOffice2Icon,
@@ -35,7 +36,7 @@ export function HeroSection({ onScrollToSection }: HeroSectionProps) {
         className="pointer-events-none absolute inset-0 overflow-hidden select-none"
       >
         <img
-          src="/images/header-kantor.jpg"
+          src={withBasePath('/images/header-kantor.jpg')}
           alt=""
           width={1920}
           height={928}

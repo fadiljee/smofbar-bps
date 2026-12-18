@@ -37,8 +37,28 @@ const PATH_TO_PAGE: Record<string, PageId> = Object.entries(PAGE_TO_PATH).reduce
   {} as Record<string, PageId>
 );
 
+export function getAppBasePath(): string {
+  const raw = (import.meta.env.BASE_URL || '/').trim();
+  if (!raw || raw === '/') return '';
+  return raw.replace(/\/+$/, '');
+}
+
+export function withBasePath(path: string): string {
+  if (/^https?:\/\//i.test(path)) return path;
+  const base = getAppBasePath();
+  const normalized = path.startsWith('/') ? path : `/${path}`;
+  if (!base) return normalized;
+  if (normalized === '/') return `${base}/`;
+  if (normalized === base || normalized.startsWith(`${base}/`)) return normalized;
+  return `${base}${normalized}`;
+}
+
 export function normalizePathname(pathname: string): string {
-  const clean = pathname.split('?')[0].split('#')[0];
+  let clean = pathname.split('?')[0].split('#')[0];
+  const base = getAppBasePath();
+  if (base && (clean === base || clean.startsWith(`${base}/`))) {
+    clean = clean.slice(base.length) || '/';
+  }
   if (!clean || clean === '/') return '/';
   return clean.replace(/\/+$/, '');
 }
@@ -94,10 +114,11 @@ export function pushUrl(path: string, replace = false): void {
   if (typeof window === 'undefined') return;
   const target = normalizePathname(path);
   const current = normalizePathname(window.location.pathname);
-  if (target === current) return;
+  const browserTarget = withBasePath(target);
+  if (target === current && window.location.pathname === browserTarget) return;
   if (replace) {
-    window.history.replaceState({}, '', target);
+    window.history.replaceState({}, '', browserTarget);
   } else {
-    window.history.pushState({}, '', target);
+    window.history.pushState({}, '', browserTarget);
   }
 }
