@@ -21,7 +21,10 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Fetch daily Bangka Barat news RSS
+      - name: Fetch daily Bangka Barat news RSS and push to backend
+        env:
+          NEWS_INGEST_URL: ${{ vars.NEWS_INGEST_URL || 'https://babar.web.bps.go.id/smofbar-api/api/news/ingest' }}
+          NEWS_INGEST_TOKEN: ${{ secrets.NEWS_INGEST_TOKEN }}
         run: node scripts/fetch-nerwilis-news.mjs
 
       - name: Commit and push updated news JSON
