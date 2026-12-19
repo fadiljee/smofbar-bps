@@ -333,32 +333,67 @@ async function main() {
 
   const prevSignature = JSON.stringify(rawItems.map((item) => `${item.id}:${item.category}`));
   const nextSignature = JSON.stringify(merged.map((item) => `${item.id}:${item.category}`));
-  if (rawItems.length > 0 && prevSignature === nextSignature) {
-    console.log(`[SKIP] Tidak ada berita baru (${merged.length} berita relevan tetap sama).`);
-    return;
+  const hasChanges = rawItems.length === 0 || prevSignature !== nextSignature;
+
+  if (hasChanges) {
+    const payload = {
+      updatedAt: new Date().toISOString(),
+      updatedLabel:
+        new Date().toLocaleString('id-ID', {
+          day: 'numeric',
+          month: 'short',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit',
+          timeZone: 'Asia/Jakarta',
+        }) + ' WIB',
+      maxItems: MAX_ITEMS,
+      total: merged.length,
+      items: merged,
+    };
+
+    await fs.mkdir(path.dirname(OUTPUT_PATH), { recursive: true });
+    await fs.writeFile(OUTPUT_PATH, JSON.stringify(payload, null, 2) + '\n', 'utf8');
+    console.log(
+      `[DONE] Tersimpan ${merged.length} berita relevan Bangka Barat (maks ${MAX_ITEMS}, baru: ${freshItems.length})`
+    );
+  } else {
+    console.log(`[SKIP] File lokal sama (${merged.length} berita relevan).`);
   }
 
-  const payload = {
-    updatedAt: new Date().toISOString(),
-    updatedLabel:
-      new Date().toLocaleString('id-ID', {
-        day: 'numeric',
-        month: 'short',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-        timeZone: 'Asia/Jakarta',
-      }) + ' WIB',
-    maxItems: MAX_ITEMS,
-    total: merged.length,
-    items: merged,
-  };
+  // Push ke Backend Laravel cPanel jika NEWS_INGEST_URL & NEWS_INGEST_TOKEN dikonfigurasi
+  const ingestUrl = (process.env.NEWS_INGEST_URL || '').trim();
+  const ingestToken = (process.env.NEWS_INGEST_TOKEN || '').trim();
+  if (ingestUrl && ingestToken) {
+    const itemsToPush = merged.slice(0, 250).map((item) => ({
+      title: item.title,
+      url: item.url,
+      source: item.source || 'RSS',
+      region: item.region || 'Bangka Barat',
+      category_slug: (item.category || 'umum').toLowerCase(),
+      summary: item.summary || null,
+      published_at: item.publishedIso || null,
+    }));
 
-  await fs.mkdir(path.dirname(OUTPUT_PATH), { recursive: true });
-  await fs.writeFile(OUTPUT_PATH, JSON.stringify(payload, null, 2) + '\n', 'utf8');
-  console.log(
-    `[DONE] Tersimpan ${merged.length} berita relevan Bangka Barat (maks ${MAX_ITEMS}, baru: ${freshItems.length})`
-  );
+    const res = await fetch(ingestUrl, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+        'X-Sync-Token': ingestToken,
+      },
+      body: JSON.stringify({
+        trigger: 'github-actions',
+        items: itemsToPush,
+      }),
+    });
+
+    const text = await res.text();
+    if (!res.ok) {
+      throw new Error(`Push ingest ke ${ingestUrl} gagal (HTTP ${res.status}): ${text.slice(0, 300)}`);
+    }
+    console.log(`[INGEST] Berhasil push ke backend: ${text}`);
+  }
 }
 
 main();
