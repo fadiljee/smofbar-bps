@@ -1,11 +1,12 @@
 import React from 'react';
+import { withBasePath } from '../../lib/routes';
 import { POTRET_SLIDES } from '../../data/portalData';
 
 export function BpsLogoBadge({ className = 'h-[40px] w-auto' }: { className?: string }) {
   return (
     <div className={`inline-flex items-center justify-center select-none ${className}`}>
       <img
-        src="/images/logo-bps.png"
+        src={withBasePath('/images/logo-bps.png')}
         alt="Logo Badan Pusat Statistik"
         width={600}
         height={530}

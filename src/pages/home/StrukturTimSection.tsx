@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { LiquidGlassIcon } from '../../components/ui/liquid-glass-icon';
+import { withBasePath } from '../../lib/routes';
 import {
   ZoomIn,
   Image as ImageIcon,
@@ -9,7 +10,7 @@ import { DialogContent, DialogRoot, DialogTitle } from '../../components/ui/dial
 import { useApiQuery } from '../../hooks';
 import { ApiSlide } from '../../types';
 
-const FALLBACK_STRUKTUR_IMAGE_SRC = '/images/struktur-tim-kerja.png';
+const FALLBACK_STRUKTUR_IMAGE_SRC = withBasePath('/images/struktur-tim-kerja.png');
 
 export function StrukturTimSection() {
   const slidesRes = useApiQuery<{ data: ApiSlide[] }>('/api/slides?context=struktur_tim');
