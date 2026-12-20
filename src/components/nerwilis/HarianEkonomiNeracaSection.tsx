@@ -34,6 +34,20 @@ const NEWS_CATEGORIES = [
   { slug: 'umum', label: 'Umum' },
 ];
 
+export const SOSIAL_NEWS_CATEGORIES = [
+  { slug: '', label: 'Semua Sosial' },
+  { slug: 'ketenagakerjaan', label: 'Ketenagakerjaan' },
+  { slug: 'kemiskinan', label: 'Kemiskinan & Bansos' },
+  { slug: 'kesehatan', label: 'Kesehatan & Stunting' },
+  { slug: 'pendidikan', label: 'Pendidikan' },
+  { slug: 'kependudukan', label: 'Kependudukan & Desa' },
+  { slug: 'sosial', label: 'Sosial & Kesejahteraan' },
+];
+
+export const SOSIAL_NEWS_CATEGORY_SLUGS = SOSIAL_NEWS_CATEGORIES.map((c) => c.slug)
+  .filter(Boolean)
+  .join(',');
+
 const NEWS_REGIONS = [
   { value: '', label: 'Semua Wilayah' },
   { value: 'Bangka Barat', label: 'Bangka Barat' },
@@ -132,13 +146,17 @@ function formatDateId(iso: string): string {
 
 interface HarianEkonomiNeracaSectionProps {
   compact?: boolean;
+  variant?: 'nerwilis' | 'sosial';
   onOpenNerwilis?: () => void;
 }
 
 export function HarianEkonomiNeracaSection({
   compact = false,
+  variant = 'nerwilis',
   onOpenNerwilis,
 }: HarianEkonomiNeracaSectionProps) {
+  const isSosial = variant === 'sosial';
+  const categories = isSosial ? SOSIAL_NEWS_CATEGORIES : NEWS_CATEGORIES;
   const perPage = compact ? 6 : 9;
   const [viewMode, setViewMode] = useState<'recent' | 'archive'>('recent');
   const [category, setCategory] = useState('');
@@ -155,7 +173,8 @@ export function HarianEkonomiNeracaSection({
     const params = new URLSearchParams();
     params.set('per_page', String(perPage));
     params.set('page', String(page));
-    if (category) params.set('category', category);
+    const effectiveCategory = category || (isSosial ? SOSIAL_NEWS_CATEGORY_SLUGS : '');
+    if (effectiveCategory) params.set('category', effectiveCategory);
     if (region) params.set('region', region);
     if (query) params.set('q', query);
     if (timePreset.startsWith('days:')) {
@@ -167,7 +186,7 @@ export function HarianEkonomiNeracaSection({
     if (dateTo) params.set('date_to', dateTo);
     const endpoint = viewMode === 'archive' ? '/api/news/archive' : '/api/news';
     return `${endpoint}?${params.toString()}`;
-  }, [viewMode, perPage, category, region, query, timePreset, dateFrom, dateTo, page]);
+  }, [viewMode, perPage, category, isSosial, region, query, timePreset, dateFrom, dateTo, page]);
 
   const { data, loading, error, refetch } = useApiQuery<PaginatedResponse<ApiNewsItem>>(apiPath);
 
@@ -235,11 +254,14 @@ export function HarianEkonomiNeracaSection({
                 : `Berita Terbaru (7 Hari Terakhir) · ${total} artikel`}
             </p>
             <h2 className="font-display font-bold text-[#1C1C1C] text-[22px] sm:text-[24px] tracking-tight">
-              Harian Ekonomi &amp; Monitoring Berita Nerwilis
+              {isSosial
+                ? 'Monitoring Berita Statistik Sosial'
+                : 'Harian Ekonomi & Monitoring Berita Nerwilis'}
             </h2>
             <p className="text-[13px] text-[#6B6B6B]">
-              Berita ekonomi, pemerintahan, dan sektoral Bangka Barat (non-kriminal). Berita lewat 7
-              hari otomatis masuk Arsip.
+              {isSosial
+                ? 'Berita ketenagakerjaan, kemiskinan, kesehatan, pendidikan, kependudukan & desa Bangka Barat (non-kriminal). Berita lewat 7 hari otomatis masuk Arsip.'
+                : 'Berita ekonomi, pemerintahan, dan sektoral Bangka Barat (non-kriminal). Berita lewat 7 hari otomatis masuk Arsip.'}
             </p>
           </div>
         </div>
@@ -255,8 +277,8 @@ export function HarianEkonomiNeracaSection({
                 type="search"
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
-                aria-label="Cari judul berita Bangka Barat"
-                placeholder="Cari judul berita Bangka Barat..."
+                aria-label={isSosial ? 'Cari berita sosial Bangka Barat' : 'Cari judul berita Bangka Barat'}
+                placeholder={isSosial ? 'Cari berita sosial Bangka Barat...' : 'Cari judul berita Bangka Barat...'}
                 className="w-full h-11 bg-[#F5F5F5] ring-1 ring-[#E6E6E6] focus-visible:ring-2 focus-visible:ring-[#0A6E61] focus-visible:bg-white focus-visible:outline-none rounded-xl pl-9 pr-3 text-[13.5px] text-[#1C1C1C] placeholder:text-[#6B6B6B] transition"
               />
             </div>
@@ -392,7 +414,7 @@ export function HarianEkonomiNeracaSection({
 
       {/* Filter Kategori */}
       <div className="flex flex-wrap gap-2" role="group" aria-label="Filter kategori berita">
-        {NEWS_CATEGORIES.map((cat) => {
+        {categories.map((cat) => {
           const active = category === cat.slug;
           return (
             <button

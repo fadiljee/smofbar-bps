@@ -148,6 +148,14 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
           icon: <ClipboardCheck className="size-4 shrink-0" />,
         });
       }
+      if (team.code === 'sosial') {
+        items.push({
+          id: 'mod:news-sosial',
+          label: 'Berita Sosial',
+          group: 'Konten Tim Kerja',
+          icon: <Newspaper className="size-4 shrink-0" />,
+        });
+      }
       if (team.code === 'nerwilis') {
         items.push(
           {
@@ -1045,6 +1053,21 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
           {/* KETUA TIM: MODUL KHUSUS */}
           {isTeamAdmin('nerwilis') && activeTab === 'mod:news' && (
             <NerwilisNewsCrudCard
+              onNotify={(msg) => {
+                setActionErr(null);
+                setFeedback(msg);
+              }}
+              onError={(msg) => {
+                setFeedback(null);
+                setActionErr(msg);
+              }}
+              onRequestConfirm={requestConfirm}
+            />
+          )}
+
+          {isTeamAdmin('sosial') && activeTab === 'mod:news-sosial' && (
+            <NerwilisNewsCrudCard
+              variant="sosial"
               onNotify={(msg) => {
                 setActionErr(null);
                 setFeedback(msg);

@@ -51,6 +51,26 @@ const FEEDS = [
     type: 'google-news',
   },
   {
+    name: 'Google News Sosial & Kesejahteraan Bangka Barat',
+    url:
+      'https://news.google.com/rss/search?q=' +
+      encodeURIComponent(
+        '"Bangka Barat" (stunting OR kemiskinan OR bansos OR pengangguran OR ketenagakerjaan OR pendidikan OR sekolah OR kesehatan OR puskesmas OR rsud OR kependudukan OR "dana desa" OR dinsos)'
+      ) +
+      '&hl=id&gl=ID&ceid=ID:id',
+    type: 'google-news',
+  },
+  {
+    name: 'Google News Desa & Pendidikan Bangka Barat',
+    url:
+      'https://news.google.com/rss/search?q=' +
+      encodeURIComponent(
+        '("Bangka Barat" OR "Muntok" OR "Parittiga" OR "Jebus" OR "Kelapa" OR "Tempilang") (podes OR "potensi desa" OR posyandu OR beasiswa OR "tenaga kerja" OR umk OR dukcapil OR disabilitas)'
+      ) +
+      '&hl=id&gl=ID&ceid=ID:id',
+    type: 'google-news',
+  },
+  {
     name: 'Mongabay Bangka Belitung',
     url: 'https://mongabay.co.id/location/bangka-belitung/feed/',
     type: 'standard-rss',
@@ -162,12 +182,44 @@ function isInScope(title, extraText = '') {
 
 function inferCategory(title) {
   const lower = title.toLowerCase();
+  if (/\b(ketenagakerjaan|tenaga\s+kerja|pengangguran|lapangan\s+kerja|lowongan\s+kerja|sakernas|umk|ump|buruh|pekerja|phk|job\s+fair|disnaker|blk|pelatihan\s+kerja)\b/.test(lower)) return 'Ketenagakerjaan';
+  if (/\b(kemiskinan|miskin|bansos|bantuan\s+sosial|pkh|bpnt|blt|dtks|desil|susenas|prasejahtera|subsidi)\b/.test(lower)) return 'Kemiskinan';
+  if (/\b(stunting|kesehatan|puskesmas|rsud|rumah\s+sakit|gizi|posyandu|bpjs\s+kesehatan|imunisasi|vaksin|dbd|demam\s+berdarah|sanitasi|dinkes|tenaga\s+medis)\b/.test(lower)) return 'Kesehatan';
+  if (/\b(pendidikan|sekolah|siswa|pelajar|guru|beasiswa|paud|smp|sma|smk|madrasah|literasi|disdik|kuliah|putus\s+sekolah)\b/.test(lower)) return 'Pendidikan';
+  if (/\b(kependudukan|penduduk|sensus\s+penduduk|dukcapil|disdukcapil|ktp|kelahiran|transmigrasi|podes|potensi\s+desa|dana\s+desa|pembangunan\s+desa|bumdes|kepala\s+desa|kades)\b/.test(lower)) return 'Kependudukan';
+  if (/\b(dinsos|kesejahteraan\s+sosial|disabilitas|lansia|panti\s+asuhan|anak\s+yatim|karang\s+taruna|perlindungan\s+anak|korban\s+bencana|bakti\s+sosial)\b/.test(lower)) return 'Sosial';
   if (/\b(timah|tambang|smelter|mineral)\b/.test(lower)) return 'Pertambangan';
-  if (/\b(lada|sawit|perkebunan|petani|pertanian|pangan)\b/.test(lower)) return 'Perkebunan';
+  if (/\b(lada|sawit|perkebunan|petani|pertanian|pangan)\b/.test(lower)) return 'Pertanian';
   if (/\b(nelayan|ikan|perikanan|laut|pesisir)\b/.test(lower)) return 'Perikanan';
-  if (/\b(pelabuhan|tanjung\s?ular|tanjung\s?kalian|kapal|logistik)\b/.test(lower)) return 'Pelabuhan';
-  if (/\b(pasar|harga|inflasi|umkm|dagang|ekonomi|pdrb)\b/.test(lower)) return 'Perdagangan';
+  if (/\b(lingkungan|hutan|mangrove|konservasi|sampah|reklamasi|banjir|karhutla|bmkg|iklim)\b/.test(lower)) return 'Lingkungan';
+  if (/\b(pelabuhan|tanjung\s?ular|tanjung\s?kalian|kapal|logistik|pasar|harga|inflasi|umkm|dagang|ekonomi|pdrb)\b/.test(lower)) return 'Ekonomi';
   return 'Pemerintahan';
+}
+
+const CATEGORY_SLUG_MAP = {
+  ketenagakerjaan: 'ketenagakerjaan',
+  kemiskinan: 'kemiskinan',
+  kesehatan: 'kesehatan',
+  pendidikan: 'pendidikan',
+  kependudukan: 'kependudukan',
+  sosial: 'sosial',
+  pertambangan: 'pertambangan',
+  pertanian: 'pertanian',
+  perkebunan: 'pertanian',
+  perikanan: 'perikanan',
+  lingkungan: 'lingkungan',
+  ekonomi: 'ekonomi',
+  perdagangan: 'ekonomi',
+  pelabuhan: 'ekonomi',
+  pemerintahan: 'pemerintahan',
+  umum: 'umum',
+};
+
+function toCategorySlug(category, title = '') {
+  const key = (category || '').toLowerCase().trim();
+  if (CATEGORY_SLUG_MAP[key]) return CATEGORY_SLUG_MAP[key];
+  const inferred = inferCategory(title).toLowerCase();
+  return CATEGORY_SLUG_MAP[inferred] || 'umum';
 }
 
 function inferLocation(text) {
@@ -365,15 +417,18 @@ async function main() {
   const ingestUrl = (process.env.NEWS_INGEST_URL || '').trim();
   const ingestToken = (process.env.NEWS_INGEST_TOKEN || '').trim();
   if (ingestUrl && ingestToken) {
-    const itemsToPush = merged.slice(0, 250).map((item) => ({
-      title: item.title,
-      url: item.url,
-      source: item.source || 'RSS',
-      region: item.region || 'Bangka Barat',
-      category_slug: (item.category || 'umum').toLowerCase(),
-      summary: item.summary || null,
-      published_at: item.publishedIso || null,
-    }));
+    const itemsToPush = merged
+      .map((item) => ({
+        title: item.title,
+        url: item.articleUrl || item.url,
+        source: item.source || 'RSS',
+        region: item.location || item.region || 'Bangka Barat',
+        category_slug: toCategorySlug(item.category, item.title),
+        summary: item.summary || null,
+        published_at: item.publishedIso || null,
+      }))
+      .filter((item) => item.title && item.url)
+      .slice(0, 250);
 
     const res = await fetch(ingestUrl, {
       method: 'POST',
@@ -383,7 +438,7 @@ async function main() {
         'X-Sync-Token': ingestToken,
       },
       body: JSON.stringify({
-        trigger: 'github-actions',
+        trigger: process.env.NEWS_SYNC_TRIGGER || 'windows-sync',
         items: itemsToPush,
       }),
     });

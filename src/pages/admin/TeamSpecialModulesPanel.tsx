@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Plus, Search, Trash2 } from 'lucide-react';
 import { TableRowsSkeleton } from '../../components/common/PageSkeletons';
+import { SOSIAL_NEWS_CATEGORIES, SOSIAL_NEWS_CATEGORY_SLUGS } from '../../components/nerwilis/HarianEkonomiNeracaSection';
 import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
@@ -38,15 +39,39 @@ interface ModuleCallbacks {
   }) => void;
 }
 
-export function NerwilisNewsCrudCard({ onNotify, onError, onRequestConfirm }: ModuleCallbacks) {
+const NERWILIS_CRUD_CATEGORIES = [
+  { value: 'ekonomi', label: 'Ekonomi' },
+  { value: 'pertambangan', label: 'Pertambangan & Timah' },
+  { value: 'pertanian', label: 'Pertanian & Perkebunan' },
+  { value: 'perikanan', label: 'Perikanan' },
+  { value: 'pemerintahan', label: 'Pemerintahan' },
+  { value: 'lingkungan', label: 'Lingkungan' },
+  { value: 'umum', label: 'Umum' },
+];
+
+const SOSIAL_CRUD_CATEGORIES = SOSIAL_NEWS_CATEGORIES.filter((c) => c.slug).map((c) => ({
+  value: c.slug,
+  label: c.label,
+}));
+
+export function NerwilisNewsCrudCard({
+  onNotify,
+  onError,
+  onRequestConfirm,
+  variant = 'nerwilis',
+}: ModuleCallbacks & { variant?: 'nerwilis' | 'sosial' }) {
+  const isSosial = variant === 'sosial';
+  const categoryOptions = isSosial ? SOSIAL_CRUD_CATEGORIES : NERWILIS_CRUD_CATEGORIES;
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
   const [title, setTitle] = useState('');
   const [url, setUrl] = useState('');
   const [source, setSource] = useState('');
   const [region, setRegion] = useState('Bangka Barat');
+  const [categorySlug, setCategorySlug] = useState(isSosial ? 'sosial' : 'ekonomi');
 
-  const newsQuery = `/api/news?per_page=10&page=${page}${search.trim() ? `&q=${encodeURIComponent(search.trim())}` : ''}`;
+  const categoryFilter = isSosial ? `&category=${encodeURIComponent(SOSIAL_NEWS_CATEGORY_SLUGS)}` : '';
+  const newsQuery = `/api/news?per_page=10&page=${page}${categoryFilter}${search.trim() ? `&q=${encodeURIComponent(search.trim())}` : ''}`;
   const res = useApiQuery<PaginatedResponse<ApiNewsItem>>(newsQuery);
   const currentPage = res.data?.meta?.current_page ?? res.data?.current_page ?? page;
   const lastPage = res.data?.meta?.last_page ?? res.data?.last_page ?? 1;
@@ -62,6 +87,7 @@ export function NerwilisNewsCrudCard({ onNotify, onError, onRequestConfirm }: Mo
           url: url.trim(),
           source: source.trim(),
           region: region.trim() || 'Bangka Barat',
+          category_slug: categorySlug,
           published_at: new Date().toISOString(),
         }),
       });
@@ -69,7 +95,7 @@ export function NerwilisNewsCrudCard({ onNotify, onError, onRequestConfirm }: Mo
       setUrl('');
       setSource('');
       res.refetch();
-      onNotify('Berita Nerwilis berhasil ditambahkan.');
+      onNotify(isSosial ? 'Berita Sosial berhasil ditambahkan.' : 'Berita Nerwilis berhasil ditambahkan.');
     } catch (err) {
       onError(extractErrorMessage(err));
     }
@@ -78,11 +104,17 @@ export function NerwilisNewsCrudCard({ onNotify, onError, onRequestConfirm }: Mo
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Card Berita Harian Ekonomi Nerwilis</CardTitle>
-        <CardDescription>Tambah atau hapus berita daerah Bangka Barat pada halaman Nerwilis.</CardDescription>
+        <CardTitle>
+          {isSosial ? 'Card Berita Statistik Sosial' : 'Card Berita Harian Ekonomi Nerwilis'}
+        </CardTitle>
+        <CardDescription>
+          {isSosial
+            ? 'Tambah atau hapus berita topik sosial (ketenagakerjaan, kemiskinan, kesehatan, pendidikan, kependudukan & desa) pada halaman Statistik Sosial.'
+            : 'Tambah atau hapus berita daerah Bangka Barat pada halaman Nerwilis.'}
+        </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        <form onSubmit={handleAdd} className="grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
+        <form onSubmit={handleAdd} className="grid grid-cols-1 md:grid-cols-5 gap-3 items-end">
           <div className="space-y-1">
             <Label>Judul Berita</Label>
             <Input required value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Judul artikel" />
@@ -94,6 +126,15 @@ export function NerwilisNewsCrudCard({ onNotify, onError, onRequestConfirm }: Mo
           <div className="space-y-1">
             <Label>Portal Sumber</Label>
             <Input required value={source} onChange={(e) => setSource(e.target.value)} placeholder="Bangkapos / ANTARA" />
+          </div>
+          <div className="space-y-1">
+            <Label>Kategori</Label>
+            <SelectField
+              aria-label="Kategori berita"
+              value={categorySlug}
+              onValueChange={setCategorySlug}
+              options={categoryOptions}
+            />
           </div>
           <div className="flex gap-2">
             <Input value={region} onChange={(e) => setRegion(e.target.value)} placeholder="Wilayah" />
@@ -117,7 +158,7 @@ export function NerwilisNewsCrudCard({ onNotify, onError, onRequestConfirm }: Mo
               setPage(1);
             }}
             placeholder="Cari judul atau sumber berita..."
-            aria-label="Cari berita Nerwilis"
+            aria-label={isSosial ? 'Cari berita Statistik Sosial' : 'Cari berita Nerwilis'}
             className="h-9 pl-9 text-xs"
           />
         </div>
@@ -144,7 +185,7 @@ export function NerwilisNewsCrudCard({ onNotify, onError, onRequestConfirm }: Mo
                     aria-label={`Hapus ${n.title}`}
                     onClick={() =>
                       onRequestConfirm({
-                        title: 'Hapus Berita Nerwilis?',
+                        title: isSosial ? 'Hapus Berita Sosial?' : 'Hapus Berita Nerwilis?',
                         description: `Berita "${n.title}" akan dihapus permanen.`,
                         confirmLabel: 'Ya, Hapus',
                         onConfirm: async () => {
