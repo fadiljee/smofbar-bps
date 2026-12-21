@@ -180,15 +180,15 @@
   }
 
   .btn-brand {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 text-[13px] font-semibold text-white bg-[#0A6E61] shadow-xs transition-[background-color,transform] duration-150 hover:bg-[#085A4F] active:scale-[0.99];
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 text-[13px] font-semibold text-white bg-gradient-to-b from-[#108677] via-[#0A6E61] to-[#07564B] ring-1 ring-white/20 shadow-[0_8px_18px_-6px_rgba(10,110,97,0.48),0_2px_4px_rgba(10,110,97,0.18),inset_0_1px_0_rgba(255,255,255,0.38),inset_0_-3px_0_rgba(4,48,42,0.36)] transition-[filter,transform,box-shadow] duration-150 hover:brightness-105 active:translate-y-px active:shadow-[0_3px_10px_-4px_rgba(10,110,97,0.4),inset_0_1px_0_rgba(255,255,255,0.28),inset_0_-1px_0_rgba(4,48,42,0.36)];
   }
 
   .btn-white {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 text-[13px] font-semibold text-[#1C1C1C] bg-white ring-1 ring-black/10 shadow-xs transition-[background-color,transform] duration-150 hover:bg-[#F5F5F5] active:scale-[0.99];
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 text-[13px] font-semibold text-[#1C1C1C] bg-gradient-to-b from-white to-[#F5F5F5] ring-1 ring-black/10 shadow-[0_4px_12px_-4px_rgba(20,20,20,0.12),inset_0_1px_0_rgba(255,255,255,0.95),inset_0_-2px_0_rgba(20,20,20,0.08)] transition-[background-color,transform,box-shadow] duration-150 hover:from-white hover:to-[#EFEFEF] active:translate-y-px active:shadow-[0_1px_4px_rgba(20,20,20,0.08),inset_0_1px_0_rgba(255,255,255,0.85),inset_0_-1px_0_rgba(20,20,20,0.08)];
   }
 
   .btn-mint {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 text-[13px] font-semibold text-[#0A6E61] bg-[#DDF1EC] ring-1 ring-[#0A6E61]/15 transition-[background-color,transform] duration-150 hover:bg-[#cdeae2] active:scale-[0.99];
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 text-[13px] font-semibold text-[#0A6E61] bg-gradient-to-b from-[#EAF7F4] to-[#D2ECE5] ring-1 ring-[#0A6E61]/18 shadow-[0_5px_12px_-4px_rgba(10,110,97,0.20),inset_0_1px_0_rgba(255,255,255,0.88),inset_0_-2px_0_rgba(10,110,97,0.16)] transition-[filter,transform,box-shadow] duration-150 hover:brightness-[0.98] active:translate-y-px active:shadow-[0_2px_6px_-2px_rgba(10,110,97,0.16),inset_0_1px_0_rgba(255,255,255,0.75),inset_0_-1px_0_rgba(10,110,97,0.16)];
   }
 
   .chip {
