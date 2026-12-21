@@ -13,6 +13,7 @@ import {
   Wallet,
 } from 'lucide-react';
 import { ApiLinkButton, SubpageLayout } from '../../components';
+import { LiquidGlassIcon } from '../../components/ui/liquid-glass-icon';
 import { DokumentasiSlideArtwork } from '../../components/distribusi/DokumentasiSlideArtwork';
 import { InflasiSlideArtwork } from '../../components/distribusi/InflasiSlideArtwork';
 import { DOKUMENTASI_SLIDES, INFLASI_SLIDES } from '../../data/distribusiData';
@@ -172,9 +173,9 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
         data-node-id="1:739-brs"
       >
         <div className="flex items-start gap-4">
-          <div className="size-11 rounded-[20px] bg-white border border-[#4DB6AC] flex items-center justify-center shrink-0 mt-0.5 text-[#1C1C1C]">
+          <LiquidGlassIcon tone="brand" size="lg" className="mt-0.5">
             <CalendarClock className="size-5" aria-hidden="true" />
-          </div>
+          </LiquidGlassIcon>
           <div className="space-y-1">
             <p className="font-fira font-bold text-[10.5px] text-[#1C1C1C] ">
               BERITA RILIS STATISTIK (BRS)
@@ -238,7 +239,9 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
                 <span className="font-fira font-bold text-[10px] text-[#0A6E61] uppercase">
                   01 / DISTRIBUSI
                 </span>
-                <Database className="size-4 text-[#0A6E61]" aria-hidden="true" />
+                <LiquidGlassIcon tone="mint" size="sm">
+                  <Database className="size-4" aria-hidden="true" />
+                </LiquidGlassIcon>
               </div>
               <h3 className="font-jakarta font-semibold text-[17px] text-[#1C1C1C]">
                 Statistik Distribusi
@@ -285,7 +288,9 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
                 <span className="font-fira font-bold text-[10px] text-[#0A6E61] uppercase">
                   02 / HARGA (4 SURVEI)
                 </span>
-                <TrendingUp className="size-4 text-[#0A6E61]" aria-hidden="true" />
+                <LiquidGlassIcon tone="mint" size="sm">
+                  <TrendingUp className="size-4" aria-hidden="true" />
+                </LiquidGlassIcon>
               </div>
               <h3 className="font-jakarta font-semibold text-[17px] text-[#1C1C1C]">
                 Statistik Harga
@@ -335,7 +340,9 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
                 <span className="font-fira font-bold text-[10px] text-[#1C1C1C] uppercase">
                   03 / KTIP
                 </span>
-                <Building2 className="size-4 text-[#1C1C1C]" aria-hidden="true" />
+                <LiquidGlassIcon tone="dark" size="sm">
+                  <Building2 className="size-4" aria-hidden="true" />
+                </LiquidGlassIcon>
               </div>
               <h3 className="font-jakarta font-semibold text-[16px] text-[#1C1C1C] leading-snug">
                 Statistik Keuangan, Teknologi Informasi dan Pariwisata
@@ -396,7 +403,9 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
               <span className="font-fira font-bold text-[#0A6E61] text-[10.5px]">
                 OPERASIONAL 01 / MANAJEMEN SAMPEL
               </span>
-              <Layers className="size-4.5 text-[#0A6E61]" aria-hidden="true" />
+              <LiquidGlassIcon tone="mint" size="sm">
+                <Layers className="size-4" aria-hidden="true" />
+              </LiquidGlassIcon>
             </div>
             <h2 className="font-jakarta font-semibold text-[#1C1C1C] text-[20px]">
               Alokasi Sampel
@@ -432,7 +441,9 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
               <span className="font-fira font-bold text-[#1C1C1C] text-[10.5px]">
                 OPERASIONAL 02 / ANGGARAN &amp; RPD
               </span>
-              <Wallet className="size-4.5 text-[#1C1C1C]" aria-hidden="true" />
+              <LiquidGlassIcon tone="dark" size="sm">
+                <Wallet className="size-4" aria-hidden="true" />
+              </LiquidGlassIcon>
             </div>
             <h2 className="font-jakarta font-semibold text-[#1C1C1C] text-[20px]">
               Anggaran Distribusi

@@ -215,15 +215,9 @@ export function AnalisisEvaluasiPage(props: PageNavigationProps) {
                             }`}
                           >
                             <div className="flex items-center gap-3 min-w-0">
-                              <span
-                                className={`size-9 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
-                                  active
-                                    ? 'bg-[#0A6E61] text-white'
-                                    : 'bg-white text-[#6B6B6B] ring-1 ring-black/8'
-                                }`}
-                              >
-                                <CalendarDaysIcon aria-hidden="true" className="size-4.5" />
-                              </span>
+                              <LiquidGlassIcon tone={active ? 'brand' : 'neutral'} size="sm">
+                                <CalendarDaysIcon aria-hidden="true" className="size-4" />
+                              </LiquidGlassIcon>
                               <div className="min-w-0">
                                 <p className="text-[13.5px] font-semibold text-[#1C1C1C] truncate">
                                   {p.name}
@@ -295,9 +289,9 @@ export function AnalisisEvaluasiPage(props: PageNavigationProps) {
                 </div>
               ) : !isPeriodOpen ? (
                 <div className="rounded-[22px] bg-[#F5F5F5] border border-[#E6E6E6] p-5 flex items-start gap-4">
-                  <span className="size-10 rounded-2xl bg-white text-[#6B6B6B] ring-1 ring-black/6 flex items-center justify-center shrink-0">
+                  <LiquidGlassIcon tone="neutral" size="md">
                     <LockClosedIcon aria-hidden="true" className="size-5" />
-                  </span>
+                  </LiquidGlassIcon>
                   <div className="min-w-0 space-y-1">
                     <p className="text-[14.5px] font-semibold text-[#1C1C1C]">
                       Periode Pengisian Ditutup
