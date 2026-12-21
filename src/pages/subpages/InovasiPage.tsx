@@ -19,6 +19,7 @@ import {
   X as XMarkIcon,
 } from 'lucide-react';
 import { SubpageLayout } from '../../components';
+import { LiquidGlassIcon, LiquidGlassIconTone } from '../../components/ui/liquid-glass-icon';
 import {
   INOVASI_CATEGORIES,
   INOVASI_ITEMS,
@@ -90,14 +91,8 @@ function InovasiEmblem({
 
   const iconSizeClass = size === 'lg' ? 'size-7' : 'size-5';
 
-  const toneClass =
-    tone === 'dark'
-      ? 'bg-[#DDF1EC]/12 border border-[#4DB6AC]/30 text-[#86CDB9]'
-      : tone === 'mint'
-      ? 'bg-[#0A6E61] border border-[#0A6E61] text-white shadow-xs'
-      : tone === 'neutral'
-      ? 'bg-[#F5F5F5] border border-[#E6E6E6] text-[#0A6E61]'
-      : 'bg-[#DDF1EC] border border-[#86CDB9]/50 text-[#0A6E61]';
+  const glassTone: LiquidGlassIconTone =
+    tone === 'dark' ? 'dark' : tone === 'mint' ? 'brand' : tone === 'neutral' ? 'neutral' : 'mint';
 
   if (item.logoSrc) {
     const logoFrameClass =
@@ -117,9 +112,13 @@ function InovasiEmblem({
   }
 
   return (
-    <div className={`${sizeClass} ${toneClass} shrink-0 flex items-center justify-center`}>
+    <LiquidGlassIcon
+      tone={glassTone}
+      size="lg"
+      className={size === 'lg' ? 'size-14 rounded-2xl' : size === 'md' ? 'size-12 rounded-2xl' : undefined}
+    >
       {renderInovasiIcon(item.iconKey, iconSizeClass)}
-    </div>
+    </LiquidGlassIcon>
   );
 }
 
