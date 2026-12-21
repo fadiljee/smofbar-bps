@@ -114,7 +114,7 @@ export function PtiPage(props: PageNavigationProps) {
                   href={perangkatItLink.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group rounded-xl min-h-[44px] px-4 py-2.5 font-jakarta font-bold text-[12.5px] text-white bg-[#0A6E61] hover:bg-[#1C1C1C] flex items-center justify-between gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#0F9D8A]"
+                  className="group btn-brand min-h-[44px] px-4 py-2.5 font-jakarta font-bold text-[12.5px] justify-between gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#0F9D8A]"
                 >
                   <span className="flex items-center gap-2 min-w-0">
                     <FileSpreadsheet className="size-4 text-[#4DB6AC] shrink-0" aria-hidden="true" />
@@ -126,10 +126,10 @@ export function PtiPage(props: PageNavigationProps) {
                 <button
                   type="button"
                   onClick={() => handleOpenSpreadsheet('perangkat-it')}
-                  className={`group rounded-xl min-h-[44px] px-4 py-2.5 font-jakarta font-bold text-[12.5px] text-white flex items-center justify-between gap-2 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#0F9D8A] ${
+                  className={`group min-h-[44px] px-4 py-2.5 font-jakarta font-bold text-[12.5px] justify-between gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#0F9D8A] ${
                     activeSheetId === 'perangkat-it'
-                      ? 'bg-[#1C1C1C] ring-2 ring-[#0F9D8A]/40'
-                      : 'bg-[#0A6E61] hover:bg-[#1C1C1C]'
+                      ? 'btn-dark ring-2 ring-[#0F9D8A]/40'
+                      : 'btn-brand'
                   }`}
                 >
                   <span className="flex items-center gap-2 min-w-0">

@@ -778,7 +778,7 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
                               {b.has_credentials && (
                                 <a
                                   href={`${API_BASE_URL}/api/admin/imports/${b.id}/credentials`}
-                                  className="inline-flex items-center gap-1.5 min-h-11 sm:min-h-9 px-3.5 rounded-xl bg-[#0A6E61] hover:bg-[#085A4F] text-white text-xs font-semibold shadow-xs transition-colors"
+                                  className="btn-brand gap-1.5 min-h-11 sm:min-h-9 px-3.5 text-xs"
                                 >
                                   <Download className="size-3.5" />
                                   <span>Unduh Kredensial (1x)</span>

@@ -524,7 +524,7 @@ export function StatistikProduksiPage(props: PageNavigationProps) {
                         setSelectedSubGroup('ALL');
                         setSearchQuery('');
                       }}
-                      className="min-h-[44px] bg-[#0A6E61] hover:bg-[#1C1C1C] text-white font-jakarta font-bold text-[12.5px] px-4 py-2 rounded-xl cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#0F9D8A]"
+                      className="btn-brand min-h-[44px] font-jakarta font-bold text-[12.5px] px-4 py-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#0F9D8A]"
                     >
                       Reset filter
                     </button>

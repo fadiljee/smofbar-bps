@@ -487,7 +487,7 @@ export function NavbarNotificationBell({
                   setOpen(false);
                   onNavigate('15');
                 }}
-                className="w-full h-9 rounded-xl bg-[#0A6E61] hover:bg-[#085A4F] text-white text-[12.5px] font-semibold cursor-pointer transition-colors"
+                className="btn-brand w-full h-9 min-h-9 px-3 text-[12.5px] cursor-pointer"
               >
                 Buka Halaman Aktivitas
               </button>
