@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { ApiErrorCard, ApiLinkButton, CardGridSkeleton, SubpageLayout } from '../../components';
 import { HarianEkonomiNeracaSection } from '../../components/nerwilis/HarianEkonomiNeracaSection';
+import { SocialSurveyMonitoringSection } from '../../components/sosial/SocialSurveyMonitoringSection';
 import { useApiQuery, useAutoSlide } from '../../hooks';
 import { resolvePageCards } from '../../lib/pageCards';
 import { ApiPageDetail, ApiSlide, PageNavigationProps } from '../../types';
@@ -94,6 +95,8 @@ export function StatistikSosialPage(props: PageNavigationProps) {
           })}
         </div>
       )}
+
+      <SocialSurveyMonitoringSection />
 
       {slides.length > 0 && currentSlide && (
         <section
