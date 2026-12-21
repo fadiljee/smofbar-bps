@@ -27,7 +27,8 @@ type SlideContext =
   | 'struktur_tim'
   | 'produksi_hayati'
   | 'produksi_mineral'
-  | 'produksi_industri';
+  | 'produksi_industri'
+  | 'sosial_dokumentasi';
 
 interface ApiSlideRow {
   id: number;
@@ -47,6 +48,7 @@ const CONTEXT_LABELS: Record<SlideContext, string> = {
   produksi_hayati: 'Produksi: Pilar Hayati & Pangan',
   produksi_mineral: 'Produksi: Pilar Mineral & Konstruksi',
   produksi_industri: 'Produksi: Pilar Industri Manufaktur',
+  sosial_dokumentasi: 'Sosial: Dokumentasi Kegiatan',
 };
 
 const SLIDE_SIZE_GUIDE: Record<
@@ -100,6 +102,13 @@ const SLIDE_SIZE_GUIDE: Record<
     minWidth: 800,
     minHeight: 533,
     ratio: '3:2 (Landscape)',
+    maxMb: 2,
+  },
+  sosial_dokumentasi: {
+    recommended: '1600 × 900 px',
+    minWidth: 1200,
+    minHeight: 675,
+    ratio: '16:9 (Landscape)',
     maxMb: 2,
   },
 };

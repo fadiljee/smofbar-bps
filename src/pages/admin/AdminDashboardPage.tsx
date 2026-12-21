@@ -149,28 +149,44 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
         });
       }
       if (team.code === 'sosial') {
-        items.push({
-          id: 'mod:news-sosial',
-          label: 'Berita Sosial',
-          group: 'Konten Tim Kerja',
-          icon: <Newspaper className="size-4 shrink-0" />,
-        });
-      }
-      if (team.code === 'nerwilis') {
         items.push(
           {
-            id: 'mod:news',
-            label: 'Berita Nerwilis',
+            id: 'mod:news-sosial',
+            label: 'Berita Sosial',
             group: 'Konten Tim Kerja',
             icon: <Newspaper className="size-4 shrink-0" />,
           },
           {
+            id: 'mod:slides-sosial',
+            label: 'Galeri Foto Sosial',
+            group: 'Konten Tim Kerja',
+            icon: <PhotoIcon className="size-4 shrink-0" />,
+          }
+        );
+        if (!items.some((item) => item.id === 'mod:news-sync')) {
+          items.push({
             id: 'mod:news-sync',
             label: 'Kontrol Berita & Sync',
             group: 'Konten Tim Kerja',
             icon: <RefreshCw className="size-4 shrink-0" />,
-          }
-        );
+          });
+        }
+      }
+      if (team.code === 'nerwilis') {
+        items.push({
+          id: 'mod:news',
+          label: 'Berita Nerwilis',
+          group: 'Konten Tim Kerja',
+          icon: <Newspaper className="size-4 shrink-0" />,
+        });
+        if (!items.some((item) => item.id === 'mod:news-sync')) {
+          items.push({
+            id: 'mod:news-sync',
+            label: 'Kontrol Berita & Sync',
+            group: 'Konten Tim Kerja',
+            icon: <RefreshCw className="size-4 shrink-0" />,
+          });
+        }
       }
       if (team.code === 'pss') {
         items.push({
@@ -931,8 +947,8 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
           {isSuperAdmin && activeTab === 'logs' && <ActivityLogsPanel />}
           {(isHead || isSuperAdmin) && activeTab === 'progress' && <HeadProgressPanel />}
 
-          {/* KETUA TIM NERWILIS: KONTROL BERITA & SYNC */}
-          {isTeamAdmin('nerwilis') && activeTab === 'mod:news-sync' && (
+          {/* KETUA TIM NERWILIS & SOSIAL: KONTROL BERITA & SYNC */}
+          {(isTeamAdmin('nerwilis') || isTeamAdmin('sosial')) && activeTab === 'mod:news-sync' && (
             <SuperAdminNewsSyncPanel
               onNotify={(msg) => {
                 setActionErr(null);
@@ -1002,6 +1018,25 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
               allowedContexts={['distribusi_dokumentasi', 'distribusi_inflasi']}
               title="Slide Dokumentasi & Inflasi Distribusi"
               description="Kelola slide foto Dokumentasi Kegiatan Distribusi dan Indikator Inflasi."
+              onNotify={(msg) => {
+                setActionErr(null);
+                setFeedback(msg);
+              }}
+              onError={(msg) => {
+                setFeedback(null);
+                setActionErr(msg);
+              }}
+              onRequestConfirm={requestConfirm}
+            />
+          )}
+
+          {/* KETUA TIM SOSIAL: GALERI FOTO DOKUMENTASI */}
+          {isTeamAdmin('sosial') && activeTab === 'mod:slides-sosial' && (
+            <AdminSlidesPanel
+              key="slides-sosial"
+              allowedContexts={['sosial_dokumentasi']}
+              title="Galeri Foto Dokumentasi Statistik Sosial"
+              description="Kelola foto dokumentasi kegiatan Sakernas, Susenas, Podes, dan SP2020 pada halaman Statistik Sosial."
               onNotify={(msg) => {
                 setActionErr(null);
                 setFeedback(msg);
