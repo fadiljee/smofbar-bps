@@ -460,3 +460,84 @@ export interface ApiFastestCompletion {
   created_at: string | null;
   completed_at: string | null;
 }
+
+export interface ApiSocialSurveyStats {
+  total_sls: number;
+  total_target: number;
+  total_realisasi: number;
+  total_approved: number;
+  completed_sls: number;
+  percent_realisasi: number;
+  percent_approved: number;
+}
+
+export interface ApiSocialSurvey {
+  id: number;
+  code: string;
+  name: string;
+  period: string | null;
+  mode: 'simple' | 'fasih';
+  description: string | null;
+  is_active: boolean;
+  sort_order: number;
+  updated_at: string | null;
+  stats?: ApiSocialSurveyStats;
+}
+
+export interface ApiSocialSurveyAssignment {
+  id: number;
+  social_survey_id: number;
+  kecamatan: string;
+  desa: string | null;
+  sls_code: string | null;
+  sls_name: string | null;
+  nks: string | null;
+  ppl_name: string;
+  pml_name: string | null;
+  target: number;
+  realisasi: number;
+  open_count: number;
+  draft_count: number;
+  submitted_count: number;
+  rejected_count: number;
+  approved_count: number;
+  percent: number;
+  percent_approved: number;
+  notes: string | null;
+  updated_at: string | null;
+}
+
+export interface ApiSocialSurveyDetailResponse {
+  survey: ApiSocialSurvey;
+  summary: {
+    total_sls: number;
+    total_target: number;
+    total_realisasi: number;
+    total_approved: number;
+    percent_realisasi: number;
+    percent_approved: number;
+    completed_count: number;
+    in_progress_count: number;
+    not_started_count: number;
+    by_kecamatan: Array<{
+      kecamatan: string;
+      sls_count: number;
+      target: number;
+      realisasi: number;
+      approved: number;
+      percent: number;
+    }>;
+    by_ppl: Array<{
+      ppl_name: string;
+      pml_name: string | null;
+      kecamatan: string | null;
+      sls_count: number;
+      target: number;
+      realisasi: number;
+      approved: number;
+      percent: number;
+      percent_approved: number;
+    }>;
+  };
+  assignments: ApiSocialSurveyAssignment[];
+}

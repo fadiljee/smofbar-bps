@@ -68,6 +68,7 @@ import { AdminActivitiesPanel } from './AdminActivitiesPanel';
 import { AdminEvaluationsPanel } from './AdminEvaluationsPanel';
 import { AdminHrPanel } from './AdminHrPanel';
 import { AdminSlidesPanel } from './AdminSlidesPanel';
+import { AdminSocialSurveyPanel } from './AdminSocialSurveyPanel';
 import { DashboardOverviewPanel } from './DashboardOverviewPanel';
 import { HeadProgressPanel } from './HeadProgressPanel';
 import { SuperAdminHomeMatriksPanel } from './SuperAdminHomeMatriksPanel';
@@ -150,6 +151,12 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
       }
       if (team.code === 'sosial') {
         items.push(
+          {
+            id: 'mod:sosial-monitoring',
+            label: 'Progres Mitra Sosial',
+            group: 'Konten Tim Kerja',
+            icon: <ClipboardCheck className="size-4 shrink-0" />,
+          },
           {
             id: 'mod:news-sosial',
             label: 'Berita Sosial',
@@ -1018,6 +1025,21 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
               allowedContexts={['distribusi_dokumentasi', 'distribusi_inflasi']}
               title="Slide Dokumentasi & Inflasi Distribusi"
               description="Kelola slide foto Dokumentasi Kegiatan Distribusi dan Indikator Inflasi."
+              onNotify={(msg) => {
+                setActionErr(null);
+                setFeedback(msg);
+              }}
+              onError={(msg) => {
+                setFeedback(null);
+                setActionErr(msg);
+              }}
+              onRequestConfirm={requestConfirm}
+            />
+          )}
+
+          {/* KETUA TIM SOSIAL: MONITORING SURVEI & PROGRES MITRA */}
+          {isTeamAdmin('sosial') && activeTab === 'mod:sosial-monitoring' && (
+            <AdminSocialSurveyPanel
               onNotify={(msg) => {
                 setActionErr(null);
                 setFeedback(msg);
