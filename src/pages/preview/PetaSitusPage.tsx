@@ -55,7 +55,7 @@ export function PetaSitusPage({ onNavigate }: PageNavigationProps) {
           <div className="flex flex-wrap items-center gap-[10px]">
             <button
               onClick={() => onNavigate('01')}
-              className="group bg-[#facc15] hover:bg-[#fde047] min-h-[44px] rounded-[8px] px-[20px] py-[12px] font-jakarta font-semibold text-[#0c343d] text-[13px] cursor-pointer flex items-center gap-2 transition-colors"
+              className="group btn-mint min-h-[44px] px-[20px] py-[12px] font-jakarta font-semibold text-[13px] cursor-pointer gap-2"
               data-node-id="1:1469"
             >
               <span>Mulai Presentasi: 01 Beranda</span>
@@ -63,11 +63,11 @@ export function PetaSitusPage({ onNavigate }: PageNavigationProps) {
             </button>
             <button
               onClick={() => onNavigate('M1')}
-              className="group bg-[#134f5c] hover:bg-[#195f6f] border border-[#2b6b79] min-h-[44px] rounded-[8px] px-5 py-3 font-jakarta font-semibold text-[#f8faf9] text-[13px] cursor-pointer flex items-center gap-2 transition-colors"
+              className="group btn-brand min-h-[44px] px-5 py-3 font-jakarta font-semibold text-[13px] cursor-pointer gap-2"
               data-node-id="1:1471"
             >
               <span>Alur Mobile (390px)</span>
-              <ArrowRight className="size-4 text-[#facc15] transition-transform duration-150 group-hover:translate-x-0.5" />
+              <ArrowRight className="size-4 text-white transition-transform duration-150 group-hover:translate-x-0.5" />
             </button>
           </div>
         </header>
@@ -131,17 +131,17 @@ export function PetaSitusPage({ onNavigate }: PageNavigationProps) {
               <span className="font-fira text-[11px] text-[#9ec0c7]">RESPONSIF MOBILE 390PX:</span>
               <button
                 onClick={() => onNavigate('M1')}
-                className="group bg-[#092830] hover:bg-[#134f5c] border border-[#2b6b79] rounded-[6px] px-3 py-1.5 font-fira text-[11px] text-[#facc15] cursor-pointer flex items-center gap-1.5"
+                className="group btn-dark min-h-9 px-3 py-1.5 font-fira text-[11px] text-[#86CDB9] cursor-pointer gap-1.5"
               >
                 <span>M1 / Mobile Beranda (390px)</span>
                 <ArrowRight className="size-3 transition-transform duration-150 group-hover:translate-x-0.5" />
               </button>
               <button
                 onClick={() => onNavigate('M2')}
-                className="group bg-[#092830] hover:bg-[#134f5c] border border-[#2b6b79] rounded-[6px] px-3 py-1.5 font-fira text-[11px] text-[#f8faf9] cursor-pointer flex items-center gap-1.5"
+                className="group btn-dark min-h-9 px-3 py-1.5 font-fira text-[11px] cursor-pointer gap-1.5"
               >
                 <span>M2 / Mobile Subbagian Umum (390px)</span>
-                <ArrowRight className="size-3 text-[#facc15] transition-transform duration-150 group-hover:translate-x-0.5" />
+                <ArrowRight className="size-3 text-[#86CDB9] transition-transform duration-150 group-hover:translate-x-0.5" />
               </button>
             </div>
 

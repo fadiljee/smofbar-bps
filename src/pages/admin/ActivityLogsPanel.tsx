@@ -246,7 +246,7 @@ export function ActivityLogsPanel() {
                   ...(dateFrom ? { date_from: dateFrom } : {}),
                   ...(dateTo ? { date_to: dateTo } : {}),
                 }).toString()}`}
-                className="inline-flex items-center gap-1.5 min-h-9 px-3 rounded-lg border border-[#E6E6E6] bg-white hover:bg-[#DDF1EC] text-xs font-semibold text-[#1C1C1C] hover:text-[#0A6E61] transition-colors"
+                className="btn-white min-h-9 h-9 px-3 rounded-lg text-xs gap-1.5"
               >
                 <Download className="size-3.5" aria-hidden="true" />
                 <span>Ekspor CSV</span>

@@ -626,7 +626,7 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
               <button
                 type="button"
                 onClick={() => onNavigate('01')}
-                className="hidden sm:inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full border border-[#E6E6E6] bg-[#F5F5F5] hover:bg-[#DDF1EC] text-[12.5px] font-medium text-[#1C1C1C] hover:text-[#0A6E61] transition-colors"
+                className="hidden sm:inline-flex btn-white min-h-9 h-9 px-3.5 rounded-full text-[12.5px] gap-1.5 cursor-pointer"
               >
                 <ArrowLeft className="size-3.5" />
                 <span>Home Page</span>

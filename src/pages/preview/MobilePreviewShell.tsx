@@ -39,13 +39,13 @@ export function MobilePreviewShell({
           <div className="flex items-center gap-[8px]">
             <button
               onClick={onOpenSearch}
-              className="bg-[#092830] border border-[#245866] h-[28px] px-[10px] rounded-[6px] font-fira font-bold text-[10px] text-[#facc15] cursor-pointer"
+              className="btn-dark min-h-[28px] h-[28px] px-[10px] rounded-[8px] font-fira font-bold text-[10px] text-[#86CDB9] cursor-pointer"
             >
               CARI
             </button>
             <button
               onClick={onOpenMobileMenu}
-              className="bg-[#134f5c] border border-[#2b6b79] h-[28px] px-[12px] rounded-[6px] font-fira font-bold text-[10px] text-white cursor-pointer"
+              className="btn-brand min-h-[28px] h-[28px] px-[12px] rounded-[8px] font-fira font-bold text-[10px] cursor-pointer"
             >
               MENU =
             </button>

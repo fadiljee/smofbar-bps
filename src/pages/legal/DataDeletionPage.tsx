@@ -48,7 +48,7 @@ export function DataDeletionPage(props: PageNavigationProps) {
                 setNipOrId('');
                 setReason('');
               }}
-              className="bg-[#134f5c] text-white font-jakarta font-bold text-[13px] px-4 py-2 rounded-[8px] cursor-pointer"
+              className="btn-brand px-4 py-2 font-jakarta font-bold text-[13px] cursor-pointer"
             >
               Buat Permohonan Lain
             </button>
@@ -120,10 +120,10 @@ export function DataDeletionPage(props: PageNavigationProps) {
 
             <button
               type="submit"
-              className="group bg-[#134f5c] hover:bg-[#195f6f] text-white font-jakarta font-bold text-[13px] px-6 py-3 rounded-[8px] cursor-pointer flex items-center gap-2 transition-colors"
+              className="group btn-brand px-6 py-3 font-jakarta font-bold text-[13px] cursor-pointer gap-2"
             >
               <span>Kirim Permohonan Penghapusan Data</span>
-              <ArrowRight className="size-4 text-[#facc15] transition-transform duration-150 group-hover:translate-x-0.5" />
+              <ArrowRight className="size-4 text-white transition-transform duration-150 group-hover:translate-x-0.5" />
             </button>
           </form>
         )}

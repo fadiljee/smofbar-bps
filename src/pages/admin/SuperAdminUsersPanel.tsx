@@ -378,7 +378,7 @@ export function SuperAdminUsersPanel({
             </Button>
             <a
               href={`${API_BASE_URL}/api/admin/exports/users`}
-              className="inline-flex items-center gap-1.5 min-h-11 sm:min-h-10 px-3.5 rounded-xl border border-[#E6E6E6] bg-white hover:bg-[#DDF1EC] text-xs font-semibold text-[#1C1C1C] hover:text-[#0A6E61] transition-colors"
+              className="btn-white min-h-11 sm:min-h-10 px-3.5 text-xs gap-1.5"
             >
               <Download className="size-4" aria-hidden="true" />
               <span>Ekspor CSV</span>

@@ -17,9 +17,9 @@ export function MobileSubbagianUmumPage({
       topAction={
         <button
           onClick={() => onNavigate('M1')}
-          className="bg-[#134f5c] text-white font-fira text-[11px] px-3 py-1 rounded cursor-pointer flex items-center gap-1"
+          className="btn-brand min-h-8 h-8 font-fira text-[11px] px-3 py-1 rounded-lg cursor-pointer gap-1"
         >
-          <ChevronLeft className="size-3.5 text-[#facc15]" />
+          <ChevronLeft className="size-3.5 text-white" />
           <span>Kembali ke M1</span>
         </button>
       }
@@ -49,21 +49,21 @@ export function MobileSubbagianUmumPage({
             href="http://srikandi.arsip.go.id"
             target="_blank"
             rel="noopener noreferrer"
-            className="bg-[#134f5c] rounded-[8px] py-[10px] text-center font-jakarta font-bold text-[12px] text-white flex items-center justify-center gap-1.5"
+            className="btn-brand min-h-10 py-2.5 font-jakarta font-bold text-[12px] gap-1.5 w-full"
           >
             <span>AKSES SRIKANDI</span>
-            <ArrowRight className="size-3.5 text-[#facc15]" />
+            <ArrowRight className="size-3.5 text-white" />
           </a>
           <button
             onClick={() => onNavigate('02')}
-            className="bg-[#0c343d] border border-[#facc15]/60 rounded-[8px] py-[10px] text-center font-jakarta font-bold text-[12px] text-[#facc15] cursor-pointer flex items-center justify-center gap-1.5"
+            className="btn-dark min-h-10 py-2.5 font-jakarta font-bold text-[12px] cursor-pointer gap-1.5 w-full"
           >
             <span>SIMORAT 2025 &amp; Nomor Surat</span>
             <ArrowRight className="size-3.5" />
           </button>
           <button
             onClick={() => onNavigate('02')}
-            className="bg-[#eef3f1] border border-[#d6e0de] rounded-[8px] py-[10px] text-center font-jakarta font-semibold text-[12px] text-[#0e1d21] cursor-pointer"
+            className="btn-white min-h-10 py-2.5 font-jakarta font-semibold text-[12px] cursor-pointer w-full"
           >
             Format, Nomor &amp; Softfile SK KPA 2024
           </button>
@@ -99,9 +99,9 @@ export function MobileSubbagianUmumPage({
       <div className="bg-[#141c1e] p-[16px] flex flex-col gap-[10px]">
         <button
           onClick={() => onNavigate('M1')}
-          className="bg-[#134f5c] rounded-[8px] py-2 font-jakarta font-bold text-[12px] text-white cursor-pointer flex items-center justify-center gap-1.5"
+          className="btn-brand min-h-9 py-2 font-jakarta font-bold text-[12px] cursor-pointer gap-1.5 w-full"
         >
-          <ChevronLeft className="size-3.5 text-[#facc15]" />
+          <ChevronLeft className="size-3.5 text-white" />
           <span>Kembali ke Mobile Beranda (M1)</span>
         </button>
         <p className="font-jakarta text-[12px] text-[#c2d8dc]">
