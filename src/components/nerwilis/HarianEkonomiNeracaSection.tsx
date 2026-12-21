@@ -48,7 +48,7 @@ export const SOSIAL_NEWS_CATEGORY_SLUGS = SOSIAL_NEWS_CATEGORIES.map((c) => c.sl
   .filter(Boolean)
   .join(',');
 
-const NEWS_REGIONS = [
+export const NEWS_REGIONS = [
   { value: '', label: 'Semua Wilayah' },
   { value: 'Bangka Barat', label: 'Bangka Barat' },
   { value: 'Mentok', label: 'Mentok' },
@@ -156,7 +156,6 @@ export function HarianEkonomiNeracaSection({
   onOpenNerwilis,
 }: HarianEkonomiNeracaSectionProps) {
   const isSosial = variant === 'sosial';
-  const categories = isSosial ? SOSIAL_NEWS_CATEGORIES : NEWS_CATEGORIES;
   const perPage = compact ? 6 : 9;
   const [viewMode, setViewMode] = useState<'recent' | 'archive'>('recent');
   const [category, setCategory] = useState('');
@@ -173,8 +172,7 @@ export function HarianEkonomiNeracaSection({
     const params = new URLSearchParams();
     params.set('per_page', String(perPage));
     params.set('page', String(page));
-    const effectiveCategory = category || (isSosial ? SOSIAL_NEWS_CATEGORY_SLUGS : '');
-    if (effectiveCategory) params.set('category', effectiveCategory);
+    if (!isSosial && category) params.set('category', category);
     if (region) params.set('region', region);
     if (query) params.set('q', query);
     if (timePreset.startsWith('days:')) {
@@ -255,12 +253,12 @@ export function HarianEkonomiNeracaSection({
             </p>
             <h2 className="font-display font-bold text-[#1C1C1C] text-[22px] sm:text-[24px] tracking-tight">
               {isSosial
-                ? 'Monitoring Berita Statistik Sosial'
+                ? 'Monitoring Berita Daerah Bangka Barat'
                 : 'Harian Ekonomi & Monitoring Berita Nerwilis'}
             </h2>
             <p className="text-[13px] text-[#6B6B6B]">
               {isSosial
-                ? 'Berita ketenagakerjaan, kemiskinan, kesehatan, pendidikan, kependudukan & desa Bangka Barat (non-kriminal). Berita lewat 7 hari otomatis masuk Arsip.'
+                ? 'Seluruh berita umum Kabupaten Bangka Barat (non-kriminal) dikelompokkan berdasarkan wilayah kecamatan. Berita lewat 7 hari otomatis masuk Arsip.'
                 : 'Berita ekonomi, pemerintahan, dan sektoral Bangka Barat (non-kriminal). Berita lewat 7 hari otomatis masuk Arsip.'}
             </p>
           </div>
@@ -277,8 +275,8 @@ export function HarianEkonomiNeracaSection({
                 type="search"
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
-                aria-label={isSosial ? 'Cari berita sosial Bangka Barat' : 'Cari judul berita Bangka Barat'}
-                placeholder={isSosial ? 'Cari berita sosial Bangka Barat...' : 'Cari judul berita Bangka Barat...'}
+                aria-label="Cari judul berita Bangka Barat"
+                placeholder="Cari judul berita Bangka Barat..."
                 className="w-full h-11 bg-[#F5F5F5] ring-1 ring-[#E6E6E6] focus-visible:ring-2 focus-visible:ring-[#0A6E61] focus-visible:bg-white focus-visible:outline-none rounded-xl pl-9 pr-3 text-[13.5px] text-[#1C1C1C] placeholder:text-[#6B6B6B] transition"
               />
             </div>
@@ -382,22 +380,24 @@ export function HarianEkonomiNeracaSection({
             className="min-h-11 sm:min-h-9 rounded-xl bg-[#F5F5F5] ring-1 ring-[#E6E6E6] px-3 text-[12.5px] text-[#1C1C1C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A6E61]"
           />
 
-          <div className="relative min-w-[165px]">
-            <MapPin
-              aria-hidden="true"
-              className="size-4 text-[#6B6B6B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none z-10"
-            />
-            <SelectField
-              aria-label="Filter wilayah berita"
-              value={region}
-              onValueChange={(v) => {
-                setRegion(v);
-                setPage(1);
-              }}
-              className="h-11 sm:h-9 pl-9 pr-3 text-[12.5px] font-medium"
-              options={NEWS_REGIONS.map((reg) => ({ value: reg.value, label: reg.label }))}
-            />
-          </div>
+          {!isSosial && (
+            <div className="relative min-w-[165px]">
+              <MapPin
+                aria-hidden="true"
+                className="size-4 text-[#6B6B6B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none z-10"
+              />
+              <SelectField
+                aria-label="Filter wilayah berita"
+                value={region}
+                onValueChange={(v) => {
+                  setRegion(v);
+                  setPage(1);
+                }}
+                className="h-11 sm:h-9 pl-9 pr-3 text-[12.5px] font-medium"
+                options={NEWS_REGIONS.map((reg) => ({ value: reg.value, label: reg.label }))}
+              />
+            </div>
+          )}
 
           {hasActiveFilter && (
             <button
@@ -412,30 +412,57 @@ export function HarianEkonomiNeracaSection({
         </div>
       </div>
 
-      {/* Filter Kategori */}
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Filter kategori berita">
-        {categories.map((cat) => {
-          const active = category === cat.slug;
-          return (
-            <button
-              key={cat.slug || 'all'}
-              type="button"
-              aria-pressed={active}
-              onClick={() => {
-                setCategory(cat.slug);
-                setPage(1);
-              }}
-              className={`min-h-11 sm:min-h-9 px-3.5 py-1.5 rounded-full text-[12px] font-semibold transition-colors ${
-                active
-                  ? 'bg-[#0A6E61] text-white'
-                  : 'bg-[#F0F0F0] hover:bg-[#DDF1EC] text-[#3D3D3D] hover:text-[#0A6E61]'
-              }`}
-            >
-              {cat.label}
-            </button>
-          );
-        })}
-      </div>
+      {/* Filter Kategori / Wilayah */}
+      {isSosial ? (
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Filter wilayah berita">
+          {NEWS_REGIONS.map((reg) => {
+            const active = region === reg.value;
+            return (
+              <button
+                key={reg.value || 'all-region'}
+                type="button"
+                aria-pressed={active}
+                onClick={() => {
+                  setRegion(reg.value);
+                  setPage(1);
+                }}
+                className={`min-h-11 sm:min-h-9 px-3.5 py-1.5 rounded-full text-[12px] font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
+                  active
+                    ? 'bg-[#0A6E61] text-white'
+                    : 'bg-[#F0F0F0] hover:bg-[#DDF1EC] text-[#3D3D3D] hover:text-[#0A6E61]'
+                }`}
+              >
+                {reg.value && <MapPin aria-hidden="true" className="size-3.5 shrink-0" />}
+                <span>{reg.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      ) : (
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Filter kategori berita">
+          {NEWS_CATEGORIES.map((cat) => {
+            const active = category === cat.slug;
+            return (
+              <button
+                key={cat.slug || 'all'}
+                type="button"
+                aria-pressed={active}
+                onClick={() => {
+                  setCategory(cat.slug);
+                  setPage(1);
+                }}
+                className={`min-h-11 sm:min-h-9 px-3.5 py-1.5 rounded-full text-[12px] font-semibold transition-colors ${
+                  active
+                    ? 'bg-[#0A6E61] text-white'
+                    : 'bg-[#F0F0F0] hover:bg-[#DDF1EC] text-[#3D3D3D] hover:text-[#0A6E61]'
+                }`}
+              >
+                {cat.label}
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       {/* Fixed-Height Tab Panel Content Area */}
       <div className={compact ? 'min-h-[420px] flex flex-col' : 'min-h-[640px] flex flex-col'}>
@@ -525,7 +552,7 @@ export function HarianEkonomiNeracaSection({
                             {viewMode === 'archive' ? 'Arsip' : 'Terbaru'}
                           </StatusBadge>
                           <Badge variant="secondary" className="text-[11px]">
-                            {item.category?.name || 'Umum'}
+                            {isSosial ? (item.region || 'Bangka Barat') : (item.category?.name || 'Umum')}
                           </Badge>
                         </div>
                         <span className="text-[11px] text-[#6B6B6B] font-mono inline-flex items-center gap-1 tabular-nums shrink-0">
