@@ -204,15 +204,16 @@ export function PotretStatistikSection() {
                       alt={currentPotret.title}
                       className="w-full h-full object-cover"
                     />
-                    <div className="absolute inset-x-3 bottom-3 sm:inset-x-5 sm:bottom-5 rounded-[18px] bg-[#1C1C1C]/52 backdrop-blur-xl backdrop-saturate-150 ring-1 ring-white/25 shadow-[0_12px_28px_-8px_rgba(0,0,0,0.32),inset_0_1px_0_rgba(255,255,255,0.22)] p-4 sm:p-5 text-white">
-                      <p className="text-[11px] font-semibold text-white/85">
-                        {currentPotret.code}
-                      </p>
-                      <h3 className="mt-1 text-lg sm:text-xl font-bold leading-snug">
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/55 via-black/15 to-transparent"
+                    />
+                    <div className="absolute inset-x-3 bottom-3 sm:left-5 sm:right-auto sm:bottom-5 sm:max-w-2xl rounded-[18px] bg-[#141414]/65 backdrop-blur-xl backdrop-saturate-150 ring-1 ring-white/25 shadow-[0_12px_28px_-8px_rgba(0,0,0,0.42),inset_0_1px_0_rgba(255,255,255,0.22)] px-4 py-3.5 sm:px-5 sm:py-4 text-white">
+                      <h3 className="text-white text-base sm:text-xl font-bold leading-snug tracking-tight drop-shadow-[0_1px_2px_rgba(0,0,0,0.35)]">
                         {currentPotret.title}
                       </h3>
                       {currentPotret.caption && (
-                        <p className="mt-1 text-xs sm:text-sm text-white/85 line-clamp-2 max-w-2xl">
+                        <p className="mt-1 text-xs sm:text-sm text-white/90 line-clamp-2 leading-relaxed">
                           {currentPotret.caption}
                         </p>
                       )}
