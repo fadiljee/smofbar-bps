@@ -134,7 +134,7 @@ export function HomeFooterSection({ onNavigate }: HomeFooterSectionProps) {
                   href={`https://www.google.com/maps?q=${OFFICE_COORDINATES}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-full bg-white hover:bg-[#0A6E61] ring-1 ring-black/5 shadow-xs px-3.5 py-1.5 text-[12px] font-semibold text-[#0A6E61] hover:text-white transition-colors"
+                  className="btn-white min-h-9 h-9 rounded-full px-3.5 py-1.5 text-[12px] text-[#0A6E61] gap-1.5"
                 >
                   <span>Buka Google Maps</span>
                   <ArrowUpRight className="size-3.5" aria-hidden="true" />

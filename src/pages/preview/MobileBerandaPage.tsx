@@ -27,7 +27,7 @@ export function MobileBerandaPage({
       topAction={
         <button
           onClick={() => onNavigate('00')}
-          className="bg-[#134f5c] text-white font-fira text-[11px] px-3 py-1 rounded cursor-pointer"
+          className="btn-brand min-h-8 h-8 font-fira text-[11px] px-3 py-1 rounded-lg cursor-pointer"
         >
           Kembali ke Peta Situs (00)
         </button>
@@ -143,10 +143,10 @@ export function MobileBerandaPage({
         </p>
         <button
           onClick={() => onNavigate('00')}
-          className="bg-[#134f5c] rounded-[8px] py-[8px] font-jakarta font-bold text-[12px] text-white cursor-pointer flex items-center justify-center gap-1.5"
+          className="btn-brand min-h-9 py-2 font-jakarta font-bold text-[12px] cursor-pointer gap-1.5 w-full"
         >
           <span>Kembali ke Peta Situs Desktop (00)</span>
-          <ArrowRight className="size-3.5 text-[#facc15]" />
+          <ArrowRight className="size-3.5 text-white" />
         </button>
       </div>
     </MobilePreviewShell>

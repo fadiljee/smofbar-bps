@@ -143,14 +143,14 @@ export function PtiPage(props: PageNavigationProps) {
                 href={PTI_LINKS.webMania}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group bg-[#4DB6AC] hover:bg-[#86CDB9] rounded-xl min-h-[44px] px-4 py-2.5 font-jakarta font-semibold text-[12.5px] text-[#1C1C1C] flex items-center justify-between gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1C1C1C]"
+                className="group btn-mint min-h-[44px] px-4 py-2.5 font-jakarta font-semibold text-[12.5px] justify-between gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#0A6E61]"
               >
                 <span className="flex items-center gap-2 min-w-0">
-                  <Globe className="size-4 text-[#1C1C1C] shrink-0" aria-hidden="true" />
+                  <Globe className="size-4 text-[#0A6E61] shrink-0" aria-hidden="true" />
                   <span className="truncate">Buka Web MANIA</span>
                 </span>
                 <ArrowUpRight
-                  className="size-3.5 text-[#1C1C1C] shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  className="size-3.5 text-[#0A6E61] shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                   aria-hidden="true"
                 />
               </a>
@@ -801,11 +801,11 @@ export function PtiPage(props: PageNavigationProps) {
             href={PTI_LINKS.timSisHelpdesk}
             target="_blank"
             rel="noopener noreferrer"
-            className="group bg-[#4DB6AC] hover:bg-[#86CDB9] text-[#1C1C1C] min-h-[46px] px-5 py-2.5 rounded-xl font-jakarta font-semibold text-[13.5px] flex items-center justify-center gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[#1C1C1C] focus-visible:ring-[#4DB6AC]"
+            className="group btn-brand min-h-[46px] px-5 py-2.5 font-jakarta font-semibold text-[13.5px] gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[#1C1C1C] focus-visible:ring-[#4DB6AC]"
           >
             <span>Hubungi / Layanan Tim SIS</span>
             <ArrowUpRight
-              className="size-4 text-[#1C1C1C] shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              className="size-4 text-[#86CDB9] shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
               aria-hidden="true"
             />
           </a>

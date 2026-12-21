@@ -403,7 +403,7 @@ export function HarianEkonomiNeracaSection({
             <button
               type="button"
               onClick={handleResetFilters}
-              className="min-h-11 sm:min-h-9 px-3 rounded-xl bg-[#F5F5F5] hover:bg-[#FDE8E8] text-[#3D3D3D] hover:text-[#B91C1C] text-[12px] font-semibold inline-flex items-center gap-1.5 transition-colors"
+              className="btn-white min-h-11 sm:min-h-9 px-3 text-[12px] text-[#B91C1C] gap-1.5 cursor-pointer"
             >
               <ResetIcon aria-hidden="true" className="size-3.5" />
               <span>Reset</span>

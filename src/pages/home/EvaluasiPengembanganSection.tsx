@@ -55,7 +55,7 @@ export function EvaluasiPengembanganSection({ onNavigate }: EvaluasiPengembangan
                 href="https://docs.google.com/spreadsheets/d/1hALuyYQs06pWE80R7jXIAeBVkASHglxm7zgQgbNJH-M/edit?usp=sharing"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-2 inline-flex min-h-10 items-center justify-between rounded-xl bg-white/10 hover:bg-[#4DB6AC] px-4 py-2 text-[13px] font-semibold text-white transition-colors"
+                className="btn-brand mt-2 min-h-10 justify-between px-4 py-2 text-[13px] w-full"
               >
                 <span>Buka List to Do SMOFBAR</span>
                 <ArrowUpRightIcon className="size-4 shrink-0" aria-hidden="true" />

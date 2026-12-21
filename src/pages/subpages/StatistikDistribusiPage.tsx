@@ -522,11 +522,11 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
               href={resolveLinkUrl(driveDocLink?.url, 'https://drive.google.com/')}
               target="_blank"
               rel="noopener noreferrer"
-              className="group bg-[#F0F0F0] hover:bg-[#0A6E61] border border-[#E6E6E6] text-[#1C1C1C] hover:text-white min-h-[38px] rounded-xl px-3 py-1.5 font-jakarta font-bold text-[12px] flex items-center gap-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F9D8A]"
+              className="group btn-white min-h-[38px] px-3 py-1.5 font-jakarta font-bold text-[12px] gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F9D8A]"
             >
               <span>{driveDocLink?.title || 'Folder Drive'}</span>
               <ArrowUpRight
-                className="size-3.5 text-[#0A6E61] group-hover:text-[#86CDB9]"
+                className="size-3.5 text-[#0A6E61]"
                 aria-hidden="true"
               />
             </a>
@@ -605,7 +605,7 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
                 type="button"
                 onClick={docSlider.prev}
                 aria-label="Foto Sebelumnya"
-                className="bg-[#F0F0F0] hover:bg-[#DDF1EC] border border-[#E6E6E6] min-h-[40px] min-w-[40px] rounded-xl flex items-center justify-center text-[#1C1C1C] cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F9D8A]"
+                className="btn-white min-h-[40px] min-w-[40px] p-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F9D8A]"
               >
                 <ChevronLeft className="size-4" aria-hidden="true" />
               </button>
@@ -639,11 +639,11 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
               href={resolveLinkUrl(brsInflasiLink?.url, 'https://bangkabaratkab.bps.go.id')}
               target="_blank"
               rel="noopener noreferrer"
-              className="group bg-white hover:bg-[#1C1C1C] border border-[#4DB6AC] text-[#1C1C1C] hover:text-white min-h-[38px] rounded-xl px-3 py-1.5 font-jakarta font-bold text-[12px] flex items-center gap-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C1C1C]"
+              className="group btn-white min-h-[38px] px-3 py-1.5 font-jakarta font-bold text-[12px] gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C1C1C]"
             >
               <span>{brsInflasiLink?.title || 'Data BRS Inflasi'}</span>
               <ArrowUpRight
-                className="size-3.5 text-[#0A6E61] group-hover:text-[#86CDB9]"
+                className="size-3.5 text-[#0A6E61]"
                 aria-hidden="true"
               />
             </a>
@@ -722,7 +722,7 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
                 type="button"
                 onClick={inflasiSlider.prev}
                 aria-label="Slide Inflasi Sebelumnya"
-                className="bg-white hover:bg-[#F5F5F5] border border-[#4DB6AC] min-h-[40px] min-w-[40px] rounded-xl flex items-center justify-center text-[#1C1C1C] cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C1C1C]"
+                className="btn-white min-h-[40px] min-w-[40px] p-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C1C1C]"
               >
                 <ChevronLeft className="size-4" aria-hidden="true" />
               </button>

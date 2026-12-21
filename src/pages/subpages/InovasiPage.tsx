@@ -340,7 +340,7 @@ function InovasiDetailModal({
           <button
             type="button"
             onClick={onClose}
-            className="min-h-11 rounded-xl px-4 bg-[#F5F5F5] hover:bg-[#EBEBEB] text-[13px] font-semibold text-[#3D3D3D] cursor-pointer transition-colors"
+            className="btn-white min-h-11 px-4 text-[13px] cursor-pointer"
           >
             Tutup
           </button>

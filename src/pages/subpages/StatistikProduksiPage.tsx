@@ -457,7 +457,7 @@ export function StatistikProduksiPage(props: PageNavigationProps) {
                   <button
                     type="button"
                     onClick={closeMegaMenu}
-                    className="min-h-[44px] bg-white hover:bg-[#F0F0F0] border border-[#E6E6E6] text-[#1C1C1C] rounded-xl px-4 py-2 font-jakarta font-bold text-[12.5px] flex items-center gap-1.5 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F9D8A]"
+                    className="btn-white min-h-[44px] px-4 py-2 font-jakarta font-bold text-[12.5px] gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F9D8A]"
                   >
                     <span>Tutup</span>
                     <X className="size-4 text-[#3D3D3D]" aria-hidden="true" />

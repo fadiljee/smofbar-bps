@@ -55,10 +55,10 @@ export function PrivacyPolicyPage(props: PageNavigationProps) {
           </div>
           <button
             onClick={() => props.onNavigate('data-deletion')}
-            className="group bg-[#134f5c] text-white font-jakarta font-bold text-[12px] px-4 py-2.5 rounded-[8px] cursor-pointer shrink-0 flex items-center gap-1.5"
+            className="group btn-brand px-4 py-2.5 font-jakarta font-bold text-[12px] cursor-pointer shrink-0 gap-1.5"
           >
             <span>Buka Halaman Hapus Data</span>
-            <ArrowRight className="size-3.5 text-[#facc15] transition-transform duration-150 group-hover:translate-x-0.5" />
+            <ArrowRight className="size-3.5 text-white transition-transform duration-150 group-hover:translate-x-0.5" />
           </button>
         </div>
       </div>
