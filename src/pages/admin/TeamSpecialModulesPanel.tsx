@@ -90,8 +90,8 @@ export function NerwilisNewsCrudCard({
   const [savingEdit, setSavingEdit] = useState(false);
 
   const endpoint = viewMode === 'archive' ? '/api/news/archive' : '/api/news';
-  const categoryFilter = !isSosial && filterCategory ? `&category=${encodeURIComponent(filterCategory)}` : '';
-  const regionFilter = isSosial && filterRegion ? `&region=${encodeURIComponent(filterRegion)}` : '';
+  const categoryFilter = filterCategory ? `&category=${encodeURIComponent(filterCategory)}` : '';
+  const regionFilter = filterRegion ? `&region=${encodeURIComponent(filterRegion)}` : '';
   const newsQuery = `${endpoint}?per_page=10&page=${page}${categoryFilter}${regionFilter}${search.trim() ? `&q=${encodeURIComponent(search.trim())}` : ''}`;
   const res = useApiQuery<PaginatedResponse<ApiNewsItem>>(newsQuery);
   const currentPage = res.data?.meta?.current_page ?? res.data?.current_page ?? page;
@@ -187,27 +187,36 @@ export function NerwilisNewsCrudCard({
         </CardTitle>
         <CardDescription>
           {isSosial
-            ? 'Kelola seluruh berita umum daerah Bangka Barat berdasarkan kategori wilayah kecamatan beserta arsipnya.'
+            ? 'Kelola seluruh berita daerah Bangka Barat lintas kategori dan wilayah kecamatan beserta arsipnya.'
             : 'Tambah, edit, atau hapus berita daerah Bangka Barat pada halaman Nerwilis beserta arsipnya.'}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         {viewMode === 'active' && (
-          isSosial ? (
-            <form onSubmit={handleAdd} className="grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
-              <div className="space-y-1">
-                <Label>Judul Berita</Label>
-                <Input required value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Judul artikel" />
-              </div>
-              <div className="space-y-1">
-                <Label>URL Sumber</Label>
-                <Input required value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://..." />
-              </div>
-              <div className="space-y-1">
-                <Label>Portal Sumber</Label>
-                <Input required value={source} onChange={(e) => setSource(e.target.value)} placeholder="Bangkapos / ANTARA" />
-              </div>
-              <div className="flex gap-2 items-end">
+          <form onSubmit={handleAdd} className="grid grid-cols-1 md:grid-cols-5 gap-3 items-end">
+            <div className="space-y-1">
+              <Label>Judul Berita</Label>
+              <Input required value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Judul artikel" />
+            </div>
+            <div className="space-y-1">
+              <Label>URL Sumber</Label>
+              <Input required value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://..." />
+            </div>
+            <div className="space-y-1">
+              <Label>Portal Sumber</Label>
+              <Input required value={source} onChange={(e) => setSource(e.target.value)} placeholder="Bangkapos / ANTARA" />
+            </div>
+            <div className="space-y-1">
+              <Label>Kategori</Label>
+              <SelectField
+                aria-label="Kategori berita"
+                value={categorySlug}
+                onValueChange={setCategorySlug}
+                options={categoryOptions}
+              />
+            </div>
+            <div className="flex gap-2 items-end">
+              {isSosial ? (
                 <div className="space-y-1 flex-1 min-w-0">
                   <Label>Wilayah</Label>
                   <SelectField
@@ -217,44 +226,15 @@ export function NerwilisNewsCrudCard({
                     options={REGION_SELECT_OPTIONS}
                   />
                 </div>
-                <Button type="submit">
-                  <Plus className="size-4" />
-                  <span>Tambah</span>
-                </Button>
-              </div>
-            </form>
-          ) : (
-            <form onSubmit={handleAdd} className="grid grid-cols-1 md:grid-cols-5 gap-3 items-end">
-              <div className="space-y-1">
-                <Label>Judul Berita</Label>
-                <Input required value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Judul artikel" />
-              </div>
-              <div className="space-y-1">
-                <Label>URL Sumber</Label>
-                <Input required value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://..." />
-              </div>
-              <div className="space-y-1">
-                <Label>Portal Sumber</Label>
-                <Input required value={source} onChange={(e) => setSource(e.target.value)} placeholder="Bangkapos / ANTARA" />
-              </div>
-              <div className="space-y-1">
-                <Label>Kategori</Label>
-                <SelectField
-                  aria-label="Kategori berita"
-                  value={categorySlug}
-                  onValueChange={setCategorySlug}
-                  options={categoryOptions}
-                />
-              </div>
-              <div className="flex gap-2">
+              ) : (
                 <Input value={region} onChange={(e) => setRegion(e.target.value)} placeholder="Wilayah" />
-                <Button type="submit">
-                  <Plus className="size-4" />
-                  <span>Tambah</span>
-                </Button>
-              </div>
-            </form>
-          )
+              )}
+              <Button type="submit">
+                <Plus className="size-4" />
+                <span>Tambah</span>
+              </Button>
+            </div>
+          </form>
         )}
 
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
@@ -301,7 +281,19 @@ export function NerwilisNewsCrudCard({
 
           <div className="flex flex-wrap items-center gap-2">
             <div className="min-w-[180px]">
-              {isSosial ? (
+              <SelectField
+                aria-label="Filter kategori berita"
+                value={filterCategory}
+                onValueChange={(v) => {
+                  setFilterCategory(v);
+                  setPage(1);
+                }}
+                options={filterOptions}
+              />
+            </div>
+
+            {isSosial && (
+              <div className="min-w-[170px]">
                 <SelectField
                   aria-label="Filter wilayah berita"
                   value={filterRegion}
@@ -311,18 +303,8 @@ export function NerwilisNewsCrudCard({
                   }}
                   options={NEWS_REGIONS}
                 />
-              ) : (
-                <SelectField
-                  aria-label="Filter kategori berita"
-                  value={filterCategory}
-                  onValueChange={(v) => {
-                    setFilterCategory(v);
-                    setPage(1);
-                  }}
-                  options={filterOptions}
-                />
-              )}
-            </div>
+              </div>
+            )}
 
             <div className="relative w-full sm:w-64">
               <Search
@@ -369,18 +351,10 @@ export function NerwilisNewsCrudCard({
               <TableRow key={n.id}>
                 <TableCell className="font-medium max-w-md truncate">{n.title}</TableCell>
                 <TableCell>
-                  {isSosial ? (
-                    <span className="text-xs text-slate-600">{n.category?.name ?? 'Umum'}</span>
-                  ) : (
-                    <Badge variant="secondary">{n.category?.name ?? 'Umum'}</Badge>
-                  )}
+                  <Badge variant="secondary">{n.category?.name ?? 'Umum'}</Badge>
                 </TableCell>
                 <TableCell className="text-xs text-slate-600 whitespace-nowrap">
-                  {isSosial ? (
-                    <Badge variant="secondary">{n.region || 'Bangka Barat'}</Badge>
-                  ) : (
-                    n.region || 'Bangka Barat'
-                  )}
+                  {n.region || 'Bangka Barat'}
                 </TableCell>
                 <TableCell className="text-xs text-slate-600">{n.source}</TableCell>
                 <TableCell className="text-right whitespace-nowrap">
