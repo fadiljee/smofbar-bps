@@ -9,13 +9,13 @@ export const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          'text-white bg-[#0A6E61] shadow-xs hover:bg-[#085A4F] active:scale-[0.99]',
+          'text-white bg-gradient-to-b from-[#108677] via-[#0A6E61] to-[#07564B] ring-1 ring-white/20 shadow-[0_8px_18px_-6px_rgba(10,110,97,0.48),0_2px_4px_rgba(10,110,97,0.18),inset_0_1px_0_rgba(255,255,255,0.38),inset_0_-3px_0_rgba(4,48,42,0.36)] hover:brightness-105 active:translate-y-px active:shadow-[0_3px_10px_-4px_rgba(10,110,97,0.4),inset_0_1px_0_rgba(255,255,255,0.28),inset_0_-1px_0_rgba(4,48,42,0.36)]',
         destructive:
-          'text-white bg-[#C81E1E] shadow-xs hover:bg-[#A61B1B] active:scale-[0.99]',
+          'text-white bg-gradient-to-b from-[#DC2626] via-[#C81E1E] to-[#991B1B] ring-1 ring-white/20 shadow-[0_8px_18px_-6px_rgba(185,28,28,0.45),0_2px_4px_rgba(185,28,28,0.18),inset_0_1px_0_rgba(255,255,255,0.36),inset_0_-3px_0_rgba(105,12,12,0.38)] hover:brightness-105 active:translate-y-px active:shadow-[0_3px_10px_-4px_rgba(185,28,28,0.38),inset_0_1px_0_rgba(255,255,255,0.25),inset_0_-1px_0_rgba(105,12,12,0.38)]',
         outline:
-          'text-[#1C1C1C] bg-white ring-1 ring-black/10 shadow-xs hover:bg-[#F5F5F5] active:scale-[0.99]',
+          'text-[#1C1C1C] bg-gradient-to-b from-white to-[#F5F5F5] ring-1 ring-black/10 shadow-[0_4px_12px_-4px_rgba(20,20,20,0.12),inset_0_1px_0_rgba(255,255,255,0.95),inset_0_-2px_0_rgba(20,20,20,0.08)] hover:from-white hover:to-[#EFEFEF] active:translate-y-px active:shadow-[0_1px_4px_rgba(20,20,20,0.08),inset_0_1px_0_rgba(255,255,255,0.85),inset_0_-1px_0_rgba(20,20,20,0.08)]',
         secondary:
-          'bg-[#DDF1EC] text-[#0A6E61] hover:bg-[#cdeae2]',
+          'text-[#0A6E61] bg-gradient-to-b from-[#EAF7F4] to-[#D2ECE5] ring-1 ring-[#0A6E61]/18 shadow-[0_5px_12px_-4px_rgba(10,110,97,0.20),inset_0_1px_0_rgba(255,255,255,0.88),inset_0_-2px_0_rgba(10,110,97,0.16)] hover:brightness-[0.98] active:translate-y-px active:shadow-[0_2px_6px_-2px_rgba(10,110,97,0.16),inset_0_1px_0_rgba(255,255,255,0.75),inset_0_-1px_0_rgba(10,110,97,0.16)]',
         ghost:
           'text-[#3D3D3D] hover:bg-[#F0F0F0] hover:text-[#1C1C1C]',
         link: 'text-[#0A6E61] underline-offset-4 hover:underline',
