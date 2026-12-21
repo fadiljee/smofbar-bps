@@ -533,7 +533,7 @@ export function AktivitasPage(props: PageNavigationProps) {
                         <button
                           type="button"
                           onClick={() => openStatusModal(item, 'done')}
-                          className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-[#0A6E61] hover:bg-[#085A4F] text-white text-[12.5px] font-semibold cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A6E61] focus-visible:ring-offset-2"
+                          className="btn-brand h-9 min-h-9 px-3.5 gap-1.5 text-[12.5px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A6E61] focus-visible:ring-offset-2"
                         >
                           <CheckCircleIcon aria-hidden="true" className="size-4" />
                           <span>Tandai Selesai</span>

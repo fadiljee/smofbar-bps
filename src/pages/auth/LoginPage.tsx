@@ -332,7 +332,7 @@ export function LoginPage() {
             <button
               type="submit"
               disabled={submitting}
-              className="group w-full h-12 mt-2 rounded-xl bg-[#0A6E61] hover:bg-[#085A4F] active:scale-[0.99] disabled:opacity-60 text-white font-semibold text-[14px] shadow-xs inline-flex items-center justify-center gap-2 transition-[background-color,transform] duration-150 cursor-pointer"
+              className="group btn-brand w-full h-12 mt-2 disabled:opacity-60 text-[14px] cursor-pointer"
             >
               <span>{submitting ? 'Memverifikasi...' : 'Masuk ke Portal'}</span>
               <ArrowRightIcon

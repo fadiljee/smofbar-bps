@@ -111,7 +111,7 @@ export function PtiSpreadsheetViewer({
           <button
             type="button"
             onClick={() => setExpanded((prev) => !prev)}
-            className="min-h-[40px] bg-[#0A6E61] hover:bg-[#0A6E61] border border-[#3D3D3D] text-white rounded-xl px-3.5 py-1.5 font-jakarta font-bold text-[12px] flex items-center gap-1.5 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4DB6AC]"
+            className="btn-brand min-h-[40px] px-3.5 py-1.5 font-jakarta font-bold text-[12px] gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4DB6AC]"
           >
             {expanded ? (
               <>
@@ -207,7 +207,7 @@ export function PtiSpreadsheetViewer({
                       <button
                         type="button"
                         onClick={() => setSearchQuery('')}
-                        className="min-h-[40px] bg-[#0A6E61] hover:bg-[#1C1C1C] text-white font-jakarta font-bold text-[12px] px-4 py-2 rounded-xl cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F9D8A]"
+                        className="btn-brand min-h-[40px] font-jakarta font-bold text-[12px] px-4 py-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F9D8A]"
                       >
                         Reset filter
                       </button>

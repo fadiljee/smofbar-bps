@@ -195,7 +195,7 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
               href={brsUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="group bg-[#1C1C1C] hover:bg-[#0A6E61] text-white min-h-[46px] px-5 py-2.5 rounded-xl font-jakarta font-bold text-[13.5px] inline-flex items-center justify-center gap-2.5 shrink-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1C1C1C]"
+              className="group btn-dark min-h-[46px] px-5 py-2.5 font-jakarta font-bold text-[13.5px] gap-2.5 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1C1C1C]"
             >
               <FileSpreadsheet className="size-4 text-[#86CDB9] shrink-0" aria-hidden="true" />
               <span>{brsPrimary?.title || 'Jadwal Piket Petugas'}</span>
@@ -412,7 +412,7 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
               href={sampelUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="group bg-[#0A6E61] hover:bg-[#1C1C1C] text-white min-h-[44px] rounded-xl px-4 py-2.5 font-jakarta font-bold text-[13px] flex items-center justify-between transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#0F9D8A]"
+              className="group btn-brand min-h-[44px] px-4 py-2.5 font-jakarta font-bold text-[13px] justify-between w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#0F9D8A]"
             >
               <span>{sampelLink?.title || 'Buka Spreadsheet Alokasi Sampel'}</span>
               <ArrowUpRight
@@ -448,7 +448,7 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
               href={anggaranUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="group bg-[#1C1C1C] hover:bg-[#0A6E61] text-white min-h-[44px] rounded-xl px-4 py-2.5 font-jakarta font-bold text-[13px] flex items-center justify-between transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1C1C1C]"
+              className="group btn-dark min-h-[44px] px-4 py-2.5 font-jakarta font-bold text-[13px] justify-between w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1C1C1C]"
             >
               <span>{anggaranLink?.title || 'Buka Monitoring Anggaran Distribusi'}</span>
               <ArrowUpRight
@@ -612,7 +612,7 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
               <button
                 type="button"
                 onClick={docSlider.next}
-                className="group bg-[#0A6E61] hover:bg-[#1C1C1C] text-white min-h-[40px] px-3.5 rounded-xl font-jakarta font-bold text-[12px] flex items-center gap-1 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#0F9D8A]"
+                className="group btn-brand min-h-[40px] px-3.5 font-jakarta font-bold text-[12px] gap-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#0F9D8A]"
               >
                 <span>Berikutnya</span>
                 <ChevronRight
@@ -729,7 +729,7 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
               <button
                 type="button"
                 onClick={inflasiSlider.next}
-                className="group bg-[#1C1C1C] hover:bg-[#0A6E61] text-white min-h-[40px] px-3.5 rounded-xl font-jakarta font-bold text-[12px] flex items-center gap-1 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1C1C1C]"
+                className="group btn-dark min-h-[40px] px-3.5 font-jakarta font-bold text-[12px] gap-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1C1C1C]"
               >
                 <span>Berikutnya</span>
                 <ChevronRight
