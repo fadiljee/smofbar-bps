@@ -643,7 +643,7 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
       >
         {selectedEmployee && (
           <div className="flex flex-col flex-1 min-h-0 gap-4">
-            <div className="rounded-2xl bg-gradient-to-br from-[#F4FAF8] to-white p-4 ring-1 ring-[#0A6E61]/15">
+            <div className="rounded-2xl bg-gradient-to-br from-[#F4FAF8] to-white dark:from-[#162C28] dark:to-[#161F1D] p-4 ring-1 ring-[#0A6E61]/15">
               <div className="flex items-center gap-4">
                 {renderAvatar(selectedEmployee, 'lg')}
                 <div className="min-w-0 flex-1">

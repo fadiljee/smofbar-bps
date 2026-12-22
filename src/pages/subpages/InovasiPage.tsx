@@ -369,7 +369,7 @@ function FlagshipCard({
       className={
         isDark
           ? 'relative overflow-hidden rounded-[32px] bg-[#1C1C1C] text-white p-7 sm:p-9 ring-4 ring-white shadow-card border border-[#262626] flex flex-col justify-between gap-6 h-full min-w-0'
-          : 'relative overflow-hidden rounded-[32px] bg-gradient-to-br from-[#DDF1EC] via-[#EEF8F5] to-[#FFFFFF] text-[#1C1C1C] p-7 sm:p-9 ring-4 ring-white shadow-card border border-[#86CDB9]/55 flex flex-col justify-between gap-6 h-full min-w-0'
+          : 'relative overflow-hidden rounded-[32px] bg-gradient-to-br from-[#DDF1EC] via-[#EEF8F5] to-[#FFFFFF] dark:from-[#12332E] dark:via-[#162422] dark:to-[#161F1D] text-[#1C1C1C] p-7 sm:p-9 ring-4 ring-white shadow-card border border-[#86CDB9]/55 flex flex-col justify-between gap-6 h-full min-w-0'
       }
     >
       {/* Aksen garis arsitektural halus untuk membedakan kartu unggulan tanpa glow */}
