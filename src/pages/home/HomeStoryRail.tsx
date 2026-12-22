@@ -8,12 +8,11 @@ export interface StoryChapter {
 
 export const HOME_STORY_CHAPTERS: StoryChapter[] = [
   { id: 'section-hero', num: '01', label: 'Beranda' },
-  { id: 'section-siklus', num: '02', label: 'Siklus Data' },
-  { id: 'section-direktori', num: '03', label: 'Direktori' },
-  { id: 'section-matriks', num: '04', label: 'Matriks' },
-  { id: 'section-struktur', num: '05', label: 'Struktur Tim' },
-  { id: 'section-potret', num: '06', label: 'Potret Statistik' },
-  { id: 'section-evaluasi', num: '07', label: 'Evaluasi' },
+  { id: 'section-direktori', num: '02', label: 'Direktori' },
+  { id: 'section-matriks', num: '03', label: 'Matriks' },
+  { id: 'section-struktur', num: '04', label: 'Struktur Tim' },
+  { id: 'section-potret', num: '05', label: 'Potret Statistik' },
+  { id: 'section-evaluasi', num: '06', label: 'Evaluasi' },
 ];
 
 interface HomeStoryRailProps {

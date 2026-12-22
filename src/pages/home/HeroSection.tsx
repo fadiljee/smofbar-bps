@@ -192,8 +192,8 @@ export function HeroSection({ onScrollToSection }: HeroSectionProps) {
           <div className="flex justify-center">
             <button
               type="button"
-              onClick={() => onScrollToSection('section-siklus')}
-              aria-label="Gulir ke Siklus Data Bangka Barat"
+              onClick={() => onScrollToSection('section-direktori')}
+              aria-label="Gulir ke Direktori Unit Kerja"
               className="h-9 w-6 rounded-full border border-white/80 dark:border-white/15 bg-white/55 dark:bg-[#161F1D]/78 backdrop-blur-md shadow-[0_4px_12px_-4px_rgba(20,20,20,0.12),inset_0_1px_0_rgba(255,255,255,0.9)] dark:shadow-[0_4px_12px_-4px_rgba(0,0,0,0.5)] flex items-center justify-center text-[#1C1C1C] dark:text-[#EEF4F2] hover:bg-white/80 dark:hover:bg-[#1F2C29] transition-colors cursor-pointer"
             >
               <motion.span
