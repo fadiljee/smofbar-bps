@@ -38,28 +38,76 @@ const BACKPLATE_RADIUS: Record<LiquidGlassIconSize, string> = {
   lg: 'rounded-[12px]',
 };
 
+const SIZE_VARS: Record<LiquidGlassIconSize, Record<string, string>> = {
+  sm: {
+    '--lgi-bp-x': '3px',
+    '--lgi-bp-y': '-2.5px',
+    '--lgi-bp-rot': '12deg',
+  },
+  md: {
+    '--lgi-bp-x': '4px',
+    '--lgi-bp-y': '-3.5px',
+    '--lgi-bp-rot': '13deg',
+  },
+  lg: {
+    '--lgi-bp-x': '4.5px',
+    '--lgi-bp-y': '-4px',
+    '--lgi-bp-rot': '14deg',
+  },
+};
+
+const TONE_VARS: Record<LiquidGlassIconTone, Record<string, string>> = {
+  brand: {
+    '--lgi-core-strong': 'rgba(11, 99, 206, 0.86)',
+    '--lgi-core-mid': 'rgba(34, 148, 242, 0.56)',
+    '--lgi-glow': 'rgba(11, 99, 206, 0.52)',
+    '--lgi-shadow': 'rgba(11, 99, 206, 0.32)',
+    '--lgi-rim-bottom': 'rgba(11, 99, 206, 0.28)',
+  },
+  mint: {
+    '--lgi-core-strong': 'rgba(14, 116, 244, 0.82)',
+    '--lgi-core-mid': 'rgba(56, 168, 255, 0.52)',
+    '--lgi-glow': 'rgba(14, 116, 244, 0.48)',
+    '--lgi-shadow': 'rgba(14, 116, 244, 0.28)',
+    '--lgi-rim-bottom': 'rgba(14, 116, 244, 0.24)',
+  },
+  teal: {
+    '--lgi-core-strong': 'rgba(2, 132, 199, 0.84)',
+    '--lgi-core-mid': 'rgba(56, 189, 248, 0.52)',
+    '--lgi-glow': 'rgba(2, 132, 199, 0.48)',
+    '--lgi-shadow': 'rgba(2, 132, 199, 0.28)',
+    '--lgi-rim-bottom': 'rgba(14, 165, 233, 0.26)',
+  },
+  rose: {
+    '--lgi-core-strong': 'rgba(225, 29, 72, 0.84)',
+    '--lgi-core-mid': 'rgba(251, 113, 133, 0.52)',
+    '--lgi-glow': 'rgba(225, 29, 72, 0.46)',
+    '--lgi-shadow': 'rgba(225, 29, 72, 0.28)',
+    '--lgi-rim-bottom': 'rgba(244, 63, 94, 0.26)',
+  },
+  dark: {
+    '--lgi-core-strong': 'rgba(30, 41, 59, 0.86)',
+    '--lgi-core-mid': 'rgba(71, 85, 105, 0.52)',
+    '--lgi-glow': 'rgba(15, 23, 42, 0.52)',
+    '--lgi-shadow': 'rgba(15, 23, 42, 0.34)',
+    '--lgi-rim-bottom': 'rgba(51, 65, 85, 0.3)',
+  },
+  neutral: {
+    '--lgi-core-strong': 'rgba(37, 99, 235, 0.78)',
+    '--lgi-core-mid': 'rgba(96, 165, 250, 0.48)',
+    '--lgi-glow': 'rgba(37, 99, 235, 0.42)',
+    '--lgi-shadow': 'rgba(37, 99, 235, 0.24)',
+    '--lgi-rim-bottom': 'rgba(59, 130, 246, 0.22)',
+  },
+};
+
 const BACKPLATE_CLASSES: Record<LiquidGlassIconTone, string> = {
-  brand: 'bg-gradient-to-br from-[#2B95FF] via-[#0E74F4] to-[#0852C4]',
+  brand: 'bg-gradient-to-br from-[#2B95FF] via-[#0E74F4] to-[#084FB0]',
   mint: 'bg-gradient-to-br from-[#38A8FF] via-[#137DF6] to-[#0B5AD4]',
   teal: 'bg-gradient-to-br from-[#38BDF8] via-[#0EA5E9] to-[#0369A1]',
   rose: 'bg-gradient-to-br from-rose-400 via-rose-500 to-rose-700',
   dark: 'bg-gradient-to-br from-[#334155] via-[#1E293B] to-[#0F172A]',
   neutral: 'bg-gradient-to-br from-[#60A5FA] via-[#3B82F6] to-[#1D4ED8]',
-};
-
-const LENS_TINT_CLASSES: Record<LiquidGlassIconTone, string> = {
-  brand:
-    'from-white/62 via-white/26 to-[#DBEAFE]/48 dark:from-white/22 dark:via-white/10 dark:to-[#38BDF8]/18',
-  mint:
-    'from-white/66 via-white/28 to-[#E0F2FE]/52 dark:from-white/22 dark:via-white/10 dark:to-[#60A5FA]/20',
-  teal:
-    'from-white/62 via-white/26 to-[#BAE6FD]/48 dark:from-white/22 dark:via-white/10 dark:to-[#38BDF8]/22',
-  rose:
-    'from-white/62 via-white/24 to-rose-100/48 dark:from-white/22 dark:via-white/10 dark:to-rose-400/20',
-  dark:
-    'from-white/52 via-white/20 to-slate-200/38 dark:from-white/20 dark:via-white/8 dark:to-slate-400/18',
-  neutral:
-    'from-white/68 via-white/30 to-[#EFF6FF]/52 dark:from-white/22 dark:via-white/10 dark:to-[#93C5FD]/18',
 };
 
 const ICON_SHADOW_CLASSES: Record<LiquidGlassIconTone, string> = {
@@ -78,11 +126,18 @@ export function LiquidGlassIcon({
   className,
   children,
 }: LiquidGlassIconProps) {
+  const rootStyle = {
+    ...SIZE_VARS[size],
+    ...TONE_VARS[tone],
+  } as React.CSSProperties;
+
   return (
     <span
+      style={rootStyle}
       className={cn(
-        'relative inline-flex items-center justify-center shrink-0 overflow-visible isolate select-none',
+        'lgi-root',
         SIZE_CLASSES[size],
+        RADIUS_CLASSES[shape][size],
         className
       )}
     >
@@ -90,26 +145,19 @@ export function LiquidGlassIcon({
       <span
         aria-hidden="true"
         className={cn(
-          'pointer-events-none absolute inset-[2px] -z-10 translate-x-[3px] -translate-y-[2.5px] rotate-[12deg] shadow-[0_8px_18px_-6px_rgba(14,116,244,0.45)] transition-transform duration-200 group-hover:rotate-[16deg] group-hover:translate-x-[3.5px] group-hover:-translate-y-[3px]',
-          BACKPLATE_RADIUS[size],
+          'lgi-backplate',
+          shape === 'circle' ? 'rounded-full' : BACKPLATE_RADIUS[size],
           BACKPLATE_CLASSES[tone]
         )}
       />
 
-      {/* Layer 2: frosted translucent front lens */}
-      <span
-        aria-hidden="true"
-        className={cn(
-          'pointer-events-none absolute inset-0 z-0 bg-gradient-to-br backdrop-blur-md backdrop-saturate-150 ring-1 ring-white/85 dark:ring-white/32 shadow-[0_8px_18px_-6px_rgba(14,116,244,0.3),inset_0_1.5px_2px_rgba(255,255,255,0.95),inset_0_-1.5px_2px_rgba(14,116,244,0.22)] dark:shadow-[0_8px_18px_-6px_rgba(0,0,0,0.55),inset_0_1.5px_2px_rgba(255,255,255,0.35),inset_0_-1.5px_2px_rgba(56,189,248,0.25)]',
-          RADIUS_CLASSES[shape][size],
-          LENS_TINT_CLASSES[tone]
-        )}
-      />
+      {/* Layer 2: frosted translucent lens with optical blue refraction core */}
+      <span aria-hidden="true" className="lgi-lens" />
 
-      {/* Layer 3: crisp white foreground icon */}
+      {/* Layer 3: crisp white foreground icon floating in 3D space */}
       <span
         className={cn(
-          'relative z-10 inline-flex items-center justify-center text-white [&>svg]:stroke-[2.2]',
+          'lgi-glyph [&>svg]:stroke-[2.25]',
           ICON_SHADOW_CLASSES[tone]
         )}
       >

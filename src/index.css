@@ -415,6 +415,22 @@
     animation: none !important;
     transition: none !important;
   }
+
+  .lgi-root:hover .lgi-backplate,
+  .group:hover .lgi-root .lgi-backplate {
+    transform: translate3d(var(--lgi-bp-x, 4px), var(--lgi-bp-y, -3.5px), 0)
+      rotate(var(--lgi-bp-rot, 13deg));
+  }
+
+  .lgi-root:hover .lgi-lens,
+  .group:hover .lgi-root .lgi-lens {
+    transform: none;
+  }
+
+  .lgi-root:hover .lgi-glyph,
+  .group:hover .lgi-root .lgi-glyph {
+    transform: translateZ(18px);
+  }
 }
 
 /* Admin Panel Workspace Tokens (Sky-Blue Liquid Glass palette) */
@@ -715,6 +731,145 @@
       0 0 0 1px rgba(125, 211, 252, 0.32),
       inset 0 1px 1.5px rgba(255, 255, 255, 0.36),
       inset 0 -1px 1.5px rgba(125, 211, 252, 0.28);
+  }
+
+  /* 3D Layered Liquid Glass Icon (React Bits GlassIcons-inspired + optical blue core) */
+  .lgi-root {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    overflow: visible;
+    isolation: isolate;
+    user-select: none;
+    perspective: 22em;
+    transform-style: preserve-3d;
+  }
+
+  .lgi-backplate {
+    position: absolute;
+    inset: 1px;
+    z-index: 0;
+    pointer-events: none;
+    transform-origin: 82% 96%;
+    will-change: transform;
+    transform: translate3d(var(--lgi-bp-x, 4px), var(--lgi-bp-y, -3.5px), 0)
+      rotate(var(--lgi-bp-rot, 13deg));
+    box-shadow: 0 10px 20px -6px var(--lgi-glow, rgba(14, 116, 244, 0.5));
+    transition:
+      transform 300ms cubic-bezier(0.83, 0, 0.17, 1),
+      box-shadow 300ms ease;
+  }
+
+  .lgi-root:hover .lgi-backplate,
+  .group:hover .lgi-root .lgi-backplate {
+    transform: translate3d(
+        calc(var(--lgi-bp-x, 4px) + 1.5px),
+        calc(var(--lgi-bp-y, -3.5px) - 1.5px),
+        0
+      )
+      rotate(calc(var(--lgi-bp-rot, 13deg) + 7deg))
+      scale(1.03);
+  }
+
+  .lgi-lens {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    overflow: hidden;
+    border-radius: inherit;
+    pointer-events: none;
+    transform-origin: 50% 82%;
+    will-change: transform;
+    backdrop-filter: blur(12px) saturate(165%);
+    -webkit-backdrop-filter: blur(12px) saturate(165%);
+    background: linear-gradient(
+      145deg,
+      rgba(255, 255, 255, 0.84) 0%,
+      rgba(235, 245, 255, 0.62) 48%,
+      rgba(219, 234, 254, 0.72) 100%
+    );
+    box-shadow:
+      0 8px 18px -6px var(--lgi-shadow, rgba(11, 99, 206, 0.3)),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.92),
+      inset 0 2px 3px rgba(255, 255, 255, 0.98),
+      inset 0 -2px 4px var(--lgi-rim-bottom, rgba(14, 116, 244, 0.24));
+    transition:
+      transform 300ms cubic-bezier(0.83, 0, 0.17, 1),
+      box-shadow 300ms ease;
+  }
+
+  .lgi-lens::before {
+    content: '';
+    position: absolute;
+    inset: -14%;
+    pointer-events: none;
+    background: radial-gradient(
+      circle at 54% 46%,
+      var(--lgi-core-strong, rgba(14, 116, 244, 0.82)) 0%,
+      var(--lgi-core-mid, rgba(37, 99, 235, 0.54)) 38%,
+      rgba(191, 219, 254, 0.14) 68%,
+      rgba(255, 255, 255, 0) 88%
+    );
+    filter: blur(3px);
+  }
+
+  .lgi-lens::after {
+    content: '';
+    position: absolute;
+    pointer-events: none;
+    top: 1px;
+    left: 10%;
+    width: 52%;
+    height: 2px;
+    border-radius: 9999px;
+    background: radial-gradient(
+      ellipse at 50% 50%,
+      rgba(255, 255, 255, 0.98) 0%,
+      rgba(224, 242, 254, 0.65) 45%,
+      rgba(255, 255, 255, 0) 80%
+    );
+  }
+
+  .lgi-root:hover .lgi-lens,
+  .group:hover .lgi-root .lgi-lens {
+    transform: translate3d(0, -1px, 14px) rotateX(8deg) rotateY(-6deg);
+  }
+
+  .lgi-glyph {
+    position: relative;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    transform: translateZ(18px);
+    will-change: transform;
+    transition: transform 300ms cubic-bezier(0.83, 0, 0.17, 1);
+  }
+
+  .lgi-root:hover .lgi-glyph,
+  .group:hover .lgi-root .lgi-glyph {
+    transform: translate3d(0, -1.5px, 24px) scale(1.05);
+  }
+
+  html.dark .lgi-lens {
+    background: linear-gradient(
+      145deg,
+      rgba(255, 255, 255, 0.2) 0%,
+      rgba(15, 29, 54, 0.44) 50%,
+      rgba(30, 64, 130, 0.34) 100%
+    );
+    box-shadow:
+      0 10px 22px -6px rgba(0, 0, 0, 0.62),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.28),
+      inset 0 1.5px 2.5px rgba(255, 255, 255, 0.42),
+      inset 0 -2px 4px rgba(125, 211, 252, 0.28);
+  }
+
+  html.dark .lgi-lens::before {
+    opacity: 0.92;
   }
 
   html.dark .chip {
