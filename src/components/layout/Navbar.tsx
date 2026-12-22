@@ -110,7 +110,7 @@ export function Navbar({
         Lewati ke konten utama
       </a>
 
-      <div className="flex w-full max-w-[1360px] items-center justify-between gap-3 rounded-full bg-white/70 backdrop-blur-2xl backdrop-saturate-150 px-3.5 py-2 shadow-[0_10px_30px_-10px_rgba(20,20,20,0.14),inset_0_1px_0_rgba(255,255,255,0.95),inset_0_-1px_0_rgba(255,255,255,0.45)] ring-1 ring-white/80">
+      <div className="flex w-full max-w-[1360px] items-center justify-between gap-3 rounded-full bg-white/70 dark:bg-[#141D1B]/82 backdrop-blur-2xl backdrop-saturate-150 px-3.5 py-2 shadow-[0_10px_30px_-10px_rgba(20,20,20,0.14),inset_0_1px_0_rgba(255,255,255,0.95),inset_0_-1px_0_rgba(255,255,255,0.45)] dark:shadow-[0_10px_30px_-10px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.12),inset_0_-1px_0_rgba(255,255,255,0.04)] ring-1 ring-white/80 dark:ring-white/12">
         <button
           type="button"
           onClick={() => onNavigate('01')}

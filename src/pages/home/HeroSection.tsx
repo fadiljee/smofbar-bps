@@ -49,15 +49,15 @@ export function HeroSection({ onScrollToSection }: HeroSectionProps) {
       {/* Soft atmospheric scrims: crisp left readability, clear building center-right */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#F5F5F5]/92 via-[#F5F5F5]/55 via-38% to-transparent"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#F5F5F5]/92 via-[#F5F5F5]/55 via-38% to-transparent dark:from-[#0F1514]/94 dark:via-[#0F1514]/65 dark:to-transparent"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#F5F5F5]/50 via-transparent to-transparent"
+        className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#F5F5F5]/50 via-transparent to-transparent dark:from-[#0F1514]/70"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#F5F5F5] via-[#F5F5F5]/30 to-transparent"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#F5F5F5] via-[#F5F5F5]/30 to-transparent dark:from-[#0F1514] dark:via-[#0F1514]/55"
       />
 
       {/* Main Hero Content */}
@@ -70,7 +70,7 @@ export function HeroSection({ onScrollToSection }: HeroSectionProps) {
         {/* Top Editorial Headline */}
         <div className="pt-4 sm:pt-8">
           <div className="max-w-[560px] flex flex-col items-start text-left">
-            <p className="inline-flex items-center rounded-full bg-white/60 backdrop-blur-md px-3.5 py-1 text-[13px] font-semibold text-[#0A6E61] ring-1 ring-white/80 shadow-[0_4px_12px_-4px_rgba(20,20,20,0.08),inset_0_1px_0_rgba(255,255,255,0.9)]">
+            <p className="inline-flex items-center rounded-full bg-white/60 dark:bg-[#161F1D]/78 backdrop-blur-md px-3.5 py-1 text-[13px] font-semibold text-[#0A6E61] dark:text-[#7EE3D4] ring-1 ring-white/80 dark:ring-white/15 shadow-[0_4px_12px_-4px_rgba(20,20,20,0.08),inset_0_1px_0_rgba(255,255,255,0.9)] dark:shadow-[0_4px_12px_-4px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.12)]">
               Portal Smart Office · BPS 1903
             </p>
 
@@ -123,7 +123,7 @@ export function HeroSection({ onScrollToSection }: HeroSectionProps) {
         {/* Bottom Stat Cards Row (Liquid Glass Surfaces) */}
         <div className="flex flex-col gap-6">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4 items-stretch">
-            <div className="lg:col-span-3 rounded-[22px] bg-white/52 backdrop-blur-2xl backdrop-saturate-150 p-4 sm:p-5 ring-1 ring-white/80 shadow-[0_12px_28px_-8px_rgba(20,20,20,0.12),inset_0_1px_0_rgba(255,255,255,0.95)] flex items-center gap-3.5 text-left transition-[background-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:bg-white/68">
+            <div className="lg:col-span-3 rounded-[22px] bg-white/52 dark:bg-[#141D1B]/76 backdrop-blur-2xl backdrop-saturate-150 p-4 sm:p-5 ring-1 ring-white/80 dark:ring-white/12 shadow-[0_12px_28px_-8px_rgba(20,20,20,0.12),inset_0_1px_0_rgba(255,255,255,0.95)] dark:shadow-[0_12px_28px_-8px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.12)] flex items-center gap-3.5 text-left transition-[background-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:bg-white/68 dark:hover:bg-[#1B2724]/86">
               <LiquidGlassIcon tone="mint" size="md">
                 <DocumentTextIcon aria-hidden="true" className="size-5" />
               </LiquidGlassIcon>
@@ -137,7 +137,7 @@ export function HeroSection({ onScrollToSection }: HeroSectionProps) {
               </div>
             </div>
 
-            <div className="lg:col-span-3 rounded-[22px] bg-white/52 backdrop-blur-2xl backdrop-saturate-150 p-4 sm:p-5 ring-1 ring-white/80 shadow-[0_12px_28px_-8px_rgba(20,20,20,0.12),inset_0_1px_0_rgba(255,255,255,0.95)] flex items-center gap-3.5 text-left transition-[background-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:bg-white/68">
+            <div className="lg:col-span-3 rounded-[22px] bg-white/52 dark:bg-[#141D1B]/76 backdrop-blur-2xl backdrop-saturate-150 p-4 sm:p-5 ring-1 ring-white/80 dark:ring-white/12 shadow-[0_12px_28px_-8px_rgba(20,20,20,0.12),inset_0_1px_0_rgba(255,255,255,0.95)] dark:shadow-[0_12px_28px_-8px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.12)] flex items-center gap-3.5 text-left transition-[background-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:bg-white/68 dark:hover:bg-[#1B2724]/86">
               <LiquidGlassIcon tone="mint" size="md">
                 <BuildingOffice2Icon aria-hidden="true" className="size-5" />
               </LiquidGlassIcon>
@@ -151,7 +151,7 @@ export function HeroSection({ onScrollToSection }: HeroSectionProps) {
               </div>
             </div>
 
-            <div className="lg:col-span-3 rounded-[22px] bg-white/52 backdrop-blur-2xl backdrop-saturate-150 p-4 sm:p-5 ring-1 ring-white/80 shadow-[0_12px_28px_-8px_rgba(20,20,20,0.12),inset_0_1px_0_rgba(255,255,255,0.95)] flex items-center gap-3.5 text-left transition-[background-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:bg-white/68">
+            <div className="lg:col-span-3 rounded-[22px] bg-white/52 dark:bg-[#141D1B]/76 backdrop-blur-2xl backdrop-saturate-150 p-4 sm:p-5 ring-1 ring-white/80 dark:ring-white/12 shadow-[0_12px_28px_-8px_rgba(20,20,20,0.12),inset_0_1px_0_rgba(255,255,255,0.95)] dark:shadow-[0_12px_28px_-8px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.12)] flex items-center gap-3.5 text-left transition-[background-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:bg-white/68 dark:hover:bg-[#1B2724]/86">
               <LiquidGlassIcon tone="mint" size="md">
                 <CalendarDaysIcon aria-hidden="true" className="size-5" />
               </LiquidGlassIcon>
@@ -188,7 +188,7 @@ export function HeroSection({ onScrollToSection }: HeroSectionProps) {
               type="button"
               onClick={() => onScrollToSection('section-direktori')}
               aria-label="Gulir ke Direktori Unit Kerja"
-              className="h-9 w-6 rounded-full border border-white/80 bg-white/55 backdrop-blur-md shadow-[0_4px_12px_-4px_rgba(20,20,20,0.12),inset_0_1px_0_rgba(255,255,255,0.9)] flex items-center justify-center text-[#1C1C1C] hover:bg-white/80 transition-colors cursor-pointer"
+              className="h-9 w-6 rounded-full border border-white/80 dark:border-white/15 bg-white/55 dark:bg-[#161F1D]/78 backdrop-blur-md shadow-[0_4px_12px_-4px_rgba(20,20,20,0.12),inset_0_1px_0_rgba(255,255,255,0.9)] dark:shadow-[0_4px_12px_-4px_rgba(0,0,0,0.5)] flex items-center justify-center text-[#1C1C1C] dark:text-[#EEF4F2] hover:bg-white/80 dark:hover:bg-[#1F2C29] transition-colors cursor-pointer"
             >
               <ChevronDownIcon aria-hidden="true" className="size-3.5" />
             </button>

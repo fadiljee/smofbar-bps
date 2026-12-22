@@ -494,20 +494,42 @@ html.dark .bg-white:not(.btn-brand):not(.btn-dark) {
 html.dark .bg-white\/95,
 html.dark .bg-white\/92,
 html.dark .bg-white\/90,
+html.dark .bg-white\/88,
 html.dark .bg-white\/85,
+html.dark .bg-white\/82,
 html.dark .bg-white\/80,
 html.dark .bg-white\/78,
+html.dark .bg-white\/76,
 html.dark .bg-white\/75,
+html.dark .bg-white\/72,
 html.dark .bg-white\/70,
+html.dark .bg-white\/68,
 html.dark .bg-white\/65,
+html.dark .bg-white\/64,
+html.dark .bg-white\/62,
 html.dark .bg-white\/60,
-html.dark .bg-white\/55 {
-  background-color: rgba(20, 28, 26, 0.84);
+html.dark .bg-white\/55,
+html.dark .bg-white\/52 {
+  background-color: rgba(20, 28, 26, 0.86);
+}
+
+html.dark .bg-white\/42,
+html.dark .bg-white\/30 {
+  background-color: rgba(20, 28, 26, 0.55);
+}
+
+html.dark .bg-rose-50\/72,
+html.dark .bg-rose-50\/82,
+html.dark .bg-rose-50,
+html.dark .bg-red-50 {
+  background-color: rgba(159, 18, 57, 0.25);
 }
 
 html.dark .bg-\[\#F7F7F7\],
 html.dark .bg-\[\#F7F9F8\],
-html.dark .bg-\[\#FAFAFA\] {
+html.dark .bg-\[\#f7f9f8\],
+html.dark .bg-\[\#FAFAFA\],
+html.dark .bg-slate-50 {
   background-color: #121a18;
 }
 
@@ -517,7 +539,8 @@ html.dark .bg-\[\#F0F0F0\],
 html.dark .bg-\[\#EFEFEF\],
 html.dark .bg-\[\#EBEBEB\],
 html.dark .bg-\[\#E8ECEB\],
-html.dark .bg-\[\#ECEFEF\] {
+html.dark .bg-\[\#ECEFEF\],
+html.dark .bg-slate-100 {
   background-color: #1d2825;
 }
 
@@ -525,7 +548,9 @@ html.dark .bg-\[\#DDF1EC\],
 html.dark .bg-\[\#DDF1EC\]\/70,
 html.dark .bg-\[\#DDF1EC\]\/65,
 html.dark .bg-\[\#DDF1EC\]\/55,
-html.dark .bg-\[\#DDF1EC\]\/35 {
+html.dark .bg-\[\#DDF1EC\]\/35,
+html.dark .bg-\[\#D6F5DC\],
+html.dark .bg-\[\#e7f0e4\] {
   background-color: rgba(16, 150, 132, 0.2);
 }
 
