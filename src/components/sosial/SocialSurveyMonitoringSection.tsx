@@ -177,7 +177,7 @@ export function SocialSurveyMonitoringSection() {
                   {s.stats && (
                     <span
                       className={`px-2 py-0.5 rounded-full text-[11px] tabular-nums ${
-                        active ? 'bg-white/20 text-white' : 'bg-white text-[#0A58CA]'
+                        active ? 'bg-[#084FB0]/80 text-white' : 'bg-white text-[#0A58CA]'
                       }`}
                     >
                       {s.stats.percent_realisasi.toFixed(1)}%
