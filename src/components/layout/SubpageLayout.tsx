@@ -38,9 +38,9 @@ export function SubpageLayout({
   return (
     <div className="min-h-[calc(100vh-112px)] flex flex-col justify-between w-full">
       <div>
-        <section className="relative overflow-hidden border-b border-[#E6E6E6] bg-gradient-to-br from-[#E6F4F0]/75 via-[#F7FAF9] to-[#F3F4F6] w-full">
+        <section className="relative overflow-hidden border-b border-[#E6E6E6] bg-gradient-to-br from-[#E6F4F0]/75 via-[#F7FAF9] to-[#F3F4F6] dark:from-[#0E1E1B] dark:via-[#111918] dark:to-[#0F1514] w-full">
           <div className="container-smofbar py-6 sm:py-8">
-            <div className="rounded-[26px] bg-white/62 backdrop-blur-2xl backdrop-saturate-150 ring-1 ring-white/85 shadow-[0_12px_32px_-12px_rgba(20,20,20,0.10),inset_0_1px_0_rgba(255,255,255,0.95)] px-5 py-6 sm:px-8 sm:py-7 flex flex-col gap-3">
+            <div className="rounded-[26px] bg-white/62 dark:bg-[#161F1D]/82 backdrop-blur-2xl backdrop-saturate-150 ring-1 ring-white/85 dark:ring-white/12 shadow-[0_12px_32px_-12px_rgba(20,20,20,0.10),inset_0_1px_0_rgba(255,255,255,0.95)] dark:shadow-[0_12px_32px_-12px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.1)] px-5 py-6 sm:px-8 sm:py-7 flex flex-col gap-3">
               <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-[13px] font-medium text-[#595959]">
                 <button
                   type="button"
