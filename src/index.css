@@ -986,8 +986,10 @@ html.dark .skeleton-shimmer::after {
   html:where(.dark) .bg-\[\#EBEBEB\],
   html:where(.dark) .bg-\[\#EAEAEA\],
   html:where(.dark) .bg-\[\#E6E6E6\],
+  html:where(.dark) .bg-\[\#E6EDF5\],
   html:where(.dark) .bg-\[\#E5E7EB\],
   html:where(.dark) .bg-\[\#E4E1DA\],
+  html:where(.dark) .bg-\[\#DCE5F0\],
   html:where(.dark) .bg-slate-100,
   html:where(.dark) .bg-zinc-100 {
     background-color: #17233b;
@@ -1058,6 +1060,7 @@ html.dark .skeleton-shimmer::after {
   html:where(.dark) .hover\:bg-\[\#E6E6E6\]:hover,
   html:where(.dark) .hover\:bg-\[\#E6E6E6\]\/60:hover,
   html:where(.dark) .hover\:bg-\[\#E5E5E5\]:hover,
+  html:where(.dark) .hover\:bg-\[\#DCE5F0\]\/60:hover,
   html:where(.dark) :where(.group:hover) .group-hover\:bg-\[\#F0F6FE\] {
     background-color: #1d2c49;
   }
@@ -1074,7 +1077,9 @@ html.dark .skeleton-shimmer::after {
   html:where(.dark) .hover\:bg-\[\#E8F3FF\]\/85:hover,
   html:where(.dark) .hover\:bg-\[\#E8F3FF\]\/75:hover,
   html:where(.dark) .hover\:bg-\[\#E8F3FF\]\/60:hover,
+  html:where(.dark) .hover\:bg-\[\#E8F3FF\]\/45:hover,
   html:where(.dark) .hover\:bg-\[\#E8F3FF\]\/40:hover,
+  html:where(.dark) .hover\:bg-\[\#E8F3FF\]\/35:hover,
   html:where(.dark) .hover\:bg-\[\#DCEEFF\]:hover,
   html:where(.dark) .hover\:bg-\[\#DCEEFF\]\/85:hover {
     background-color: rgba(14, 116, 244, 0.3);
@@ -1099,6 +1104,7 @@ html.dark .skeleton-shimmer::after {
   }
 
   html:where(.dark) .focus\:bg-\[\#E8F3FF\]\/65:focus,
+  html:where(.dark) .focus-visible\:bg-\[\#E8F3FF\]\/55:focus-visible,
   html:where(.dark) .focus-visible\:bg-\[\#E8F3FF\]\/45:focus-visible {
     background-color: rgba(14, 116, 244, 0.3);
   }
@@ -1162,6 +1168,7 @@ html.dark .skeleton-shimmer::after {
   html:where(.dark) .text-\[\#0A58CA\],
   html:where(.dark) .text-\[\#0A58CA\]\/80,
   html:where(.dark) .text-\[\#0B63CE\],
+  html:where(.dark) .text-\[\#084FB0\],
   html:where(.dark) .hover\:text-\[\#0A58CA\]:hover,
   html:where(.dark) .hover\:text-\[\#0B63CE\]:hover,
   html:where(.dark) :where(.group:hover) .group-hover\:text-\[\#0A58CA\],
@@ -1250,6 +1257,11 @@ html.dark .skeleton-shimmer::after {
   }
 
   html:where(.dark) .border-\[\#7DC4FF\],
+  html:where(.dark) .border-\[\#7DC4FF\]\/60,
+  html:where(.dark) .border-\[\#7DC4FF\]\/55,
+  html:where(.dark) .border-\[\#7DC4FF\]\/50,
+  html:where(.dark) .border-\[\#7DC4FF\]\/45,
+  html:where(.dark) .border-\[\#7DC4FF\]\/40,
   html:where(.dark) .border-\[\#93C5FD\],
   html:where(.dark) .border-\[\#93C5FD\]\/60,
   html:where(.dark) .border-\[\#93C5FD\]\/55,
