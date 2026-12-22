@@ -8,14 +8,14 @@ const badgeVariants = cva(
   {
     variants: {
       variant: {
-        default: 'border-transparent bg-zinc-900 text-zinc-50',
-        secondary: 'border-zinc-200/80 bg-zinc-100 text-zinc-800',
+        default: 'border-transparent bg-zinc-900 text-zinc-50 dark:bg-zinc-100 dark:text-zinc-900',
+        secondary: 'border-zinc-200/80 bg-zinc-100 text-zinc-800 dark:border-white/10 dark:bg-[#1F2C29] dark:text-[#D5E3DF]',
         destructive: 'border-transparent bg-red-600 text-white',
-        outline: 'border-zinc-200 bg-white text-zinc-800',
-        success: 'border-emerald-200 bg-emerald-50 text-emerald-700',
-        warning: 'border-amber-200 bg-amber-50 text-amber-800',
-        info: 'border-sky-200 bg-sky-50 text-sky-700',
-        purple: 'border-violet-200 bg-violet-50 text-violet-700',
+        outline: 'border-zinc-200 bg-white text-zinc-800 dark:border-white/15 dark:bg-[#161F1D] dark:text-[#D5E3DF]',
+        success: 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300',
+        warning: 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-300',
+        info: 'border-sky-200 bg-sky-50 text-sky-700 dark:border-sky-500/30 dark:bg-sky-500/15 dark:text-sky-300',
+        purple: 'border-violet-200 bg-violet-50 text-violet-700 dark:border-violet-500/30 dark:bg-violet-500/15 dark:text-violet-300',
       },
     },
     defaultVariants: {
@@ -36,24 +36,24 @@ export type StatusBadgeKind = 'draft' | 'in_progress' | 'in_review' | 'completed
 
 const STATUS_BADGE_STYLES: Record<StatusBadgeKind, { pill: string; icon: string }> = {
   draft: {
-    pill: 'bg-slate-100 text-slate-700',
-    icon: 'text-slate-600',
+    pill: 'bg-slate-100 text-slate-700 dark:bg-white/10 dark:text-[#C2D1CD]',
+    icon: 'text-slate-600 dark:text-[#8FA59F]',
   },
   in_progress: {
-    pill: 'bg-amber-100/80 text-amber-700',
-    icon: 'text-amber-600',
+    pill: 'bg-amber-100/80 text-amber-700 dark:bg-amber-500/18 dark:text-amber-300',
+    icon: 'text-amber-600 dark:text-amber-400',
   },
   in_review: {
-    pill: 'bg-blue-50 text-blue-700',
-    icon: 'text-blue-600',
+    pill: 'bg-blue-50 text-blue-700 dark:bg-sky-500/18 dark:text-sky-300',
+    icon: 'text-blue-600 dark:text-sky-400',
   },
   completed: {
-    pill: 'bg-emerald-50 text-emerald-700',
-    icon: 'text-emerald-600',
+    pill: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/18 dark:text-emerald-300',
+    icon: 'text-emerald-600 dark:text-emerald-400',
   },
   error: {
-    pill: 'bg-red-50 text-red-700',
-    icon: 'text-red-600',
+    pill: 'bg-red-50 text-red-700 dark:bg-rose-500/20 dark:text-rose-300',
+    icon: 'text-red-600 dark:text-rose-400',
   },
 };
 

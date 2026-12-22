@@ -170,7 +170,7 @@ export const HeadProgressPanel: React.FC = () => {
         pedestalCls:
           'h-14 bg-[#0A6E61] text-white',
         cardCls:
-          'bg-gradient-to-b from-[#DDF1EC]/65 via-white to-white border-[#0A6E61]/30 pt-5 pb-4',
+          'bg-gradient-to-b from-[#DDF1EC]/65 via-white to-white dark:from-[#12332E]/70 dark:via-[#161F1D] dark:to-[#161F1D] border-[#0A6E61]/30 pt-5 pb-4',
         avatarRing: 'ring-4 ring-[#0A6E61]/25 size-16 sm:size-20',
         avatarBg: 'bg-[#0A6E61] text-white',
         scoreCls: 'text-[#0A6E61]',
@@ -180,7 +180,7 @@ export const HeadProgressPanel: React.FC = () => {
         pedestalLabel: '2nd',
         pedestalCls: 'h-10 bg-[#1C1C1C] text-white',
         cardCls:
-          'bg-gradient-to-b from-[#F5F8F7] to-white border-[#E6E6E6] pt-5 pb-4',
+          'bg-gradient-to-b from-[#F5F8F7] to-white dark:from-[#1D2825] dark:to-[#161F1D] border-[#E6E6E6] pt-5 pb-4',
         avatarRing: 'ring-4 ring-[#DDF1EC] size-14 sm:size-16',
         avatarBg: 'bg-[#1C1C1C] text-white',
         scoreCls: 'text-[#1C1C1C]',
@@ -190,7 +190,7 @@ export const HeadProgressPanel: React.FC = () => {
         pedestalLabel: '3rd',
         pedestalCls: 'h-8 bg-[#E6E6E6] text-[#1C1C1C]',
         cardCls:
-          'bg-gradient-to-b from-[#FAFAFA] to-white border-[#E6E6E6] pt-5 pb-4',
+          'bg-gradient-to-b from-[#FAFAFA] to-white dark:from-[#1A2421] dark:to-[#161F1D] border-[#E6E6E6] pt-5 pb-4',
         avatarRing: 'ring-4 ring-[#EFEFEF] size-14 sm:size-16',
         avatarBg: 'bg-[#DDF1EC] text-[#0A6E61]',
         scoreCls: 'text-[#3D3D3D]',

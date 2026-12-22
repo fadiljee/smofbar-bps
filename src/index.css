@@ -521,15 +521,39 @@ html.dark .bg-white\/30 {
 html.dark .bg-rose-50\/72,
 html.dark .bg-rose-50\/82,
 html.dark .bg-rose-50,
-html.dark .bg-red-50 {
+html.dark .bg-red-50,
+html.dark .bg-\[\#FDE8E8\] {
   background-color: rgba(159, 18, 57, 0.25);
+}
+
+html.dark .bg-amber-50,
+html.dark .bg-amber-100\/80 {
+  background-color: rgba(217, 119, 6, 0.2);
+}
+
+html.dark .bg-emerald-50 {
+  background-color: rgba(16, 185, 129, 0.18);
+}
+
+html.dark .bg-blue-50,
+html.dark .bg-sky-50 {
+  background-color: rgba(14, 165, 233, 0.18);
+}
+
+html.dark .bg-violet-50 {
+  background-color: rgba(139, 92, 246, 0.18);
+}
+
+html.dark .bg-black\/6 {
+  background-color: rgba(255, 255, 255, 0.1);
 }
 
 html.dark .bg-\[\#F7F7F7\],
 html.dark .bg-\[\#F7F9F8\],
 html.dark .bg-\[\#f7f9f8\],
 html.dark .bg-\[\#FAFAFA\],
-html.dark .bg-slate-50 {
+html.dark .bg-slate-50,
+html.dark .bg-slate-50\/70 {
   background-color: #121a18;
 }
 
@@ -538,9 +562,11 @@ html.dark .bg-\[\#F3F4F4\],
 html.dark .bg-\[\#F0F0F0\],
 html.dark .bg-\[\#EFEFEF\],
 html.dark .bg-\[\#EBEBEB\],
+html.dark .bg-\[\#E6E6E6\],
 html.dark .bg-\[\#E8ECEB\],
 html.dark .bg-\[\#ECEFEF\],
-html.dark .bg-slate-100 {
+html.dark .bg-slate-100,
+html.dark .bg-zinc-100 {
   background-color: #1d2825;
 }
 
@@ -558,8 +584,15 @@ html.dark .hover\:bg-\[\#F5F5F5\]:hover,
 html.dark .hover\:bg-\[\#F0F0F0\]:hover,
 html.dark .hover\:bg-\[\#EFEFEF\]:hover,
 html.dark .hover\:bg-\[\#EBEBEB\]:hover,
-html.dark .hover\:bg-\[\#FAFAFA\]:hover {
+html.dark .hover\:bg-\[\#E6E6E6\]:hover,
+html.dark .hover\:bg-\[\#FAFAFA\]:hover,
+html.dark .hover\:bg-\[\#F5FAF8\]:hover {
   background-color: #24322f;
+}
+
+html.dark .hover\:bg-red-50:hover,
+html.dark .hover\:bg-\[\#FDE8E8\]:hover {
+  background-color: rgba(159, 18, 57, 0.3);
 }
 
 html.dark .hover\:bg-\[\#DDF1EC\]:hover,
@@ -568,15 +601,24 @@ html.dark .hover\:bg-\[\#DDF1EC\]\/60:hover {
   background-color: rgba(16, 150, 132, 0.28);
 }
 
-html.dark .hover\:bg-white:hover {
+html.dark .hover\:bg-white:hover,
+html.dark .hover\:bg-white\/95:hover,
+html.dark .hover\:bg-white\/80:hover,
+html.dark .hover\:bg-white\/68:hover {
   background-color: #202c29;
 }
 
 html.dark .text-\[\#1C1C1C\],
+html.dark .text-\[\#141414\],
 html.dark .text-\[\#0e1d21\],
 html.dark .text-slate-900,
-html.dark .text-slate-800 {
+html.dark .text-slate-800,
+html.dark .text-zinc-800 {
   color: #eef4f2;
+}
+
+html.dark .hover\:text-\[\#1C1C1C\]:hover {
+  color: #ffffff;
 }
 
 html.dark .text-\[\#3D3D3D\],
@@ -589,12 +631,20 @@ html.dark .text-slate-600 {
 
 html.dark .text-\[\#6B6B6B\],
 html.dark .text-\[\#595959\],
-html.dark .text-slate-500 {
+html.dark .text-slate-500,
+html.dark .text-zinc-500 {
   color: #8fa59f;
 }
 
-html.dark .text-\[\#0A6E61\] {
+html.dark .text-\[\#0A6E61\],
+html.dark .text-\[\#134f5c\],
+html.dark .hover\:text-\[\#0A6E61\]:hover {
   color: #5eead4;
+}
+
+html.dark .text-red-700,
+html.dark .text-red-600 {
+  color: #fda4af;
 }
 
 html.dark .border-\[\#E6E6E6\],
@@ -602,6 +652,11 @@ html.dark .border-\[\#F0F0F0\],
 html.dark .border-\[\#d6e0de\],
 html.dark .border-\[\#D1D5DB\],
 html.dark .border-\[\#C9C9C9\],
+html.dark .border-\[\#E4E1DA\],
+html.dark .border-\[\#c5d9bf\],
+html.dark .border-\[\#CFCBC2\],
+html.dark .border-slate-200,
+html.dark .border-zinc-200,
 html.dark .border-black\/6,
 html.dark .border-black\/8,
 html.dark .border-black\/10 {
@@ -618,9 +673,12 @@ html.dark .ring-black\/6,
 html.dark .ring-black\/8,
 html.dark .ring-black\/10,
 html.dark .ring-white,
+html.dark .ring-white\/85,
 html.dark .ring-white\/80,
 html.dark .ring-white\/70,
-html.dark .ring-\[\#E6E6E6\] {
+html.dark .ring-\[\#E6E6E6\],
+html.dark .ring-\[\#DDF1EC\],
+html.dark .ring-amber-200 {
   --tw-ring-color: rgba(255, 255, 255, 0.1);
 }
 
