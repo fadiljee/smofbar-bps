@@ -5,8 +5,8 @@ import {
   ClipboardList,
   Download,
   MapPin,
+  RotateCcw,
   Search,
-  Users,
 } from 'lucide-react';
 import { useApiQuery } from '../../hooks';
 import { exportSocialSurveyToExcel } from '../../lib/socialSurveyExcel';
@@ -14,6 +14,7 @@ import { ApiSocialSurvey, ApiSocialSurveyDetailResponse } from '../../types';
 import { StatusBadge } from '../ui/badge';
 import { LiquidGlassIcon } from '../ui/liquid-glass-icon';
 import { SelectField } from '../ui/select';
+import { SocialSurveyCharts } from './SocialSurveyCharts';
 
 function progressBarColor(pct: number): string {
   if (pct >= 100) return 'bg-[#0A6E61]';
@@ -33,10 +34,11 @@ export function SocialSurveyMonitoringSection() {
   );
   const detail = detailRes.data?.data ?? null;
 
-  const [chartMode, setChartMode] = useState<'ppl' | 'kecamatan'>('ppl');
   const [search, setSearch] = useState('');
   const [kecFilter, setKecFilter] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'done' | 'progress' | 'none'>('all');
+  const hasActiveFilters =
+    statusFilter !== 'all' || kecFilter !== '' || search.trim() !== '';
 
   const assignments = detail?.assignments ?? [];
   const summary = detail?.summary;
@@ -206,87 +208,30 @@ export function SocialSurveyMonitoringSection() {
             </div>
           </div>
 
-          {/* Visual Bar Chart: Per Mitra / Per Kecamatan */}
-          <div className="rounded-[22px] bg-[#FAFAFA] ring-1 ring-black/5 p-5 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2">
-                <Users aria-hidden="true" className="size-4 text-[#0A6E61]" />
-                <h3 className="text-[14.5px] font-semibold text-[#1C1C1C]">
-                  {chartMode === 'ppl'
-                    ? `Grafik Progres per Mitra (${summary.by_ppl.length} PPL/PCL)`
-                    : `Grafik Progres per Kecamatan (${summary.by_kecamatan.length} Wilayah)`}
-                </h3>
-              </div>
-              <div className="inline-flex items-center rounded-full bg-[#EFEFEF] p-1">
-                <button
-                  type="button"
-                  onClick={() => setChartMode('ppl')}
-                  className={`px-3 py-1 rounded-full text-[11.5px] font-semibold cursor-pointer transition-colors ${
-                    chartMode === 'ppl' ? 'bg-white text-[#0A6E61] shadow-xs' : 'text-[#525252]'
-                  }`}
-                >
-                  Per Mitra
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setChartMode('kecamatan')}
-                  className={`px-3 py-1 rounded-full text-[11.5px] font-semibold cursor-pointer transition-colors ${
-                    chartMode === 'kecamatan' ? 'bg-white text-[#0A6E61] shadow-xs' : 'text-[#525252]'
-                  }`}
-                >
-                  Per Kecamatan
-                </button>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-3 max-h-[300px] overflow-y-auto pr-1">
-              {chartMode === 'ppl'
-                ? summary.by_ppl.map((item) => (
-                    <div key={item.ppl_name} className="space-y-1">
-                      <div className="flex items-center justify-between gap-2 text-[12px]">
-                        <span className="font-semibold text-[#1C1C1C] truncate">
-                          {item.ppl_name}
-                          {item.kecamatan ? (
-                            <span className="font-normal text-[#6B6B6B]"> · {item.kecamatan}</span>
-                          ) : null}
-                        </span>
-                        <span className="font-semibold text-[#1C1C1C] tabular-nums shrink-0">
-                          {item.realisasi}/{item.target} ({item.percent.toFixed(0)}%)
-                        </span>
-                      </div>
-                      <div className="h-2.5 w-full rounded-full bg-[#E8ECEB] overflow-hidden">
-                        <div
-                          className={`h-full rounded-full transition-[width] duration-300 ${progressBarColor(item.percent)}`}
-                          style={{ width: `${Math.min(100, item.percent)}%` }}
-                        />
-                      </div>
-                    </div>
-                  ))
-                : summary.by_kecamatan.map((item) => (
-                    <div key={item.kecamatan} className="space-y-1">
-                      <div className="flex items-center justify-between gap-2 text-[12px]">
-                        <span className="font-semibold text-[#1C1C1C] truncate">
-                          {item.kecamatan}{' '}
-                          <span className="font-normal text-[#6B6B6B]">({item.sls_count} SLS)</span>
-                        </span>
-                        <span className="font-semibold text-[#1C1C1C] tabular-nums shrink-0">
-                          {item.realisasi}/{item.target} ({item.percent.toFixed(1)}%)
-                        </span>
-                      </div>
-                      <div className="h-2.5 w-full rounded-full bg-[#E8ECEB] overflow-hidden">
-                        <div
-                          className={`h-full rounded-full transition-[width] duration-300 ${progressBarColor(item.percent)}`}
-                          style={{ width: `${Math.min(100, item.percent)}%` }}
-                        />
-                      </div>
-                    </div>
-                  ))}
-            </div>
-          </div>
+          {/* 4 Interactive SVG Charts: Status SLS, Kecamatan, Pipeline FASIH & Ranking PPL/PML */}
+          {detail && (
+            <SocialSurveyCharts
+              detail={detail}
+              activeStatusFilter={statusFilter}
+              activeKecFilter={kecFilter}
+              activeSearch={search}
+              onSelectStatusFilter={(st) =>
+                setStatusFilter((prev) => (prev === st ? 'all' : st))
+              }
+              onSelectKecFilter={(kec) =>
+                setKecFilter((prev) => (prev === kec ? '' : kec))
+              }
+              onSearchMitra={(name) =>
+                setSearch((prev) =>
+                  prev.toLowerCase() === name.toLowerCase() ? '' : name
+                )
+              }
+            />
+          )}
 
           {/* Filter & Search Bar */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="flex flex-wrap gap-1.5">
+            <div className="flex flex-wrap items-center gap-1.5">
               {(
                 [
                   { id: 'all', label: `Semua (${assignments.length})` },
@@ -308,6 +253,20 @@ export function SocialSurveyMonitoringSection() {
                   {st.label}
                 </button>
               ))}
+              {hasActiveFilters && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setStatusFilter('all');
+                    setKecFilter('');
+                    setSearch('');
+                  }}
+                  className="min-h-9 px-3 rounded-full text-[12px] font-semibold inline-flex items-center gap-1.5 bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-500/35 hover:bg-rose-100 dark:hover:bg-rose-950/80 cursor-pointer transition-colors"
+                >
+                  <RotateCcw aria-hidden="true" className="size-3.5" />
+                  <span>Reset Filter</span>
+                </button>
+              )}
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
