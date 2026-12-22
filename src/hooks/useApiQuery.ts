@@ -107,6 +107,7 @@ export function useApiQuery<T>(
   const [error, setError] = useState<string | null>(null);
   const [tick, setTick] = useState(0);
   const forceNextRef = useRef(false);
+  const prevPathRef = useRef<string | null>(path);
 
   const refetch = useCallback(() => {
     forceNextRef.current = true;
@@ -115,10 +116,15 @@ export function useApiQuery<T>(
 
   useEffect(() => {
     if (!path) {
+      prevPathRef.current = null;
+      setData(null);
+      setError(null);
       setLoading(false);
       return;
     }
 
+    const pathChanged = prevPathRef.current !== path;
+    prevPathRef.current = path;
     const isForced = forceNextRef.current;
     forceNextRef.current = false;
 
@@ -136,6 +142,9 @@ export function useApiQuery<T>(
         return;
       }
     } else {
+      if (pathChanged) {
+        setData(null);
+      }
       setLoading(true);
       setError(null);
     }
