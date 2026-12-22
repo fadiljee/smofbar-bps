@@ -9,7 +9,7 @@ import {
   ShieldCheck,
   Table2 as TableCells,
 } from 'lucide-react';
-import { ApiErrorCard, ApiLinkButton, CardGridSkeleton, SubpageLayout } from '../../components';
+import { ApiErrorCard, ApiLinkButton, CardGridSkeleton, DynamicTeamCardGrid, SubpageLayout } from '../../components';
 import { useApiQuery } from '../../hooks';
 import { getCardMeta, resolvePageCards } from '../../lib/pageCards';
 import { ApiLink, ApiPageDetail, ApiZiPillar, PageNavigationProps } from '../../types';
@@ -364,66 +364,12 @@ export function ReformasiBirokrasiPage(props: PageNavigationProps) {
       </article>
 
       {customCards.length > 0 && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 w-full">
-          {customCards.map((card) => (
-            <article
-              key={card.section}
-              className={`card flex flex-col gap-4 h-full min-w-0 hover:shadow-[0_12px_32px_-8px_rgba(20,20,20,0.10),0_2px_6px_rgba(20,20,20,0.04)] transition-shadow ${
-                customCards.length === 1 ? 'lg:col-span-2' : ''
-              }`}
-            >
-              <div className="flex items-center justify-between gap-3">
-                <p className="label-kartu">{card.section.replace(/_/g, ' ')}</p>
-                <span className="chip tabular-nums">{card.links.length} tautan</span>
-              </div>
-              <div className="space-y-1">
-                <h2 className="text-[20px] font-semibold tracking-tight text-[#1C1C1C]">
-                  {card.title}
-                </h2>
-                {card.description && (
-                  <p className="text-[13px] text-[#6B6B6B]">{card.description}</p>
-                )}
-              </div>
-              <div className="mt-auto pt-1 flex flex-col gap-2.5">
-                {card.links.length > 0 ? (
-                  card.links.map((link) => (
-                    <a
-                      key={link.id}
-                      href={safeHref(link.url)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="group rounded-2xl bg-[#F5F5F5] hover:bg-[#DDF1EC]/60 px-4 py-3 ring-1 ring-black/5 hover:ring-[#0A6E61]/25 flex items-center justify-between gap-3 transition min-h-[44px]"
-                    >
-                      <div className="min-w-0 space-y-0.5">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span className="text-[14px] font-semibold text-[#1C1C1C] group-hover:text-[#0A6E61] break-words">
-                            {link.title}
-                          </span>
-                          {link.badge && (
-                            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white text-[#0A6E61] ring-1 ring-black/6 uppercase">
-                              {link.badge}
-                            </span>
-                          )}
-                        </div>
-                        {link.description && (
-                          <p className="text-[12.5px] text-[#6B6B6B] leading-relaxed break-words">
-                            {link.description}
-                          </p>
-                        )}
-                      </div>
-                      <ArrowUpRight
-                        aria-hidden="true"
-                        className="size-4 text-[#0A6E61] shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                      />
-                    </a>
-                  ))
-                ) : (
-                  <p className="text-[13px] text-[#6B6B6B]">Belum ada tautan pada kartu ini.</p>
-                )}
-              </div>
-            </article>
-          ))}
-        </div>
+        <DynamicTeamCardGrid
+          cards={customCards.map((c) => ({
+            ...c,
+            displayConfig: { item_style: 'list', ...c.displayConfig },
+          }))}
+        />
       )}
     </SubpageLayout>
   );

@@ -14,7 +14,7 @@ import {
   Table2 as TableCells,
   Video,
 } from 'lucide-react';
-import { ApiErrorCard, ApiLinkButton, CardGridSkeleton, SubpageLayout } from '../../components';
+import { ApiErrorCard, ApiLinkButton, CardGridSkeleton, DynamicTeamCardGrid, SubpageLayout } from '../../components';
 import { useApiQuery } from '../../hooks';
 import { getCardMeta, resolvePageCards } from '../../lib/pageCards';
 import { ApiLink, ApiPageDetail, ApiSektoralResponse, PageNavigationProps } from '../../types';
@@ -738,40 +738,7 @@ export function PembinaanSektoralPage(props: PageNavigationProps) {
         </article>
       )}
 
-      {customCards.length > 0 && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 w-full">
-          {customCards.map((card) => (
-            <article
-              key={card.section}
-              className={`card flex flex-col gap-4 h-full min-w-0 hover:shadow-[0_12px_32px_-8px_rgba(20,20,20,0.10),0_2px_6px_rgba(20,20,20,0.04)] transition-shadow ${
-                customCards.length === 1 ? 'lg:col-span-2' : ''
-              }`}
-            >
-              <div className="flex items-center justify-between gap-3">
-                <p className="label-kartu">{card.section.replace(/_/g, ' ')}</p>
-                <span className="chip tabular-nums">{card.links.length} tautan</span>
-              </div>
-              <div className="space-y-1">
-                <h2 className="text-[20px] font-semibold tracking-tight text-[#1C1C1C]">
-                  {card.title}
-                </h2>
-                {card.description && (
-                  <p className="text-[13px] text-[#6B6B6B]">{card.description}</p>
-                )}
-              </div>
-              <div className="mt-auto pt-2 flex flex-wrap gap-2.5">
-                {card.links.length > 0 ? (
-                  card.links.map((link) => (
-                    <ApiLinkButton key={link.id} link={link} variant="sunken" />
-                  ))
-                ) : (
-                  <p className="text-[13px] text-[#6B6B6B]">Belum ada tautan pada kartu ini.</p>
-                )}
-              </div>
-            </article>
-          ))}
-        </div>
-      )}
+      {customCards.length > 0 && <DynamicTeamCardGrid cards={customCards} />}
     </SubpageLayout>
   );
 }

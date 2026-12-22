@@ -1,0 +1,483 @@
+import React from 'react';
+import {
+  ArrowUpRight,
+  BarChart3,
+  BookOpen,
+  Building2,
+  ClipboardList,
+  FileSpreadsheet,
+  FolderOpen,
+  Globe,
+  Map,
+  Megaphone,
+  ShieldCheck,
+  Users,
+} from 'lucide-react';
+import { formatSectionTitle, ResolvedTeamCard } from '../../lib/pageCards';
+import { cn, safeHref } from '../../lib/utils';
+import {
+  ApiLink,
+  TeamCardIconKey,
+  TeamCardItemStyle,
+  TeamCardSpan,
+  TeamCardVariant,
+} from '../../types';
+import { LiquidGlassIcon } from '../ui/liquid-glass-icon';
+import { ApiLinkButton } from './ApiStateFeedback';
+
+export const TEAM_CARD_ICON_META: Record<
+  TeamCardIconKey,
+  {
+    label: string;
+    Icon?: React.ComponentType<{ className?: string; 'aria-hidden'?: boolean | 'true' | 'false' }>;
+  }
+> = {
+  none: { label: 'Tanpa Ikon' },
+  folder: { label: 'Folder', Icon: FolderOpen },
+  spreadsheet: { label: 'Tabel', Icon: FileSpreadsheet },
+  chart: { label: 'Grafik', Icon: BarChart3 },
+  users: { label: 'Tim / SDM', Icon: Users },
+  map: { label: 'Peta / Wilayah', Icon: Map },
+  shield: { label: 'Kepatuhan / ZI', Icon: ShieldCheck },
+  globe: { label: 'Portal / Web', Icon: Globe },
+  megaphone: { label: 'Humas / Publikasi', Icon: Megaphone },
+  clipboard: { label: 'Arsip / Daftar', Icon: ClipboardList },
+  book: { label: 'Panduan / Materi', Icon: BookOpen },
+  building: { label: 'Organisasi', Icon: Building2 },
+};
+
+const SPAN_CLASS: Record<TeamCardSpan, string> = {
+  full: 'lg:col-span-6',
+  half: 'lg:col-span-3',
+  third: 'lg:col-span-2',
+};
+
+const VARIANT_CLASS: Record<TeamCardVariant, string> = {
+  default:
+    'bg-white dark:bg-[#161E1D] text-[#1C1C1C] dark:text-[#EEF4F2] shadow-sm ring-1 ring-black/5 dark:ring-white/10 hover:shadow-[0_12px_32px_-8px_rgba(20,20,20,0.10),0_2px_6px_rgba(20,20,20,0.04)] dark:hover:shadow-[0_12px_32px_-8px_rgba(0,0,0,0.45)]',
+  mint:
+    'bg-[#DDF1EC]/65 dark:bg-[#132925] text-[#1C1C1C] dark:text-[#EEF4F2] shadow-sm ring-1 ring-[#4DB6AC]/30 dark:ring-[#4DB6AC]/25 hover:shadow-[0_12px_32px_-8px_rgba(10,110,97,0.14),0_2px_6px_rgba(20,20,20,0.04)] dark:hover:shadow-[0_12px_32px_-8px_rgba(0,0,0,0.45)]',
+  dark:
+    'bg-[#161E1D] dark:bg-[#0B100F] text-white shadow-md ring-1 ring-white/12 hover:shadow-[0_14px_34px_-10px_rgba(0,0,0,0.42)]',
+  outline:
+    'bg-transparent text-[#1C1C1C] dark:text-[#EEF4F2] border border-dashed border-[#0A6E61]/35 dark:border-[#4DB6AC]/35 hover:border-[#0A6E61]/60 dark:hover:border-[#4DB6AC]/60 hover:bg-white/60 dark:hover:bg-white/[0.03]',
+};
+
+function renderLinkItem({
+  link,
+  card,
+  variant,
+  itemStyle,
+  getLinkVariant,
+  preview,
+}: {
+  link: ApiLink;
+  card: ResolvedTeamCard;
+  variant: TeamCardVariant;
+  itemStyle: TeamCardItemStyle;
+  getLinkVariant?: (link: ApiLink, card: ResolvedTeamCard) => 'primary' | 'sunken' | 'gold';
+  preview?: boolean;
+}) {
+  const isDark = variant === 'dark';
+  const href = preview ? '#' : safeHref(link.url);
+  const isExternal = !preview && /^https?:\/\//i.test(href);
+  const handlePreviewClick = preview
+    ? (e: React.MouseEvent<HTMLAnchorElement>) => e.preventDefault()
+    : !isExternal && href.startsWith('#')
+      ? (e: React.MouseEvent<HTMLAnchorElement>) => e.preventDefault()
+      : undefined;
+
+  if (itemStyle === 'pills') {
+    if (isDark) {
+      return (
+        <a
+          key={link.id}
+          href={href}
+          target={isExternal ? '_blank' : undefined}
+          rel={isExternal ? 'noopener noreferrer' : undefined}
+          title={link.description || link.title}
+          tabIndex={preview ? -1 : undefined}
+          onClick={handlePreviewClick}
+          className="group inline-flex items-center gap-2 rounded-full min-h-11 px-4 py-2 text-[13px] font-semibold bg-white/10 hover:bg-[#2DD4BF] text-white hover:text-[#0B100F] ring-1 ring-white/15 hover:ring-[#2DD4BF]/50 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2DD4BF] focus-visible:ring-offset-2 focus-visible:ring-offset-[#161E1D]"
+        >
+          <span className="flex flex-col text-left leading-snug min-w-0">
+            <span>{link.title}</span>
+            {link.description && (
+              <span className="text-[11.5px] font-normal mt-0.5 line-clamp-1 text-white/70 group-hover:text-[#0B100F]/80">
+                {link.description}
+              </span>
+            )}
+          </span>
+          {link.badge && (
+            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/15 group-hover:bg-black/10 uppercase tabular-nums shrink-0">
+              {link.badge}
+            </span>
+          )}
+          <ArrowUpRight aria-hidden="true" className="size-3.5 opacity-80 shrink-0" />
+        </a>
+      );
+    }
+
+    const buttonVariant = getLinkVariant
+      ? getLinkVariant(link, card)
+      : variant === 'mint'
+        ? 'primary'
+        : 'sunken';
+
+    if (preview) {
+      return (
+        <span key={link.id} className="pointer-events-none inline-flex">
+          <ApiLinkButton link={link} variant={buttonVariant} />
+        </span>
+      );
+    }
+
+    return <ApiLinkButton key={link.id} link={link} variant={buttonVariant} />;
+  }
+
+  if (itemStyle === 'grid') {
+    return (
+      <a
+        key={link.id}
+        href={href}
+        target={isExternal ? '_blank' : undefined}
+        rel={isExternal ? 'noopener noreferrer' : undefined}
+        tabIndex={preview ? -1 : undefined}
+        onClick={handlePreviewClick}
+        className={cn(
+          'group rounded-2xl px-4 py-3.5 flex flex-col gap-2 min-h-[76px] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A6E61] dark:focus-visible:ring-[#2DD4BF]',
+          isDark
+            ? 'bg-white/[0.06] hover:bg-white/[0.12] ring-1 ring-white/12 text-white'
+            : 'bg-[#F5F5F5] dark:bg-white/[0.05] hover:bg-[#DDF1EC]/65 dark:hover:bg-[#193A35]/70 ring-1 ring-black/5 dark:ring-white/10 hover:ring-[#0A6E61]/25 dark:hover:ring-[#4DB6AC]/35 text-[#1C1C1C] dark:text-[#EEF4F2]'
+        )}
+      >
+        <div className="flex items-start justify-between gap-2">
+          <span
+            className={cn(
+              'text-[13.5px] font-semibold leading-snug break-words',
+              isDark
+                ? 'text-white group-hover:text-[#7EE3D4]'
+                : 'text-[#1C1C1C] dark:text-[#EEF4F2] group-hover:text-[#0A6E61] dark:group-hover:text-[#7EE3D4]'
+            )}
+          >
+            {link.title}
+          </span>
+          <ArrowUpRight
+            aria-hidden="true"
+            className={cn(
+              'size-4 shrink-0 mt-0.5 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5',
+              isDark ? 'text-[#7EE3D4]' : 'text-[#0A6E61] dark:text-[#7EE3D4]'
+            )}
+          />
+        </div>
+        {(link.description || link.badge) && (
+          <div className="mt-auto flex flex-wrap items-center gap-2">
+            {link.badge && (
+              <span
+                className={cn(
+                  'text-[10px] font-semibold px-2 py-0.5 rounded-full uppercase tabular-nums shrink-0',
+                  isDark
+                    ? 'bg-white/15 text-[#7EE3D4]'
+                    : 'bg-white dark:bg-[#0F1514] text-[#0A6E61] dark:text-[#7EE3D4] ring-1 ring-black/6 dark:ring-white/10'
+                )}
+              >
+                {link.badge}
+              </span>
+            )}
+            {link.description && (
+              <p
+                className={cn(
+                  'text-[12px] leading-relaxed line-clamp-2',
+                  isDark ? 'text-white/70' : 'text-[#6B6B6B] dark:text-[#9CAEA9]'
+                )}
+              >
+                {link.description}
+              </p>
+            )}
+          </div>
+        )}
+      </a>
+    );
+  }
+
+  if (itemStyle === 'compact') {
+    return (
+      <a
+        key={link.id}
+        href={href}
+        target={isExternal ? '_blank' : undefined}
+        rel={isExternal ? 'noopener noreferrer' : undefined}
+        tabIndex={preview ? -1 : undefined}
+        onClick={handlePreviewClick}
+        className={cn(
+          'group px-2.5 py-2.5 rounded-xl flex items-center justify-between gap-3 min-h-[42px] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A6E61] dark:focus-visible:ring-[#2DD4BF]',
+          isDark
+            ? 'hover:bg-white/[0.08] text-white'
+            : 'hover:bg-[#F5F5F5] dark:hover:bg-white/[0.06] text-[#1C1C1C] dark:text-[#EEF4F2]'
+        )}
+      >
+        <div className="min-w-0 flex items-center gap-2">
+          <span
+            className={cn(
+              'text-[13.5px] font-medium truncate',
+              isDark
+                ? 'text-white group-hover:text-[#7EE3D4]'
+                : 'text-[#1C1C1C] dark:text-[#EEF4F2] group-hover:text-[#0A6E61] dark:group-hover:text-[#7EE3D4]'
+            )}
+          >
+            {link.title}
+          </span>
+          {link.badge && (
+            <span
+              className={cn(
+                'text-[10px] font-semibold px-2 py-0.5 rounded-full uppercase tabular-nums shrink-0',
+                isDark
+                  ? 'bg-white/15 text-[#7EE3D4]'
+                  : 'bg-[#DDF1EC] dark:bg-[#193A35] text-[#0A6E61] dark:text-[#7EE3D4]'
+              )}
+            >
+              {link.badge}
+            </span>
+          )}
+        </div>
+        <ArrowUpRight
+          aria-hidden="true"
+          className={cn(
+            'size-3.5 shrink-0 opacity-75 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5',
+            isDark ? 'text-[#7EE3D4]' : 'text-[#0A6E61] dark:text-[#7EE3D4]'
+          )}
+        />
+      </a>
+    );
+  }
+
+  // Default non-pill: 'list'
+  return (
+    <a
+      key={link.id}
+      href={href}
+      target={isExternal ? '_blank' : undefined}
+      rel={isExternal ? 'noopener noreferrer' : undefined}
+      tabIndex={preview ? -1 : undefined}
+      onClick={handlePreviewClick}
+      className={cn(
+        'group rounded-2xl px-4 py-3 flex items-center justify-between gap-3 min-h-[44px] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A6E61] dark:focus-visible:ring-[#2DD4BF]',
+        isDark
+          ? 'bg-white/[0.06] hover:bg-white/[0.12] ring-1 ring-white/12 text-white'
+          : 'bg-[#F5F5F5] dark:bg-white/[0.05] hover:bg-[#DDF1EC]/65 dark:hover:bg-[#193A35]/70 ring-1 ring-black/5 dark:ring-white/10 hover:ring-[#0A6E61]/25 dark:hover:ring-[#4DB6AC]/35 text-[#1C1C1C] dark:text-[#EEF4F2]'
+      )}
+    >
+      <div className="min-w-0 space-y-0.5">
+        <div className="flex items-center gap-2 flex-wrap">
+          <span
+            className={cn(
+              'text-[14px] font-semibold break-words',
+              isDark
+                ? 'text-white group-hover:text-[#7EE3D4]'
+                : 'text-[#1C1C1C] dark:text-[#EEF4F2] group-hover:text-[#0A6E61] dark:group-hover:text-[#7EE3D4]'
+            )}
+          >
+            {link.title}
+          </span>
+          {link.badge && (
+            <span
+              className={cn(
+                'text-[10px] font-semibold px-2 py-0.5 rounded-full uppercase tabular-nums shrink-0',
+                isDark
+                  ? 'bg-white/15 text-[#7EE3D4]'
+                  : 'bg-white dark:bg-[#0F1514] text-[#0A6E61] dark:text-[#7EE3D4] ring-1 ring-black/6 dark:ring-white/10'
+              )}
+            >
+              {link.badge}
+            </span>
+          )}
+        </div>
+        {link.description && (
+          <p
+            className={cn(
+              'text-[12.5px] leading-relaxed break-words',
+              isDark ? 'text-white/70' : 'text-[#6B6B6B] dark:text-[#9CAEA9]'
+            )}
+          >
+            {link.description}
+          </p>
+        )}
+      </div>
+      <ArrowUpRight
+        aria-hidden="true"
+        className={cn(
+          'size-4 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5',
+          isDark ? 'text-[#7EE3D4]' : 'text-[#0A6E61] dark:text-[#7EE3D4]'
+        )}
+      />
+    </a>
+  );
+}
+
+export function DynamicTeamCardItem({
+  card,
+  isLoneCard = false,
+  getLinkVariant,
+  preview = false,
+}: {
+  card: ResolvedTeamCard;
+  isLoneCard?: boolean;
+  getLinkVariant?: (link: ApiLink, card: ResolvedTeamCard) => 'primary' | 'sunken' | 'gold';
+  preview?: boolean;
+}) {
+  const cfg = card.displayConfig ?? {};
+  const span: TeamCardSpan = cfg.span ?? 'half';
+  const variant: TeamCardVariant = cfg.variant ?? 'default';
+  const itemStyle: TeamCardItemStyle = cfg.item_style ?? 'pills';
+  const iconKey: TeamCardIconKey = cfg.icon ?? 'none';
+  const IconComp = iconKey !== 'none' ? TEAM_CARD_ICON_META[iconKey]?.Icon : undefined;
+  const iconTone = cfg.icon_tone ?? (variant === 'dark' ? 'teal' : 'mint');
+  const showCount = cfg.show_count !== false;
+  const isDark = variant === 'dark';
+
+  const kicker = cfg.kicker || formatSectionTitle(card.section);
+  const spanClass = preview
+    ? 'w-full'
+    : isLoneCard && !card.hasExplicitSpan
+      ? 'lg:col-span-6'
+      : SPAN_CLASS[span];
+
+  return (
+    <article
+      className={cn(
+        'rounded-[28px] p-6 sm:p-7 flex flex-col gap-4 h-full min-w-0 transition-[box-shadow,border-color,background-color] duration-200',
+        VARIANT_CLASS[variant],
+        spanClass
+      )}
+    >
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex items-center gap-3 min-w-0">
+          {IconComp && (
+            <LiquidGlassIcon tone={iconTone} size="md">
+              <IconComp aria-hidden="true" className="size-4.5" />
+            </LiquidGlassIcon>
+          )}
+          <div className="min-w-0">
+            <p
+              className={cn(
+                isDark
+                  ? 'text-[11px] font-semibold uppercase tracking-[0.06em] text-[#7EE3D4]'
+                  : 'label-kartu'
+              )}
+            >
+              {kicker}
+            </p>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-end gap-1.5 shrink-0">
+          {cfg.badge_text && (
+            <span
+              className={cn(
+                'rounded-full px-2.5 py-0.5 text-[10.5px] font-semibold uppercase tracking-wide shrink-0',
+                isDark
+                  ? 'bg-[#2DD4BF]/20 text-[#7EE3D4] ring-1 ring-[#2DD4BF]/35'
+                  : 'bg-[#DDF1EC] dark:bg-[#193A35] text-[#0A6E61] dark:text-[#7EE3D4] ring-1 ring-[#0A6E61]/15 dark:ring-[#4DB6AC]/30'
+              )}
+            >
+              {cfg.badge_text}
+            </span>
+          )}
+          {showCount && (
+            <span
+              className={cn(
+                isDark
+                  ? 'rounded-full px-2.5 py-1 text-[11.5px] font-semibold tabular-nums shrink-0 bg-white/10 text-[#EEF4F2] ring-1 ring-white/15'
+                  : 'chip tabular-nums shrink-0'
+              )}
+            >
+              {card.links.length} {card.countLabel || 'tautan'}
+            </span>
+          )}
+        </div>
+      </div>
+
+      <div className="space-y-1.5">
+        <h2
+          className={cn(
+            'text-[20px] font-semibold tracking-tight leading-snug',
+            isDark ? 'text-white' : 'text-[#1C1C1C] dark:text-[#EEF4F2]'
+          )}
+        >
+          {card.title}
+        </h2>
+        {card.description && (
+          <p
+            className={cn(
+              'text-[14px] leading-relaxed',
+              isDark ? 'text-white/75' : 'text-[#3D3D3D] dark:text-[#C1CEC9]'
+            )}
+          >
+            {card.description}
+          </p>
+        )}
+      </div>
+
+      <div
+        className={cn(
+          'mt-auto pt-2 w-full',
+          itemStyle === 'pills' && 'flex flex-wrap gap-2.5 items-start',
+          itemStyle === 'list' && 'flex flex-col gap-2.5',
+          itemStyle === 'grid' && 'grid grid-cols-1 sm:grid-cols-2 gap-2.5',
+          itemStyle === 'compact' &&
+            (isDark
+              ? 'flex flex-col divide-y divide-white/10'
+              : 'flex flex-col divide-y divide-[#E6E6E6] dark:divide-white/10')
+        )}
+      >
+        {card.links.length > 0 ? (
+          card.links.map((link) =>
+            renderLinkItem({
+              link,
+              card,
+              variant,
+              itemStyle,
+              getLinkVariant,
+              preview,
+            })
+          )
+        ) : (
+          <p
+            className={cn(
+              'text-[13px]',
+              isDark ? 'text-white/60' : 'text-[#6B6B6B] dark:text-[#9CAEA9]'
+            )}
+          >
+            Belum ada tautan pada kartu ini.
+          </p>
+        )}
+      </div>
+    </article>
+  );
+}
+
+export function DynamicTeamCardGrid({
+  cards,
+  getLinkVariant,
+  className,
+}: {
+  cards: ResolvedTeamCard[];
+  getLinkVariant?: (link: ApiLink, card: ResolvedTeamCard) => 'primary' | 'sunken' | 'gold';
+  className?: string;
+}) {
+  if (cards.length === 0) return null;
+  const isLoneCard = cards.length === 1;
+
+  return (
+    <div className={cn('grid grid-cols-1 lg:grid-cols-6 gap-6 w-full', className)}>
+      {cards.map((card) => (
+        <DynamicTeamCardItem
+          key={card.section}
+          card={card}
+          isLoneCard={isLoneCard}
+          getLinkVariant={getLinkVariant}
+        />
+      ))}
+    </div>
+  );
+}

@@ -1,4 +1,12 @@
-import { ApiLink, ApiPageDetail, ApiTeamCard } from '../types';
+import { ApiLink, ApiPageDetail, ApiTeamCard, TeamCardDisplayConfig } from '../types';
+
+export interface CardFallbackMeta {
+  title?: string;
+  description?: string | null;
+  kicker?: string;
+  countLabel?: string;
+  displayConfig?: TeamCardDisplayConfig;
+}
 
 export interface ResolvedTeamCard {
   section: string;
@@ -7,12 +15,32 @@ export interface ResolvedTeamCard {
   sortOrder: number;
   links: ApiLink[];
   fromDbCard: boolean;
+  displayConfig: TeamCardDisplayConfig;
+  hasExplicitSpan: boolean;
+  countLabel?: string;
 }
 
 export function formatSectionTitle(section: string | null | undefined): string {
   return String(section ?? '')
     .replace(/[_-]+/g, ' ')
     .replace(/\b\w/g, (c) => c.toUpperCase());
+}
+
+function mergeDisplayConfig(
+  dbConfig?: TeamCardDisplayConfig | null,
+  fallback?: CardFallbackMeta
+): { displayConfig: TeamCardDisplayConfig; hasExplicitSpan: boolean } {
+  const safeDb = dbConfig ?? {};
+  const safeFb = fallback?.displayConfig ?? {};
+  const merged: TeamCardDisplayConfig = { ...safeFb, ...safeDb };
+  const kicker = safeDb.kicker ?? fallback?.kicker ?? safeFb.kicker;
+  if (kicker) {
+    merged.kicker = kicker;
+  }
+  return {
+    displayConfig: merged,
+    hasExplicitSpan: Boolean(safeDb.span || safeFb.span),
+  };
 }
 
 /**
@@ -35,8 +63,8 @@ export function getCardMeta(
 }
 
 /**
- * Gabungkan `data.cards` (urutan, judul, deskripsi, card kosong) dan `data.links`
- * menjadi daftar kartu yang siap dirender.
+ * Gabungkan `data.cards` (urutan, judul, deskripsi, display_config, card kosong)
+ * dan `data.links` menjadi daftar kartu yang siap dirender.
  *
  * - Kartu yang ada di `data.cards` selalu tampil sesuai `sort_order` meski 0 tautan.
  * - Section tautan yang belum punya entri `team_cards` tetap tampil di akhir agar
@@ -48,7 +76,7 @@ export function resolvePageCards(
   data: ApiPageDetail | null | undefined,
   options?: {
     excludeSections?: Set<string> | string[];
-    fallbackMeta?: Record<string, { title?: string; description?: string | null }>;
+    fallbackMeta?: Record<string, CardFallbackMeta>;
   }
 ): ResolvedTeamCard[] {
   const exclude = options?.excludeSections
@@ -69,13 +97,18 @@ export function resolvePageCards(
   for (const card of dbCards) {
     if (exclude?.has(card.section)) continue;
     seen.add(card.section);
+    const fb = fallbackMeta[card.section];
+    const { displayConfig, hasExplicitSpan } = mergeDisplayConfig(card.display_config, fb);
     result.push({
       section: card.section,
-      title: card.title || fallbackMeta[card.section]?.title || formatSectionTitle(card.section),
-      description: card.description ?? fallbackMeta[card.section]?.description ?? null,
+      title: card.title || fb?.title || formatSectionTitle(card.section),
+      description: card.description ?? fb?.description ?? null,
       sortOrder: card.sort_order ?? 0,
       links: linksBySection[card.section] ?? [],
       fromDbCard: true,
+      displayConfig,
+      hasExplicitSpan,
+      countLabel: fb?.countLabel,
     });
   }
 
@@ -85,6 +118,7 @@ export function resolvePageCards(
     if (!Array.isArray(links) || links.length === 0) continue;
     seen.add(section);
     const fb = fallbackMeta[section];
+    const { displayConfig, hasExplicitSpan } = mergeDisplayConfig(null, fb);
     result.push({
       section,
       title: fb?.title || formatSectionTitle(section),
@@ -92,6 +126,9 @@ export function resolvePageCards(
       sortOrder: extraOrder++,
       links,
       fromDbCard: false,
+      displayConfig,
+      hasExplicitSpan,
+      countLabel: fb?.countLabel,
     });
   }
 

@@ -1,14 +1,20 @@
 import React, { useMemo, useState } from 'react';
-import { safeHref } from '../../lib/utils';
 import {
-  ExternalLink,
+  ArrowDown,
+  ArrowUp,
   Check as Save,
+  ExternalLink,
   FolderPlus,
+  RotateCcw,
   Search,
   SquarePen as Pencil,
   Plus,
   Trash2,
 } from 'lucide-react';
+import {
+  DynamicTeamCardItem,
+  TEAM_CARD_ICON_META,
+} from '../../components/common/DynamicTeamCardGrid';
 import { CardGridSkeleton } from '../../components/common/PageSkeletons';
 import { Alert, AlertDescription } from '../../components/ui/alert';
 import { Badge } from '../../components/ui/badge';
@@ -19,9 +25,22 @@ import { Label } from '../../components/ui/label';
 import { Sheet } from '../../components/ui/sheet';
 import { Switch } from '../../components/ui/switch';
 import { formatSectionTitle } from '../../data/teamCards';
-import { useApiQuery } from '../../hooks';
+import { clearApiQueryCache, useApiQuery } from '../../hooks';
 import { api, extractErrorMessage } from '../../lib/api';
-import { ApiLink, ApiTeamCard, AuthTeam, PaginatedResponse } from '../../types';
+import { ResolvedTeamCard } from '../../lib/pageCards';
+import { cn, safeHref } from '../../lib/utils';
+import {
+  ApiLink,
+  ApiTeamCard,
+  AuthTeam,
+  PaginatedResponse,
+  TeamCardDisplayConfig,
+  TeamCardIconKey,
+  TeamCardIconTone,
+  TeamCardItemStyle,
+  TeamCardSpan,
+  TeamCardVariant,
+} from '../../types';
 
 interface TeamCardsCrudPanelProps {
   team: AuthTeam;
@@ -41,6 +60,89 @@ type DrawerMode =
   | { kind: 'edit-card'; card: ApiTeamCard }
   | { kind: 'add-item'; section: string; cardTitle: string }
   | { kind: 'edit-item'; item: ApiLink; cardTitle: string };
+
+const SPAN_CHOICES: Array<{ value: TeamCardSpan; label: string; hint: string }> = [
+  { value: 'half', label: 'Setengah', hint: '1/2 lebar' },
+  { value: 'full', label: 'Penuh', hint: '1/1 lebar' },
+  { value: 'third', label: 'Sepertiga', hint: '1/3 lebar' },
+];
+
+const VARIANT_CHOICES: Array<{ value: TeamCardVariant; label: string; swatch: string }> = [
+  { value: 'default', label: 'Putih', swatch: 'bg-white border border-black/15' },
+  { value: 'mint', label: 'Mint', swatch: 'bg-[#DDF1EC] border border-[#0A6E61]/30' },
+  { value: 'dark', label: 'Gelap', swatch: 'bg-[#161E1D] border border-white/20' },
+  { value: 'outline', label: 'Garis', swatch: 'bg-transparent border border-dashed border-[#0A6E61]/60' },
+];
+
+const ITEM_STYLE_CHOICES: Array<{ value: TeamCardItemStyle; label: string; hint: string }> = [
+  { value: 'pills', label: 'Pil', hint: 'Tombol fleksibel' },
+  { value: 'list', label: 'List', hint: 'Baris penuh' },
+  { value: 'grid', label: 'Grid 2', hint: 'Dua kolom' },
+  { value: 'compact', label: 'Ringkas', hint: 'Daftar rapat' },
+];
+
+const ICON_CHOICES = Object.keys(TEAM_CARD_ICON_META) as TeamCardIconKey[];
+
+const ICON_TONE_CHOICES: Array<{ value: TeamCardIconTone; label: string; swatch: string }> = [
+  { value: 'mint', label: 'Mint', swatch: 'bg-[#DDF1EC] border border-[#0A6E61]/30' },
+  { value: 'brand', label: 'Hijau BPS', swatch: 'bg-[#0A6E61]' },
+  { value: 'teal', label: 'Teal', swatch: 'bg-[#38A79B]' },
+  { value: 'neutral', label: 'Netral', swatch: 'bg-[#E5E5E5] border border-black/10' },
+  { value: 'dark', label: 'Gelap', swatch: 'bg-[#1C1C1C]' },
+];
+
+const SPAN_TAG: Record<TeamCardSpan, string> = {
+  half: '1/2',
+  full: 'Full',
+  third: '1/3',
+};
+
+const VARIANT_TAG: Record<TeamCardVariant, string> = {
+  default: 'Putih',
+  mint: 'Mint',
+  dark: 'Gelap',
+  outline: 'Garis',
+};
+
+const STYLE_TAG: Record<TeamCardItemStyle, string> = {
+  pills: 'Pil',
+  list: 'List',
+  grid: 'Grid',
+  compact: 'Ringkas',
+};
+
+const SAMPLE_PREVIEW_LINKS: ApiLink[] = [
+  {
+    id: -101,
+    section: 'preview',
+    title: 'Rekap Data Utama 2026',
+    description: 'Contoh tampilan tautan spreadsheet atau dokumen kerja.',
+    url: '#',
+    icon: null,
+    badge: 'AKTIF',
+  },
+  {
+    id: -102,
+    section: 'preview',
+    title: 'Folder Arsip & Panduan',
+    description: 'Contoh tautan kedua untuk menguji tata letak kartu.',
+    url: '#',
+    icon: null,
+    badge: 'PDF',
+  },
+];
+
+function summarizeDisplayConfig(cfg?: TeamCardDisplayConfig | null): string | null {
+  if (!cfg) return null;
+  const parts: string[] = [];
+  if (cfg.span && cfg.span !== 'half') parts.push(SPAN_TAG[cfg.span]);
+  if (cfg.variant && cfg.variant !== 'default') parts.push(VARIANT_TAG[cfg.variant]);
+  if (cfg.item_style && cfg.item_style !== 'pills') parts.push(STYLE_TAG[cfg.item_style]);
+  if (cfg.icon && cfg.icon !== 'none') parts.push(TEAM_CARD_ICON_META[cfg.icon].label);
+  if (cfg.badge_text) parts.push(cfg.badge_text);
+  if (cfg.show_count === false) parts.push('Tanpa hitungan');
+  return parts.length > 0 ? parts.join(' · ') : null;
+}
 
 const toSectionSlug = (label: string): string =>
   label
@@ -74,12 +176,23 @@ export function TeamCardsCrudPanel({
   const [cardSortOrder, setCardSortOrder] = useState('1');
   const [cardIsActive, setCardIsActive] = useState(true);
 
+  // Card display_config fields
+  const [cardSpan, setCardSpan] = useState<TeamCardSpan>('half');
+  const [cardVariant, setCardVariant] = useState<TeamCardVariant>('default');
+  const [cardItemStyle, setCardItemStyle] = useState<TeamCardItemStyle>('pills');
+  const [cardIcon, setCardIcon] = useState<TeamCardIconKey>('none');
+  const [cardIconTone, setCardIconTone] = useState<TeamCardIconTone>('mint');
+  const [cardKicker, setCardKicker] = useState('');
+  const [cardBadgeText, setCardBadgeText] = useState('');
+  const [cardShowCount, setCardShowCount] = useState(true);
+
   // Item fields
   const [title, setTitle] = useState('');
   const [url, setUrl] = useState('');
   const [description, setDescription] = useState('');
   const [badge, setBadge] = useState('');
   const [saving, setSaving] = useState(false);
+  const [reorderingId, setReorderingId] = useState<number | null>(null);
 
   const items = useMemo(
     () => (linksRes.data?.data ?? []).filter((item) => item.section !== 'home_matriks'),
@@ -101,6 +214,7 @@ export function TeamCardsCrudPanel({
         section: sec,
         title: formatSectionTitle(sec),
         description: null,
+        display_config: null,
         sort_order: dbCards.length + idx + 1,
         is_active: true,
       }));
@@ -118,12 +232,40 @@ export function TeamCardsCrudPanel({
     );
   }, [dbCards, grouped, search, team.id]);
 
+  const resetStyleFields = (cfg?: TeamCardDisplayConfig | null) => {
+    setCardSpan(cfg?.span ?? 'half');
+    setCardVariant(cfg?.variant ?? 'default');
+    setCardItemStyle(cfg?.item_style ?? 'pills');
+    setCardIcon(cfg?.icon ?? 'none');
+    setCardIconTone(cfg?.icon_tone ?? 'mint');
+    setCardKicker(cfg?.kicker ?? '');
+    setCardBadgeText(cfg?.badge_text ?? '');
+    setCardShowCount(cfg?.show_count !== false);
+  };
+
+  const buildDisplayConfig = (): TeamCardDisplayConfig => {
+    const cfg: TeamCardDisplayConfig = {
+      span: cardSpan,
+      variant: cardVariant,
+      item_style: cardItemStyle,
+      icon: cardIcon,
+      icon_tone: cardIcon === 'none' ? undefined : cardIconTone,
+      show_count: cardShowCount,
+    };
+    const trimmedKicker = cardKicker.trim().slice(0, 80);
+    const trimmedBadge = cardBadgeText.trim().slice(0, 40);
+    if (trimmedKicker) cfg.kicker = trimmedKicker;
+    if (trimmedBadge) cfg.badge_text = trimmedBadge;
+    return cfg;
+  };
+
   const closeDrawer = () => {
     setDrawer({ kind: 'closed' });
     setCardTitle('');
     setCardDescription('');
     setCardSortOrder('1');
     setCardIsActive(true);
+    resetStyleFields(null);
     setTitle('');
     setUrl('');
     setDescription('');
@@ -134,6 +276,7 @@ export function TeamCardsCrudPanel({
     closeDrawer();
     setCardSortOrder(String(dbCards.length + 1));
     setCardIsActive(true);
+    resetStyleFields(null);
     setDrawer({ kind: 'new-card' });
   };
 
@@ -143,6 +286,7 @@ export function TeamCardsCrudPanel({
     setCardDescription(card.description ?? '');
     setCardSortOrder(String(card.sort_order ?? 1));
     setCardIsActive(card.is_active !== false);
+    resetStyleFields(card.display_config);
     setDrawer({ kind: 'edit-card', card });
   };
 
@@ -161,8 +305,42 @@ export function TeamCardsCrudPanel({
   };
 
   const refetchAll = () => {
+    clearApiQueryCache();
     cardsRes.refetch();
     linksRes.refetch();
+  };
+
+  const handleReorderCard = async (card: ApiTeamCard, direction: 'up' | 'down') => {
+    if (reorderingId !== null || card.id <= 0) return;
+    const idx = dbCards.findIndex((c) => c.id === card.id);
+    const targetIdx = direction === 'up' ? idx - 1 : idx + 1;
+    if (idx < 0 || targetIdx < 0 || targetIdx >= dbCards.length) return;
+
+    const neighbor = dbCards[targetIdx];
+    const orderA = card.sort_order ?? idx + 1;
+    const orderB = neighbor.sort_order ?? targetIdx + 1;
+    const nextOrderForCard = orderA === orderB ? targetIdx + 1 : orderB;
+    const nextOrderForNeighbor = orderA === orderB ? idx + 1 : orderA;
+
+    setReorderingId(card.id);
+    try {
+      await Promise.all([
+        api(`/api/team-cards/${card.id}`, {
+          method: 'PUT',
+          body: JSON.stringify({ sort_order: nextOrderForCard }),
+        }),
+        api(`/api/team-cards/${neighbor.id}`, {
+          method: 'PUT',
+          body: JSON.stringify({ sort_order: nextOrderForNeighbor }),
+        }),
+      ]);
+      refetchAll();
+      onNotify(`Urutan card "${card.title}" diperbarui.`);
+    } catch (err) {
+      onError(extractErrorMessage(err, 'Gagal mengubah urutan card.'));
+    } finally {
+      setReorderingId(null);
+    }
   };
 
   const handleDeleteCard = (card: ApiTeamCard, itemCount: number) => {
@@ -206,13 +384,13 @@ export function TeamCardsCrudPanel({
             team_id: team.id,
             title: cardTitle.trim(),
             description: cardDescription.trim() || null,
+            display_config: buildDisplayConfig(),
             sort_order: Number(cardSortOrder) || 0,
             is_active: cardIsActive,
           }),
         });
         const createdCard = res.data;
 
-        // Opsional: jika user sekalian mengisi item pertama, langsung simpan tautannya
         if (title.trim() && url.trim()) {
           await api('/api/links', {
             method: 'POST',
@@ -238,6 +416,7 @@ export function TeamCardsCrudPanel({
             body: JSON.stringify({
               title: cardTitle.trim(),
               description: cardDescription.trim() || null,
+              display_config: buildDisplayConfig(),
               sort_order: Number(cardSortOrder) || 0,
               is_active: cardIsActive,
             }),
@@ -253,6 +432,7 @@ export function TeamCardsCrudPanel({
               section: drawer.card.section,
               title: cardTitle.trim(),
               description: cardDescription.trim() || null,
+              display_config: buildDisplayConfig(),
               sort_order: Number(cardSortOrder) || 0,
               is_active: cardIsActive,
             }),
@@ -319,6 +499,44 @@ export function TeamCardsCrudPanel({
   const activeCard =
     cardDefs.find((c) => c.section === selectedSection) ?? cardDefs[0] ?? null;
   const activeCardItems = activeCard ? grouped[activeCard.section] ?? [] : [];
+  const activeStyleSummary = activeCard ? summarizeDisplayConfig(activeCard.display_config) : null;
+
+  const isCardDrawer = drawer.kind === 'new-card' || drawer.kind === 'edit-card';
+  const previewLinks: ApiLink[] =
+    drawer.kind === 'edit-card' && (grouped[drawer.card.section]?.length ?? 0) > 0
+      ? (grouped[drawer.card.section] ?? []).slice(0, 4)
+      : drawer.kind === 'new-card' && title.trim()
+        ? [
+            {
+              id: -100,
+              section: 'preview',
+              title: title.trim(),
+              description: description.trim() || null,
+              url: '#',
+              icon: null,
+              badge: badge.trim() || null,
+            },
+            SAMPLE_PREVIEW_LINKS[1],
+          ]
+        : SAMPLE_PREVIEW_LINKS;
+
+  const previewCard: ResolvedTeamCard = {
+    section:
+      drawer.kind === 'edit-card'
+        ? drawer.card.section
+        : toSectionSlug(cardTitle) || 'kartu_baru',
+    title: cardTitle.trim() || 'Judul Kartu Contoh',
+    description:
+      cardDescription.trim() ||
+      'Ringkasan singkat isi kartu akan tampil di sini pada halaman tim.',
+    sortOrder: Number(cardSortOrder) || 1,
+    links: previewLinks,
+    fromDbCard: true,
+    hasExplicitSpan: true,
+    displayConfig: buildDisplayConfig(),
+  };
+
+  const canReorder = !search.trim();
 
   return (
     <div className="space-y-5">
@@ -353,7 +571,7 @@ export function TeamCardsCrudPanel({
           <CardContent className="py-12 text-center space-y-3">
             {search ? (
               <>
-                <p className="text-sm font-medium text-[#1C1C1C]">
+                <p className="text-sm font-medium text-[#1C1C1C] dark:text-[#EEF4F2]">
                   Tidak ada card yang cocok dengan &quot;{search}&quot;
                 </p>
                 <Button size="sm" variant="outline" onClick={() => setSearch('')}>
@@ -362,7 +580,7 @@ export function TeamCardsCrudPanel({
               </>
             ) : (
               <>
-                <p className="text-sm font-medium text-[#1C1C1C]">
+                <p className="text-sm font-medium text-[#1C1C1C] dark:text-[#EEF4F2]">
                   Belum ada card di halaman {team.name}.
                 </p>
                 <Button size="sm" onClick={openNewCard}>
@@ -376,56 +594,111 @@ export function TeamCardsCrudPanel({
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           {/* Master: Daftar Card */}
-          <div className="lg:col-span-4 rounded-[24px] bg-white p-2.5 shadow-sm ring-1 ring-black/5 space-y-1">
-            <div className="px-3 py-2 flex items-center justify-between">
-              <p className="text-[11px] font-semibold r text-[#6B6B6B]">
+          <div className="lg:col-span-4 rounded-[24px] bg-white dark:bg-[#161E1D] p-2.5 shadow-sm ring-1 ring-black/5 dark:ring-white/10 space-y-1">
+            <div className="px-3 py-2 flex items-center justify-between gap-2">
+              <p className="text-[11px] font-semibold text-[#6B6B6B] dark:text-[#9CAEA9]">
                 Daftar Card ({cardDefs.length})
               </p>
+              {canReorder && dbCards.length > 1 && (
+                <p className="text-[10.5px] text-[#6B6B6B] dark:text-[#9CAEA9]">
+                  Gunakan ↑↓ untuk urutkan
+                </p>
+              )}
             </div>
             <div className="space-y-1 max-h-[540px] overflow-y-auto pr-0.5">
               {cardDefs.map((card) => {
                 const count = (grouped[card.section] ?? []).length;
                 const isSelected = activeCard?.section === card.section;
+                const dbIdx = dbCards.findIndex((c) => c.id === card.id);
+                const showOrderButtons = canReorder && card.id > 0 && dbIdx >= 0 && dbCards.length > 1;
+                const styleTag = summarizeDisplayConfig(card.display_config);
+
                 return (
-                  <button
+                  <div
                     key={card.section}
-                    type="button"
-                    onClick={() => setSelectedSection(card.section)}
-                    className={`w-full text-left rounded-2xl px-3.5 py-3 transition-[background-color,border-color,color,box-shadow,transform,opacity] duration-150 flex items-start justify-between gap-2.5 cursor-pointer ${
+                    className={cn(
+                      'rounded-2xl transition-[background-color,border-color,color,box-shadow] duration-150 flex items-center gap-1 pr-1.5',
                       isSelected
-                        ? 'bg-[#DDF1EC] text-[#0A6E61] ring-1 ring-[#0A6E61]/25'
-                        : 'bg-transparent text-[#1C1C1C] hover:bg-[#F5F5F5]'
-                    }`}
+                        ? 'bg-[#DDF1EC] dark:bg-[#193A35] text-[#0A6E61] dark:text-[#7EE3D4] ring-1 ring-[#0A6E61]/25 dark:ring-[#4DB6AC]/30'
+                        : 'bg-transparent text-[#1C1C1C] dark:text-[#EEF4F2] hover:bg-[#F5F5F5] dark:hover:bg-white/[0.06]'
+                    )}
                   >
-                    <div className="min-w-0 space-y-0.5">
-                      <div className="flex items-center gap-1.5">
-                        <p className="text-[13.5px] font-semibold leading-snug truncate">
-                          {card.title}
+                    <button
+                      type="button"
+                      onClick={() => setSelectedSection(card.section)}
+                      className="flex-1 min-w-0 text-left px-3.5 py-3 flex items-start justify-between gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A6E61] dark:focus-visible:ring-[#2DD4BF] rounded-2xl"
+                    >
+                      <div className="min-w-0 space-y-0.5">
+                        <div className="flex items-center gap-1.5">
+                          <p className="text-[13.5px] font-semibold leading-snug truncate">
+                            {card.title}
+                          </p>
+                          {card.is_active === false && (
+                            <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#E6E6E6] dark:bg-white/10 text-[#6B6B6B] dark:text-[#9CAEA9] shrink-0">
+                              Nonaktif
+                            </span>
+                          )}
+                        </div>
+                        <p
+                          className={cn(
+                            'text-[11.5px] line-clamp-1',
+                            isSelected
+                              ? 'text-[#0A6E61]/80 dark:text-[#7EE3D4]/80'
+                              : 'text-[#6B6B6B] dark:text-[#9CAEA9]'
+                          )}
+                        >
+                          {card.description || `section: ${card.section}`}
                         </p>
-                        {card.is_active === false && (
-                          <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#E6E6E6] text-[#6B6B6B] shrink-0">
-                            Nonaktif
-                          </span>
+                        {styleTag && (
+                          <p
+                            className={cn(
+                              'text-[10.5px] font-medium truncate',
+                              isSelected
+                                ? 'text-[#0A6E61]/90 dark:text-[#7EE3D4]/90'
+                                : 'text-[#0A6E61] dark:text-[#4DB6AC]'
+                            )}
+                          >
+                            {styleTag}
+                          </p>
                         )}
                       </div>
-                      <p
-                        className={`text-[11.5px] line-clamp-1 ${
-                          isSelected ? 'text-[#0A6E61]/80' : 'text-[#6B6B6B]'
-                        }`}
+                      <span
+                        className={cn(
+                          'shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold tabular-nums',
+                          isSelected
+                            ? 'bg-[#0A6E61] dark:bg-[#2DD4BF] text-white dark:text-[#0B100F]'
+                            : 'bg-[#F0F0F0] dark:bg-white/10 text-[#3D3D3D] dark:text-[#C1CEC9]'
+                        )}
                       >
-                        {card.description || `section: ${card.section}`}
-                      </p>
-                    </div>
-                    <span
-                      className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold tabular-nums ${
-                        isSelected
-                          ? 'bg-[#0A6E61] text-white'
-                          : 'bg-[#F0F0F0] text-[#3D3D3D]'
-                      }`}
-                    >
-                      {count}
-                    </span>
-                  </button>
+                        {count}
+                      </span>
+                    </button>
+
+                    {showOrderButtons && (
+                      <div className="flex flex-col shrink-0 gap-0.5">
+                        <button
+                          type="button"
+                          disabled={dbIdx === 0 || reorderingId !== null}
+                          onClick={() => handleReorderCard(card, 'up')}
+                          aria-label={`Geser ${card.title} ke atas`}
+                          title="Geser ke atas"
+                          className="p-1 rounded-lg text-[#525252] dark:text-[#C1CEC9] hover:bg-black/10 dark:hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A6E61]"
+                        >
+                          <ArrowUp aria-hidden="true" className="size-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          disabled={dbIdx === dbCards.length - 1 || reorderingId !== null}
+                          onClick={() => handleReorderCard(card, 'down')}
+                          aria-label={`Geser ${card.title} ke bawah`}
+                          title="Geser ke bawah"
+                          className="p-1 rounded-lg text-[#525252] dark:text-[#C1CEC9] hover:bg-black/10 dark:hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A6E61]"
+                        >
+                          <ArrowDown aria-hidden="true" className="size-3.5" />
+                        </button>
+                      </div>
+                    )}
+                  </div>
                 );
               })}
             </div>
@@ -434,13 +707,21 @@ export function TeamCardsCrudPanel({
           {/* Detail: Isi Card Terpilih */}
           {activeCard && (
             <Card key={activeCard.section} className="lg:col-span-8">
-              <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3 border-b border-[#E6E6E6] pb-4">
+              <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3 border-b border-[#E6E6E6] dark:border-white/10 pb-4">
                 <div className="space-y-1 min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <CardTitle className="text-[18px]">{activeCard.title}</CardTitle>
                     <Badge variant="secondary" className="tabular-nums">
                       {activeCardItems.length} item
                     </Badge>
+                    {activeStyleSummary && (
+                      <Badge
+                        variant="outline"
+                        className="text-[11px] text-[#0A6E61] dark:text-[#7EE3D4] border-[#0A6E61]/25 dark:border-[#4DB6AC]/30"
+                      >
+                        {activeStyleSummary}
+                      </Badge>
+                    )}
                     {activeCard.is_active === false && (
                       <Badge variant="outline" className="text-[#6B6B6B]">
                         Nonaktif
@@ -448,7 +729,8 @@ export function TeamCardsCrudPanel({
                     )}
                   </div>
                   <CardDescription>
-                    {activeCard.description || `Grup tautan (${activeCard.section}) pada halaman ${team.name}.`}
+                    {activeCard.description ||
+                      `Grup tautan (${activeCard.section}) pada halaman ${team.name}.`}
                   </CardDescription>
                 </div>
                 <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -456,17 +738,17 @@ export function TeamCardsCrudPanel({
                     size="sm"
                     variant="outline"
                     onClick={() => openEditCard(activeCard)}
-                    title="Edit judul, keterangan, urutan, dan status card"
+                    title="Edit judul, tampilan, keterangan, urutan, dan status card"
                   >
                     <Pencil className="size-3.5" />
-                    <span>Edit Card</span>
+                    <span>Edit & Gaya</span>
                   </Button>
                   <Button
                     size="sm"
                     variant="outline"
                     onClick={() => handleDeleteCard(activeCard, activeCardItems.length)}
                     title="Hapus card beserta seluruh tautan di dalamnya"
-                    className="text-red-600 hover:bg-red-50 hover:text-red-700"
+                    className="text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 hover:text-red-700"
                   >
                     <Trash2 className="size-3.5" />
                     <span>Hapus Card</span>
@@ -483,12 +765,13 @@ export function TeamCardsCrudPanel({
 
               <CardContent className="pt-4">
                 {activeCardItems.length === 0 ? (
-                  <div className="rounded-2xl bg-[#F5F5F5] py-10 px-4 text-center space-y-3">
-                    <p className="text-sm font-medium text-[#1C1C1C]">
+                  <div className="rounded-2xl bg-[#F5F5F5] dark:bg-white/[0.04] py-10 px-4 text-center space-y-3">
+                    <p className="text-sm font-medium text-[#1C1C1C] dark:text-[#EEF4F2]">
                       Belum ada tautan di card ini
                     </p>
-                    <p className="text-xs text-[#6B6B6B] max-w-sm mx-auto">
-                      Tambahkan tautan dokumen, spreadsheet, atau aplikasi kerja untuk ditampilkan pada halaman {team.name}.
+                    <p className="text-xs text-[#6B6B6B] dark:text-[#9CAEA9] max-w-sm mx-auto">
+                      Tambahkan tautan dokumen, spreadsheet, atau aplikasi kerja untuk ditampilkan
+                      pada halaman {team.name}.
                     </p>
                     <Button
                       size="sm"
@@ -500,15 +783,15 @@ export function TeamCardsCrudPanel({
                     </Button>
                   </div>
                 ) : (
-                  <div className="divide-y divide-[#E6E6E6] rounded-2xl border border-[#E6E6E6] overflow-hidden">
+                  <div className="divide-y divide-[#E6E6E6] dark:divide-white/10 rounded-2xl border border-[#E6E6E6] dark:border-white/10 overflow-hidden">
                     {activeCardItems.map((item) => (
                       <div
                         key={item.id}
-                        className="group flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3.5 bg-white hover:bg-[#F5F9F8] transition-colors"
+                        className="group flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3.5 bg-white dark:bg-[#161E1D] hover:bg-[#F5F9F8] dark:hover:bg-white/[0.04] transition-colors"
                       >
                         <div className="min-w-0 space-y-1 flex-1">
                           <div className="flex flex-wrap items-center gap-2">
-                            <p className="font-semibold text-[13.5px] text-[#1C1C1C] leading-snug">
+                            <p className="font-semibold text-[13.5px] text-[#1C1C1C] dark:text-[#EEF4F2] leading-snug">
                               {item.title}
                             </p>
                             {item.badge && (
@@ -518,7 +801,7 @@ export function TeamCardsCrudPanel({
                             )}
                           </div>
                           {item.description && (
-                            <p className="text-xs text-[#6B6B6B] line-clamp-1">
+                            <p className="text-xs text-[#6B6B6B] dark:text-[#9CAEA9] line-clamp-1">
                               {item.description}
                             </p>
                           )}
@@ -528,13 +811,13 @@ export function TeamCardsCrudPanel({
                                 href={safeHref(item.url)}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1 text-[#0A6E61] hover:underline max-w-full"
+                                className="inline-flex items-center gap-1 text-[#0A6E61] dark:text-[#7EE3D4] hover:underline max-w-full"
                               >
                                 <span className="truncate">{item.url}</span>
                                 <ExternalLink className="size-3 shrink-0" />
                               </a>
                             ) : (
-                              <span className="text-[#6B6B6B]">{item.url}</span>
+                              <span className="text-[#6B6B6B] dark:text-[#9CAEA9]">{item.url}</span>
                             )}
                           </div>
                         </div>
@@ -547,7 +830,7 @@ export function TeamCardsCrudPanel({
                             title="Edit"
                             onClick={() => openEditItem(item, activeCard.title)}
                           >
-                            <Pencil className="size-4 text-[#3D3D3D]" />
+                            <Pencil className="size-4 text-[#3D3D3D] dark:text-[#C1CEC9]" />
                           </Button>
                           <Button
                             size="icon"
@@ -561,6 +844,7 @@ export function TeamCardsCrudPanel({
                                 confirmLabel: 'Ya, Hapus',
                                 onConfirm: async () => {
                                   await api(`/api/links/${item.id}`, { method: 'DELETE' });
+                                  clearApiQueryCache();
                                   linksRes.refetch();
                                   onNotify(`"${item.title}" berhasil dihapus.`);
                                 },
@@ -580,111 +864,357 @@ export function TeamCardsCrudPanel({
         </div>
       )}
 
-      {/* Slide-over Sheet Form */}
+      {/* Modal Form & Live Preview */}
       <Sheet
         open={drawer.kind !== 'closed'}
         onClose={closeDrawer}
+        className={isCardDrawer ? 'max-w-3xl' : undefined}
         title={
           drawer.kind === 'new-card'
             ? `Buat Card Baru (${team.name})`
             : drawer.kind === 'edit-card'
-            ? `Edit Card: ${drawer.card.title}`
-            : drawer.kind === 'add-item'
-            ? `Tambah Data: ${drawer.cardTitle}`
-            : drawer.kind === 'edit-item'
-            ? `Edit Data: ${drawer.cardTitle}`
-            : ''
+              ? `Edit Card: ${drawer.card.title}`
+              : drawer.kind === 'add-item'
+                ? `Tambah Data: ${drawer.cardTitle}`
+                : drawer.kind === 'edit-item'
+                  ? `Edit Data: ${drawer.cardTitle}`
+                  : ''
         }
         description={
           drawer.kind === 'new-card'
-            ? 'Buat card baru untuk mengelompokkan tautan kerja di halaman tim. Item pertama bersifat opsional.'
+            ? 'Atur judul, tata letak, dan gaya kartu sekaligus lihat pratinjau langsung.'
             : drawer.kind === 'edit-card'
-            ? 'Perbarui judul, keterangan, urutan tampil, atau status aktif card ini.'
-            : 'Perubahan langsung tersimpan ke database REST API.'
+              ? 'Sesuaikan judul, lebar, warna, tata letak tautan, ikon, dan urutan tampil.'
+              : 'Perubahan langsung tersimpan ke database REST API.'
         }
       >
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {(drawer.kind === 'new-card' || drawer.kind === 'edit-card') && (
+        <form onSubmit={handleSubmit} className="space-y-5">
+          {isCardDrawer && (
             <>
-              <div className="space-y-1.5">
-                <Label htmlFor="sheet-card-title">Judul Card</Label>
-                <Input
-                  id="sheet-card-title"
-                  required
-                  value={cardTitle}
-                  onChange={(e) => setCardTitle(e.target.value)}
-                  placeholder="Contoh: Materi Rapat 2026"
-                />
-                {drawer.kind === 'new-card' && cardTitle.trim() && (
-                  <p className="text-[11px] font-mono text-slate-500">
-                    section: {toSectionSlug(cardTitle) || '-'}
+              {/* Live Preview */}
+              <div className="rounded-2xl bg-[#F3F5F4] dark:bg-[#0D1312] border border-[#E6E6E6] dark:border-white/10 p-4 space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-[11px] font-semibold uppercase tracking-wide text-[#0A6E61] dark:text-[#7EE3D4]">
+                    Pratinjau Langsung
                   </p>
-                )}
+                  <span className="text-[11px] text-[#6B6B6B] dark:text-[#9CAEA9] tabular-nums">
+                    {SPAN_TAG[cardSpan]} · {VARIANT_TAG[cardVariant]} · {STYLE_TAG[cardItemStyle]}
+                  </span>
+                </div>
+                <div
+                  className={cn(
+                    'mx-auto w-full transition-[max-width] duration-200',
+                    cardSpan === 'third' && 'max-w-sm',
+                    cardSpan === 'half' && 'max-w-xl'
+                  )}
+                >
+                  <DynamicTeamCardItem card={previewCard} preview />
+                </div>
+                {drawer.kind === 'edit-card' &&
+                  (grouped[drawer.card.section]?.length ?? 0) === 0 && (
+                    <p className="text-[11px] text-[#6B6B6B] dark:text-[#9CAEA9]">
+                      Menampilkan 2 tautan contoh karena card ini belum memiliki tautan.
+                    </p>
+                  )}
               </div>
 
-              <div className="space-y-1.5">
-                <Label htmlFor="sheet-card-desc">Keterangan Card (Opsional)</Label>
-                <Input
-                  id="sheet-card-desc"
-                  value={cardDescription}
-                  onChange={(e) => setCardDescription(e.target.value)}
-                  placeholder="Deskripsi singkat isi card"
-                />
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
-                <div className="space-y-1.5">
-                  <Label htmlFor="sheet-card-order">Urutan Tampil</Label>
+              {/* Identitas Kartu */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="space-y-1.5 sm:col-span-2">
+                  <Label htmlFor="sheet-card-title">Judul Card</Label>
                   <Input
-                    id="sheet-card-order"
-                    type="number"
-                    min={0}
-                    value={cardSortOrder}
-                    onChange={(e) => setCardSortOrder(e.target.value)}
+                    id="sheet-card-title"
+                    required
+                    value={cardTitle}
+                    onChange={(e) => setCardTitle(e.target.value)}
+                    placeholder="Contoh: Materi Rapat 2026"
+                  />
+                  {drawer.kind === 'new-card' && cardTitle.trim() && (
+                    <p className="text-[11px] font-mono text-slate-500 dark:text-[#9CAEA9]">
+                      section: {toSectionSlug(cardTitle) || '-'}
+                    </p>
+                  )}
+                </div>
+
+                <div className="space-y-1.5 sm:col-span-2">
+                  <Label htmlFor="sheet-card-desc">Keterangan Card (Opsional)</Label>
+                  <Input
+                    id="sheet-card-desc"
+                    value={cardDescription}
+                    onChange={(e) => setCardDescription(e.target.value)}
+                    placeholder="Deskripsi singkat isi card"
                   />
                 </div>
-                <Switch
-                  checked={cardIsActive}
-                  onCheckedChange={setCardIsActive}
-                  label="Tampilkan di Halaman"
-                />
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="sheet-card-kicker">Label Atas / Kicker (Opsional)</Label>
+                  <Input
+                    id="sheet-card-kicker"
+                    maxLength={80}
+                    value={cardKicker}
+                    onChange={(e) => setCardKicker(e.target.value)}
+                    placeholder="Contoh: Seksi 01 · Arsip"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="sheet-card-badge">Badge Pojok (Opsional)</Label>
+                  <Input
+                    id="sheet-card-badge"
+                    maxLength={40}
+                    value={cardBadgeText}
+                    onChange={(e) => setCardBadgeText(e.target.value)}
+                    placeholder="Contoh: UTAMA / BARU"
+                  />
+                </div>
+              </div>
+
+              {/* Preset Tata Letak & Gaya */}
+              <div className="space-y-4 pt-3 border-t border-[#E6E6E6] dark:border-white/10">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-xs font-semibold text-[#1C1C1C] dark:text-[#EEF4F2]">
+                    Kustomisasi Tata Letak & Gaya
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => resetStyleFields(null)}
+                    className="inline-flex items-center gap-1 text-[11.5px] font-medium text-[#0A6E61] dark:text-[#7EE3D4] hover:underline cursor-pointer"
+                  >
+                    <RotateCcw aria-hidden="true" className="size-3" />
+                    <span>Reset ke Default</span>
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {/* Lebar Kartu */}
+                  <div className="space-y-1.5">
+                    <Label>Lebar Kartu (Desktop)</Label>
+                    <div className="grid grid-cols-3 gap-1.5">
+                      {SPAN_CHOICES.map((opt) => {
+                        const active = cardSpan === opt.value;
+                        return (
+                          <button
+                            key={opt.value}
+                            type="button"
+                            aria-pressed={active}
+                            onClick={() => setCardSpan(opt.value)}
+                            className={cn(
+                              'rounded-xl px-2.5 py-2 text-left transition-colors cursor-pointer ring-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A6E61]',
+                              active
+                                ? 'bg-[#DDF1EC] dark:bg-[#193A35] text-[#0A6E61] dark:text-[#7EE3D4] ring-[#0A6E61]/40 dark:ring-[#4DB6AC]/45'
+                                : 'bg-white dark:bg-[#161E1D] text-[#1C1C1C] dark:text-[#EEF4F2] ring-black/10 dark:ring-white/10 hover:bg-[#F5F5F5] dark:hover:bg-white/[0.06]'
+                            )}
+                          >
+                            <span className="block text-[12px] font-semibold">{opt.label}</span>
+                            <span className="block text-[10.5px] opacity-75">{opt.hint}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Gaya Kartu */}
+                  <div className="space-y-1.5">
+                    <Label>Warna / Gaya Kartu</Label>
+                    <div className="grid grid-cols-4 gap-1.5">
+                      {VARIANT_CHOICES.map((opt) => {
+                        const active = cardVariant === opt.value;
+                        return (
+                          <button
+                            key={opt.value}
+                            type="button"
+                            aria-pressed={active}
+                            onClick={() => setCardVariant(opt.value)}
+                            className={cn(
+                              'rounded-xl px-2 py-2 flex flex-col items-center gap-1.5 transition-colors cursor-pointer ring-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A6E61]',
+                              active
+                                ? 'bg-[#DDF1EC] dark:bg-[#193A35] text-[#0A6E61] dark:text-[#7EE3D4] ring-[#0A6E61]/40 dark:ring-[#4DB6AC]/45'
+                                : 'bg-white dark:bg-[#161E1D] text-[#1C1C1C] dark:text-[#EEF4F2] ring-black/10 dark:ring-white/10 hover:bg-[#F5F5F5] dark:hover:bg-white/[0.06]'
+                            )}
+                          >
+                            <span
+                              aria-hidden="true"
+                              className={cn('size-4 rounded-full', opt.swatch)}
+                            />
+                            <span className="text-[11px] font-semibold">{opt.label}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Tata Letak Tautan */}
+                <div className="space-y-1.5">
+                  <Label>Tata Letak Tautan</Label>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                    {ITEM_STYLE_CHOICES.map((opt) => {
+                      const active = cardItemStyle === opt.value;
+                      return (
+                        <button
+                          key={opt.value}
+                          type="button"
+                          aria-pressed={active}
+                          onClick={() => setCardItemStyle(opt.value)}
+                          className={cn(
+                            'rounded-xl px-3 py-2 text-left transition-colors cursor-pointer ring-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A6E61]',
+                            active
+                              ? 'bg-[#DDF1EC] dark:bg-[#193A35] text-[#0A6E61] dark:text-[#7EE3D4] ring-[#0A6E61]/40 dark:ring-[#4DB6AC]/45'
+                              : 'bg-white dark:bg-[#161E1D] text-[#1C1C1C] dark:text-[#EEF4F2] ring-black/10 dark:ring-white/10 hover:bg-[#F5F5F5] dark:hover:bg-white/[0.06]'
+                          )}
+                        >
+                          <span className="block text-[12px] font-semibold">{opt.label}</span>
+                          <span className="block text-[10.5px] opacity-75">{opt.hint}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Ikon Kartu */}
+                <div className="space-y-1.5">
+                  <Label>Ikon Header Kartu</Label>
+                  <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
+                    {ICON_CHOICES.map((key) => {
+                      const meta = TEAM_CARD_ICON_META[key];
+                      const IconComp = meta.Icon;
+                      const active = cardIcon === key;
+                      return (
+                        <button
+                          key={key}
+                          type="button"
+                          aria-pressed={active}
+                          onClick={() => setCardIcon(key)}
+                          className={cn(
+                            'rounded-xl px-2 py-2 flex flex-col items-center gap-1 text-center transition-colors cursor-pointer ring-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A6E61]',
+                            active
+                              ? 'bg-[#DDF1EC] dark:bg-[#193A35] text-[#0A6E61] dark:text-[#7EE3D4] ring-[#0A6E61]/40 dark:ring-[#4DB6AC]/45'
+                              : 'bg-white dark:bg-[#161E1D] text-[#1C1C1C] dark:text-[#EEF4F2] ring-black/10 dark:ring-white/10 hover:bg-[#F5F5F5] dark:hover:bg-white/[0.06]'
+                          )}
+                        >
+                          {IconComp ? (
+                            <IconComp aria-hidden="true" className="size-4" />
+                          ) : (
+                            <span
+                              aria-hidden="true"
+                              className="size-4 rounded-full border border-dashed border-current opacity-50"
+                            />
+                          )}
+                          <span className="text-[10.5px] font-medium leading-tight line-clamp-1">
+                            {key === 'none' ? 'Kosong' : meta.label.split(' ')[0]}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Warna Ikon */}
+                {cardIcon !== 'none' && (
+                  <div className="space-y-1.5">
+                    <Label>Warna Ikon</Label>
+                    <div className="flex flex-wrap gap-1.5">
+                      {ICON_TONE_CHOICES.map((opt) => {
+                        const active = cardIconTone === opt.value;
+                        return (
+                          <button
+                            key={opt.value}
+                            type="button"
+                            aria-pressed={active}
+                            onClick={() => setCardIconTone(opt.value)}
+                            className={cn(
+                              'rounded-full px-3 py-1.5 inline-flex items-center gap-2 text-[12px] font-medium transition-colors cursor-pointer ring-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A6E61]',
+                              active
+                                ? 'bg-[#DDF1EC] dark:bg-[#193A35] text-[#0A6E61] dark:text-[#7EE3D4] ring-[#0A6E61]/40 dark:ring-[#4DB6AC]/45'
+                                : 'bg-white dark:bg-[#161E1D] text-[#1C1C1C] dark:text-[#EEF4F2] ring-black/10 dark:ring-white/10 hover:bg-[#F5F5F5] dark:hover:bg-white/[0.06]'
+                            )}
+                          >
+                            <span
+                              aria-hidden="true"
+                              className={cn('size-3 rounded-full', opt.swatch)}
+                            />
+                            <span>{opt.label}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-center pt-1">
+                  <div className="space-y-1.5">
+                    <Label htmlFor="sheet-card-order">Urutan Tampil</Label>
+                    <Input
+                      id="sheet-card-order"
+                      type="number"
+                      min={0}
+                      value={cardSortOrder}
+                      onChange={(e) => setCardSortOrder(e.target.value)}
+                    />
+                  </div>
+                  <div className="sm:pt-5">
+                    <Switch
+                      checked={cardShowCount}
+                      onCheckedChange={setCardShowCount}
+                      label="Tampilkan jumlah tautan"
+                    />
+                  </div>
+                  <div className="sm:pt-5">
+                    <Switch
+                      checked={cardIsActive}
+                      onCheckedChange={setCardIsActive}
+                      label="Tampilkan di Halaman"
+                    />
+                  </div>
+                </div>
               </div>
             </>
           )}
 
           {drawer.kind === 'new-card' && (
-            <div className="pt-2 border-t border-slate-200 space-y-3">
-              <p className="text-xs font-semibold text-[#6B6B6B]">
+            <div className="pt-3 border-t border-[#E6E6E6] dark:border-white/10 space-y-3">
+              <p className="text-xs font-semibold text-[#6B6B6B] dark:text-[#9CAEA9]">
                 Tautan Pertama (Opsional)
               </p>
-              <div className="space-y-1.5">
-                <Label htmlFor="sheet-title">Nama / Judul Item</Label>
-                <Input
-                  id="sheet-title"
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  placeholder="Kosongkan jika ingin membuat card kosong dulu"
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="sheet-url">URL Tautan (awali https://)</Label>
-                <Input
-                  id="sheet-url"
-                  type="url"
-                  required={Boolean(title.trim())}
-                  value={url}
-                  onChange={(e) => setUrl(e.target.value)}
-                  placeholder="https://drive.google.com/..."
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="sheet-desc">Keterangan Item (Opsional)</Label>
-                <Input
-                  id="sheet-desc"
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  placeholder="Deskripsi singkat item"
-                />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="space-y-1.5">
+                  <Label htmlFor="sheet-title">Nama / Judul Item</Label>
+                  <Input
+                    id="sheet-title"
+                    value={title}
+                    onChange={(e) => setTitle(e.target.value)}
+                    placeholder="Kosongkan jika card kosong dulu"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="sheet-url">URL Tautan (awali https://)</Label>
+                  <Input
+                    id="sheet-url"
+                    type="url"
+                    required={Boolean(title.trim())}
+                    value={url}
+                    onChange={(e) => setUrl(e.target.value)}
+                    placeholder="https://drive.google.com/..."
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="sheet-desc">Keterangan Item (Opsional)</Label>
+                  <Input
+                    id="sheet-desc"
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    placeholder="Deskripsi singkat item"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="sheet-badge">Badge Item (Opsional)</Label>
+                  <Input
+                    id="sheet-badge"
+                    value={badge}
+                    onChange={(e) => setBadge(e.target.value)}
+                    placeholder="UTAMA / BARU / PDF"
+                  />
+                </div>
               </div>
             </div>
           )}
@@ -736,7 +1266,7 @@ export function TeamCardsCrudPanel({
             </>
           )}
 
-          <div className="pt-3 flex items-center justify-end gap-2 border-t border-slate-200">
+          <div className="pt-3 flex items-center justify-end gap-2 border-t border-[#E6E6E6] dark:border-white/10">
             <Button variant="outline" onClick={closeDrawer}>
               Batal
             </Button>

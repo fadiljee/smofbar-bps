@@ -61,12 +61,42 @@ export interface ApiLink {
   is_active?: boolean;
 }
 
+export type TeamCardSpan = 'half' | 'full' | 'third';
+export type TeamCardVariant = 'default' | 'mint' | 'dark' | 'outline';
+export type TeamCardItemStyle = 'pills' | 'list' | 'grid' | 'compact';
+export type TeamCardIconKey =
+  | 'none'
+  | 'folder'
+  | 'spreadsheet'
+  | 'chart'
+  | 'users'
+  | 'map'
+  | 'shield'
+  | 'globe'
+  | 'megaphone'
+  | 'clipboard'
+  | 'book'
+  | 'building';
+export type TeamCardIconTone = 'mint' | 'brand' | 'teal' | 'neutral' | 'dark';
+
+export interface TeamCardDisplayConfig {
+  span?: TeamCardSpan;
+  variant?: TeamCardVariant;
+  item_style?: TeamCardItemStyle;
+  icon?: TeamCardIconKey;
+  icon_tone?: TeamCardIconTone;
+  kicker?: string;
+  badge_text?: string;
+  show_count?: boolean;
+}
+
 export interface ApiTeamCard {
   id: number;
   team_id: number;
   section: string;
   title: string;
   description: string | null;
+  display_config?: TeamCardDisplayConfig | null;
   sort_order: number;
   is_active: boolean;
 }
