@@ -2,6 +2,8 @@ import React, { useMemo, useState } from 'react';
 import {
   BarChart3,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   ClipboardList,
   Download,
   MapPin,
@@ -15,6 +17,7 @@ import { StatusBadge } from '../ui/badge';
 import { LiquidGlassIcon } from '../ui/liquid-glass-icon';
 import { SelectField } from '../ui/select';
 import { SocialSurveyCharts } from './SocialSurveyCharts';
+import { SocialSurveyOverviewPanel } from './SocialSurveyOverviewPanel';
 
 function progressBarColor(pct: number): string {
   if (pct >= 100) return 'bg-[#0A6E61]';
@@ -28,17 +31,47 @@ export function SocialSurveyMonitoringSection() {
 
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const activeId = selectedId ?? surveys[0]?.id ?? null;
+  const activeSurvey = useMemo(
+    () => surveys.find((s) => s.id === activeId) ?? surveys[0] ?? null,
+    [surveys, activeId]
+  );
+  const activeIdx = useMemo(
+    () => surveys.findIndex((s) => s.id === activeId),
+    [surveys, activeId]
+  );
 
   const detailRes = useApiQuery<{ data: ApiSocialSurveyDetailResponse }>(
     activeId ? `/api/sosial/surveys/${activeId}` : null
   );
-  const detail = detailRes.data?.data ?? null;
+  const rawDetail = detailRes.data?.data ?? null;
+  const detail = rawDetail && rawDetail.survey.id === activeId ? rawDetail : null;
+  const isDetailLoading = detailRes.loading && !detail;
 
   const [search, setSearch] = useState('');
   const [kecFilter, setKecFilter] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'done' | 'progress' | 'none'>('all');
   const hasActiveFilters =
     statusFilter !== 'all' || kecFilter !== '' || search.trim() !== '';
+
+  const handleSelectSurvey = (id: number) => {
+    setSelectedId(id);
+    setKecFilter('');
+    setStatusFilter('all');
+    setSearch('');
+  };
+
+  const surveyPickerOptions = useMemo(
+    () =>
+      surveys.map((s) => {
+        const pct = s.stats?.percent_realisasi ?? 0;
+        const periodPart = s.period ? ` (${s.period})` : '';
+        return {
+          value: String(s.id),
+          label: `${s.name}${periodPart} · ${pct.toFixed(1)}%`,
+        };
+      }),
+    [surveys]
+  );
 
   const assignments = detail?.assignments ?? [];
   const summary = detail?.summary;
@@ -114,42 +147,134 @@ export function SocialSurveyMonitoringSection() {
         )}
       </div>
 
-      {/* Survey Switcher Tabs */}
-      <div className="flex flex-wrap gap-2" role="tablist" aria-label="Pilih kegiatan survei sosial">
-        {surveys.map((s) => {
-          const active = s.id === activeId;
-          return (
-            <button
-              key={s.id}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              onClick={() => {
-                setSelectedId(s.id);
-                setKecFilter('');
-                setStatusFilter('all');
-                setSearch('');
-              }}
-              className={`min-h-10 sm:min-h-9 px-4 py-1.5 rounded-full text-[12.5px] font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer ${
-                active
-                  ? 'bg-[#0A6E61] text-white'
-                  : 'bg-[#F0F0F0] hover:bg-[#DDF1EC] text-[#3D3D3D] hover:text-[#0A6E61]'
-              }`}
-            >
-              <span>{s.name}</span>
-              {s.stats && (
-                <span
-                  className={`px-2 py-0.5 rounded-full text-[11px] tabular-nums ${
-                    active ? 'bg-white/20 text-white' : 'bg-white text-[#0A6E61]'
+      {/* Ringkasan Lintas Kegiatan (otomatis tampil saat > 1 survei aktif) */}
+      <SocialSurveyOverviewPanel
+        surveys={surveys}
+        activeId={activeId}
+        onSelectSurvey={handleSelectSurvey}
+      />
+
+      {/* Scalable Survey Switcher: tab pills (<=4) atau dropdown + stepper (>4) */}
+      <div className="space-y-2.5">
+        {surveys.length <= 4 ? (
+          <div className="flex flex-wrap gap-2" role="tablist" aria-label="Pilih kegiatan survei sosial">
+            {surveys.map((s) => {
+              const active = s.id === activeId;
+              return (
+                <button
+                  key={s.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => handleSelectSurvey(s.id)}
+                  className={`min-h-10 sm:min-h-9 px-4 py-1.5 rounded-full text-[12.5px] font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer ${
+                    active
+                      ? 'bg-[#0A6E61] text-white'
+                      : 'bg-[#F0F0F0] hover:bg-[#DDF1EC] text-[#3D3D3D] hover:text-[#0A6E61]'
                   }`}
                 >
-                  {s.stats.percent_realisasi.toFixed(1)}%
-                </span>
-              )}
-            </button>
-          );
-        })}
+                  <span>{s.name}</span>
+                  {s.stats && (
+                    <span
+                      className={`px-2 py-0.5 rounded-full text-[11px] tabular-nums ${
+                        active ? 'bg-white/20 text-white' : 'bg-white text-[#0A6E61]'
+                      }`}
+                    >
+                      {s.stats.percent_realisasi.toFixed(1)}%
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="flex flex-wrap items-center gap-2.5">
+            <div className="flex-1 min-w-[220px] max-w-md">
+              <SelectField
+                aria-label="Pilih kegiatan survei sosial"
+                value={activeId !== null ? String(activeId) : ''}
+                onValueChange={(val) => {
+                  const nextId = Number(val);
+                  if (Number.isFinite(nextId) && nextId > 0) {
+                    handleSelectSurvey(nextId);
+                  }
+                }}
+                className="h-10 text-[13px] font-semibold"
+                options={surveyPickerOptions}
+              />
+            </div>
+
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                aria-label="Kegiatan sebelumnya"
+                onClick={() => {
+                  const prevIdx = (activeIdx - 1 + surveys.length) % surveys.length;
+                  handleSelectSurvey(surveys[prevIdx].id);
+                }}
+                className="btn-white size-9 min-h-9 p-0 rounded-full cursor-pointer"
+              >
+                <ChevronLeft aria-hidden="true" className="size-4" />
+              </button>
+              <span className="px-2 text-[12px] font-semibold text-[#6B6B6B] tabular-nums">
+                {activeIdx + 1} / {surveys.length}
+              </span>
+              <button
+                type="button"
+                aria-label="Kegiatan berikutnya"
+                onClick={() => {
+                  const nextIdx = (activeIdx + 1) % surveys.length;
+                  handleSelectSurvey(surveys[nextIdx].id);
+                }}
+                className="btn-white size-9 min-h-9 p-0 rounded-full cursor-pointer"
+              >
+                <ChevronRight aria-hidden="true" className="size-4" />
+              </button>
+            </div>
+          </div>
+        )}
+
+        {surveys.length > 1 && activeSurvey && (
+          <div className="flex flex-wrap items-center gap-2 text-[12.5px] text-[#525252]">
+            <span>
+              Detail Kegiatan:{' '}
+              <strong className="text-[#1C1C1C] font-semibold">{activeSurvey.name}</strong>
+            </span>
+            {activeSurvey.period && (
+              <span className="rounded-full bg-[#F0F0F0] px-2.5 py-0.5 text-[11px] font-medium text-[#3D3D3D]">
+                {activeSurvey.period}
+              </span>
+            )}
+            <span
+              className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                activeSurvey.mode === 'fasih'
+                  ? 'bg-sky-50 text-sky-700 border border-sky-200 dark:bg-sky-950/60 dark:text-sky-300 dark:border-sky-500/35'
+                  : 'bg-[#F0F0F0] text-[#3D3D3D]'
+              }`}
+            >
+              {activeSurvey.mode === 'fasih' ? 'Mode FASIH' : 'Mode Sederhana'}
+            </span>
+          </div>
+        )}
       </div>
+
+      {isDetailLoading && (
+        <div
+          aria-busy="true"
+          aria-label="Memuat detail kegiatan survei"
+          className="space-y-4 animate-pulse"
+        >
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+            {[0, 1, 2, 3].map((i) => (
+              <div
+                key={i}
+                className="h-[88px] rounded-[20px] bg-[#F0F0F0] dark:bg-[#1D2825]"
+              />
+            ))}
+          </div>
+          <div className="h-[240px] rounded-[22px] bg-[#F0F0F0] dark:bg-[#1D2825]" />
+        </div>
+      )}
 
       {summary && (
         <>
