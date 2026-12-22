@@ -144,11 +144,11 @@ export function Navbar({
                     : 'font-medium text-[#526075] hover:text-[#0F172A]'
                 }`}
               >
-                {active && (
+                {active && !isMoreOpen && (
                   <motion.span
                     layoutId="smofbar-nav-active-pill"
                     transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                    className="absolute inset-0 rounded-full bg-[#E8F3FF]/85 dark:bg-[#0D6EFD]/25 -z-10"
+                    className="nav-active-pill absolute inset-0 rounded-full -z-10"
                   />
                 )}
                 <span className="relative z-10">{nav.label}</span>
@@ -169,21 +169,34 @@ export function Navbar({
             onClick={onOpenMore}
             aria-expanded={isMoreOpen}
             title={isMorePage && currentMeta ? `Aktif: ${currentMeta.shortTitle}` : 'Menu Lainnya'}
-            className={`h-9 rounded-full px-3 text-[13px] whitespace-nowrap cursor-pointer transition-colors duration-150 flex items-center gap-1.5 ${
+            className={`relative h-9 rounded-full px-3 text-[13px] whitespace-nowrap cursor-pointer transition-colors duration-150 flex items-center gap-1.5 ${
               isMorePage || isMoreOpen
-                ? 'text-[#1C1C1C] font-semibold'
-                : 'text-[#595959] hover:text-[#1C1C1C] font-medium'
+                ? 'text-[#0A58CA] dark:text-[#7DD3FC] font-semibold'
+                : 'text-[#526075] hover:text-[#0F172A] font-medium'
             }`}
             data-node-id="1:22"
           >
-            <span>Lainnya</span>
-            <span className="text-[11px] font-semibold tabular-nums px-1.5 py-0.5 rounded-full bg-[#F0F0F0] text-[#3D3D3D] leading-none">
+            {(isMorePage || isMoreOpen) && (
+              <motion.span
+                layoutId="smofbar-nav-active-pill"
+                transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                className="nav-active-pill absolute inset-0 rounded-full -z-10"
+              />
+            )}
+            <span className="relative z-10">Lainnya</span>
+            <span
+              className={`relative z-10 text-[11px] font-semibold tabular-nums px-1.5 py-0.5 rounded-full leading-none ${
+                isMorePage || isMoreOpen
+                  ? 'bg-white/80 dark:bg-white/15 text-[#0A58CA] dark:text-[#7DD3FC]'
+                  : 'bg-[#F0F0F0] text-[#3D3D3D]'
+              }`}
+            >
               {MORE_PAGE_IDS.length}
             </span>
             <ChevronDown
               aria-hidden="true"
-              className={`size-3.5 transition-transform duration-200 ${
-                isMoreOpen ? 'rotate-180 text-[#0A58CA]' : 'rotate-0 opacity-75'
+              className={`relative z-10 size-3.5 transition-transform duration-200 ${
+                isMoreOpen ? 'rotate-180 text-[#0A58CA] dark:text-[#7DD3FC]' : 'rotate-0 opacity-75'
               }`}
             />
           </button>
