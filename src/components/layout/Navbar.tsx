@@ -16,6 +16,7 @@ import { BpsLogoBadge } from '../common/VisualAssets';
 import { ProfileModal } from '../common/ProfileModal';
 import { NavbarNotificationBell } from '../common/TaskNotificationCenter';
 import { ConfirmDialog } from '../ui/confirm-dialog';
+import { ModeToggle } from '../ui/mode-toggle';
 
 interface NavbarProps {
   currentPage: PageId;
@@ -199,6 +200,8 @@ export function Navbar({
           >
             <Search aria-hidden="true" className="size-4 shrink-0" />
           </button>
+
+          <ModeToggle />
 
           {user && (
             <NavbarNotificationBell
