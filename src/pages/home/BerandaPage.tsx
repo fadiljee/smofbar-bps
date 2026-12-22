@@ -7,7 +7,6 @@ import { HomeFooterSection } from './HomeFooterSection';
 import { HomeStoryRail } from './HomeStoryRail';
 import { MatrixEvaluasiSection } from './MatrixEvaluasiSection';
 import { PotretStatistikSection } from './PotretStatistikSection';
-import { SiklusDataStorySection } from './SiklusDataStorySection';
 import { StrukturTimSection } from './StrukturTimSection';
 
 export function BerandaPage({ onNavigate }: PageNavigationProps) {
@@ -25,7 +24,6 @@ export function BerandaPage({ onNavigate }: PageNavigationProps) {
       <HomeStoryRail onScrollToSection={scrollToSection} />
       <main id="main-content" className="w-full flex flex-col">
         <HeroSection onScrollToSection={scrollToSection} />
-        <SiklusDataStorySection onNavigate={onNavigate} />
         <BentoDirectorySection onNavigate={onNavigate} />
         <MatrixEvaluasiSection />
         <StrukturTimSection />
