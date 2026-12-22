@@ -201,7 +201,7 @@ function AuthenticatedPortal({ intendedPath }: { intendedPath?: string | null })
             </motion.div>
           </AnimatePresence>
 
-          <BackToTopButton />
+          <BackToTopButton hideOnXl={effectivePage === '01'} />
         </div>
       ) : (
         <AnimatePresence mode="wait">
