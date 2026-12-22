@@ -28,7 +28,7 @@ import { formatSectionTitle } from '../../data/teamCards';
 import { clearApiQueryCache, useApiQuery } from '../../hooks';
 import { api, extractErrorMessage } from '../../lib/api';
 import { ResolvedTeamCard } from '../../lib/pageCards';
-import { cn, safeHref } from '../../lib/utils';
+import { cn, groupBy, safeHref } from '../../lib/utils';
 import {
   ApiLink,
   ApiTeamCard,
@@ -199,7 +199,7 @@ export function TeamCardsCrudPanel({
     [linksRes.data]
   );
 
-  const grouped = useMemo(() => Object.groupBy(items, (item) => item.section), [items]);
+  const grouped = useMemo(() => groupBy(items, (item) => item.section), [items]);
 
   const dbCards = cardsRes.data?.data ?? [];
 

@@ -174,7 +174,15 @@ export interface ApiEmployee {
 
 export interface ApiSlide {
   id: number;
-  context: 'potret' | 'distribusi_dokumentasi' | 'distribusi_inflasi' | 'struktur_tim';
+  context:
+    | 'potret'
+    | 'struktur_tim'
+    | 'distribusi_dokumentasi'
+    | 'distribusi_inflasi'
+    | 'produksi_hayati'
+    | 'produksi_mineral'
+    | 'produksi_industri'
+    | 'sosial_dokumentasi';
   title: string;
   caption: string | null;
   image_url: string;

@@ -54,6 +54,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useApiQuery } from '../../hooks';
 import { API_BASE_URL, api, extractErrorMessage } from '../../lib/api';
 import { adminTabToPath, pathToAdminTab, pushUrl } from '../../lib/routes';
+import { groupBy } from '../../lib/utils';
 import {
   ApiActivityLog,
   ApiActivityMySummary,
@@ -407,7 +408,7 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
 
   const groupedNav = useMemo(
     () =>
-      Object.entries(Object.groupBy(navItems, (item) => item.group)).filter(
+      Object.entries(groupBy(navItems, (item) => item.group)).filter(
         (entry): entry is [string, typeof navItems] => Array.isArray(entry[1])
       ),
     [navItems]
