@@ -5,9 +5,9 @@ import { cn } from '../../lib/utils';
 const alertVariants = cva('relative w-full rounded-lg border px-4 py-3 text-sm', {
   variants: {
     variant: {
-      default: 'bg-white border-slate-200 text-slate-900',
-      destructive: 'bg-red-50 border-red-200 text-red-900',
-      success: 'bg-emerald-50 border-emerald-200 text-emerald-900',
+      default: 'bg-white border-slate-200 text-slate-900 dark:bg-[#161F1D] dark:border-[#273532] dark:text-[#EEF4F2]',
+      destructive: 'bg-red-50 border-red-200 text-red-900 dark:bg-rose-950/55 dark:border-rose-500/35 dark:text-rose-200',
+      success: 'bg-emerald-50 border-emerald-200 text-emerald-900 dark:bg-emerald-950/55 dark:border-emerald-500/35 dark:text-emerald-200',
     },
   },
   defaultVariants: {

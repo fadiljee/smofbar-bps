@@ -68,14 +68,14 @@ export function SearchModalOverlay({
   return (
     <DialogRoot open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogContent
-        className="top-20 translate-y-0 max-w-[680px] rounded-[24px] bg-white/82 backdrop-blur-2xl backdrop-saturate-150 border-0 ring-1 ring-white/85 p-0 shadow-[0_24px_60px_-12px_rgba(20,20,20,0.24),inset_0_1px_0_rgba(255,255,255,0.95)] overflow-hidden"
+        className="top-20 translate-y-0 max-w-[680px] rounded-[24px] bg-white/82 dark:bg-[#141D1B]/92 backdrop-blur-2xl backdrop-saturate-150 border-0 ring-1 ring-white/85 dark:ring-white/12 p-0 shadow-[0_24px_60px_-12px_rgba(20,20,20,0.24),inset_0_1px_0_rgba(255,255,255,0.95)] dark:shadow-[0_24px_60px_-12px_rgba(0,0,0,0.7),inset_0_1px_0_rgba(255,255,255,0.1)] overflow-hidden"
         data-node-id="1:258"
         data-name="Overlay / Pencarian SMOFBAR"
       >
         <DialogTitle className="sr-only">Pencarian SMOFBAR</DialogTitle>
         <div className="flex flex-col gap-3 p-4 sm:p-5 w-full">
           <div
-            className="bg-white/70 relative rounded-xl shrink-0 w-full flex items-center justify-between pl-3.5 pr-2 py-1.5 gap-2.5 ring-1 ring-black/8 focus-within:bg-white focus-within:ring-2 focus-within:ring-[#0A6E61] transition-colors"
+            className="bg-white/70 dark:bg-[#1A2422] relative rounded-xl shrink-0 w-full flex items-center justify-between pl-3.5 pr-2 py-1.5 gap-2.5 ring-1 ring-black/8 dark:ring-white/10 focus-within:bg-white dark:focus-within:bg-[#1F2C29] focus-within:ring-2 focus-within:ring-[#0A6E61] dark:focus-within:ring-[#2DD4BF] transition-colors"
             data-node-id="1:259"
           >
             <Search className="size-4 text-[#0A6E61] shrink-0" aria-hidden="true" />
@@ -146,10 +146,10 @@ export function SearchModalOverlay({
                           }}
                           className={`${
                             isActive
-                              ? 'bg-[#DDF1EC] border-[#0A6E61] text-[#0A6E61] ring-1 ring-[#0A6E61]/25'
+                              ? 'bg-[#DDF1EC] border-[#0A6E61] text-[#0A6E61] ring-1 ring-[#0A6E61]/25 dark:bg-[#133530] dark:border-[#2DD4BF] dark:text-[#5EEAD4] dark:ring-[#2DD4BF]/30'
                               : item.isHighlightSage
-                              ? 'bg-[#F5FAF8]/80 border-[#86CDB9] text-[#1C1C1C] hover:bg-[#DDF1EC]/75'
-                              : 'bg-white/65 border-black/8 text-[#1C1C1C] hover:bg-white/95'
+                              ? 'bg-[#F5FAF8]/80 border-[#86CDB9] text-[#1C1C1C] hover:bg-[#DDF1EC]/75 dark:bg-[#122B27]/80 dark:border-[#2DD4BF]/30 dark:text-[#EEF4F2] dark:hover:bg-[#163833]'
+                              : 'bg-white/65 border-black/8 text-[#1C1C1C] hover:bg-white/95 dark:bg-[#1A2422]/85 dark:border-white/10 dark:text-[#EEF4F2] dark:hover:bg-[#22302D]'
                           } group border rounded-xl w-full px-3 py-2.5 flex items-center justify-between text-left cursor-pointer transition-colors`}
                         >
                           <span className="font-medium text-[12.5px] truncate">

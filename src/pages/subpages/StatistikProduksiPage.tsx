@@ -712,7 +712,7 @@ export function StatistikProduksiPage(props: PageNavigationProps) {
                     loading="lazy"
                     className="size-full object-cover"
                   />
-                  <span className="pointer-events-none absolute top-2.5 left-2.5 inline-flex items-center gap-1.5 rounded-full bg-white/62 backdrop-blur-xl backdrop-saturate-150 text-[#1C1C1C] ring-1 ring-white/80 shadow-[0_6px_16px_-4px_rgba(20,20,20,0.16),inset_0_1px_0_rgba(255,255,255,0.92)] px-2.5 py-1 text-[11px] font-semibold tabular-nums">
+                  <span className="pointer-events-none absolute top-2.5 left-2.5 inline-flex items-center gap-1.5 rounded-full bg-white/62 dark:bg-[#141D1B]/82 backdrop-blur-xl backdrop-saturate-150 text-[#1C1C1C] dark:text-[#EEF4F2] ring-1 ring-white/80 dark:ring-white/15 shadow-[0_6px_16px_-4px_rgba(20,20,20,0.16),inset_0_1px_0_rgba(255,255,255,0.92)] dark:shadow-[0_6px_16px_-4px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.12)] px-2.5 py-1 text-[11px] font-semibold tabular-nums">
                     <CategoryIcon id={category.id} className="size-3.5 text-[#0A6E61] shrink-0" />
                     <span>PILAR {category.number}</span>
                   </span>

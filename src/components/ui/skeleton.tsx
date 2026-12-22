@@ -8,7 +8,7 @@ export function Skeleton({
   return (
     <div
       aria-hidden="true"
-      className={cn('skeleton-shimmer rounded-xl bg-[#EAEAEA]', className)}
+      className={cn('skeleton-shimmer rounded-xl bg-[#EAEAEA] dark:bg-[#1F2B28]', className)}
       {...props}
     />
   );

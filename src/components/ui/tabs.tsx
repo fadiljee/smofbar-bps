@@ -11,7 +11,7 @@ export const TabsList = React.forwardRef<
   <TabsPrimitive.List
     ref={ref}
     className={cn(
-      'inline-flex items-center rounded-[12px] bg-[#F3F4F6] p-1 gap-1 text-[#525252]',
+      'inline-flex items-center rounded-[12px] bg-[#F3F4F6] dark:bg-[#1A2422] p-1 gap-1 text-[#525252] dark:text-[#9AB0AA]',
       className
     )}
     {...props}
@@ -26,7 +26,7 @@ export const TabsTrigger = React.forwardRef<
   <TabsPrimitive.Trigger
     ref={ref}
     className={cn(
-      'inline-flex min-h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-[8px] px-3.5 text-[13px] font-semibold transition-[background-color,border-color,color,box-shadow,transform,opacity] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A6E61] disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-white data-[state=active]:text-[#0A6E61] data-[state=active]:shadow-xs data-[state=active]:ring-1 data-[state=active]:ring-black/5 hover:text-[#1C1C1C]',
+      'inline-flex min-h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-[8px] px-3.5 text-[13px] font-semibold transition-[background-color,border-color,color,box-shadow,transform,opacity] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A6E61] disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-white data-[state=active]:text-[#0A6E61] data-[state=active]:shadow-xs data-[state=active]:ring-1 data-[state=active]:ring-black/5 hover:text-[#1C1C1C] dark:hover:text-[#EEF4F2] dark:data-[state=active]:bg-[#23322F] dark:data-[state=active]:text-[#5EEAD4] dark:data-[state=active]:ring-white/10',
       className
     )}
     {...props}

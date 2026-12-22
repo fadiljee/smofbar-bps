@@ -4,7 +4,7 @@ import { POTRET_SLIDES } from '../../data/portalData';
 
 export function BpsLogoBadge({ className = 'h-[40px] w-auto' }: { className?: string }) {
   return (
-    <div className={`inline-flex items-center justify-center select-none ${className}`}>
+    <div className={`inline-flex items-center justify-center select-none dark:rounded-lg dark:bg-white/92 dark:px-1.5 dark:py-0.5 dark:ring-1 dark:ring-white/20 ${className}`}>
       <img
         src={withBasePath('/images/logo-bps.png')}
         alt="Logo Badan Pusat Statistik"

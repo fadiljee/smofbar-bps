@@ -30,7 +30,7 @@ export function SectionHeading({
       {eyebrow ? <Eyebrow>{eyebrow}</Eyebrow> : null}
       <h2
         className={cn(
-          'font-display font-medium text-[#141414] mt-2',
+          'font-display font-medium text-[#141414] dark:text-[#EEF4F2] mt-2',
           titleClassName
         )}
         style={{ fontSize: 'var(--fs-section)' }}
@@ -39,7 +39,7 @@ export function SectionHeading({
       </h2>
       {description ? (
         <p
-          className="font-jakarta text-[#6A6A64] mt-3 leading-relaxed max-w-xl"
+          className="font-jakarta text-[#6A6A64] dark:text-[#8FA59F] mt-3 leading-relaxed max-w-xl"
           style={{ fontSize: 'var(--fs-lead)' }}
         >
           {description}
