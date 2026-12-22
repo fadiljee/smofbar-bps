@@ -137,7 +137,7 @@ export function StatistikSosialPage(props: PageNavigationProps) {
                       className={`size-9 rounded-full text-[12px] font-semibold tabular-nums transition-colors cursor-pointer ${
                         active
                           ? 'bg-[#1C1C1C] text-white shadow-xs'
-                          : 'bg-[#F0F0F0] hover:bg-[#DDF1EC] text-[#3D3D3D] hover:text-[#0A6E61]'
+                          : 'bg-[#F0F0F0] hover:bg-[#E8F3FF] text-[#3D3D3D] hover:text-[#0A58CA]'
                       }`}
                     >
                       {idx + 1}

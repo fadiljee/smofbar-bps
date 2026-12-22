@@ -328,7 +328,7 @@ export function AdminEvaluationsPanel({
                                 setSubTab('responses');
                               }}
                               title="Lihat hasil responden periode ini"
-                              className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 hover:bg-[#DDF1EC] text-slate-700 hover:text-[#0A6E61] px-2.5 py-1 text-[11.5px] font-semibold tabular-nums transition-colors cursor-pointer"
+                              className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 hover:bg-[#E8F3FF] text-slate-700 hover:text-[#0A58CA] px-2.5 py-1 text-[11.5px] font-semibold tabular-nums transition-colors cursor-pointer"
                             >
                               <Users className="size-3" aria-hidden="true" />
                               <span>{p.responses_count ?? 0} jawaban</span>
@@ -424,7 +424,7 @@ export function AdminEvaluationsPanel({
                               </span>
                               <div className="h-2 rounded-full bg-[#EDF2F0] overflow-hidden">
                                 <div
-                                  className="h-full rounded-full bg-[#0A6E61] transition-[width] duration-300"
+                                  className="h-full rounded-full bg-[#0B63CE] transition-[width] duration-300"
                                   style={{ width: `${pct}%` }}
                                 />
                               </div>
@@ -510,7 +510,7 @@ export function AdminEvaluationsPanel({
                           <TableRow key={r.id}>
                             <TableCell>
                               <div className="flex items-center gap-2.5 min-w-[170px]">
-                                <span className="size-8 rounded-full bg-[#DDF1EC] text-[#0A6E61] font-semibold text-[11px] flex items-center justify-center shrink-0">
+                                <span className="size-8 rounded-full bg-[#E8F3FF] text-[#0A58CA] font-semibold text-[11px] flex items-center justify-center shrink-0">
                                   {getInitials(respondentName)}
                                 </span>
                                 <div className="min-w-0">

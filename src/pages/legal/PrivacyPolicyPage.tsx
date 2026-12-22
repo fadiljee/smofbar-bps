@@ -12,12 +12,12 @@ export function PrivacyPolicyPage(props: PageNavigationProps) {
       subtitle="Komitmen Badan Pusat Statistik Kabupaten Bangka Barat dalam melindungi data pribadi pegawai organik, PPNPN, mitra statistik, dan pengguna layanan SMOFBAR."
       {...props}
     >
-      <div className="bg-white border border-[#d6e0de] rounded-[14px] p-[29px] space-y-5 font-jakarta text-[#3d5258] text-[14px] leading-relaxed">
+      <div className="bg-white border border-[#CBDDF5] rounded-[14px] p-[29px] space-y-5 font-jakarta text-[#334155] text-[14px] leading-relaxed">
         <div>
-          <p className="font-fira font-bold text-[#134f5c] text-[11px] mb-1">
+          <p className="font-fira font-bold text-[#0A58CA] text-[11px] mb-1">
             01 / RUANG LINGKUP PELINDUNGAN DATA
           </p>
-          <h2 className="font-jakarta font-bold text-[#0e1d21] text-[18px]">
+          <h2 className="font-jakarta font-bold text-[#0B1D3A] text-[18px]">
             Pengumpulan &amp; Penggunaan Informasi Internal
           </h2>
           <p className="mt-1">
@@ -30,10 +30,10 @@ export function PrivacyPolicyPage(props: PageNavigationProps) {
         </div>
 
         <div>
-          <p className="font-fira font-bold text-[#134f5c] text-[11px] mb-1">
+          <p className="font-fira font-bold text-[#0A58CA] text-[11px] mb-1">
             02 / KEAMANAN &amp; HAK AKSES DOKUMEN
           </p>
-          <h2 className="font-jakarta font-bold text-[#0e1d21] text-[18px]">
+          <h2 className="font-jakarta font-bold text-[#0B1D3A] text-[18px]">
             Kontrol Akses Berbasis Akun Resmi
           </h2>
           <p className="mt-1">
@@ -44,12 +44,12 @@ export function PrivacyPolicyPage(props: PageNavigationProps) {
           </p>
         </div>
 
-        <div className="bg-[#e7f0e4] border border-[#c5d9bf] rounded-[10px] p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+        <div className="bg-[#E8F3FF] border border-[#93C5FD] rounded-[10px] p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <div>
-            <p className="font-jakarta font-bold text-[#0e1d21] text-[14px]">
+            <p className="font-jakarta font-bold text-[#0B1D3A] text-[14px]">
               Butuh Pemutakhiran atau Penghapusan Data Pribadi?
             </p>
-            <p className="font-jakarta text-[13px] text-[#354b45]">
+            <p className="font-jakarta text-[13px] text-[#334155]">
               Gunakan halaman permohonan Hapus &amp; Koreksi Data Pengguna SMOFBAR.
             </p>
           </div>

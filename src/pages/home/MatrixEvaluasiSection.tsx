@@ -85,7 +85,7 @@ export function MatrixEvaluasiSection() {
               whileInView={{ scaleX: 1 }}
               viewport={{ once: true, amount: 0.5 }}
               transition={{ duration: prefersReduced ? 0 : 0.45, ease: [0.22, 1, 0.36, 1] }}
-              className="h-[3px] w-16 rounded-full bg-[#0A6E61] dark:bg-[#2DD4BF] origin-left"
+              className="h-[3px] w-16 rounded-full bg-[#0B63CE] dark:bg-[#60A5FA] origin-left"
             />
             <h2
               className="font-display font-bold text-[#1C1C1C] leading-[1.15]"
@@ -140,7 +140,7 @@ export function MatrixEvaluasiSection() {
                   <span>{card.buttonLabel}</span>
                   <ArrowUpRightIcon
                     aria-hidden="true"
-                    className={`size-4 ${idx % 2 === 0 ? '' : 'text-[#0A6E61]'}`}
+                    className={`size-4 ${idx % 2 === 0 ? '' : 'text-[#0A58CA]'}`}
                   />
                 </a>
               </div>

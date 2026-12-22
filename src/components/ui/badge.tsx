@@ -9,9 +9,9 @@ const badgeVariants = cva(
     variants: {
       variant: {
         default: 'border-transparent bg-zinc-900 text-zinc-50 dark:bg-zinc-100 dark:text-zinc-900',
-        secondary: 'border-zinc-200/80 bg-zinc-100 text-zinc-800 dark:border-white/10 dark:bg-[#1F2C29] dark:text-[#D5E3DF]',
+        secondary: 'border-zinc-200/80 bg-zinc-100 text-zinc-800 dark:border-white/10 dark:bg-[#17233B] dark:text-[#C5D4E8]',
         destructive: 'border-transparent bg-red-600 text-white',
-        outline: 'border-zinc-200 bg-white text-zinc-800 dark:border-white/15 dark:bg-[#161F1D] dark:text-[#D5E3DF]',
+        outline: 'border-zinc-200 bg-white text-zinc-800 dark:border-white/15 dark:bg-[#111B2E] dark:text-[#C5D4E8]',
         success: 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300',
         warning: 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-300',
         info: 'border-sky-200 bg-sky-50 text-sky-700 dark:border-sky-500/30 dark:bg-sky-500/15 dark:text-sky-300',
@@ -36,8 +36,8 @@ export type StatusBadgeKind = 'draft' | 'in_progress' | 'in_review' | 'completed
 
 const STATUS_BADGE_STYLES: Record<StatusBadgeKind, { pill: string; icon: string }> = {
   draft: {
-    pill: 'bg-slate-100 text-slate-700 dark:bg-white/10 dark:text-[#C2D1CD]',
-    icon: 'text-slate-600 dark:text-[#8FA59F]',
+    pill: 'bg-slate-100 text-slate-700 dark:bg-white/10 dark:text-[#C5D4E8]',
+    icon: 'text-slate-600 dark:text-[#8EA3C0]',
   },
   in_progress: {
     pill: 'bg-amber-100/80 text-amber-700 dark:bg-amber-500/18 dark:text-amber-300',

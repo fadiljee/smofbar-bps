@@ -23,7 +23,7 @@ export interface SocialSurveyChartsProps {
 }
 
 function progressBarClass(pct: number): string {
-  if (pct >= 100) return 'bg-[#0A6E61] dark:bg-[#2DD4BF]';
+  if (pct >= 100) return 'bg-[#0B63CE] dark:bg-[#60A5FA]';
   if (pct >= 50) return 'bg-[#D97706] dark:bg-[#F59E0B]';
   return 'bg-[#E11D48] dark:bg-[#FB7185]';
 }
@@ -88,8 +88,8 @@ export function SocialSurveyCharts({
         key: 'done',
         label: 'Selesai 100%',
         count: summary.completed_count,
-        dotClass: 'bg-[#0A6E61] dark:bg-[#2DD4BF]',
-        strokeClass: 'text-[#0A6E61] dark:text-[#2DD4BF]',
+        dotClass: 'bg-[#0B63CE] dark:bg-[#60A5FA]',
+        strokeClass: 'text-[#0B63CE] dark:text-[#60A5FA]',
       },
       {
         key: 'progress',
@@ -193,7 +193,7 @@ export function SocialSurveyCharts({
         count: open,
         barClass: 'bg-slate-400 dark:bg-slate-500',
         dotClass: 'bg-slate-400 dark:bg-slate-500',
-        cardClass: 'bg-white dark:bg-[#161F1D] border-[#E6E6E6] dark:border-[#273532]',
+        cardClass: 'bg-white dark:bg-[#111B2E] border-[#E6E6E6] dark:border-[#233350]',
       },
       {
         key: 'draft',
@@ -201,7 +201,7 @@ export function SocialSurveyCharts({
         count: draft,
         barClass: 'bg-amber-500 dark:bg-amber-400',
         dotClass: 'bg-amber-500 dark:bg-amber-400',
-        cardClass: 'bg-white dark:bg-[#161F1D] border-[#E6E6E6] dark:border-[#273532]',
+        cardClass: 'bg-white dark:bg-[#111B2E] border-[#E6E6E6] dark:border-[#233350]',
       },
       {
         key: 'submitted',
@@ -209,7 +209,7 @@ export function SocialSurveyCharts({
         count: submitted,
         barClass: 'bg-sky-500 dark:bg-sky-400',
         dotClass: 'bg-sky-500 dark:bg-sky-400',
-        cardClass: 'bg-white dark:bg-[#161F1D] border-[#E6E6E6] dark:border-[#273532]',
+        cardClass: 'bg-white dark:bg-[#111B2E] border-[#E6E6E6] dark:border-[#233350]',
       },
       {
         key: 'rejected',
@@ -220,15 +220,15 @@ export function SocialSurveyCharts({
         cardClass:
           rejected > 0
             ? 'bg-rose-50/70 dark:bg-rose-950/45 border-rose-200 dark:border-rose-500/35'
-            : 'bg-white dark:bg-[#161F1D] border-[#E6E6E6] dark:border-[#273532]',
+            : 'bg-white dark:bg-[#111B2E] border-[#E6E6E6] dark:border-[#233350]',
       },
       {
         key: 'approved',
         label: 'Approved',
         count: approved,
-        barClass: 'bg-[#0A6E61] dark:bg-[#2DD4BF]',
-        dotClass: 'bg-[#0A6E61] dark:bg-[#2DD4BF]',
-        cardClass: 'bg-white dark:bg-[#161F1D] border-[#E6E6E6] dark:border-[#273532]',
+        barClass: 'bg-[#0B63CE] dark:bg-[#60A5FA]',
+        dotClass: 'bg-[#0B63CE] dark:bg-[#60A5FA]',
+        cardClass: 'bg-white dark:bg-[#111B2E] border-[#E6E6E6] dark:border-[#233350]',
       },
     ];
     return { total, rejected, approved, stages };
@@ -342,16 +342,16 @@ export function SocialSurveyCharts({
       {/* Row 1: Donut Status SLS + Grouped Bar Chart per Kecamatan */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         {/* Chart 1: Donut Komposisi Status SLS */}
-        <div className="lg:col-span-4 rounded-[22px] bg-[#FAFAFA] dark:bg-[#121A18] ring-1 ring-black/5 dark:ring-white/10 p-5 flex flex-col justify-between gap-4">
+        <div className="lg:col-span-4 rounded-[22px] bg-[#FAFAFA] dark:bg-[#0E1626] ring-1 ring-black/5 dark:ring-white/10 p-5 flex flex-col justify-between gap-4">
           <div className="flex items-start justify-between gap-2">
             <div className="space-y-0.5">
               <div className="flex items-center gap-2">
-                <PieChart aria-hidden="true" className="size-4 text-[#0A6E61] dark:text-[#5EEAD4]" />
-                <h3 className="text-[14.5px] font-semibold text-[#1C1C1C] dark:text-[#EEF4F2]">
+                <PieChart aria-hidden="true" className="size-4 text-[#0A58CA] dark:text-[#7DD3FC]" />
+                <h3 className="text-[14.5px] font-semibold text-[#1C1C1C] dark:text-[#F0F6FC]">
                   Komposisi Status SLS
                 </h3>
               </div>
-              <p className="text-[11.5px] text-[#6B6B6B] dark:text-[#8FA59F]">
+              <p className="text-[11.5px] text-[#6B6B6B] dark:text-[#8EA3C0]">
                 Klik segmen untuk memfilter tabel ({totalSls} SLS)
               </p>
             </div>
@@ -371,7 +371,7 @@ export function SocialSurveyCharts({
                 fill="none"
                 stroke="currentColor"
                 strokeWidth="18"
-                className="text-[#E6E6E6] dark:text-[#24322F]"
+                className="text-[#E6E6E6] dark:text-[#1D2C49]"
               />
               {totalSls > 0 &&
                 donutSegments.map((seg) => {
@@ -411,7 +411,7 @@ export function SocialSurveyCharts({
                 y="97"
                 textAnchor="middle"
                 fill="currentColor"
-                className="font-display font-bold text-[26px] text-[#1C1C1C] dark:text-[#EEF4F2]"
+                className="font-display font-bold text-[26px] text-[#1C1C1C] dark:text-[#F0F6FC]"
               >
                 {activeDonutInfo.value}
               </text>
@@ -420,7 +420,7 @@ export function SocialSurveyCharts({
                 y="117"
                 textAnchor="middle"
                 fill="currentColor"
-                className="text-[11px] font-medium text-[#6B6B6B] dark:text-[#8FA59F]"
+                className="text-[11px] font-medium text-[#6B6B6B] dark:text-[#8EA3C0]"
               >
                 {activeDonutInfo.label}
               </text>
@@ -440,19 +440,19 @@ export function SocialSurveyCharts({
                   onMouseLeave={() => setHoveredStatus(null)}
                   className={`w-full min-h-9 px-3 py-1.5 rounded-xl flex items-center justify-between gap-2 text-[12px] transition-colors cursor-pointer ${
                     isSelected
-                      ? 'bg-white dark:bg-[#1A2623] ring-2 ring-[#0A6E61] dark:ring-[#2DD4BF]'
-                      : 'hover:bg-white/80 dark:hover:bg-[#1A2623]/70 ring-1 ring-transparent'
+                      ? 'bg-white dark:bg-[#17233B] ring-2 ring-[#0B63CE] dark:ring-[#60A5FA]'
+                      : 'hover:bg-white/80 dark:hover:bg-[#17233B]/70 ring-1 ring-transparent'
                   }`}
                 >
                   <span className="flex items-center gap-2 min-w-0">
                     <span className={`size-2.5 rounded-full shrink-0 ${seg.dotClass}`} aria-hidden="true" />
-                    <span className="font-medium text-[#1C1C1C] dark:text-[#EEF4F2] truncate">
+                    <span className="font-medium text-[#1C1C1C] dark:text-[#F0F6FC] truncate">
                       {seg.label}
                     </span>
                   </span>
-                  <span className="tabular-nums font-semibold text-[#3D3D3D] dark:text-[#C2D1CD] shrink-0">
+                  <span className="tabular-nums font-semibold text-[#3D3D3D] dark:text-[#C5D4E8] shrink-0">
                     {seg.count}{' '}
-                    <span className="font-normal text-[#6B6B6B] dark:text-[#8FA59F]">
+                    <span className="font-normal text-[#6B6B6B] dark:text-[#8EA3C0]">
                       ({seg.sharePct.toFixed(0)}%)
                     </span>
                   </span>
@@ -463,22 +463,22 @@ export function SocialSurveyCharts({
         </div>
 
         {/* Chart 2: Grouped Vertical Bar Chart per Kecamatan */}
-        <div className="lg:col-span-8 rounded-[22px] bg-[#FAFAFA] dark:bg-[#121A18] ring-1 ring-black/5 dark:ring-white/10 p-5 flex flex-col justify-between gap-4">
+        <div className="lg:col-span-8 rounded-[22px] bg-[#FAFAFA] dark:bg-[#0E1626] ring-1 ring-black/5 dark:ring-white/10 p-5 flex flex-col justify-between gap-4">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="space-y-0.5">
               <div className="flex items-center gap-2">
-                <BarChart3 aria-hidden="true" className="size-4 text-[#0A6E61] dark:text-[#5EEAD4]" />
-                <h3 className="text-[14.5px] font-semibold text-[#1C1C1C] dark:text-[#EEF4F2]">
+                <BarChart3 aria-hidden="true" className="size-4 text-[#0A58CA] dark:text-[#7DD3FC]" />
+                <h3 className="text-[14.5px] font-semibold text-[#1C1C1C] dark:text-[#F0F6FC]">
                   Capaian per Kecamatan ({kecRows.length} Wilayah)
                 </h3>
               </div>
-              <div className="flex flex-wrap items-center gap-3 text-[11.5px] text-[#6B6B6B] dark:text-[#8FA59F] pt-0.5">
+              <div className="flex flex-wrap items-center gap-3 text-[11.5px] text-[#6B6B6B] dark:text-[#8EA3C0] pt-0.5">
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="size-2.5 rounded-xs bg-[#D5DFDC] dark:bg-[#2D3D39]" aria-hidden="true" />
+                  <span className="size-2.5 rounded-xs bg-[#CBDDF5] dark:bg-[#2E4266]" aria-hidden="true" />
                   Target
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="size-2.5 rounded-xs bg-[#0A6E61] dark:bg-[#2DD4BF]" aria-hidden="true" />
+                  <span className="size-2.5 rounded-xs bg-[#0B63CE] dark:bg-[#60A5FA]" aria-hidden="true" />
                   Realisasi
                 </span>
                 {isFasih && (
@@ -491,19 +491,19 @@ export function SocialSurveyCharts({
             </div>
 
             {kecReadout ? (
-              <div className="rounded-xl bg-[#DDF1EC] dark:bg-[#133530] px-3 py-1.5 text-[11.5px] font-semibold text-[#0A6E61] dark:text-[#5EEAD4] tabular-nums">
+              <div className="rounded-xl bg-[#E8F3FF] dark:bg-[#132945] px-3 py-1.5 text-[11.5px] font-semibold text-[#0A58CA] dark:text-[#7DD3FC] tabular-nums">
                 {kecReadout.kecamatan}: {kecReadout.realisasi}/{kecReadout.target} ({kecReadout.percent.toFixed(1)}%)
                 {isFasih ? ` · Appr ${kecReadout.approved}` : ''}
               </div>
             ) : (
-              <span className="text-[11.5px] text-[#6B6B6B] dark:text-[#8FA59F]">
+              <span className="text-[11.5px] text-[#6B6B6B] dark:text-[#8EA3C0]">
                 Klik batang atau tombol kecamatan untuk filter
               </span>
             )}
           </div>
 
           {kecRows.length === 0 ? (
-            <div className="h-[220px] flex items-center justify-center text-[13px] text-[#6B6B6B] dark:text-[#8FA59F]">
+            <div className="h-[220px] flex items-center justify-center text-[13px] text-[#6B6B6B] dark:text-[#8EA3C0]">
               Belum ada data kecamatan.
             </div>
           ) : (
@@ -526,14 +526,14 @@ export function SocialSurveyCharts({
                         y2={y}
                         stroke="currentColor"
                         strokeDasharray="3 3"
-                        className="text-[#E6E6E6] dark:text-[#24322F]"
+                        className="text-[#E6E6E6] dark:text-[#1D2C49]"
                       />
                       <text
                         x={padL - 8}
                         y={y + 4}
                         textAnchor="end"
                         fill="currentColor"
-                        className="text-[10.5px] font-mono text-[#6B6B6B] dark:text-[#8FA59F]"
+                        className="text-[10.5px] font-mono text-[#6B6B6B] dark:text-[#8EA3C0]"
                       >
                         {tick}
                       </text>
@@ -571,8 +571,8 @@ export function SocialSurveyCharts({
                           fill="currentColor"
                           className={
                             isActive
-                              ? 'text-[#DDF1EC]/75 dark:text-[#133530]/85'
-                              : 'text-[#EFEFEF]/80 dark:text-[#1D2825]/80'
+                              ? 'text-[#E8F3FF]/75 dark:text-[#132945]/85'
+                              : 'text-[#EFEFEF]/80 dark:text-[#17233B]/80'
                           }
                         />
                       )}
@@ -583,7 +583,7 @@ export function SocialSurveyCharts({
                         width={barW}
                         height={Math.max(0, targetH)}
                         rx="4"
-                        className="fill-[#D5DFDC] dark:fill-[#2D3D39]"
+                        className="fill-[#CBDDF5] dark:fill-[#2E4266]"
                       />
                       <rect
                         x={startX + barW + barGap}
@@ -591,7 +591,7 @@ export function SocialSurveyCharts({
                         width={barW}
                         height={Math.max(0, realH)}
                         rx="4"
-                        className="fill-[#0A6E61] dark:fill-[#2DD4BF]"
+                        className="fill-[#0B63CE] dark:fill-[#60A5FA]"
                       />
                       {isFasih && (
                         <rect
@@ -609,7 +609,7 @@ export function SocialSurveyCharts({
                         y={Math.max(13, tallestY - 6)}
                         textAnchor="middle"
                         fill="currentColor"
-                        className="text-[10.5px] font-semibold tabular-nums text-[#0A6E61] dark:text-[#5EEAD4]"
+                        className="text-[10.5px] font-semibold tabular-nums text-[#0A58CA] dark:text-[#7DD3FC]"
                       >
                         {row.percent.toFixed(0)}%
                       </text>
@@ -621,8 +621,8 @@ export function SocialSurveyCharts({
                         fill="currentColor"
                         className={`text-[10.5px] font-semibold ${
                           isActive
-                            ? 'text-[#0A6E61] dark:text-[#5EEAD4]'
-                            : 'text-[#1C1C1C] dark:text-[#EEF4F2]'
+                            ? 'text-[#0A58CA] dark:text-[#7DD3FC]'
+                            : 'text-[#1C1C1C] dark:text-[#F0F6FC]'
                         }`}
                       >
                         {abbreviateKecamatan(row.kecamatan)}
@@ -632,7 +632,7 @@ export function SocialSurveyCharts({
                         y={padT + plotH + 31}
                         textAnchor="middle"
                         fill="currentColor"
-                        className="text-[9.5px] tabular-nums text-[#6B6B6B] dark:text-[#8FA59F]"
+                        className="text-[9.5px] tabular-nums text-[#6B6B6B] dark:text-[#8EA3C0]"
                       >
                         {row.sls_count} SLS
                       </text>
@@ -666,8 +666,8 @@ export function SocialSurveyCharts({
                     onClick={() => onSelectKecFilter(keyUpper)}
                     className={`min-h-8 px-2.5 rounded-full text-[11px] font-semibold transition-colors cursor-pointer ${
                       isSelected
-                        ? 'bg-[#0A6E61] text-white dark:bg-[#2DD4BF] dark:text-[#0B100F]'
-                        : 'bg-white dark:bg-[#192421] text-[#3D3D3D] dark:text-[#C2D1CD] ring-1 ring-black/6 dark:ring-white/10 hover:bg-[#DDF1EC] dark:hover:bg-[#133530] hover:text-[#0A6E61] dark:hover:text-[#5EEAD4]'
+                        ? 'bg-[#0B63CE] text-white dark:bg-[#60A5FA] dark:text-[#080D18]'
+                        : 'bg-white dark:bg-[#17233B] text-[#3D3D3D] dark:text-[#C5D4E8] ring-1 ring-black/6 dark:ring-white/10 hover:bg-[#E8F3FF] dark:hover:bg-[#132945] hover:text-[#0A58CA] dark:hover:text-[#7DD3FC]'
                     }`}
                   >
                     {abbreviateKecamatan(row.kecamatan)}{' '}
@@ -682,16 +682,16 @@ export function SocialSurveyCharts({
 
       {/* Row 2: Pipeline Status FASIH (Khusus mode fasih atau jika ada hitungan status) */}
       {(isFasih || fasihPipeline.total > 0) && (
-        <div className="rounded-[22px] bg-[#FAFAFA] dark:bg-[#121A18] ring-1 ring-black/5 dark:ring-white/10 p-5 space-y-4">
+        <div className="rounded-[22px] bg-[#FAFAFA] dark:bg-[#0E1626] ring-1 ring-black/5 dark:ring-white/10 p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="space-y-0.5">
               <div className="flex items-center gap-2">
-                <Layers aria-hidden="true" className="size-4 text-[#0A6E61] dark:text-[#5EEAD4]" />
-                <h3 className="text-[14.5px] font-semibold text-[#1C1C1C] dark:text-[#EEF4F2]">
+                <Layers aria-hidden="true" className="size-4 text-[#0A58CA] dark:text-[#7DD3FC]" />
+                <h3 className="text-[14.5px] font-semibold text-[#1C1C1C] dark:text-[#F0F6FC]">
                   Pipeline Status Dokumen FASIH
                 </h3>
               </div>
-              <p className="text-[11.5px] text-[#6B6B6B] dark:text-[#8FA59F] tabular-nums">
+              <p className="text-[11.5px] text-[#6B6B6B] dark:text-[#8EA3C0] tabular-nums">
                 Total {fasihPipeline.total} dokumen · Approved PML: {summary.percent_approved.toFixed(1)}%
               </p>
             </div>
@@ -705,7 +705,7 @@ export function SocialSurveyCharts({
           </div>
 
           <div
-            className="h-4 w-full rounded-full overflow-hidden flex gap-0.5 bg-[#E8ECEB] dark:bg-[#1E2A27]"
+            className="h-4 w-full rounded-full overflow-hidden flex gap-0.5 bg-[#DCEEFF] dark:bg-[#1D2C49]"
             role="img"
             aria-label={`Distribusi status FASIH: ${fasihPipeline.stages.map((s) => `${s.label} ${s.count}`).join(', ')}`}
           >
@@ -732,13 +732,13 @@ export function SocialSurveyCharts({
                   key={stage.key}
                   className={`rounded-xl border px-3 py-2.5 ${stage.cardClass}`}
                 >
-                  <div className="flex items-center gap-1.5 text-[11.5px] text-[#6B6B6B] dark:text-[#8FA59F]">
+                  <div className="flex items-center gap-1.5 text-[11.5px] text-[#6B6B6B] dark:text-[#8EA3C0]">
                     <span className={`size-2 rounded-full shrink-0 ${stage.dotClass}`} aria-hidden="true" />
                     <span className="font-medium">{stage.label}</span>
                   </div>
-                  <p className="mt-1 text-[16px] font-bold text-[#1C1C1C] dark:text-[#EEF4F2] tabular-nums leading-tight">
+                  <p className="mt-1 text-[16px] font-bold text-[#1C1C1C] dark:text-[#F0F6FC] tabular-nums leading-tight">
                     {stage.count}{' '}
-                    <span className="text-[11px] font-normal text-[#6B6B6B] dark:text-[#8FA59F]">
+                    <span className="text-[11px] font-normal text-[#6B6B6B] dark:text-[#8EA3C0]">
                       ({pct.toFixed(0)}%)
                     </span>
                   </p>
@@ -750,11 +750,11 @@ export function SocialSurveyCharts({
       )}
 
       {/* Row 3: Ranking Mitra (PPL) & Pengawas (PML) + Sortir Prioritas */}
-      <div className="rounded-[22px] bg-[#FAFAFA] dark:bg-[#121A18] ring-1 ring-black/5 dark:ring-white/10 p-5 space-y-4">
+      <div className="rounded-[22px] bg-[#FAFAFA] dark:bg-[#0E1626] ring-1 ring-black/5 dark:ring-white/10 p-5 space-y-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
-            <Users aria-hidden="true" className="size-4 text-[#0A6E61] dark:text-[#5EEAD4]" />
-            <h3 className="text-[14.5px] font-semibold text-[#1C1C1C] dark:text-[#EEF4F2]">
+            <Users aria-hidden="true" className="size-4 text-[#0A58CA] dark:text-[#7DD3FC]" />
+            <h3 className="text-[14.5px] font-semibold text-[#1C1C1C] dark:text-[#F0F6FC]">
               {rankMode === 'ppl'
                 ? `Ranking Progres per Mitra (${pplRows.length} PPL/PCL)`
                 : `Ranking Progres per Pengawas (${pmlRows.length} PML)`}
@@ -767,15 +767,15 @@ export function SocialSurveyCharts({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex items-center rounded-full bg-[#EFEFEF] dark:bg-[#1D2825] p-1">
+            <div className="inline-flex items-center rounded-full bg-[#EFEFEF] dark:bg-[#17233B] p-1">
               <button
                 type="button"
                 aria-pressed={rankMode === 'ppl'}
                 onClick={() => setRankMode('ppl')}
                 className={`min-h-8 px-3 rounded-full text-[11.5px] font-semibold cursor-pointer transition-colors ${
                   rankMode === 'ppl'
-                    ? 'bg-white dark:bg-[#273532] text-[#0A6E61] dark:text-[#5EEAD4] shadow-xs'
-                    : 'text-[#525252] dark:text-[#9AB0AA]'
+                    ? 'bg-white dark:bg-[#233350] text-[#0A58CA] dark:text-[#7DD3FC] shadow-xs'
+                    : 'text-[#525252] dark:text-[#8EA3C0]'
                 }`}
               >
                 Per Mitra
@@ -786,23 +786,23 @@ export function SocialSurveyCharts({
                 onClick={() => setRankMode('pml')}
                 className={`min-h-8 px-3 rounded-full text-[11.5px] font-semibold cursor-pointer transition-colors ${
                   rankMode === 'pml'
-                    ? 'bg-white dark:bg-[#273532] text-[#0A6E61] dark:text-[#5EEAD4] shadow-xs'
-                    : 'text-[#525252] dark:text-[#9AB0AA]'
+                    ? 'bg-white dark:bg-[#233350] text-[#0A58CA] dark:text-[#7DD3FC] shadow-xs'
+                    : 'text-[#525252] dark:text-[#8EA3C0]'
                 }`}
               >
                 Per PML
               </button>
             </div>
 
-            <div className="inline-flex items-center rounded-full bg-[#EFEFEF] dark:bg-[#1D2825] p-1">
+            <div className="inline-flex items-center rounded-full bg-[#EFEFEF] dark:bg-[#17233B] p-1">
               <button
                 type="button"
                 aria-pressed={sortOrder === 'asc'}
                 onClick={() => setSortOrder('asc')}
                 className={`min-h-8 px-2.5 rounded-full text-[11.5px] font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors ${
                   sortOrder === 'asc'
-                    ? 'bg-white dark:bg-[#273532] text-[#0A6E61] dark:text-[#5EEAD4] shadow-xs'
-                    : 'text-[#525252] dark:text-[#9AB0AA]'
+                    ? 'bg-white dark:bg-[#233350] text-[#0A58CA] dark:text-[#7DD3FC] shadow-xs'
+                    : 'text-[#525252] dark:text-[#8EA3C0]'
                 }`}
               >
                 <ArrowUpNarrowWide aria-hidden="true" className="size-3.5" />
@@ -814,8 +814,8 @@ export function SocialSurveyCharts({
                 onClick={() => setSortOrder('desc')}
                 className={`min-h-8 px-2.5 rounded-full text-[11.5px] font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors ${
                   sortOrder === 'desc'
-                    ? 'bg-white dark:bg-[#273532] text-[#0A6E61] dark:text-[#5EEAD4] shadow-xs'
-                    : 'text-[#525252] dark:text-[#9AB0AA]'
+                    ? 'bg-white dark:bg-[#233350] text-[#0A58CA] dark:text-[#7DD3FC] shadow-xs'
+                    : 'text-[#525252] dark:text-[#8EA3C0]'
                 }`}
               >
                 <ArrowDownWideNarrow aria-hidden="true" className="size-3.5" />
@@ -841,37 +841,37 @@ export function SocialSurveyCharts({
                   item.searchable ? 'cursor-pointer' : 'cursor-default opacity-80'
                 } ${
                   isSelected
-                    ? 'bg-white dark:bg-[#192825] border-[#0A6E61] dark:border-[#2DD4BF] ring-2 ring-[#0A6E61]/20 dark:ring-[#2DD4BF]/25'
-                    : 'bg-white dark:bg-[#161F1D] border-[#E6E6E6] dark:border-[#273532] hover:border-[#0A6E61]/40 dark:hover:border-[#2DD4BF]/40'
+                    ? 'bg-white dark:bg-[#132945] border-[#0B63CE] dark:border-[#60A5FA] ring-2 ring-[#0B63CE]/20 dark:ring-[#60A5FA]/25'
+                    : 'bg-white dark:bg-[#111B2E] border-[#E6E6E6] dark:border-[#233350] hover:border-[#0B63CE]/40 dark:hover:border-[#60A5FA]/40'
                 }`}
               >
                 <div className="flex items-start justify-between gap-2 text-[12px]">
                   <div className="flex items-center gap-2 min-w-0">
-                    <span className="size-6 rounded-full bg-[#F0F0F0] dark:bg-[#1D2825] text-[#3D3D3D] dark:text-[#C2D1CD] text-[10.5px] font-bold tabular-nums inline-flex items-center justify-center shrink-0">
+                    <span className="size-6 rounded-full bg-[#F0F0F0] dark:bg-[#17233B] text-[#3D3D3D] dark:text-[#C5D4E8] text-[10.5px] font-bold tabular-nums inline-flex items-center justify-center shrink-0">
                       #{idx + 1}
                     </span>
                     <div className="min-w-0">
-                      <p className="font-semibold text-[#1C1C1C] dark:text-[#EEF4F2] truncate leading-tight">
+                      <p className="font-semibold text-[#1C1C1C] dark:text-[#F0F6FC] truncate leading-tight">
                         {item.name}
                       </p>
-                      <p className="text-[11px] text-[#6B6B6B] dark:text-[#8FA59F] truncate">
+                      <p className="text-[11px] text-[#6B6B6B] dark:text-[#8EA3C0] truncate">
                         {item.subtitle}
                       </p>
                     </div>
                   </div>
                   <div className="text-right shrink-0 tabular-nums">
-                    <p className="font-semibold text-[#1C1C1C] dark:text-[#EEF4F2]">
+                    <p className="font-semibold text-[#1C1C1C] dark:text-[#F0F6FC]">
                       {item.realisasi}/{item.target} ({item.percent.toFixed(0)}%)
                     </p>
                     {isFasih && (
-                      <p className="text-[10.5px] text-[#0A6E61] dark:text-[#5EEAD4]">
+                      <p className="text-[10.5px] text-[#0A58CA] dark:text-[#7DD3FC]">
                         Appr {item.percentApproved.toFixed(0)}%
                       </p>
                     )}
                   </div>
                 </div>
 
-                <div className="relative h-2.5 w-full rounded-full bg-[#E8ECEB] dark:bg-[#1E2A27] overflow-hidden">
+                <div className="relative h-2.5 w-full rounded-full bg-[#DCEEFF] dark:bg-[#1D2C49] overflow-hidden">
                   <div
                     className={`h-full rounded-full transition-[width] duration-300 ${progressBarClass(item.percent)}`}
                     style={{ width: `${Math.min(100, item.percent)}%` }}

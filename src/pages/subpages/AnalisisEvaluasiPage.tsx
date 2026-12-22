@@ -128,7 +128,7 @@ export function AnalisisEvaluasiPage(props: PageNavigationProps) {
             <div
               role="status"
               aria-live="polite"
-              className="rounded-2xl bg-[#DDF1EC] text-[#0A6E61] ring-1 ring-[#0A6E61]/20 px-4 py-3 text-[13.5px] font-semibold flex items-center gap-2.5"
+              className="rounded-2xl bg-[#E8F3FF] text-[#0A58CA] ring-1 ring-[#0B63CE]/20 px-4 py-3 text-[13.5px] font-semibold flex items-center gap-2.5"
             >
               <CheckCircle2 aria-hidden="true" className="size-4.5 shrink-0" />
               <span>{submitMsg}</span>
@@ -173,9 +173,9 @@ export function AnalisisEvaluasiPage(props: PageNavigationProps) {
                               setSubmitErr(null);
                               setSubmitMsg(null);
                             }}
-                            className={`group rounded-2xl px-4 py-3 min-h-[56px] text-left transition-[background-color,border-color,color,box-shadow,transform,opacity] flex items-center justify-between gap-3 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A6E61] focus-visible:ring-offset-2 ${
+                            className={`group rounded-2xl px-4 py-3 min-h-[56px] text-left transition-[background-color,border-color,color,box-shadow,transform,opacity] flex items-center justify-between gap-3 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B63CE] focus-visible:ring-offset-2 ${
                               active
-                                ? 'bg-[#DDF1EC]/65 ring-2 ring-[#0A6E61] text-[#1C1C1C]'
+                                ? 'bg-[#E8F3FF]/65 ring-2 ring-[#0B63CE] text-[#1C1C1C]'
                                 : 'bg-[#F5F5F5] hover:bg-[#EFEFEF] ring-1 ring-black/6 text-[#3D3D3D]'
                             }`}
                           >
@@ -195,10 +195,10 @@ export function AnalisisEvaluasiPage(props: PageNavigationProps) {
                             <span
                               className={`shrink-0 rounded-full px-2.5 py-0.5 text-[10.5px] font-semibold ${
                                 p.has_submitted
-                                  ? 'bg-white text-[#0A6E61] ring-1 ring-[#0A6E61]/25'
+                                  ? 'bg-white text-[#0A58CA] ring-1 ring-[#0B63CE]/25'
                                   : p.is_open === false
                                   ? 'bg-white text-[#6B6B6B] ring-1 ring-black/8'
-                                  : 'bg-[#DDF1EC] text-[#0A6E61]'
+                                  : 'bg-[#E8F3FF] text-[#0A58CA]'
                               }`}
                             >
                               {p.has_submitted ? 'Sudah Diisi' : p.is_open === false ? 'Ditutup' : 'Dibuka'}
@@ -237,7 +237,7 @@ export function AnalisisEvaluasiPage(props: PageNavigationProps) {
               </div>
 
               {hasSubmitted ? (
-                <div className="rounded-[22px] bg-[#DDF1EC]/55 border border-[#0A6E61]/25 p-5 flex items-start gap-4">
+                <div className="rounded-[22px] bg-[#E8F3FF]/55 border border-[#0B63CE]/25 p-5 flex items-start gap-4">
                   <LiquidGlassIcon tone="brand" size="md">
                     <CheckCircle2 aria-hidden="true" className="size-5" />
                   </LiquidGlassIcon>
@@ -247,7 +247,7 @@ export function AnalisisEvaluasiPage(props: PageNavigationProps) {
                     </p>
                     <p className="text-[13px] text-[#3D3D3D] leading-relaxed">
                       Anda telah mengisi angket evaluasi untuk periode{' '}
-                      <strong className="font-semibold text-[#0A6E61]">{selectedPeriod?.name}</strong>.
+                      <strong className="font-semibold text-[#0A58CA]">{selectedPeriod?.name}</strong>.
                       Terima kasih atas partisipasi Anda dalam pengembangan portal SMOFBAR.
                     </p>
                   </div>
@@ -291,7 +291,7 @@ export function AnalisisEvaluasiPage(props: PageNavigationProps) {
                             >
                               {dim.label}
                             </span>
-                            <span className="text-[11.5px] font-semibold text-[#0A6E61] tabular-nums">
+                            <span className="text-[11.5px] font-semibold text-[#0A58CA] tabular-nums">
                               {scores[dim.key]} / 5
                             </span>
                           </div>
@@ -310,10 +310,10 @@ export function AnalisisEvaluasiPage(props: PageNavigationProps) {
                                   aria-checked={selected}
                                   aria-label={`${dim.label}: nilai ${val} dari 5`}
                                   onClick={() => setScores((prev) => ({ ...prev, [dim.key]: val }))}
-                                  className={`min-h-11 flex-1 rounded-xl font-semibold text-[13px] tabular-nums transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A6E61] focus-visible:ring-offset-1 ${
+                                  className={`min-h-11 flex-1 rounded-xl font-semibold text-[13px] tabular-nums transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B63CE] focus-visible:ring-offset-1 ${
                                     selected
-                                      ? 'bg-[#0A6E61] text-white shadow-xs'
-                                      : 'bg-white text-[#3D3D3D] ring-1 ring-black/8 hover:bg-[#DDF1EC] hover:text-[#0A6E61]'
+                                      ? 'bg-[#0B63CE] text-white shadow-xs'
+                                      : 'bg-white text-[#3D3D3D] ring-1 ring-black/8 hover:bg-[#E8F3FF] hover:text-[#0A58CA]'
                                   }`}
                                 >
                                   {val}

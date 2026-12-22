@@ -32,7 +32,7 @@ export function ChangePasswordPage() {
     <div className="relative min-h-screen w-full bg-[#F5F5F5] flex flex-col justify-between overflow-hidden">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 h-[420px] w-[720px] rounded-full bg-[#DDF1EC]/80 blur-3xl"
+        className="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 h-[420px] w-[720px] rounded-full bg-[#DCEEFF]/85 dark:bg-[#0D6EFD]/22 blur-3xl"
       />
 
       <header className="relative z-10 w-full max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-12 pt-5 sm:pt-7 flex items-center justify-between gap-4">
@@ -85,7 +85,7 @@ export function ChangePasswordPage() {
                 required
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
-                className="w-full h-12 rounded-2xl bg-[#F5F5F5] px-4 text-[14px] text-[#1C1C1C] border border-[#E6E6E6] focus-visible:border-[#0A6E61] focus-visible:ring-4 focus-visible:ring-[#DDF1EC] focus-visible:bg-white focus-visible:outline-none transition"
+                className="w-full h-12 rounded-2xl bg-[#F4F7FB] px-4 text-[14px] text-[#0F172A] border border-[#DCE5F0] focus-visible:border-[#0B63CE] focus-visible:ring-4 focus-visible:ring-[#E8F3FF] focus-visible:bg-white focus-visible:outline-none transition"
               />
             </div>
 
@@ -101,7 +101,7 @@ export function ChangePasswordPage() {
                 minLength={10}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full h-12 rounded-2xl bg-[#F5F5F5] px-4 text-[14px] text-[#1C1C1C] border border-[#E6E6E6] focus-visible:border-[#0A6E61] focus-visible:ring-4 focus-visible:ring-[#DDF1EC] focus-visible:bg-white focus-visible:outline-none transition"
+                className="w-full h-12 rounded-2xl bg-[#F4F7FB] px-4 text-[14px] text-[#0F172A] border border-[#DCE5F0] focus-visible:border-[#0B63CE] focus-visible:ring-4 focus-visible:ring-[#E8F3FF] focus-visible:bg-white focus-visible:outline-none transition"
               />
             </div>
 
@@ -117,7 +117,7 @@ export function ChangePasswordPage() {
                 minLength={10}
                 value={confirmation}
                 onChange={(e) => setConfirmation(e.target.value)}
-                className="w-full h-12 rounded-2xl bg-[#F5F5F5] px-4 text-[14px] text-[#1C1C1C] border border-[#E6E6E6] focus-visible:border-[#0A6E61] focus-visible:ring-4 focus-visible:ring-[#DDF1EC] focus-visible:bg-white focus-visible:outline-none transition"
+                className="w-full h-12 rounded-2xl bg-[#F4F7FB] px-4 text-[14px] text-[#0F172A] border border-[#DCE5F0] focus-visible:border-[#0B63CE] focus-visible:ring-4 focus-visible:ring-[#E8F3FF] focus-visible:bg-white focus-visible:outline-none transition"
               />
             </div>
 

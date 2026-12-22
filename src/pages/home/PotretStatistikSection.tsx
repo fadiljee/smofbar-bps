@@ -139,7 +139,7 @@ export function PotretStatistikSection() {
                     className={`inline-flex rounded-full px-2.5 py-0.5 text-[12px] font-medium ${
                       item.tone === 'success'
                         ? 'bg-[#D6F5DC] text-[#2E9E4F]'
-                        : 'bg-[#DDF1EC] text-[#0A6E61]'
+                        : 'bg-[#E8F3FF] text-[#0A58CA]'
                     }`}
                   >
                     {item.label}
@@ -147,7 +147,7 @@ export function PotretStatistikSection() {
                   {hasLink && (
                     <ArrowUpRightIcon
                       aria-hidden="true"
-                      className="size-4 text-[#0A6E61] opacity-65 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-[background-color,border-color,color,box-shadow,transform,opacity] shrink-0"
+                      className="size-4 text-[#0A58CA] opacity-65 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-[background-color,border-color,color,box-shadow,transform,opacity] shrink-0"
                     />
                   )}
                 </div>
@@ -164,7 +164,7 @@ export function PotretStatistikSection() {
                   className={`mt-4 h-[2.5px] w-full rounded-full origin-left ${
                     item.tone === 'success'
                       ? 'bg-[#2E9E4F]/70 dark:bg-[#34D399]/70'
-                      : 'bg-[#0A6E61]/70 dark:bg-[#2DD4BF]/70'
+                      : 'bg-[#0B63CE]/75 dark:bg-[#60A5FA]/75'
                   }`}
                 />
               </>
@@ -189,7 +189,7 @@ export function PotretStatistikSection() {
                     target="_blank"
                     rel="noopener noreferrer"
                     title={`Lihat sumber data ${item.label}`}
-                    className="group rounded-[24px] bg-white p-5 shadow-sm ring-1 ring-black/5 hover:ring-[#4DB6AC] hover:shadow-card transition-[background-color,border-color,color,box-shadow,transform,opacity] flex flex-col justify-between h-full"
+                    className="group rounded-[24px] bg-white p-5 shadow-sm ring-1 ring-black/5 hover:ring-[#60A5FA] hover:shadow-card transition-[background-color,border-color,color,box-shadow,transform,opacity] flex flex-col justify-between h-full"
                   >
                     {cardBody}
                   </a>
@@ -278,8 +278,8 @@ export function PotretStatistikSection() {
                     onClick={() => setIndex(idx)}
                     className={`${
                       active
-                        ? 'bg-[#1C1C1C] text-white font-semibold'
-                        : 'bg-[#F0F0F0] hover:bg-[#DDF1EC] text-[#3D3D3D] hover:text-[#0A6E61] font-medium'
+                        ? 'bg-[#0B63CE] text-white font-semibold'
+                        : 'bg-[#EDF3FA] hover:bg-[#E8F3FF] text-[#334155] hover:text-[#0A58CA] font-medium'
                     } cursor-pointer rounded-full min-h-9 min-w-9 px-2 flex items-center justify-center text-[12px] tabular-nums transition-colors`}
                   >
                     {slideItem.slide}

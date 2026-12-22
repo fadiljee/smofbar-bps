@@ -332,9 +332,9 @@ export function AktivitasPage(props: PageNavigationProps) {
                 key={val}
                 type="button"
                 onClick={() => setStatusFilter(val)}
-                className={`min-h-10 px-3 rounded-xl text-[12.5px] font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A6E61] ${
+                className={`min-h-10 px-3 rounded-xl text-[12.5px] font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B63CE] ${
                   statusFilter === val
-                    ? 'bg-[#DDF1EC] text-[#0A6E61] ring-1 ring-[#0A6E61]/30'
+                    ? 'bg-[#E8F3FF] text-[#0A58CA] ring-1 ring-[#0B63CE]/30'
                     : 'bg-[#F5F5F5] text-[#3D3D3D] hover:bg-[#EBEBEB]'
                 }`}
               >
@@ -478,7 +478,7 @@ export function AktivitasPage(props: PageNavigationProps) {
                       </span>
 
                       {effectiveStatus === 'done' && (myRec?.completed_by_name || item.completed_by_name) && (
-                        <span className="inline-flex items-center gap-1 font-semibold text-[#0A6E61]">
+                        <span className="inline-flex items-center gap-1 font-semibold text-[#0A58CA]">
                           <CheckCircleIcon aria-hidden="true" className="size-3.5 shrink-0" />
                           Diselesaikan oleh {myRec?.completed_by_name ?? item.completed_by_name}
                           {(myRec?.completed_at ?? item.completed_at)
@@ -498,7 +498,7 @@ export function AktivitasPage(props: PageNavigationProps) {
                           href={displayEvidence}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 font-semibold text-[#0A6E61] hover:underline"
+                          className="inline-flex items-center gap-1 font-semibold text-[#0A58CA] hover:underline"
                         >
                           <ArrowTopRightOnSquareIcon className="size-3.5" aria-hidden="true" />
                           <span>Tautan Bukti</span>
@@ -510,7 +510,7 @@ export function AktivitasPage(props: PageNavigationProps) {
                           href={displayEvidenceImage}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 font-semibold text-[#0A6E61] hover:underline"
+                          className="inline-flex items-center gap-1 font-semibold text-[#0A58CA] hover:underline"
                         >
                           <PhotoIcon className="size-3.5" aria-hidden="true" />
                           <span>Foto Bukti</span>
@@ -533,7 +533,7 @@ export function AktivitasPage(props: PageNavigationProps) {
                         <button
                           type="button"
                           onClick={() => openStatusModal(item, 'done')}
-                          className="btn-brand h-9 min-h-9 px-3.5 gap-1.5 text-[12.5px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A6E61] focus-visible:ring-offset-2"
+                          className="btn-brand h-9 min-h-9 px-3.5 gap-1.5 text-[12.5px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B63CE] focus-visible:ring-offset-2"
                         >
                           <CheckCircleIcon aria-hidden="true" className="size-4" />
                           <span>Tandai Selesai</span>
@@ -586,7 +586,7 @@ export function AktivitasPage(props: PageNavigationProps) {
               <div
                 className={`w-full rounded-xl px-3 py-2 text-[12px] ring-1 ${
                   hasEvidence
-                    ? 'bg-[#DDF1EC]/60 text-[#0A6E61] ring-[#0A6E61]/25'
+                    ? 'bg-[#E8F3FF]/65 text-[#0A58CA] ring-[#0B63CE]/25'
                     : 'bg-amber-50 text-amber-900 ring-amber-200'
                 }`}
               >
@@ -638,7 +638,7 @@ export function AktivitasPage(props: PageNavigationProps) {
                     {evidenceFile ? evidenceFile.name : 'Foto bukti terlampir'}
                   </p>
                   {evidenceCompressInfo ? (
-                    <p className="text-[11.5px] text-[#0A6E61] font-medium">
+                    <p className="text-[11.5px] text-[#0A58CA] font-medium">
                       {evidenceCompressInfo}
                     </p>
                   ) : (
@@ -664,9 +664,9 @@ export function AktivitasPage(props: PageNavigationProps) {
             ) : (
               <label
                 htmlFor="act-evidence-photo"
-                className="flex flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-[#CCCCCC] bg-[#FAFAFA] hover:bg-[#F3F8F7] hover:border-[#0A6E61] px-4 py-4 text-center cursor-pointer transition-colors"
+                className="flex flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-[#CCCCCC] bg-[#FAFAFA] hover:bg-[#F0F6FE] hover:border-[#0B63CE] px-4 py-4 text-center cursor-pointer transition-colors"
               >
-                <PhotoIcon className="size-6 text-[#0A6E61]" aria-hidden="true" />
+                <PhotoIcon className="size-6 text-[#0A58CA]" aria-hidden="true" />
                 <span className="text-[13px] font-semibold text-[#1C1C1C]">
                   {compressingImage ? 'Mengompresi foto...' : 'Pilih Foto Bukti (JPG / PNG / WebP)'}
                 </span>

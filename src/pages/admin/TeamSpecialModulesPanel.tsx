@@ -253,7 +253,7 @@ export function NerwilisNewsCrudCard({
               }}
               className={`min-h-9 px-3.5 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
                 viewMode === 'active'
-                  ? 'bg-white text-[#0A6E61] shadow-sm'
+                  ? 'bg-white text-[#0A58CA] shadow-sm'
                   : 'text-[#3D3D3D] hover:text-[#1C1C1C]'
               }`}
             >
@@ -270,7 +270,7 @@ export function NerwilisNewsCrudCard({
               }}
               className={`min-h-9 px-3.5 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
                 viewMode === 'archive'
-                  ? 'bg-white text-[#0A6E61] shadow-sm'
+                  ? 'bg-white text-[#0A58CA] shadow-sm'
                   : 'text-[#3D3D3D] hover:text-[#1C1C1C]'
               }`}
             >
@@ -364,7 +364,7 @@ export function NerwilisNewsCrudCard({
                     aria-label={`Edit ${n.title}`}
                     onClick={() => handleOpenEdit(n)}
                   >
-                    <Pencil className="size-4 text-[#0A6E61]" />
+                    <Pencil className="size-4 text-[#0A58CA]" />
                   </Button>
                   <Button
                     size="icon"

@@ -35,8 +35,8 @@ interface LightboxState {
 }
 
 const AVATAR_PALETTE = [
-  'bg-[#DDF1EC] text-[#0A6E61]',
-  'bg-[#E6F4F1] text-[#085E53]',
+  'bg-[#E8F3FF] text-[#0A58CA]',
+  'bg-[#DCEEFF] text-[#084FB0]',
   'bg-[#EFEFEF] text-[#1C1C1C]',
   'bg-[#E5E7EB] text-[#374151]',
 ];
@@ -168,20 +168,20 @@ export const HeadProgressPanel: React.FC = () => {
       1: {
         pedestalLabel: '1st',
         pedestalCls:
-          'h-14 bg-[#0A6E61] text-white',
+          'h-14 bg-[#0B63CE] text-white',
         cardCls:
-          'bg-gradient-to-b from-[#DDF1EC]/65 via-white to-white dark:from-[#12332E]/70 dark:via-[#161F1D] dark:to-[#161F1D] border-[#0A6E61]/30 pt-5 pb-4',
-        avatarRing: 'ring-4 ring-[#0A6E61]/25 size-16 sm:size-20',
-        avatarBg: 'bg-[#0A6E61] text-white',
-        scoreCls: 'text-[#0A6E61]',
+          'bg-gradient-to-b from-[#E8F3FF]/65 via-white to-white dark:from-[#132945]/75 dark:via-[#111B2E] dark:to-[#111B2E] border-[#0B63CE]/30 pt-5 pb-4',
+        avatarRing: 'ring-4 ring-[#0B63CE]/25 size-16 sm:size-20',
+        avatarBg: 'bg-[#0B63CE] text-white',
+        scoreCls: 'text-[#0A58CA]',
         badgeBg: '',
       },
       2: {
         pedestalLabel: '2nd',
         pedestalCls: 'h-10 bg-[#1C1C1C] text-white',
         cardCls:
-          'bg-gradient-to-b from-[#F5F8F7] to-white dark:from-[#1D2825] dark:to-[#161F1D] border-[#E6E6E6] pt-5 pb-4',
-        avatarRing: 'ring-4 ring-[#DDF1EC] size-14 sm:size-16',
+          'bg-gradient-to-b from-[#F4F7FB] to-white dark:from-[#17233B] dark:to-[#111B2E] border-[#E6E6E6] pt-5 pb-4',
+        avatarRing: 'ring-4 ring-[#E8F3FF] size-14 sm:size-16',
         avatarBg: 'bg-[#1C1C1C] text-white',
         scoreCls: 'text-[#1C1C1C]',
         badgeBg: 'bg-[#1C1C1C] text-white ring-2 ring-white',
@@ -190,9 +190,9 @@ export const HeadProgressPanel: React.FC = () => {
         pedestalLabel: '3rd',
         pedestalCls: 'h-8 bg-[#E6E6E6] text-[#1C1C1C]',
         cardCls:
-          'bg-gradient-to-b from-[#FAFAFA] to-white dark:from-[#1A2421] dark:to-[#161F1D] border-[#E6E6E6] pt-5 pb-4',
+          'bg-gradient-to-b from-[#FAFAFA] to-white dark:from-[#17233B] dark:to-[#111B2E] border-[#E6E6E6] pt-5 pb-4',
         avatarRing: 'ring-4 ring-[#EFEFEF] size-14 sm:size-16',
-        avatarBg: 'bg-[#DDF1EC] text-[#0A6E61]',
+        avatarBg: 'bg-[#E8F3FF] text-[#0A58CA]',
         scoreCls: 'text-[#3D3D3D]',
         badgeBg: 'bg-[#525252] text-white ring-2 ring-white',
       },
@@ -225,7 +225,7 @@ export const HeadProgressPanel: React.FC = () => {
           className={`rounded-t-2xl border border-b-0 px-2.5 sm:px-4 flex flex-col items-center text-center gap-2 shadow-2xs ${config.cardCls}`}
         >
           {rank === 1 && (
-            <CrownSvg className="size-5 sm:size-6 text-[#0A6E61] -mb-1" />
+            <CrownSvg className="size-5 sm:size-6 text-[#0A58CA] -mb-1" />
           )}
 
           {/* Avatar Foto Profil User */}
@@ -277,7 +277,7 @@ export const HeadProgressPanel: React.FC = () => {
                   target="_blank"
                   rel="noopener noreferrer"
                   title="Buka tautan bukti"
-                  className="inline-flex items-center gap-1 rounded-full bg-white px-2 py-0.5 text-[10.5px] font-semibold text-[#0A6E61] ring-1 ring-black/8 hover:bg-[#DDF1EC]/60"
+                  className="inline-flex items-center gap-1 rounded-full bg-white px-2 py-0.5 text-[10.5px] font-semibold text-[#0A58CA] ring-1 ring-black/8 hover:bg-[#E8F3FF]/60"
                 >
                   <ArrowTopRightOnSquareIcon className="size-3" aria-hidden="true" />
                   <span>Link</span>
@@ -288,7 +288,7 @@ export const HeadProgressPanel: React.FC = () => {
                   type="button"
                   onClick={() => openLightbox(item)}
                   title="Lihat foto bukti"
-                  className="inline-flex items-center gap-1 rounded-full bg-white px-2 py-0.5 text-[10.5px] font-semibold text-[#0A6E61] ring-1 ring-black/8 hover:bg-[#DDF1EC]/60 cursor-pointer"
+                  className="inline-flex items-center gap-1 rounded-full bg-white px-2 py-0.5 text-[10.5px] font-semibold text-[#0A58CA] ring-1 ring-black/8 hover:bg-[#E8F3FF]/60 cursor-pointer"
                 >
                   <PhotoIcon className="size-3" aria-hidden="true" />
                   <span>Foto</span>
@@ -325,7 +325,7 @@ export const HeadProgressPanel: React.FC = () => {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <CardTitle className="font-display flex items-center gap-2 text-[#1C1C1C]">
-                <TrophyIcon className="size-5 text-[#0A6E61]" aria-hidden="true" />
+                <TrophyIcon className="size-5 text-[#0A58CA]" aria-hidden="true" />
                 <span>Papan Peringkat Penyelesaian Tugas</span>
               </CardTitle>
               <CardDescription>
@@ -333,9 +333,9 @@ export const HeadProgressPanel: React.FC = () => {
               </CardDescription>
             </div>
             {selectedActivity && totalRec > 0 && (
-              <div className="shrink-0 rounded-[14px] bg-[#DDF1EC]/75 px-3.5 py-2 text-right ring-1 ring-[#0A6E61]/15">
-                <p className="text-[11px] font-medium text-[#0A6E61]">Progres Tugas</p>
-                <p className="text-[15px] font-bold text-[#0A6E61] tabular-nums">
+              <div className="shrink-0 rounded-[14px] bg-[#E8F3FF]/75 px-3.5 py-2 text-right ring-1 ring-[#0B63CE]/15">
+                <p className="text-[11px] font-medium text-[#0A58CA]">Progres Tugas</p>
+                <p className="text-[15px] font-bold text-[#0A58CA] tabular-nums">
                   {doneRec} / {totalRec} selesai ({pct}%)
                 </p>
               </div>
@@ -426,7 +426,7 @@ export const HeadProgressPanel: React.FC = () => {
               {/* Podium 2nd - 1st - 3rd */}
               <div className="space-y-3">
                 <div className="flex items-center gap-2">
-                  <TrophyIcon className="size-4 text-[#0A6E61]" aria-hidden="true" />
+                  <TrophyIcon className="size-4 text-[#0A58CA]" aria-hidden="true" />
                   <h3 className="font-display text-[14px] font-bold text-[#1C1C1C]">
                     Tercepat Menyelesaikan Tugas
                   </h3>
@@ -449,7 +449,7 @@ export const HeadProgressPanel: React.FC = () => {
                     return (
                       <div
                         key={item.id}
-                        className="rounded-[18px] bg-white px-4 py-3 border border-[#E6E6E6] flex items-center justify-between gap-3 hover:border-[#0A6E61]/40 transition-colors"
+                        className="rounded-[18px] bg-white px-4 py-3 border border-[#E6E6E6] flex items-center justify-between gap-3 hover:border-[#0B63CE]/40 transition-colors"
                       >
                         <div className="flex items-center gap-3 min-w-0 flex-1">
                           <span className="w-8 text-[14px] font-bold text-[#1C1C1C] tabular-nums shrink-0">
@@ -478,7 +478,7 @@ export const HeadProgressPanel: React.FC = () => {
                                 {item.completed_by_name}
                               </p>
                               {item.target_team_name && (
-                                <span className="inline-flex items-center rounded-full bg-[#DDF1EC]/70 px-2 py-0.5 text-[10.5px] font-semibold text-[#0A6E61]">
+                                <span className="inline-flex items-center rounded-full bg-[#E8F3FF]/70 px-2 py-0.5 text-[10.5px] font-semibold text-[#0A58CA]">
                                   Tim {item.target_team_name}
                                 </span>
                               )}
@@ -486,7 +486,7 @@ export const HeadProgressPanel: React.FC = () => {
 
                             <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11.5px] text-[#6B6B6B]">
                               <span className="inline-flex items-center gap-1">
-                                <CheckCircleIcon className="size-3.5 text-[#0A6E61]" aria-hidden="true" />
+                                <CheckCircleIcon className="size-3.5 text-[#0A58CA]" aria-hidden="true" />
                                 {formatDateTime(item.completed_at)}
                               </span>
                               {item.evidence_url && (
@@ -494,7 +494,7 @@ export const HeadProgressPanel: React.FC = () => {
                                   href={safeHref(item.evidence_url)}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="inline-flex items-center gap-1 font-semibold text-[#0A6E61] hover:underline"
+                                  className="inline-flex items-center gap-1 font-semibold text-[#0A58CA] hover:underline"
                                 >
                                   <ArrowTopRightOnSquareIcon className="size-3" aria-hidden="true" />
                                   <span>Tautan</span>
@@ -504,7 +504,7 @@ export const HeadProgressPanel: React.FC = () => {
                                 <button
                                   type="button"
                                   onClick={() => openLightbox(item)}
-                                  className="inline-flex items-center gap-1 font-semibold text-[#0A6E61] hover:underline cursor-pointer"
+                                  className="inline-flex items-center gap-1 font-semibold text-[#0A58CA] hover:underline cursor-pointer"
                                 >
                                   <PhotoIcon className="size-3" aria-hidden="true" />
                                   <span>Foto</span>
@@ -515,7 +515,7 @@ export const HeadProgressPanel: React.FC = () => {
                         </div>
 
                         <div className="text-right shrink-0">
-                          <p className="text-[14px] font-semibold text-[#0A6E61] tabular-nums leading-tight">
+                          <p className="text-[14px] font-semibold text-[#0A58CA] tabular-nums leading-tight">
                             {formatDuration(item.duration_seconds)}
                           </p>
                           {delta && (
@@ -559,7 +559,7 @@ export const HeadProgressPanel: React.FC = () => {
                 href={safeHref(lightbox.url)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#0A6E61] hover:underline"
+                className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#0A58CA] hover:underline"
               >
                 <ArrowTopRightOnSquareIcon className="size-4" aria-hidden="true" />
                 <span>Buka Ukuran Asli</span>

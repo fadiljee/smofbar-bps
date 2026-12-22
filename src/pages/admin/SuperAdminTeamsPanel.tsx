@@ -166,7 +166,7 @@ export function SuperAdminTeamsPanel({
               {teams.map((tm) => (
                 <div
                   key={tm.id}
-                  className="rounded-[20px] bg-[#F5F5F5] p-5 ring-1 ring-black/5 flex flex-col justify-between gap-4 hover:bg-[#DDF1EC]/40 transition-colors"
+                  className="rounded-[20px] bg-[#F5F5F5] p-5 ring-1 ring-black/5 flex flex-col justify-between gap-4 hover:bg-[#E8F3FF]/45 transition-colors"
                 >
                   <div className="space-y-2">
                     <div className="flex items-center justify-between gap-2">
@@ -223,7 +223,7 @@ export function SuperAdminTeamsPanel({
             className="rounded-2xl bg-[#F5F5F5] p-4 ring-1 ring-black/5 space-y-3"
           >
             <p className="text-xs font-semibold text-[#1C1C1C] flex items-center gap-1.5">
-              <UserPlus className="size-4 text-[#0A6E61]" />
+              <UserPlus className="size-4 text-[#0A58CA]" />
               <span>Tambah / Ubah Anggota</span>
             </p>
             <div className="space-y-2">

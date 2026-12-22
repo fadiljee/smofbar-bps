@@ -29,20 +29,20 @@ export function MobileSubbagianUmumPage({
       onOpenMobileMenu={onOpenMobileMenu}
     >
       {/* Mobile Subpage Hero */}
-      <div className="bg-[#0c343d] px-[16px] py-[20px] flex flex-col gap-[8px]">
+      <div className="bg-[#0B1D3A] px-[16px] py-[20px] flex flex-col gap-[8px]">
         <p className="font-fira font-bold text-[10px] text-[#facc15]">
           MOBILE / SUBBAGIAN UMUM (51 TAUTAN)
         </p>
         <h1 className="font-jakarta font-semibold text-[26px] text-white">Subbagian Umum</h1>
-        <p className="font-jakarta text-[12px] text-[#c2d8dc]">
+        <p className="font-jakarta text-[12px] text-[#CBDDF5]">
           Tim: Ardian Arriyanto, Naufal Asykarulloh, Amri Rezaldi, Dinta Lutfiani
         </p>
       </div>
 
       {/* Mobile Body Umum */}
       <div className="p-[16px] flex flex-col gap-[14px]">
-        <div className="bg-white border border-[#d6e0de] rounded-[12px] p-[16px] flex flex-col gap-[10px]">
-          <p className="font-fira font-bold text-[10px] text-[#134f5c]">
+        <div className="bg-white border border-[#CBDDF5] rounded-[12px] p-[16px] flex flex-col gap-[10px]">
+          <p className="font-fira font-bold text-[10px] text-[#0A58CA]">
             SURAT MENYURAT &amp; SK KPA
           </p>
           <a
@@ -71,12 +71,12 @@ export function MobileSubbagianUmumPage({
 
         <div
           onClick={() => onNavigate('02')}
-          className="bg-white border border-[#d6e0de] rounded-[12px] p-[16px] flex flex-col gap-[8px] cursor-pointer"
+          className="bg-white border border-[#CBDDF5] rounded-[12px] p-[16px] flex flex-col gap-[8px] cursor-pointer"
         >
-          <p className="font-fira font-bold text-[10px] text-[#134f5c]">
+          <p className="font-fira font-bold text-[10px] text-[#0A58CA]">
             ANGGARAN, FRA, E-MONEV &amp; AKUNTANSI (28 TAUTAN)
           </p>
-          <p className="font-jakarta text-[12px] text-[#3d5258]">
+          <p className="font-jakarta text-[12px] text-[#334155]">
             Monitoring RPD, LDS 2024, POK, FRA 2022-2025, E-Monev, ATK, SEKAR, BOS, SAKTI, SPAN
             &amp; 14 Aplikasi Kemenkeu.
           </p>
@@ -84,19 +84,19 @@ export function MobileSubbagianUmumPage({
 
         <div
           onClick={() => onNavigate('02')}
-          className="bg-[#e7f0e4] border border-[#c5d9bf] rounded-[12px] p-[16px] flex flex-col gap-[8px] cursor-pointer"
+          className="bg-[#E8F3FF] border border-[#93C5FD] rounded-[12px] p-[16px] flex flex-col gap-[8px] cursor-pointer"
         >
-          <p className="font-fira font-bold text-[10px] text-[#134f5c]">
+          <p className="font-fira font-bold text-[10px] text-[#0A58CA]">
             KELENGKAPAN APEL &amp; SPJ 2022-2023
           </p>
-          <p className="font-jakarta text-[12px] text-[#3d5258]">
+          <p className="font-jakarta text-[12px] text-[#334155]">
             Susunan Acara, Pancasila, UUD &apos;45, Core Value ASN, Korpri, Visi Misi BPS &amp; Doa.
           </p>
         </div>
       </div>
 
       {/* Mobile Footer */}
-      <div className="bg-[#141c1e] p-[16px] flex flex-col gap-[10px]">
+      <div className="bg-[#0B1220] p-[16px] flex flex-col gap-[10px]">
         <button
           onClick={() => onNavigate('M1')}
           className="btn-brand min-h-9 py-2 font-jakarta font-bold text-[12px] cursor-pointer gap-1.5 w-full"
@@ -104,7 +104,7 @@ export function MobileSubbagianUmumPage({
           <ChevronLeft className="size-3.5 text-white" />
           <span>Kembali ke Mobile Beranda (M1)</span>
         </button>
-        <p className="font-jakarta text-[12px] text-[#c2d8dc]">
+        <p className="font-jakarta text-[12px] text-[#CBDDF5]">
           copyright @ BPS Kabupaten Bangka Barat
         </p>
       </div>

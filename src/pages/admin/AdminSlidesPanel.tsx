@@ -357,8 +357,8 @@ export function AdminSlidesPanel({
                 onClick={() => setFilterContext(opt.value)}
                 className={`min-h-9 px-3.5 rounded-full text-xs font-semibold transition-colors ${
                   filterContext === opt.value
-                    ? 'bg-[#0A6E61] text-white'
-                    : 'bg-[#F0F0F0] hover:bg-[#DDF1EC] text-[#3D3D3D]'
+                    ? 'bg-[#0B63CE] text-white'
+                    : 'bg-[#F0F0F0] hover:bg-[#E8F3FF] text-[#3D3D3D]'
                 }`}
               >
                 {opt.label}
@@ -400,7 +400,7 @@ export function AdminSlidesPanel({
                 </div>
                 <div className="p-4 flex flex-col gap-2.5 flex-1">
                   <div className="space-y-1 flex-1">
-                    <p className="text-[11px] font-semibold r text-[#0A6E61]">
+                    <p className="text-[11px] font-semibold r text-[#0A58CA]">
                       {CONTEXT_LABELS[s.context] || s.context}
                     </p>
                     <h3 className="font-semibold text-[15px] text-[#1C1C1C] leading-snug">
@@ -487,7 +487,7 @@ export function AdminSlidesPanel({
                   }}
                   className={`inline-flex items-center gap-1.5 h-7 px-2.5 rounded-lg text-[11.5px] font-semibold transition-colors ${
                     imageSource === 'upload'
-                      ? 'bg-white text-[#0A6E61] shadow-xs'
+                      ? 'bg-white text-[#0A58CA] shadow-xs'
                       : 'text-[#6B6B6B] hover:text-[#1C1C1C]'
                   }`}
                 >
@@ -502,7 +502,7 @@ export function AdminSlidesPanel({
                   }}
                   className={`inline-flex items-center gap-1.5 h-7 px-2.5 rounded-lg text-[11.5px] font-semibold transition-colors ${
                     imageSource === 'url'
-                      ? 'bg-white text-[#0A6E61] shadow-xs'
+                      ? 'bg-white text-[#0A58CA] shadow-xs'
                       : 'text-[#6B6B6B] hover:text-[#1C1C1C]'
                   }`}
                 >
@@ -513,7 +513,7 @@ export function AdminSlidesPanel({
             </div>
 
             {/* Panduan Ukuran & Resolusi */}
-            <div className="rounded-xl bg-[#DDF1EC]/65 border border-[#7FD1C3]/60 px-3.5 py-2.5 text-[11.5px] text-[#0A6E61] space-y-0.5">
+            <div className="rounded-xl bg-[#E8F3FF]/65 border border-[#93C5FD]/60 px-3.5 py-2.5 text-[11.5px] text-[#0A58CA] space-y-0.5">
               <p className="font-semibold">
                 Panduan Ukuran ({CONTEXT_LABELS[context]}):
               </p>
@@ -542,9 +542,9 @@ export function AdminSlidesPanel({
                     e.preventDefault();
                     handleFileChange(e.dataTransfer.files?.[0] ?? null);
                   }}
-                  className="flex flex-col items-center justify-center gap-1.5 rounded-2xl border-2 border-dashed border-[#D4D4D4] hover:border-[#0A6E61] bg-[#F5F5F5] hover:bg-[#DDF1EC]/35 px-4 py-5 text-center cursor-pointer transition-colors"
+                  className="flex flex-col items-center justify-center gap-1.5 rounded-2xl border-2 border-dashed border-[#D4D4D4] hover:border-[#0B63CE] bg-[#F5F5F5] hover:bg-[#E8F3FF]/35 px-4 py-5 text-center cursor-pointer transition-colors"
                 >
-                  <Upload className="size-5 text-[#0A6E61]" aria-hidden="true" />
+                  <Upload className="size-5 text-[#0A58CA]" aria-hidden="true" />
                   <p className="text-xs font-semibold text-[#1C1C1C]">
                     {imageFile ? imageFile.name : 'Klik untuk pilih foto atau seret file ke sini'}
                   </p>
@@ -568,7 +568,7 @@ export function AdminSlidesPanel({
                           : `Resolusi (${imageDims.width}×${imageDims.height} px) di bawah saran (${SLIDE_SIZE_GUIDE[context].recommended}).`}
                       </span>
                     ) : (
-                      <span className="text-[#0A6E61] font-medium">
+                      <span className="text-[#0A58CA] font-medium">
                         Siap diunggah{imageDims ? ` (${imageDims.width} × ${imageDims.height} px)` : ''}.
                       </span>
                     )}

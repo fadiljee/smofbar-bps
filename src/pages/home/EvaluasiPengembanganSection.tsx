@@ -25,11 +25,11 @@ export function EvaluasiPengembanganSection({ onNavigate }: EvaluasiPengembangan
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: prefersReduced ? 0 : 0.36, ease: [0.22, 1, 0.36, 1] }}
-          className="rounded-[40px] bg-[#1C1C1C] p-8 sm:p-10 lg:p-12 text-white shadow-[0_12px_32px_-8px_rgba(20,20,20,0.16)]"
+          className="rounded-[40px] bg-gradient-to-br from-[#0B2447] via-[#0E3161] to-[#0A1A36] p-8 sm:p-10 lg:p-12 text-white shadow-[0_20px_48px_-14px_rgba(11,36,71,0.38)] ring-1 ring-white/14"
         >
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-7 space-y-4">
-              <p className="text-[12px] font-semibold text-[#86CDB9]">
+              <p className="text-[12px] font-semibold text-[#7DD3FC]">
                 Evaluasi &amp; Pengembangan Portal
               </p>
               <h2 className="font-display font-bold text-[28px] sm:text-[36px] leading-[1.12] text-white">
@@ -55,7 +55,7 @@ export function EvaluasiPengembanganSection({ onNavigate }: EvaluasiPengembangan
                       delay: prefersReduced ? 0 : 0.08 + idx * 0.04,
                       ease: [0.22, 1, 0.36, 1],
                     }}
-                    className="rounded-full bg-white/8 px-3 py-1 text-[12px] font-medium text-[#DDF1EC] ring-1 ring-white/12 tabular-nums"
+                    className="rounded-full bg-white/10 px-3 py-1 text-[12px] font-medium text-[#E0F2FE] ring-1 ring-white/18 backdrop-blur-sm tabular-nums"
                   >
                     {idx + 1}. {dim}
                   </motion.li>
@@ -74,8 +74,8 @@ export function EvaluasiPengembanganSection({ onNavigate }: EvaluasiPengembangan
               </div>
             </div>
 
-            <div className="lg:col-span-5 flex flex-col gap-3 rounded-[28px] bg-[#262626] p-6 ring-1 ring-white/10">
-              <p className="text-[12px] font-semibold text-[#86CDB9]">
+            <div className="lg:col-span-5 flex flex-col gap-3 rounded-[28px] bg-white/[0.07] backdrop-blur-xl p-6 ring-1 ring-white/16">
+              <p className="text-[12px] font-semibold text-[#7DD3FC]">
                 Backlog &amp; Pemutakhiran
               </p>
               <h3 className="text-[19px] font-semibold text-white leading-snug">

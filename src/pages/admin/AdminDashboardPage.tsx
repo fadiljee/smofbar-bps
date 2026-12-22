@@ -456,12 +456,12 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
                       collapsed ? 'justify-center' : 'justify-between text-left'
                     } ${
                       active
-                        ? 'bg-[#DDF1EC] text-[#0A6E61] font-semibold'
+                        ? 'bg-[#E8F3FF] text-[#0A58CA] font-semibold'
                         : 'text-[#3D3D3D] font-medium hover:bg-[#EBEBEB] hover:text-[#1C1C1C]'
                     }`}
                   >
                     <span className="flex items-center gap-2.5 min-w-0">
-                      <span className={active ? 'text-[#0A6E61]' : 'text-[#6B6B6B]'}>
+                      <span className={active ? 'text-[#0A58CA]' : 'text-[#6B6B6B]'}>
                         {item.icon}
                       </span>
                       {!collapsed && (
@@ -667,7 +667,7 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
               <div
                 role="status"
                 aria-live="polite"
-                className="rounded-2xl bg-[#DDF1EC]/75 border border-[#0A6E61]/30 px-4 py-3.5 flex flex-wrap items-center justify-between gap-3"
+                className="rounded-2xl bg-[#E8F3FF]/75 border border-[#0B63CE]/30 px-4 py-3.5 flex flex-wrap items-center justify-between gap-3"
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <LiquidGlassIcon tone="brand" size="sm">
@@ -1213,9 +1213,9 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
                 <p className="text-[11px] text-[#6B6B6B]">Total Baris</p>
                 <p className="font-bold text-lg tabular-nums">{previewBatchRes.data.data.total_rows}</p>
               </div>
-              <div className="rounded-xl bg-[#DDF1EC] p-3 text-center">
-                <p className="text-[11px] text-[#0A6E61]">Baru</p>
-                <p className="font-bold text-lg tabular-nums text-[#0A6E61]">
+              <div className="rounded-xl bg-[#E8F3FF] p-3 text-center">
+                <p className="text-[11px] text-[#0A58CA]">Baru</p>
+                <p className="font-bold text-lg tabular-nums text-[#0A58CA]">
                   +{previewBatchRes.data.data.new_count}
                 </p>
               </div>

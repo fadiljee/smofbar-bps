@@ -18,7 +18,7 @@ export function ModeToggle({ className }: ModeToggleProps) {
       aria-label={isDark ? 'Ubah ke mode terang' : 'Ubah ke mode gelap'}
       title={isDark ? 'Mode Terang' : 'Mode Gelap'}
       className={cn(
-        'relative size-11 sm:size-9 rounded-full bg-[#F5F5F5] hover:bg-[#DDF1EC] text-[#3D3D3D] hover:text-[#0A6E61] flex items-center justify-center cursor-pointer transition-colors shrink-0 ring-1 ring-black/6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A6E61]',
+        'relative size-11 sm:size-9 rounded-full bg-[#F4F7FB] hover:bg-[#E8F3FF] text-[#334155] hover:text-[#0A58CA] flex items-center justify-center cursor-pointer transition-colors shrink-0 ring-1 ring-black/6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A58CA]',
         className
       )}
     >

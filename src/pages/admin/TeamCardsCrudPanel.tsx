@@ -69,9 +69,9 @@ const SPAN_CHOICES: Array<{ value: TeamCardSpan; label: string; hint: string }> 
 
 const VARIANT_CHOICES: Array<{ value: TeamCardVariant; label: string; swatch: string }> = [
   { value: 'default', label: 'Putih', swatch: 'bg-white border border-black/15' },
-  { value: 'mint', label: 'Mint', swatch: 'bg-[#DDF1EC] border border-[#0A6E61]/30' },
-  { value: 'dark', label: 'Gelap', swatch: 'bg-[#161E1D] border border-white/20' },
-  { value: 'outline', label: 'Garis', swatch: 'bg-transparent border border-dashed border-[#0A6E61]/60' },
+  { value: 'mint', label: 'Biru Sky', swatch: 'bg-[#DCEEFF] border border-[#0B63CE]/35' },
+  { value: 'dark', label: 'Gelap', swatch: 'bg-[#111B2E] border border-white/20' },
+  { value: 'outline', label: 'Garis', swatch: 'bg-transparent border border-dashed border-[#0B63CE]/60' },
 ];
 
 const ITEM_STYLE_CHOICES: Array<{ value: TeamCardItemStyle; label: string; hint: string }> = [
@@ -84,9 +84,9 @@ const ITEM_STYLE_CHOICES: Array<{ value: TeamCardItemStyle; label: string; hint:
 const ICON_CHOICES = Object.keys(TEAM_CARD_ICON_META) as TeamCardIconKey[];
 
 const ICON_TONE_CHOICES: Array<{ value: TeamCardIconTone; label: string; swatch: string }> = [
-  { value: 'mint', label: 'Mint', swatch: 'bg-[#DDF1EC] border border-[#0A6E61]/30' },
-  { value: 'brand', label: 'Hijau BPS', swatch: 'bg-[#0A6E61]' },
-  { value: 'teal', label: 'Teal', swatch: 'bg-[#38A79B]' },
+  { value: 'mint', label: 'Biru Muda', swatch: 'bg-[#DCEEFF] border border-[#0B63CE]/35' },
+  { value: 'brand', label: 'Biru BPS', swatch: 'bg-[#0B63CE]' },
+  { value: 'teal', label: 'Sky Cerah', swatch: 'bg-[#0EA5E9]' },
   { value: 'neutral', label: 'Netral', swatch: 'bg-[#E5E5E5] border border-black/10' },
   { value: 'dark', label: 'Gelap', swatch: 'bg-[#1C1C1C]' },
 ];
@@ -99,7 +99,7 @@ const SPAN_TAG: Record<TeamCardSpan, string> = {
 
 const VARIANT_TAG: Record<TeamCardVariant, string> = {
   default: 'Putih',
-  mint: 'Mint',
+  mint: 'Biru Sky',
   dark: 'Gelap',
   outline: 'Garis',
 };
@@ -571,7 +571,7 @@ export function TeamCardsCrudPanel({
           <CardContent className="py-12 text-center space-y-3">
             {search ? (
               <>
-                <p className="text-sm font-medium text-[#1C1C1C] dark:text-[#EEF4F2]">
+                <p className="text-sm font-medium text-[#1C1C1C] dark:text-[#F0F6FC]">
                   Tidak ada card yang cocok dengan &quot;{search}&quot;
                 </p>
                 <Button size="sm" variant="outline" onClick={() => setSearch('')}>
@@ -580,7 +580,7 @@ export function TeamCardsCrudPanel({
               </>
             ) : (
               <>
-                <p className="text-sm font-medium text-[#1C1C1C] dark:text-[#EEF4F2]">
+                <p className="text-sm font-medium text-[#1C1C1C] dark:text-[#F0F6FC]">
                   Belum ada card di halaman {team.name}.
                 </p>
                 <Button size="sm" onClick={openNewCard}>
@@ -594,13 +594,13 @@ export function TeamCardsCrudPanel({
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           {/* Master: Daftar Card */}
-          <div className="lg:col-span-4 rounded-[24px] bg-white dark:bg-[#161E1D] p-2.5 shadow-sm ring-1 ring-black/5 dark:ring-white/10 space-y-1">
+          <div className="lg:col-span-4 rounded-[24px] bg-white dark:bg-[#111B2E] p-2.5 shadow-sm ring-1 ring-black/5 dark:ring-white/10 space-y-1">
             <div className="px-3 py-2 flex items-center justify-between gap-2">
-              <p className="text-[11px] font-semibold text-[#6B6B6B] dark:text-[#9CAEA9]">
+              <p className="text-[11px] font-semibold text-[#6B6B6B] dark:text-[#8EA3C0]">
                 Daftar Card ({cardDefs.length})
               </p>
               {canReorder && dbCards.length > 1 && (
-                <p className="text-[10.5px] text-[#6B6B6B] dark:text-[#9CAEA9]">
+                <p className="text-[10.5px] text-[#6B6B6B] dark:text-[#8EA3C0]">
                   Gunakan ↑↓ untuk urutkan
                 </p>
               )}
@@ -619,14 +619,14 @@ export function TeamCardsCrudPanel({
                     className={cn(
                       'rounded-2xl transition-[background-color,border-color,color,box-shadow] duration-150 flex items-center gap-1 pr-1.5',
                       isSelected
-                        ? 'bg-[#DDF1EC] dark:bg-[#193A35] text-[#0A6E61] dark:text-[#7EE3D4] ring-1 ring-[#0A6E61]/25 dark:ring-[#4DB6AC]/30'
-                        : 'bg-transparent text-[#1C1C1C] dark:text-[#EEF4F2] hover:bg-[#F5F5F5] dark:hover:bg-white/[0.06]'
+                        ? 'bg-[#E8F3FF] dark:bg-[#132945] text-[#0A58CA] dark:text-[#7DD3FC] ring-1 ring-[#0B63CE]/25 dark:ring-[#2294F2]/30'
+                        : 'bg-transparent text-[#1C1C1C] dark:text-[#F0F6FC] hover:bg-[#F5F5F5] dark:hover:bg-white/[0.06]'
                     )}
                   >
                     <button
                       type="button"
                       onClick={() => setSelectedSection(card.section)}
-                      className="flex-1 min-w-0 text-left px-3.5 py-3 flex items-start justify-between gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A6E61] dark:focus-visible:ring-[#2DD4BF] rounded-2xl"
+                      className="flex-1 min-w-0 text-left px-3.5 py-3 flex items-start justify-between gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B63CE] dark:focus-visible:ring-[#60A5FA] rounded-2xl"
                     >
                       <div className="min-w-0 space-y-0.5">
                         <div className="flex items-center gap-1.5">
@@ -634,7 +634,7 @@ export function TeamCardsCrudPanel({
                             {card.title}
                           </p>
                           {card.is_active === false && (
-                            <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#E6E6E6] dark:bg-white/10 text-[#6B6B6B] dark:text-[#9CAEA9] shrink-0">
+                            <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#E6E6E6] dark:bg-white/10 text-[#6B6B6B] dark:text-[#8EA3C0] shrink-0">
                               Nonaktif
                             </span>
                           )}
@@ -643,8 +643,8 @@ export function TeamCardsCrudPanel({
                           className={cn(
                             'text-[11.5px] line-clamp-1',
                             isSelected
-                              ? 'text-[#0A6E61]/80 dark:text-[#7EE3D4]/80'
-                              : 'text-[#6B6B6B] dark:text-[#9CAEA9]'
+                              ? 'text-[#0A58CA]/80 dark:text-[#7DD3FC]/80'
+                              : 'text-[#6B6B6B] dark:text-[#8EA3C0]'
                           )}
                         >
                           {card.description || `section: ${card.section}`}
@@ -654,8 +654,8 @@ export function TeamCardsCrudPanel({
                             className={cn(
                               'text-[10.5px] font-medium truncate',
                               isSelected
-                                ? 'text-[#0A6E61]/90 dark:text-[#7EE3D4]/90'
-                                : 'text-[#0A6E61] dark:text-[#4DB6AC]'
+                                ? 'text-[#0A58CA]/90 dark:text-[#7DD3FC]/90'
+                                : 'text-[#0A58CA] dark:text-[#60A5FA]'
                             )}
                           >
                             {styleTag}
@@ -666,8 +666,8 @@ export function TeamCardsCrudPanel({
                         className={cn(
                           'shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold tabular-nums',
                           isSelected
-                            ? 'bg-[#0A6E61] dark:bg-[#2DD4BF] text-white dark:text-[#0B100F]'
-                            : 'bg-[#F0F0F0] dark:bg-white/10 text-[#3D3D3D] dark:text-[#C1CEC9]'
+                            ? 'bg-[#0B63CE] dark:bg-[#60A5FA] text-white dark:text-[#080D18]'
+                            : 'bg-[#F0F0F0] dark:bg-white/10 text-[#3D3D3D] dark:text-[#C5D4E8]'
                         )}
                       >
                         {count}
@@ -682,7 +682,7 @@ export function TeamCardsCrudPanel({
                           onClick={() => handleReorderCard(card, 'up')}
                           aria-label={`Geser ${card.title} ke atas`}
                           title="Geser ke atas"
-                          className="p-1 rounded-lg text-[#525252] dark:text-[#C1CEC9] hover:bg-black/10 dark:hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A6E61]"
+                          className="p-1 rounded-lg text-[#525252] dark:text-[#C5D4E8] hover:bg-black/10 dark:hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B63CE]"
                         >
                           <ArrowUp aria-hidden="true" className="size-3.5" />
                         </button>
@@ -692,7 +692,7 @@ export function TeamCardsCrudPanel({
                           onClick={() => handleReorderCard(card, 'down')}
                           aria-label={`Geser ${card.title} ke bawah`}
                           title="Geser ke bawah"
-                          className="p-1 rounded-lg text-[#525252] dark:text-[#C1CEC9] hover:bg-black/10 dark:hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A6E61]"
+                          className="p-1 rounded-lg text-[#525252] dark:text-[#C5D4E8] hover:bg-black/10 dark:hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B63CE]"
                         >
                           <ArrowDown aria-hidden="true" className="size-3.5" />
                         </button>
@@ -717,7 +717,7 @@ export function TeamCardsCrudPanel({
                     {activeStyleSummary && (
                       <Badge
                         variant="outline"
-                        className="text-[11px] text-[#0A6E61] dark:text-[#7EE3D4] border-[#0A6E61]/25 dark:border-[#4DB6AC]/30"
+                        className="text-[11px] text-[#0A58CA] dark:text-[#7DD3FC] border-[#0B63CE]/25 dark:border-[#2294F2]/30"
                       >
                         {activeStyleSummary}
                       </Badge>
@@ -766,10 +766,10 @@ export function TeamCardsCrudPanel({
               <CardContent className="pt-4">
                 {activeCardItems.length === 0 ? (
                   <div className="rounded-2xl bg-[#F5F5F5] dark:bg-white/[0.04] py-10 px-4 text-center space-y-3">
-                    <p className="text-sm font-medium text-[#1C1C1C] dark:text-[#EEF4F2]">
+                    <p className="text-sm font-medium text-[#1C1C1C] dark:text-[#F0F6FC]">
                       Belum ada tautan di card ini
                     </p>
-                    <p className="text-xs text-[#6B6B6B] dark:text-[#9CAEA9] max-w-sm mx-auto">
+                    <p className="text-xs text-[#6B6B6B] dark:text-[#8EA3C0] max-w-sm mx-auto">
                       Tambahkan tautan dokumen, spreadsheet, atau aplikasi kerja untuk ditampilkan
                       pada halaman {team.name}.
                     </p>
@@ -787,11 +787,11 @@ export function TeamCardsCrudPanel({
                     {activeCardItems.map((item) => (
                       <div
                         key={item.id}
-                        className="group flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3.5 bg-white dark:bg-[#161E1D] hover:bg-[#F5F9F8] dark:hover:bg-white/[0.04] transition-colors"
+                        className="group flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3.5 bg-white dark:bg-[#111B2E] hover:bg-[#F0F6FE] dark:hover:bg-white/[0.04] transition-colors"
                       >
                         <div className="min-w-0 space-y-1 flex-1">
                           <div className="flex flex-wrap items-center gap-2">
-                            <p className="font-semibold text-[13.5px] text-[#1C1C1C] dark:text-[#EEF4F2] leading-snug">
+                            <p className="font-semibold text-[13.5px] text-[#1C1C1C] dark:text-[#F0F6FC] leading-snug">
                               {item.title}
                             </p>
                             {item.badge && (
@@ -801,7 +801,7 @@ export function TeamCardsCrudPanel({
                             )}
                           </div>
                           {item.description && (
-                            <p className="text-xs text-[#6B6B6B] dark:text-[#9CAEA9] line-clamp-1">
+                            <p className="text-xs text-[#6B6B6B] dark:text-[#8EA3C0] line-clamp-1">
                               {item.description}
                             </p>
                           )}
@@ -811,13 +811,13 @@ export function TeamCardsCrudPanel({
                                 href={safeHref(item.url)}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1 text-[#0A6E61] dark:text-[#7EE3D4] hover:underline max-w-full"
+                                className="inline-flex items-center gap-1 text-[#0A58CA] dark:text-[#7DD3FC] hover:underline max-w-full"
                               >
                                 <span className="truncate">{item.url}</span>
                                 <ExternalLink className="size-3 shrink-0" />
                               </a>
                             ) : (
-                              <span className="text-[#6B6B6B] dark:text-[#9CAEA9]">{item.url}</span>
+                              <span className="text-[#6B6B6B] dark:text-[#8EA3C0]">{item.url}</span>
                             )}
                           </div>
                         </div>
@@ -830,7 +830,7 @@ export function TeamCardsCrudPanel({
                             title="Edit"
                             onClick={() => openEditItem(item, activeCard.title)}
                           >
-                            <Pencil className="size-4 text-[#3D3D3D] dark:text-[#C1CEC9]" />
+                            <Pencil className="size-4 text-[#3D3D3D] dark:text-[#C5D4E8]" />
                           </Button>
                           <Button
                             size="icon"
@@ -892,12 +892,12 @@ export function TeamCardsCrudPanel({
           {isCardDrawer && (
             <>
               {/* Live Preview */}
-              <div className="rounded-2xl bg-[#F3F5F4] dark:bg-[#0D1312] border border-[#E6E6E6] dark:border-white/10 p-4 space-y-2.5">
+              <div className="rounded-2xl bg-[#F4F7FB] dark:bg-[#0E1626] border border-[#E6E6E6] dark:border-white/10 p-4 space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
-                  <p className="text-[11px] font-semibold uppercase tracking-wide text-[#0A6E61] dark:text-[#7EE3D4]">
+                  <p className="text-[11px] font-semibold uppercase tracking-wide text-[#0A58CA] dark:text-[#7DD3FC]">
                     Pratinjau Langsung
                   </p>
-                  <span className="text-[11px] text-[#6B6B6B] dark:text-[#9CAEA9] tabular-nums">
+                  <span className="text-[11px] text-[#6B6B6B] dark:text-[#8EA3C0] tabular-nums">
                     {SPAN_TAG[cardSpan]} · {VARIANT_TAG[cardVariant]} · {STYLE_TAG[cardItemStyle]}
                   </span>
                 </div>
@@ -912,7 +912,7 @@ export function TeamCardsCrudPanel({
                 </div>
                 {drawer.kind === 'edit-card' &&
                   (grouped[drawer.card.section]?.length ?? 0) === 0 && (
-                    <p className="text-[11px] text-[#6B6B6B] dark:text-[#9CAEA9]">
+                    <p className="text-[11px] text-[#6B6B6B] dark:text-[#8EA3C0]">
                       Menampilkan 2 tautan contoh karena card ini belum memiliki tautan.
                     </p>
                   )}
@@ -930,7 +930,7 @@ export function TeamCardsCrudPanel({
                     placeholder="Contoh: Materi Rapat 2026"
                   />
                   {drawer.kind === 'new-card' && cardTitle.trim() && (
-                    <p className="text-[11px] font-mono text-slate-500 dark:text-[#9CAEA9]">
+                    <p className="text-[11px] font-mono text-slate-500 dark:text-[#8EA3C0]">
                       section: {toSectionSlug(cardTitle) || '-'}
                     </p>
                   )}
@@ -972,13 +972,13 @@ export function TeamCardsCrudPanel({
               {/* Preset Tata Letak & Gaya */}
               <div className="space-y-4 pt-3 border-t border-[#E6E6E6] dark:border-white/10">
                 <div className="flex items-center justify-between gap-2">
-                  <p className="text-xs font-semibold text-[#1C1C1C] dark:text-[#EEF4F2]">
+                  <p className="text-xs font-semibold text-[#1C1C1C] dark:text-[#F0F6FC]">
                     Kustomisasi Tata Letak & Gaya
                   </p>
                   <button
                     type="button"
                     onClick={() => resetStyleFields(null)}
-                    className="inline-flex items-center gap-1 text-[11.5px] font-medium text-[#0A6E61] dark:text-[#7EE3D4] hover:underline cursor-pointer"
+                    className="inline-flex items-center gap-1 text-[11.5px] font-medium text-[#0A58CA] dark:text-[#7DD3FC] hover:underline cursor-pointer"
                   >
                     <RotateCcw aria-hidden="true" className="size-3" />
                     <span>Reset ke Default</span>
@@ -999,10 +999,10 @@ export function TeamCardsCrudPanel({
                             aria-pressed={active}
                             onClick={() => setCardSpan(opt.value)}
                             className={cn(
-                              'rounded-xl px-2.5 py-2 text-left transition-colors cursor-pointer ring-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A6E61]',
+                              'rounded-xl px-2.5 py-2 text-left transition-colors cursor-pointer ring-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B63CE]',
                               active
-                                ? 'bg-[#DDF1EC] dark:bg-[#193A35] text-[#0A6E61] dark:text-[#7EE3D4] ring-[#0A6E61]/40 dark:ring-[#4DB6AC]/45'
-                                : 'bg-white dark:bg-[#161E1D] text-[#1C1C1C] dark:text-[#EEF4F2] ring-black/10 dark:ring-white/10 hover:bg-[#F5F5F5] dark:hover:bg-white/[0.06]'
+                                ? 'bg-[#E8F3FF] dark:bg-[#132945] text-[#0A58CA] dark:text-[#7DD3FC] ring-[#0B63CE]/40 dark:ring-[#2294F2]/45'
+                                : 'bg-white dark:bg-[#111B2E] text-[#1C1C1C] dark:text-[#F0F6FC] ring-black/10 dark:ring-white/10 hover:bg-[#F5F5F5] dark:hover:bg-white/[0.06]'
                             )}
                           >
                             <span className="block text-[12px] font-semibold">{opt.label}</span>
@@ -1026,10 +1026,10 @@ export function TeamCardsCrudPanel({
                             aria-pressed={active}
                             onClick={() => setCardVariant(opt.value)}
                             className={cn(
-                              'rounded-xl px-2 py-2 flex flex-col items-center gap-1.5 transition-colors cursor-pointer ring-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A6E61]',
+                              'rounded-xl px-2 py-2 flex flex-col items-center gap-1.5 transition-colors cursor-pointer ring-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B63CE]',
                               active
-                                ? 'bg-[#DDF1EC] dark:bg-[#193A35] text-[#0A6E61] dark:text-[#7EE3D4] ring-[#0A6E61]/40 dark:ring-[#4DB6AC]/45'
-                                : 'bg-white dark:bg-[#161E1D] text-[#1C1C1C] dark:text-[#EEF4F2] ring-black/10 dark:ring-white/10 hover:bg-[#F5F5F5] dark:hover:bg-white/[0.06]'
+                                ? 'bg-[#E8F3FF] dark:bg-[#132945] text-[#0A58CA] dark:text-[#7DD3FC] ring-[#0B63CE]/40 dark:ring-[#2294F2]/45'
+                                : 'bg-white dark:bg-[#111B2E] text-[#1C1C1C] dark:text-[#F0F6FC] ring-black/10 dark:ring-white/10 hover:bg-[#F5F5F5] dark:hover:bg-white/[0.06]'
                             )}
                           >
                             <span
@@ -1057,10 +1057,10 @@ export function TeamCardsCrudPanel({
                           aria-pressed={active}
                           onClick={() => setCardItemStyle(opt.value)}
                           className={cn(
-                            'rounded-xl px-3 py-2 text-left transition-colors cursor-pointer ring-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A6E61]',
+                            'rounded-xl px-3 py-2 text-left transition-colors cursor-pointer ring-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B63CE]',
                             active
-                              ? 'bg-[#DDF1EC] dark:bg-[#193A35] text-[#0A6E61] dark:text-[#7EE3D4] ring-[#0A6E61]/40 dark:ring-[#4DB6AC]/45'
-                              : 'bg-white dark:bg-[#161E1D] text-[#1C1C1C] dark:text-[#EEF4F2] ring-black/10 dark:ring-white/10 hover:bg-[#F5F5F5] dark:hover:bg-white/[0.06]'
+                              ? 'bg-[#E8F3FF] dark:bg-[#132945] text-[#0A58CA] dark:text-[#7DD3FC] ring-[#0B63CE]/40 dark:ring-[#2294F2]/45'
+                              : 'bg-white dark:bg-[#111B2E] text-[#1C1C1C] dark:text-[#F0F6FC] ring-black/10 dark:ring-white/10 hover:bg-[#F5F5F5] dark:hover:bg-white/[0.06]'
                           )}
                         >
                           <span className="block text-[12px] font-semibold">{opt.label}</span>
@@ -1086,10 +1086,10 @@ export function TeamCardsCrudPanel({
                           aria-pressed={active}
                           onClick={() => setCardIcon(key)}
                           className={cn(
-                            'rounded-xl px-2 py-2 flex flex-col items-center gap-1 text-center transition-colors cursor-pointer ring-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A6E61]',
+                            'rounded-xl px-2 py-2 flex flex-col items-center gap-1 text-center transition-colors cursor-pointer ring-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B63CE]',
                             active
-                              ? 'bg-[#DDF1EC] dark:bg-[#193A35] text-[#0A6E61] dark:text-[#7EE3D4] ring-[#0A6E61]/40 dark:ring-[#4DB6AC]/45'
-                              : 'bg-white dark:bg-[#161E1D] text-[#1C1C1C] dark:text-[#EEF4F2] ring-black/10 dark:ring-white/10 hover:bg-[#F5F5F5] dark:hover:bg-white/[0.06]'
+                              ? 'bg-[#E8F3FF] dark:bg-[#132945] text-[#0A58CA] dark:text-[#7DD3FC] ring-[#0B63CE]/40 dark:ring-[#2294F2]/45'
+                              : 'bg-white dark:bg-[#111B2E] text-[#1C1C1C] dark:text-[#F0F6FC] ring-black/10 dark:ring-white/10 hover:bg-[#F5F5F5] dark:hover:bg-white/[0.06]'
                           )}
                         >
                           {IconComp ? (
@@ -1123,10 +1123,10 @@ export function TeamCardsCrudPanel({
                             aria-pressed={active}
                             onClick={() => setCardIconTone(opt.value)}
                             className={cn(
-                              'rounded-full px-3 py-1.5 inline-flex items-center gap-2 text-[12px] font-medium transition-colors cursor-pointer ring-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A6E61]',
+                              'rounded-full px-3 py-1.5 inline-flex items-center gap-2 text-[12px] font-medium transition-colors cursor-pointer ring-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B63CE]',
                               active
-                                ? 'bg-[#DDF1EC] dark:bg-[#193A35] text-[#0A6E61] dark:text-[#7EE3D4] ring-[#0A6E61]/40 dark:ring-[#4DB6AC]/45'
-                                : 'bg-white dark:bg-[#161E1D] text-[#1C1C1C] dark:text-[#EEF4F2] ring-black/10 dark:ring-white/10 hover:bg-[#F5F5F5] dark:hover:bg-white/[0.06]'
+                                ? 'bg-[#E8F3FF] dark:bg-[#132945] text-[#0A58CA] dark:text-[#7DD3FC] ring-[#0B63CE]/40 dark:ring-[#2294F2]/45'
+                                : 'bg-white dark:bg-[#111B2E] text-[#1C1C1C] dark:text-[#F0F6FC] ring-black/10 dark:ring-white/10 hover:bg-[#F5F5F5] dark:hover:bg-white/[0.06]'
                             )}
                           >
                             <span
@@ -1173,7 +1173,7 @@ export function TeamCardsCrudPanel({
 
           {drawer.kind === 'new-card' && (
             <div className="pt-3 border-t border-[#E6E6E6] dark:border-white/10 space-y-3">
-              <p className="text-xs font-semibold text-[#6B6B6B] dark:text-[#9CAEA9]">
+              <p className="text-xs font-semibold text-[#6B6B6B] dark:text-[#8EA3C0]">
                 Tautan Pertama (Opsional)
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

@@ -20,7 +20,7 @@ import { SocialSurveyCharts } from './SocialSurveyCharts';
 import { SocialSurveyOverviewPanel } from './SocialSurveyOverviewPanel';
 
 function progressBarColor(pct: number): string {
-  if (pct >= 100) return 'bg-[#0A6E61]';
+  if (pct >= 100) return 'bg-[#0B63CE]';
   if (pct >= 50) return 'bg-[#D97706]';
   return 'bg-[#E11D48]';
 }
@@ -141,7 +141,7 @@ export function SocialSurveyMonitoringSection() {
             onClick={() => exportSocialSurveyToExcel(detail)}
             className="btn-white min-h-10 h-10 px-4 text-[12.5px] shrink-0 cursor-pointer gap-2 self-start lg:self-auto"
           >
-            <Download aria-hidden="true" className="size-4 text-[#0A6E61]" />
+            <Download aria-hidden="true" className="size-4 text-[#0A58CA]" />
             <span>Ekspor Excel (.xlsx)</span>
           </button>
         )}
@@ -169,15 +169,15 @@ export function SocialSurveyMonitoringSection() {
                   onClick={() => handleSelectSurvey(s.id)}
                   className={`min-h-10 sm:min-h-9 px-4 py-1.5 rounded-full text-[12.5px] font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer ${
                     active
-                      ? 'bg-[#0A6E61] text-white'
-                      : 'bg-[#F0F0F0] hover:bg-[#DDF1EC] text-[#3D3D3D] hover:text-[#0A6E61]'
+                      ? 'bg-[#0B63CE] text-white'
+                      : 'bg-[#EDF3FA] hover:bg-[#E8F3FF] text-[#334155] hover:text-[#0A58CA]'
                   }`}
                 >
                   <span>{s.name}</span>
                   {s.stats && (
                     <span
                       className={`px-2 py-0.5 rounded-full text-[11px] tabular-nums ${
-                        active ? 'bg-white/20 text-white' : 'bg-white text-[#0A6E61]'
+                        active ? 'bg-white/20 text-white' : 'bg-white text-[#0A58CA]'
                       }`}
                     >
                       {s.stats.percent_realisasi.toFixed(1)}%
@@ -268,11 +268,11 @@ export function SocialSurveyMonitoringSection() {
             {[0, 1, 2, 3].map((i) => (
               <div
                 key={i}
-                className="h-[88px] rounded-[20px] bg-[#F0F0F0] dark:bg-[#1D2825]"
+                className="h-[88px] rounded-[20px] bg-[#EDF3FA] dark:bg-[#17233B]"
               />
             ))}
           </div>
-          <div className="h-[240px] rounded-[22px] bg-[#F0F0F0] dark:bg-[#1D2825]" />
+          <div className="h-[240px] rounded-[22px] bg-[#EDF3FA] dark:bg-[#17233B]" />
         </div>
       )}
 
@@ -280,44 +280,44 @@ export function SocialSurveyMonitoringSection() {
         <>
           {/* 4 KPI Cards */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-            <div className="rounded-[20px] bg-[#F7F9F8] ring-1 ring-black/5 p-4 flex items-center gap-3">
+            <div className="rounded-[20px] bg-[#F4F7FB] ring-1 ring-slate-900/5 p-4 flex items-center gap-3">
               <LiquidGlassIcon tone="mint" size="md">
                 <MapPin aria-hidden="true" className="size-4.5" />
               </LiquidGlassIcon>
               <div>
-                <p className="text-[11.5px] font-medium text-[#6B6B6B]">Wilayah Sampel</p>
-                <p className="text-[22px] font-bold text-[#1C1C1C] tabular-nums leading-tight">
-                  {summary.total_sls} <span className="text-xs font-medium text-[#6B6B6B]">SLS</span>
+                <p className="text-[11.5px] font-medium text-[#526075]">Wilayah Sampel</p>
+                <p className="text-[22px] font-bold text-[#0F172A] tabular-nums leading-tight">
+                  {summary.total_sls} <span className="text-xs font-medium text-[#526075]">SLS</span>
                 </p>
               </div>
             </div>
 
-            <div className="rounded-[20px] bg-[#F7F9F8] ring-1 ring-black/5 p-4 flex items-center gap-3">
+            <div className="rounded-[20px] bg-[#F4F7FB] ring-1 ring-slate-900/5 p-4 flex items-center gap-3">
               <LiquidGlassIcon tone="neutral" size="md">
                 <ClipboardList aria-hidden="true" className="size-4.5" />
               </LiquidGlassIcon>
               <div>
-                <p className="text-[11.5px] font-medium text-[#6B6B6B]">Realisasi / Target</p>
-                <p className="text-[22px] font-bold text-[#1C1C1C] tabular-nums leading-tight">
+                <p className="text-[11.5px] font-medium text-[#526075]">Realisasi / Target</p>
+                <p className="text-[22px] font-bold text-[#0F172A] tabular-nums leading-tight">
                   {summary.total_realisasi}{' '}
-                  <span className="text-xs font-medium text-[#6B6B6B]">/ {summary.total_target}</span>
+                  <span className="text-xs font-medium text-[#526075]">/ {summary.total_target}</span>
                 </p>
               </div>
             </div>
 
-            <div className="rounded-[20px] bg-[#DDF1EC]/65 ring-1 ring-[#0A6E61]/15 p-4 flex items-center gap-3">
+            <div className="rounded-[20px] bg-[#E8F3FF]/80 ring-1 ring-[#0B63CE]/18 p-4 flex items-center gap-3">
               <LiquidGlassIcon tone="brand" size="md">
                 <BarChart3 aria-hidden="true" className="size-4.5" />
               </LiquidGlassIcon>
               <div>
-                <p className="text-[11.5px] font-medium text-[#0A6E61]">Capaian Global</p>
-                <p className="text-[22px] font-bold text-[#0A6E61] tabular-nums leading-tight">
+                <p className="text-[11.5px] font-medium text-[#0A58CA]">Capaian Global</p>
+                <p className="text-[22px] font-bold text-[#0A58CA] tabular-nums leading-tight">
                   {summary.percent_realisasi.toFixed(1)}%
                 </p>
               </div>
             </div>
 
-            <div className="rounded-[20px] bg-[#F7F9F8] ring-1 ring-black/5 p-4 flex items-center gap-3">
+            <div className="rounded-[20px] bg-[#F4F7FB] ring-1 ring-slate-900/5 p-4 flex items-center gap-3">
               <LiquidGlassIcon tone="teal" size="md">
                 <CheckCircle2 aria-hidden="true" className="size-4.5" />
               </LiquidGlassIcon>
@@ -371,8 +371,8 @@ export function SocialSurveyMonitoringSection() {
                   onClick={() => setStatusFilter(st.id)}
                   className={`min-h-9 px-3 rounded-full text-[12px] font-semibold cursor-pointer transition-colors ${
                     statusFilter === st.id
-                      ? 'bg-[#0A6E61] text-white'
-                      : 'bg-[#F0F0F0] hover:bg-[#DDF1EC] text-[#3D3D3D]'
+                      ? 'bg-[#0B63CE] text-white'
+                      : 'bg-[#EDF3FA] hover:bg-[#E8F3FF] text-[#334155]'
                   }`}
                 >
                   {st.label}
@@ -415,7 +415,7 @@ export function SocialSurveyMonitoringSection() {
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Cari PPL, PML, desa..."
                   aria-label="Cari mitra atau wilayah"
-                  className="w-full h-9 bg-[#F5F5F5] ring-1 ring-[#E6E6E6] focus-visible:ring-2 focus-visible:ring-[#0A6E61] focus-visible:bg-white focus-visible:outline-none rounded-xl pl-9 pr-3 text-[12.5px] text-[#1C1C1C]"
+                  className="w-full h-9 bg-[#F4F7FB] ring-1 ring-[#DCE5F0] focus-visible:ring-2 focus-visible:ring-[#0B63CE] focus-visible:bg-white focus-visible:outline-none rounded-xl pl-9 pr-3 text-[12.5px] text-[#0F172A]"
                 />
               </div>
             </div>
@@ -425,7 +425,7 @@ export function SocialSurveyMonitoringSection() {
           <div className="rounded-[20px] ring-1 ring-black/6 overflow-x-auto bg-white">
             <table className="w-full text-left border-collapse min-w-[680px]">
               <thead>
-                <tr className="bg-[#F7F9F8] border-b border-[#E6E6E6] text-[11.5px] font-semibold text-[#525252]">
+                <tr className="bg-[#F4F7FB] border-b border-[#DCE5F0] text-[11.5px] font-semibold text-[#526075]">
                   <th className="py-3 px-4">Wilayah (Kecamatan / Desa / SLS)</th>
                   <th className="py-3 px-4">Mitra (PPL/PCL)</th>
                   <th className="py-3 px-4">Pengawas (PML)</th>
@@ -472,7 +472,7 @@ export function SocialSurveyMonitoringSection() {
                       )}
                       <td className="py-3 px-4">
                         <div className="flex items-center gap-2">
-                          <div className="h-2 flex-1 rounded-full bg-[#ECEFEF] overflow-hidden">
+                          <div className="h-2 flex-1 rounded-full bg-[#E6EDF5] overflow-hidden">
                             <div
                               className={`h-full rounded-full ${progressBarColor(a.percent)}`}
                               style={{ width: `${Math.min(100, a.percent)}%` }}

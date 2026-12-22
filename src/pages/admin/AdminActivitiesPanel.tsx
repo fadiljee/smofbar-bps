@@ -456,7 +456,7 @@ export const AdminActivitiesPanel: React.FC<AdminActivitiesPanelProps> = ({
         <Card>
           <CardHeader className="pb-2">
             <CardDescription>Sedang Berjalan</CardDescription>
-            <CardTitle className="text-3xl font-bold tabular-nums text-[#0A6E61]">
+            <CardTitle className="text-3xl font-bold tabular-nums text-[#0A58CA]">
               {counts.active}
             </CardTitle>
           </CardHeader>
@@ -621,7 +621,7 @@ export const AdminActivitiesPanel: React.FC<AdminActivitiesPanelProps> = ({
                       {totalRec > 0 && (
                         <div className="max-w-md pt-0.5">
                           <div className="flex items-center justify-between text-[12px] mb-1">
-                            <span className="font-semibold text-[#0A6E61] tabular-nums">
+                            <span className="font-semibold text-[#0A58CA] tabular-nums">
                               {doneRec} / {totalRec} selesai ({pct}%)
                             </span>
                             {inProgRec > 0 && (
@@ -632,7 +632,7 @@ export const AdminActivitiesPanel: React.FC<AdminActivitiesPanelProps> = ({
                           </div>
                           <div className="h-1.5 w-full rounded-full bg-[#ECECEC] overflow-hidden">
                             <div
-                              className="h-full rounded-full bg-[#0A6E61] transition-[background-color,border-color,color,box-shadow,transform,opacity] duration-300"
+                              className="h-full rounded-full bg-[#0B63CE] transition-[background-color,border-color,color,box-shadow,transform,opacity] duration-300"
                               style={{ width: `${pct}%` }}
                             />
                           </div>
@@ -774,7 +774,7 @@ export const AdminActivitiesPanel: React.FC<AdminActivitiesPanelProps> = ({
                           onClick={() => setTargetMode(opt.id)}
                           className={`rounded-xl px-3 py-2.5 text-left transition-colors cursor-pointer ring-1 ${
                             targetMode === opt.id
-                              ? 'bg-[#DDF1EC] text-[#0A6E61] ring-[#0A6E61] font-semibold'
+                              ? 'bg-[#E8F3FF] text-[#0A58CA] ring-[#0B63CE] font-semibold'
                               : 'bg-[#F5F5F5] text-[#3D3D3D] ring-[#E6E6E6] hover:bg-[#EFEFEF]'
                           }`}
                         >
@@ -798,7 +798,7 @@ export const AdminActivitiesPanel: React.FC<AdminActivitiesPanelProps> = ({
                             onClick={() => setAllTeamsSelected(true)}
                             className={`rounded-lg px-3 py-1.5 text-[12px] font-medium cursor-pointer transition-colors ${
                               allTeamsSelected
-                                ? 'bg-[#0A6E61] text-white'
+                                ? 'bg-[#0B63CE] text-white'
                                 : 'bg-white text-[#525252] ring-1 ring-[#E6E6E6]'
                             }`}
                           >
@@ -809,7 +809,7 @@ export const AdminActivitiesPanel: React.FC<AdminActivitiesPanelProps> = ({
                             onClick={() => setAllTeamsSelected(false)}
                             className={`rounded-lg px-3 py-1.5 text-[12px] font-medium cursor-pointer transition-colors ${
                               !allTeamsSelected
-                                ? 'bg-[#0A6E61] text-white'
+                                ? 'bg-[#0B63CE] text-white'
                                 : 'bg-white text-[#525252] ring-1 ring-[#E6E6E6]'
                             }`}
                           >
@@ -826,7 +826,7 @@ export const AdminActivitiesPanel: React.FC<AdminActivitiesPanelProps> = ({
                                   key={t.id}
                                   className={`flex items-center gap-2 rounded-lg px-2.5 py-2 text-[12px] cursor-pointer transition-colors ring-1 ${
                                     checked
-                                      ? 'bg-[#DDF1EC]/60 text-[#0A6E61] ring-[#0A6E61]/40 font-medium'
+                                      ? 'bg-[#E8F3FF]/65 text-[#0A58CA] ring-[#0B63CE]/40 font-medium'
                                       : 'bg-white text-[#3D3D3D] ring-[#E6E6E6] hover:bg-[#F5F5F5]'
                                   }`}
                                 >
@@ -853,7 +853,7 @@ export const AdminActivitiesPanel: React.FC<AdminActivitiesPanelProps> = ({
                             placeholder="Cari nama atau NIP pegawai..."
                             className="h-9 text-[12px] bg-white"
                           />
-                          <span className="text-[11px] font-semibold text-[#0A6E61] shrink-0">
+                          <span className="text-[11px] font-semibold text-[#0A58CA] shrink-0">
                             {selectedUserIds.length} dipilih
                           </span>
                         </div>
@@ -865,7 +865,7 @@ export const AdminActivitiesPanel: React.FC<AdminActivitiesPanelProps> = ({
                                 key={u.id}
                                 className={`flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[12px] cursor-pointer transition-colors ring-1 ${
                                   checked
-                                    ? 'bg-[#DDF1EC]/60 text-[#0A6E61] ring-[#0A6E61]/40 font-medium'
+                                    ? 'bg-[#E8F3FF]/65 text-[#0A58CA] ring-[#0B63CE]/40 font-medium'
                                     : 'bg-white text-[#1C1C1C] ring-[#E6E6E6] hover:bg-[#F5F5F5]'
                                 }`}
                               >
@@ -955,7 +955,7 @@ export const AdminActivitiesPanel: React.FC<AdminActivitiesPanelProps> = ({
                     onClick={() => setRecipientTab(tab.key)}
                     className={`rounded-full px-3 py-1.5 text-[12px] font-medium cursor-pointer transition-colors ${
                       recipientTab === tab.key
-                        ? 'bg-[#0A6E61] text-white'
+                        ? 'bg-[#0B63CE] text-white'
                         : 'bg-[#F5F5F5] text-[#525252] hover:bg-[#EBEBEB]'
                     }`}
                   >
@@ -1034,8 +1034,8 @@ export const AdminActivitiesPanel: React.FC<AdminActivitiesPanelProps> = ({
                               <span
                                 className={`inline-flex items-center justify-center rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums ${
                                   doneRank === 1
-                                    ? 'bg-[#0A6E61] text-white'
-                                    : 'bg-[#DDF1EC] text-[#0A6E61]'
+                                    ? 'bg-[#0B63CE] text-white'
+                                    : 'bg-[#E8F3FF] text-[#0A58CA]'
                                 }`}
                               >
                                 #{doneRank}
@@ -1046,7 +1046,7 @@ export const AdminActivitiesPanel: React.FC<AdminActivitiesPanelProps> = ({
                             </span>
                             <StatusBadge status={sMeta.kind}>{sMeta.label}</StatusBadge>
                             {r.status === 'done' && r.duration_seconds !== null && (
-                              <span className="text-[11px] font-medium text-[#0A6E61] bg-[#DDF1EC]/60 px-2 py-0.5 rounded-full">
+                              <span className="text-[11px] font-medium text-[#0A58CA] bg-[#E8F3FF]/65 px-2 py-0.5 rounded-full">
                                 {formatDuration(r.duration_seconds)}
                               </span>
                             )}
@@ -1096,7 +1096,7 @@ export const AdminActivitiesPanel: React.FC<AdminActivitiesPanelProps> = ({
                               href={safeHref(r.evidence_url)}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#0A6E61] hover:underline"
+                              className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#0A58CA] hover:underline"
                             >
                               <ArrowTopRightOnSquareIcon className="size-3.5" aria-hidden="true" />
                               <span>Buka Tautan Bukti</span>
@@ -1107,7 +1107,7 @@ export const AdminActivitiesPanel: React.FC<AdminActivitiesPanelProps> = ({
                               href={safeHref(r.evidence_image_url)}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-2 text-[12px] font-semibold text-[#0A6E61] hover:underline"
+                              className="inline-flex items-center gap-2 text-[12px] font-semibold text-[#0A58CA] hover:underline"
                             >
                               <img
                                 src={r.evidence_image_url}

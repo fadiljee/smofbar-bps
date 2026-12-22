@@ -372,15 +372,15 @@ export function AdminSocialSurveyPanel({
                         onClick={() => setSelectedSurveyId(s.id)}
                         className={`min-h-9 px-3.5 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer ${
                           active
-                            ? 'bg-[#0A6E61] text-white'
-                            : 'bg-[#F0F0F0] hover:bg-[#DDF1EC] text-[#3D3D3D] hover:text-[#0A6E61]'
+                            ? 'bg-[#0B63CE] text-white'
+                            : 'bg-[#F0F0F0] hover:bg-[#E8F3FF] text-[#3D3D3D] hover:text-[#0A58CA]'
                         }`}
                       >
                         <span>{s.name}</span>
                         {s.stats && (
                           <span
                             className={`px-1.5 py-0.5 rounded-full text-[10.5px] tabular-nums ${
-                              active ? 'bg-white/20 text-white' : 'bg-white text-[#0A6E61]'
+                              active ? 'bg-white/20 text-white' : 'bg-white text-[#0A58CA]'
                             }`}
                           >
                             {s.stats.percent_realisasi.toFixed(0)}%
@@ -476,9 +476,9 @@ export function AdminSocialSurveyPanel({
                       </span>
                     </p>
                   </div>
-                  <div className="rounded-xl bg-[#DDF1EC]/65 px-4 py-3">
-                    <p className="text-[11px] font-medium text-[#0A6E61]">Capaian Global</p>
-                    <p className="text-xl font-bold text-[#0A6E61] tabular-nums mt-0.5">
+                  <div className="rounded-xl bg-[#E8F3FF]/65 px-4 py-3">
+                    <p className="text-[11px] font-medium text-[#0A58CA]">Capaian Global</p>
+                    <p className="text-xl font-bold text-[#0A58CA] tabular-nums mt-0.5">
                       {detail.summary.percent_realisasi.toFixed(1)}%
                     </p>
                   </div>
@@ -576,7 +576,7 @@ export function AdminSocialSurveyPanel({
                             ? Math.min(100, Math.round((vals.realisasi / vals.target) * 1000) / 10)
                             : 0;
                         return (
-                          <TableRow key={a.id} className={isDirty ? 'bg-[#DDF1EC]/35' : undefined}>
+                          <TableRow key={a.id} className={isDirty ? 'bg-[#E8F3FF]/35' : undefined}>
                             <TableCell className="max-w-[240px]">
                               <p className="text-xs font-semibold text-[#1C1C1C] truncate">
                                 {a.kecamatan} {a.desa ? `· ${a.desa}` : ''}
@@ -639,7 +639,7 @@ export function AdminSocialSurveyPanel({
                                   onClick={() =>
                                     patchDraft(a, { realisasi: vals.realisasi + 1 })
                                   }
-                                  className="size-7 rounded-lg bg-[#F0F0F0] hover:bg-[#DDF1EC] text-xs font-bold text-[#0A6E61] cursor-pointer"
+                                  className="size-7 rounded-lg bg-[#F0F0F0] hover:bg-[#E8F3FF] text-xs font-bold text-[#0A58CA] cursor-pointer"
                                 >
                                   +
                                 </button>
@@ -654,7 +654,7 @@ export function AdminSocialSurveyPanel({
                                         ...(isFasih ? { approved_count: vals.target } : {}),
                                       })
                                     }
-                                    className="size-7 rounded-lg bg-[#DDF1EC] hover:bg-[#0A6E61] text-[#0A6E61] hover:text-white inline-flex items-center justify-center cursor-pointer transition-colors"
+                                    className="size-7 rounded-lg bg-[#E8F3FF] hover:bg-[#0B63CE] text-[#0A58CA] hover:text-white inline-flex items-center justify-center cursor-pointer transition-colors"
                                   >
                                     <Check className="size-3.5" />
                                   </button>

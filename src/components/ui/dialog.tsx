@@ -102,7 +102,7 @@ export function Dialog({
             <DialogClose
               type="button"
               aria-label="Tutup dialog"
-              className="rounded-lg min-h-11 min-w-11 sm:min-h-9 sm:min-w-9 inline-flex items-center justify-center text-[#525252] hover:bg-[#F5F5F5] hover:text-[#1C1C1C] shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A6E61]"
+              className="rounded-full min-h-11 min-w-11 sm:min-h-9 sm:min-w-9 inline-flex items-center justify-center text-[#526075] hover:bg-[#E8F3FF] hover:text-[#0A58CA] shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A58CA]"
             >
               <X aria-hidden="true" className="size-4" />
             </DialogClose>
