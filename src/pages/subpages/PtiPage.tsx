@@ -76,7 +76,7 @@ export function PtiPage(props: PageNavigationProps) {
       >
         <div className="px-5 sm:px-7 py-4 border-b border-[#E6E6E6] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div className="space-y-0.5">
-            <span className="font-fira font-bold text-[#0A6E61] text-[10.5px] ">
+            <span className="font-fira font-bold text-[#0A58CA] text-[10.5px] ">
               PILAR 01 / LAYANAN IT &amp; DIGITALISASI
             </span>
             <h2 className="font-jakarta font-semibold text-[20px] sm:text-[22px] text-[#1C1C1C] tracking-tight">
@@ -93,10 +93,10 @@ export function PtiPage(props: PageNavigationProps) {
           <div className="p-5 sm:p-6 flex flex-col justify-between gap-5">
             <div className="space-y-2">
               <div className="flex items-center justify-between gap-2">
-                <span className="font-fira font-bold text-[10.5px] text-[#0A6E61] uppercase">
+                <span className="font-fira font-bold text-[10.5px] text-[#0A58CA] uppercase">
                   INVENTARIS &amp; ASET IT
                 </span>
-                <Laptop className="size-4.5 text-[#0A6E61]" aria-hidden="true" />
+                <Laptop className="size-4.5 text-[#0A58CA]" aria-hidden="true" />
               </div>
               <h3 className="font-jakarta font-semibold text-[18px] text-[#1C1C1C]">
                 Database Perangkat IT
@@ -114,43 +114,43 @@ export function PtiPage(props: PageNavigationProps) {
                   href={perangkatItLink.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group btn-brand min-h-[44px] px-4 py-2.5 font-jakarta font-bold text-[12.5px] justify-between gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#0F9D8A]"
+                  className="group btn-brand min-h-[44px] px-4 py-2.5 font-jakarta font-bold text-[12.5px] justify-between gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#0D6EFD]"
                 >
                   <span className="flex items-center gap-2 min-w-0">
-                    <FileSpreadsheet className="size-4 text-[#4DB6AC] shrink-0" aria-hidden="true" />
+                    <FileSpreadsheet className="size-4 text-[#7DD3FC] shrink-0" aria-hidden="true" />
                     <span className="truncate">{perangkatItLink.title || 'Lihat Spreadsheet IT'}</span>
                   </span>
-                  <ArrowUpRight className="size-3.5 text-[#4DB6AC] shrink-0" aria-hidden="true" />
+                  <ArrowUpRight className="size-3.5 text-[#7DD3FC] shrink-0" aria-hidden="true" />
                 </a>
               ) : (
                 <button
                   type="button"
                   onClick={() => handleOpenSpreadsheet('perangkat-it')}
-                  className={`group min-h-[44px] px-4 py-2.5 font-jakarta font-bold text-[12.5px] justify-between gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#0F9D8A] ${
+                  className={`group min-h-[44px] px-4 py-2.5 font-jakarta font-bold text-[12.5px] justify-between gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#0D6EFD] ${
                     activeSheetId === 'perangkat-it'
-                      ? 'btn-dark ring-2 ring-[#0F9D8A]/40'
+                      ? 'btn-dark ring-2 ring-[#0D6EFD]/40'
                       : 'btn-brand'
                   }`}
                 >
                   <span className="flex items-center gap-2 min-w-0">
-                    <FileSpreadsheet className="size-4 text-[#4DB6AC] shrink-0" aria-hidden="true" />
+                    <FileSpreadsheet className="size-4 text-[#7DD3FC] shrink-0" aria-hidden="true" />
                     <span className="truncate">Lihat Spreadsheet IT</span>
                   </span>
-                  <Table2 className="size-3.5 text-[#4DB6AC] shrink-0" aria-hidden="true" />
+                  <Table2 className="size-3.5 text-[#7DD3FC] shrink-0" aria-hidden="true" />
                 </button>
               )}
               <a
                 href={PTI_LINKS.webMania}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group btn-mint min-h-[44px] px-4 py-2.5 font-jakarta font-semibold text-[12.5px] justify-between gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#0A6E61]"
+                className="group btn-mint min-h-[44px] px-4 py-2.5 font-jakarta font-semibold text-[12.5px] justify-between gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#0B63CE]"
               >
                 <span className="flex items-center gap-2 min-w-0">
-                  <Globe className="size-4 text-[#0A6E61] shrink-0" aria-hidden="true" />
+                  <Globe className="size-4 text-[#0A58CA] shrink-0" aria-hidden="true" />
                   <span className="truncate">Buka Web MANIA</span>
                 </span>
                 <ArrowUpRight
-                  className="size-3.5 text-[#0A6E61] shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  className="size-3.5 text-[#0A58CA] shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                   aria-hidden="true"
                 />
               </a>
@@ -161,10 +161,10 @@ export function PtiPage(props: PageNavigationProps) {
           <div className="p-5 sm:p-6 bg-[#F5F5F5] flex flex-col justify-between gap-5">
             <div className="space-y-2">
               <div className="flex items-center justify-between gap-2">
-                <span className="font-fira font-bold text-[10.5px] text-[#0A6E61] uppercase">
+                <span className="font-fira font-bold text-[10.5px] text-[#0A58CA] uppercase">
                   KUMPULAN LINK AKSES
                 </span>
-                <ShieldCheck className="size-4.5 text-[#0A6E61]" aria-hidden="true" />
+                <ShieldCheck className="size-4.5 text-[#0A58CA]" aria-hidden="true" />
               </div>
               <h3 className="font-jakarta font-semibold text-[18px] text-[#1C1C1C]">
                 Informasi SSO &amp; VPN
@@ -186,14 +186,14 @@ export function PtiPage(props: PageNavigationProps) {
                   href={item.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group min-h-[58px] px-3.5 py-3 hover:bg-[#0A6E61] flex flex-col justify-between gap-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#0F9D8A]"
+                  className="group min-h-[58px] px-3.5 py-3 hover:bg-[#0B63CE] flex flex-col justify-between gap-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#0D6EFD]"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="font-fira font-bold text-[9.5px] text-[#0A6E61] group-hover:text-[#4DB6AC] transition-colors">
+                    <span className="font-fira font-bold text-[9.5px] text-[#0A58CA] group-hover:text-[#7DD3FC] transition-colors">
                       {item.badge}
                     </span>
                     <ArrowUpRight
-                      className="size-3.5 text-[#6B6B6B] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 group-hover:text-[#4DB6AC] transition-[background-color,border-color,color,box-shadow,transform,opacity] duration-150"
+                      className="size-3.5 text-[#6B6B6B] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 group-hover:text-[#7DD3FC] transition-[background-color,border-color,color,box-shadow,transform,opacity] duration-150"
                       aria-hidden="true"
                     />
                   </div>
@@ -214,7 +214,7 @@ export function PtiPage(props: PageNavigationProps) {
       >
         <div className="px-5 sm:px-7 py-4 border-b border-[#E6E6E6] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div className="space-y-0.5">
-            <p className="font-fira font-bold text-[#0A6E61] text-[10.5px] ">
+            <p className="font-fira font-bold text-[#0A58CA] text-[10.5px] ">
               PILAR 02 / DISEMINASI, PST, PUBLIKASI &amp; PEKPPP
             </p>
             <h2 className="font-jakarta font-semibold text-[#1C1C1C] text-[20px]">
@@ -237,23 +237,23 @@ export function PtiPage(props: PageNavigationProps) {
                   key={item.title}
                   type="button"
                   onClick={() => handleOpenSpreadsheet(item.spreadsheetId!)}
-                  className={`group text-left p-5 flex flex-col justify-between gap-3 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#0F9D8A] ${borderClasses} ${
+                  className={`group text-left p-5 flex flex-col justify-between gap-3 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#0D6EFD] ${borderClasses} ${
                     isSelected
-                      ? 'bg-[#0A6E61] text-white'
+                      ? 'bg-[#0B63CE] text-white'
                       : 'bg-white hover:bg-[#F5F5F5]'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2 w-full">
                     <span
                       className={`font-fira font-bold text-[10px] transition-colors ${
-                        isSelected ? 'text-[#4DB6AC]' : 'text-[#0A6E61]'
+                        isSelected ? 'text-[#7DD3FC]' : 'text-[#0A58CA]'
                       }`}
                     >
                       {item.badge}
                     </span>
                     <Table2
                       className={`size-4 transition-colors ${
-                        isSelected ? 'text-[#4DB6AC]' : 'text-[#3D3D3D] group-hover:text-[#0A6E61]'
+                        isSelected ? 'text-[#7DD3FC]' : 'text-[#3D3D3D] group-hover:text-[#0A58CA]'
                       }`}
                       aria-hidden="true"
                     />
@@ -268,7 +268,7 @@ export function PtiPage(props: PageNavigationProps) {
                     </h3>
                     <p
                       className={`font-jakarta text-[12px] leading-relaxed line-clamp-2 transition-colors ${
-                        isSelected ? 'text-[#DDF1EC]' : 'text-[#3D3D3D]'
+                        isSelected ? 'text-[#E8F3FF]' : 'text-[#3D3D3D]'
                       }`}
                     >
                       {item.desc}
@@ -284,19 +284,19 @@ export function PtiPage(props: PageNavigationProps) {
                 href={item.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`group p-5 bg-white hover:bg-[#F5F5F5] flex flex-col justify-between gap-3 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#0F9D8A] ${borderClasses}`}
+                className={`group p-5 bg-white hover:bg-[#F5F5F5] flex flex-col justify-between gap-3 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#0D6EFD] ${borderClasses}`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-fira font-bold text-[10px] text-[#0A6E61]">
+                  <span className="font-fira font-bold text-[10px] text-[#0A58CA]">
                     {item.badge}
                   </span>
                   <ArrowUpRight
-                    className="size-4 text-[#6B6B6B] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 group-hover:text-[#0A6E61] transition-[background-color,border-color,color,box-shadow,transform,opacity] duration-150"
+                    className="size-4 text-[#6B6B6B] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 group-hover:text-[#0A58CA] transition-[background-color,border-color,color,box-shadow,transform,opacity] duration-150"
                     aria-hidden="true"
                   />
                 </div>
                 <div className="space-y-1">
-                  <h3 className="font-jakarta font-semibold text-[15px] text-[#1C1C1C] group-hover:text-[#0A6E61] transition-colors">
+                  <h3 className="font-jakarta font-semibold text-[15px] text-[#1C1C1C] group-hover:text-[#0A58CA] transition-colors">
                     {item.title}
                   </h3>
                   <p className="font-jakarta text-[12px] text-[#3D3D3D] leading-relaxed line-clamp-2">
@@ -314,14 +314,14 @@ export function PtiPage(props: PageNavigationProps) {
           <div className="flex flex-col">
             <div className="px-5 py-4 bg-[#F5F5F5] border-b border-[#E6E6E6] flex items-center justify-between">
               <div>
-                <span className="font-fira font-bold text-[10px] text-[#0A6E61]">
+                <span className="font-fira font-bold text-[10px] text-[#0A58CA]">
                   SUB-MODUL 01 / PUBLIKASI DAERAH
                 </span>
                 <h3 className="font-jakarta font-semibold text-[16px] text-[#1C1C1C] mt-0.5">
                   Kelola DDA &amp; KCDA
                 </h3>
               </div>
-              <BookOpen className="size-4.5 text-[#0A6E61] shrink-0" aria-hidden="true" />
+              <BookOpen className="size-4.5 text-[#0A58CA] shrink-0" aria-hidden="true" />
             </div>
 
             <div className="flex-1 flex flex-col divide-y divide-[#F0F0F0]">
@@ -331,14 +331,14 @@ export function PtiPage(props: PageNavigationProps) {
                   href={item.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group flex-1 px-5 py-3.5 hover:bg-[#F5F5F5] flex items-center justify-between gap-3 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#0F9D8A]"
+                  className="group flex-1 px-5 py-3.5 hover:bg-[#F5F5F5] flex items-center justify-between gap-3 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#0D6EFD]"
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className="font-fira font-bold text-[10px] text-[#0A6E61]">
+                      <span className="font-fira font-bold text-[10px] text-[#0A58CA]">
                         {item.badge}
                       </span>
-                      <span className="font-jakarta font-bold text-[13.5px] text-[#1C1C1C] group-hover:text-[#0A6E61] truncate transition-colors">
+                      <span className="font-jakarta font-bold text-[13.5px] text-[#1C1C1C] group-hover:text-[#0A58CA] truncate transition-colors">
                         {item.title}
                       </span>
                     </div>
@@ -347,7 +347,7 @@ export function PtiPage(props: PageNavigationProps) {
                     </p>
                   </div>
                   <ArrowUpRight
-                    className="size-4 text-[#6B6B6B] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 group-hover:text-[#0A6E61] shrink-0 transition-[background-color,border-color,color,box-shadow,transform,opacity] duration-150"
+                    className="size-4 text-[#6B6B6B] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 group-hover:text-[#0A58CA] shrink-0 transition-[background-color,border-color,color,box-shadow,transform,opacity] duration-150"
                     aria-hidden="true"
                   />
                 </a>
@@ -359,14 +359,14 @@ export function PtiPage(props: PageNavigationProps) {
           <div className="flex flex-col">
             <div className="px-5 py-4 bg-[#F5F5F5] border-b border-[#E6E6E6] flex items-center justify-between">
               <div>
-                <span className="font-fira font-bold text-[10px] text-[#0A6E61]">
+                <span className="font-fira font-bold text-[10px] text-[#0A58CA]">
                   SUB-MODUL 02 / PORTAL RESMI
                 </span>
                 <h3 className="font-jakarta font-semibold text-[16px] text-[#1C1C1C] mt-0.5">
                   Pengelolaan Web &amp; Publikasi
                 </h3>
               </div>
-              <Server className="size-4.5 text-[#0A6E61] shrink-0" aria-hidden="true" />
+              <Server className="size-4.5 text-[#0A58CA] shrink-0" aria-hidden="true" />
             </div>
 
             <div className="flex-1 flex flex-col divide-y divide-[#F0F0F0]">
@@ -376,14 +376,14 @@ export function PtiPage(props: PageNavigationProps) {
                   href={item.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group flex-1 px-5 py-3.5 hover:bg-[#F5F5F5] flex items-center justify-between gap-3 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#0F9D8A]"
+                  className="group flex-1 px-5 py-3.5 hover:bg-[#F5F5F5] flex items-center justify-between gap-3 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#0D6EFD]"
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className="font-fira font-bold text-[10px] text-[#0A6E61]">
+                      <span className="font-fira font-bold text-[10px] text-[#0A58CA]">
                         {item.badge}
                       </span>
-                      <span className="font-jakarta font-bold text-[13.5px] text-[#1C1C1C] group-hover:text-[#0A6E61] truncate transition-colors">
+                      <span className="font-jakarta font-bold text-[13.5px] text-[#1C1C1C] group-hover:text-[#0A58CA] truncate transition-colors">
                         {item.title}
                       </span>
                     </div>
@@ -392,7 +392,7 @@ export function PtiPage(props: PageNavigationProps) {
                     </p>
                   </div>
                   <ArrowUpRight
-                    className="size-4 text-[#6B6B6B] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 group-hover:text-[#0A6E61] shrink-0 transition-[background-color,border-color,color,box-shadow,transform,opacity] duration-150"
+                    className="size-4 text-[#6B6B6B] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 group-hover:text-[#0A58CA] shrink-0 transition-[background-color,border-color,color,box-shadow,transform,opacity] duration-150"
                     aria-hidden="true"
                   />
                 </a>
@@ -401,8 +401,8 @@ export function PtiPage(props: PageNavigationProps) {
           </div>
 
           {/* Sub-Modul 3: PEKPPP */}
-          <div className="flex flex-col bg-[#DDF1EC]/65">
-            <div className="px-5 py-4 border-b border-[#4DB6AC] flex items-center justify-between">
+          <div className="flex flex-col bg-[#E8F3FF]/65">
+            <div className="px-5 py-4 border-b border-[#2294F2]/45 flex items-center justify-between">
               <div>
                 <span className="font-fira font-bold text-[10px] text-[#1C1C1C]">
                   SUB-MODUL 03 / EVALUASI PELAYANAN
@@ -414,7 +414,7 @@ export function PtiPage(props: PageNavigationProps) {
               <ClipboardCheck className="size-4.5 text-[#1C1C1C] shrink-0" aria-hidden="true" />
             </div>
 
-            <div className="flex-1 flex flex-col divide-y divide-[#4DB6AC]">
+            <div className="flex-1 flex flex-col divide-y divide-[#2294F2]/35">
               {PEKPPP_ITEMS.map((item) => {
                 if (item.spreadsheetId) {
                   const isSelected = activeSheetId === item.spreadsheetId;
@@ -426,20 +426,20 @@ export function PtiPage(props: PageNavigationProps) {
                       className={`group flex-1 text-left px-5 py-4 flex flex-col justify-between gap-2 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#1C1C1C] ${
                         isSelected
                           ? 'bg-[#1C1C1C] text-white'
-                          : 'hover:bg-[#DDF1EC]'
+                          : 'hover:bg-[#E8F3FF]'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2 w-full">
                         <span
                           className={`font-fira font-bold text-[10px] transition-colors ${
-                            isSelected ? 'text-[#4DB6AC]' : 'text-[#1C1C1C]'
+                            isSelected ? 'text-[#60A5FA]' : 'text-[#1C1C1C]'
                           }`}
                         >
                           {item.badge}
                         </span>
                         <Table2
                           className={`size-4 shrink-0 transition-colors ${
-                            isSelected ? 'text-[#4DB6AC]' : 'text-[#3D3D3D]'
+                            isSelected ? 'text-[#60A5FA]' : 'text-[#3D3D3D]'
                           }`}
                           aria-hidden="true"
                         />
@@ -454,7 +454,7 @@ export function PtiPage(props: PageNavigationProps) {
                         </p>
                         <p
                           className={`font-jakarta text-[12px] mt-1 leading-relaxed transition-colors ${
-                            isSelected ? 'text-[#DDF1EC]' : 'text-[#3D3D3D]'
+                            isSelected ? 'text-[#E8F3FF]' : 'text-[#3D3D3D]'
                           }`}
                         >
                           {item.desc}
@@ -470,7 +470,7 @@ export function PtiPage(props: PageNavigationProps) {
                     href={item.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group flex-1 px-5 py-4 hover:bg-[#DDF1EC] flex flex-col justify-between gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#1C1C1C]"
+                    className="group flex-1 px-5 py-4 hover:bg-[#E8F3FF] flex flex-col justify-between gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#1C1C1C]"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-fira font-bold text-[10px] text-[#1C1C1C]">
@@ -506,7 +506,7 @@ export function PtiPage(props: PageNavigationProps) {
         <div className="bg-white border border-[#E6E6E6] rounded-[28px] shadow-sm ring-1 ring-black/5 overflow-hidden flex flex-col">
           <div className="px-6 py-4 border-b border-[#E6E6E6] flex items-center justify-between gap-3">
             <div>
-              <span className="font-fira font-bold text-[#0A6E61] text-[10.5px] uppercase">
+              <span className="font-fira font-bold text-[#0A58CA] text-[10.5px] uppercase">
                 PILAR 03 / PENGOLAHAN DATA
               </span>
               <h2 className="font-jakarta font-semibold text-[#1C1C1C] text-[20px] mt-0.5">
@@ -517,7 +517,7 @@ export function PtiPage(props: PageNavigationProps) {
               <span className="font-fira font-bold text-[10.5px] text-[#3D3D3D] tabular-nums">
                 4 tautan
               </span>
-              <Database className="size-4.5 text-[#0A6E61]" aria-hidden="true" />
+              <Database className="size-4.5 text-[#0A58CA]" aria-hidden="true" />
             </div>
           </div>
 
@@ -528,21 +528,21 @@ export function PtiPage(props: PageNavigationProps) {
                 href={item.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`group p-5 hover:bg-[#F5F5F5] flex flex-col justify-between gap-3 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#0F9D8A] ${
+                className={`group p-5 hover:bg-[#F5F5F5] flex flex-col justify-between gap-3 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#0D6EFD] ${
                   idx < 2 ? 'sm:border-b sm:border-[#F0F0F0]' : ''
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-fira font-bold text-[10px] text-[#0A6E61]">
+                  <span className="font-fira font-bold text-[10px] text-[#0A58CA]">
                     {item.badge}
                   </span>
                   <ArrowUpRight
-                    className="size-4 text-[#6B6B6B] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 group-hover:text-[#0A6E61] transition-[background-color,border-color,color,box-shadow,transform,opacity] duration-150"
+                    className="size-4 text-[#6B6B6B] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 group-hover:text-[#0A58CA] transition-[background-color,border-color,color,box-shadow,transform,opacity] duration-150"
                     aria-hidden="true"
                   />
                 </div>
                 <div>
-                  <h3 className="font-jakarta font-bold text-[14.5px] text-[#1C1C1C] group-hover:text-[#0A6E61] transition-colors">
+                  <h3 className="font-jakarta font-bold text-[14.5px] text-[#1C1C1C] group-hover:text-[#0A58CA] transition-colors">
                     {item.title}
                   </h3>
                   <p className="font-jakarta text-[12px] text-[#3D3D3D] mt-1 leading-relaxed">
@@ -555,8 +555,8 @@ export function PtiPage(props: PageNavigationProps) {
         </div>
 
         {/* Kolom Kanan: Pilar 4 - Pengolahan Peta (5 Tautan) */}
-        <div className="bg-[#DDF1EC]/80 border border-[#4DB6AC] rounded-[28px] shadow-sm ring-1 ring-black/5 overflow-hidden flex flex-col">
-          <div className="px-6 py-4 border-b border-[#4DB6AC] flex items-center justify-between gap-3">
+        <div className="bg-[#E8F3FF]/80 border border-[#2294F2]/45 rounded-[28px] shadow-sm ring-1 ring-black/5 overflow-hidden flex flex-col">
+          <div className="px-6 py-4 border-b border-[#2294F2]/45 flex items-center justify-between gap-3">
             <div>
               <span className="font-fira font-bold text-[#1C1C1C] text-[10.5px] uppercase">
                 PILAR 04 / WILKERSTAT &amp; GEOSPASIAL
@@ -573,9 +573,9 @@ export function PtiPage(props: PageNavigationProps) {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-[#4DB6AC] flex-1">
+          <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-[#2294F2]/35 flex-1">
             {PENGOLAHAN_PETA_GRID.map((item, idx) => {
-              const borderClass = idx < 2 ? 'sm:border-b sm:border-[#4DB6AC]' : '';
+              const borderClass = idx < 2 ? 'sm:border-b sm:border-[#2294F2]/35' : '';
               if (item.spreadsheetId) {
                 const isSelected = activeSheetId === item.spreadsheetId;
                 return (
@@ -584,20 +584,20 @@ export function PtiPage(props: PageNavigationProps) {
                     type="button"
                     onClick={() => handleOpenSpreadsheet(item.spreadsheetId!)}
                     className={`group text-left p-5 flex flex-col justify-between gap-2.5 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#1C1C1C] ${borderClass} ${
-                      isSelected ? 'bg-[#1C1C1C] text-white' : 'hover:bg-[#DDF1EC]'
+                      isSelected ? 'bg-[#1C1C1C] text-white' : 'hover:bg-[#E8F3FF]'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2 w-full">
                       <span
                         className={`font-fira font-bold text-[10px] transition-colors ${
-                          isSelected ? 'text-[#4DB6AC]' : 'text-[#1C1C1C]'
+                          isSelected ? 'text-[#60A5FA]' : 'text-[#1C1C1C]'
                         }`}
                       >
                         {item.badge}
                       </span>
                       <Table2
                         className={`size-4 transition-colors ${
-                          isSelected ? 'text-[#4DB6AC]' : 'text-[#3D3D3D]'
+                          isSelected ? 'text-[#60A5FA]' : 'text-[#3D3D3D]'
                         }`}
                         aria-hidden="true"
                       />
@@ -612,7 +612,7 @@ export function PtiPage(props: PageNavigationProps) {
                       </h3>
                       <p
                         className={`font-jakarta text-[12px] mt-1 leading-relaxed transition-colors ${
-                          isSelected ? 'text-[#DDF1EC]' : 'text-[#3D3D3D]'
+                          isSelected ? 'text-[#E8F3FF]' : 'text-[#3D3D3D]'
                         }`}
                       >
                         {item.desc}
@@ -628,14 +628,14 @@ export function PtiPage(props: PageNavigationProps) {
                   href={item.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={`group p-5 hover:bg-[#DDF1EC] flex flex-col justify-between gap-2.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#1C1C1C] ${borderClass}`}
+                  className={`group p-5 hover:bg-[#E8F3FF] flex flex-col justify-between gap-2.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#1C1C1C] ${borderClass}`}
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-fira font-bold text-[10px] text-[#1C1C1C]">
                       {item.badge}
                     </span>
                     {item.title === 'Cek Lokasi' ? (
-                      <MapPin className="size-4 text-[#0A6E61]" aria-hidden="true" />
+                      <MapPin className="size-4 text-[#0A58CA]" aria-hidden="true" />
                     ) : (
                       <ArrowUpRight
                         className="size-4 text-[#3D3D3D] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 group-hover:text-[#1C1C1C] transition-[background-color,border-color,color,box-shadow,transform,opacity] duration-150"
@@ -662,7 +662,7 @@ export function PtiPage(props: PageNavigationProps) {
               href={pengolahanPetaLink?.url || 'https://bangkabaratkab.bps.go.id/'}
               target="_blank"
               rel="noopener noreferrer"
-              className="group bg-[#1C1C1C] hover:bg-[#0A6E61] border-t border-[#3D3D3D] px-5 py-3.5 flex items-center justify-between gap-3 text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#4DB6AC]"
+              className="group bg-[#1C1C1C] hover:bg-[#0B63CE] border-t border-[#3D3D3D] px-5 py-3.5 flex items-center justify-between gap-3 text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#60A5FA]"
             >
               <div className="flex items-center gap-3 min-w-0">
                 <LiquidGlassIcon tone="brand" size="sm">
@@ -673,18 +673,18 @@ export function PtiPage(props: PageNavigationProps) {
                     <span className="font-jakarta font-semibold text-[14px] text-white">
                       {pengolahanPetaLink?.title || 'Pengolahan Peta'}
                     </span>
-                    <span className="font-fira font-bold text-[9.5px] bg-[#4DB6AC] text-[#1C1C1C] px-2 py-0.5 rounded-[5px]">
+                    <span className="font-fira font-bold text-[9.5px] bg-[#60A5FA] text-[#080D18] px-2 py-0.5 rounded-[5px]">
                       {pengolahanPetaLink?.badge || 'LINK SITE'}
                     </span>
                   </div>
-                  <p className="font-jakarta text-[11.5px] text-[#DDF1EC] truncate">
+                  <p className="font-jakarta text-[11.5px] text-[#E8F3FF] truncate">
                     {pengolahanPetaLink?.description ||
                       'Portal Google Site panduan, alat bantu & dokumentasi pengolahan peta wilkerstat'}
                   </p>
                 </div>
               </div>
               <ArrowRight
-                className="size-4 text-[#4DB6AC] shrink-0 transition-transform duration-150 group-hover:translate-x-0.5"
+                className="size-4 text-[#60A5FA] shrink-0 transition-transform duration-150 group-hover:translate-x-0.5"
                 aria-hidden="true"
               />
             </a>
@@ -713,16 +713,16 @@ export function PtiPage(props: PageNavigationProps) {
         data-node-id="1:990-sis"
       >
         <div className="flex items-start gap-4">
-          <div className="size-11 rounded-[20px] bg-[#0A6E61] border border-[#3D3D3D] flex items-center justify-center shrink-0 mt-0.5">
-            <Headset className="size-5 text-[#4DB6AC]" aria-hidden="true" />
+          <div className="size-11 rounded-[20px] bg-[#0B63CE] border border-[#3D3D3D] flex items-center justify-center shrink-0 mt-0.5">
+            <Headset className="size-5 text-[#7DD3FC]" aria-hidden="true" />
           </div>
           <div className="space-y-1.5">
-            <span className="font-fira font-bold text-[10.5px] text-[#4DB6AC] ">
+            <span className="font-fira font-bold text-[10.5px] text-[#60A5FA] ">
               HELPDESK &amp; DUKUNGAN TEKNIS INTERNAL
             </span>
             <h2 className="font-jakarta font-semibold text-[21px] sm:text-[23px] text-white tracking-tight flex flex-wrap items-center gap-2">
               <span>Ada permasalahan IT?</span>
-              <span className="text-[#4DB6AC] inline-flex items-center gap-1.5">
+              <span className="text-[#60A5FA] inline-flex items-center gap-1.5">
                 <span>Datangi Tim SIS</span>
                 <svg
                   viewBox="0 0 32 32"
@@ -732,9 +732,9 @@ export function PtiPage(props: PageNavigationProps) {
                 >
                   <defs>
                     <radialGradient id="tim-sis-wink-grad" cx="35%" cy="28%" r="72%">
-                      <stop offset="0%" stopColor="#B8EDE2" />
-                      <stop offset="55%" stopColor="#4DB6AC" />
-                      <stop offset="100%" stopColor="#0F9D8A" />
+                      <stop offset="0%" stopColor="#DBEAFE" />
+                      <stop offset="55%" stopColor="#38BDF8" />
+                      <stop offset="100%" stopColor="#0D6EFD" />
                     </radialGradient>
                   </defs>
                   <circle
@@ -742,7 +742,7 @@ export function PtiPage(props: PageNavigationProps) {
                     cy="16"
                     r="14"
                     fill="url(#tim-sis-wink-grad)"
-                    stroke="#0A6E61"
+                    stroke="#0B63CE"
                     strokeWidth="1.2"
                   />
                   <path
@@ -782,7 +782,7 @@ export function PtiPage(props: PageNavigationProps) {
                 </svg>
               </span>
             </h2>
-            <p className="font-jakarta text-[13.5px] text-[#DDF1EC] max-w-2xl leading-relaxed">
+            <p className="font-jakarta text-[13.5px] text-[#E8F3FF] max-w-2xl leading-relaxed">
               Mengalami kendala jaringan, akses SSO/VPN, perangkat kerja, atau aplikasi pengolahan?
               Segera koordinasikan langsung bersama Tim SIS di Ruang PTI / IPDS BPS Kabupaten
               Bangka Barat.
@@ -792,7 +792,7 @@ export function PtiPage(props: PageNavigationProps) {
 
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
           <div className="bg-[#262626] border border-[#3D3D3D] rounded-xl px-4 py-2.5 text-left">
-            <p className="font-fira font-bold text-[10px] text-[#4DB6AC]">KONTAK INTERNAL</p>
+            <p className="font-fira font-bold text-[10px] text-[#60A5FA]">KONTAK INTERNAL</p>
             <p className="font-jakarta font-semibold text-[12.5px] text-white">
               Tim SIS • Ruang IPDS / PTI
             </p>
@@ -801,11 +801,11 @@ export function PtiPage(props: PageNavigationProps) {
             href={PTI_LINKS.timSisHelpdesk}
             target="_blank"
             rel="noopener noreferrer"
-            className="group btn-brand min-h-[46px] px-5 py-2.5 font-jakarta font-semibold text-[13.5px] gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[#1C1C1C] focus-visible:ring-[#4DB6AC]"
+            className="group btn-brand min-h-[46px] px-5 py-2.5 font-jakarta font-semibold text-[13.5px] gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[#1C1C1C] focus-visible:ring-[#60A5FA]"
           >
             <span>Hubungi / Layanan Tim SIS</span>
             <ArrowUpRight
-              className="size-4 text-[#86CDB9] shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              className="size-4 text-[#7DD3FC] shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
               aria-hidden="true"
             />
           </a>

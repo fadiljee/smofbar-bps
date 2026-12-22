@@ -235,7 +235,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
               role="status"
               className={`rounded-xl px-3.5 py-2.5 text-[12.5px] font-medium ring-1 shrink-0 ${
                 notice.kind === 'success'
-                  ? 'bg-[#DDF1EC] text-[#0A6E61] ring-[#0A6E61]/25'
+                  ? 'bg-[#E8F3FF] text-[#0A58CA] ring-[#0B63CE]/25'
                   : 'bg-red-50 text-red-800 ring-red-200'
               }`}
             >
@@ -256,7 +256,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
               >
             {/* Avatar Upload */}
             <div className="flex items-center gap-4 rounded-2xl bg-[#FAFAFA] p-4 ring-1 ring-[#E6E6E6]">
-              <div className="size-16 rounded-full overflow-hidden bg-[#DDF1EC] text-[#0A6E61] font-bold text-lg flex items-center justify-center shrink-0 ring-2 ring-[#0A6E61]/20">
+              <div className="size-16 rounded-full overflow-hidden bg-[#E8F3FF] text-[#0A58CA] font-bold text-lg flex items-center justify-center shrink-0 ring-2 ring-[#0B63CE]/20">
                 {avatarPreview ? (
                   <img
                     src={avatarPreview}
@@ -274,7 +274,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                     htmlFor="profile-avatar-input"
                     className="inline-flex items-center gap-1.5 min-h-10 px-3.5 rounded-[10px] bg-white hover:bg-[#F5F5F5] text-[#1C1C1C] text-[12.5px] font-semibold ring-1 ring-[#D4D4D4] cursor-pointer transition-colors"
                   >
-                    <CameraIcon className="size-4 text-[#0A6E61]" aria-hidden="true" />
+                    <CameraIcon className="size-4 text-[#0A58CA]" aria-hidden="true" />
                     <span>{compressing ? 'Memproses...' : 'Upload Foto'}</span>
                     <input
                       id="profile-avatar-input"

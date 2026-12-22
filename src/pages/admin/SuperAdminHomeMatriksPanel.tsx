@@ -219,7 +219,7 @@ export function SuperAdminHomeMatriksPanel({
                 className="rounded-[20px] bg-[#F5F5F5]/75 hover:bg-white p-5 ring-1 ring-black/6 hover:shadow-sm transition-[background-color,border-color,color,box-shadow,transform,opacity] flex flex-col gap-3"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-semibold text-[#0A6E61] truncate">
+                  <span className="text-[11px] font-semibold text-[#0A58CA] truncate">
                     {item.badge || 'Dokumen Matriks'}
                   </span>
                   <div className="flex items-center gap-1.5 shrink-0">
@@ -243,7 +243,7 @@ export function SuperAdminHomeMatriksPanel({
                     href={safeHref(item.url)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 font-mono text-[11.5px] text-[#0A6E61] hover:underline truncate max-w-full pt-1"
+                    className="inline-flex items-center gap-1 font-mono text-[11.5px] text-[#0A58CA] hover:underline truncate max-w-full pt-1"
                   >
                     <span className="truncate">{item.url}</span>
                     <ExternalLink className="size-3 shrink-0" />

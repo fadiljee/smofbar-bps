@@ -98,7 +98,7 @@ export function HomeStoryRail({ onScrollToSection }: HomeStoryRailProps) {
       >
         <div
           ref={progressBarRef}
-          className="smofbar-scroll-progress-bar h-full w-full origin-left bg-gradient-to-r from-[#0A6E61] via-[#26A69A] to-[#4DB6AC] dark:from-[#0D9488] dark:via-[#2DD4BF] dark:to-[#5EEAD4]"
+          className="smofbar-scroll-progress-bar h-full w-full origin-left bg-gradient-to-r from-[#0A58CA] via-[#0D6EFD] to-[#38BDF8] dark:from-[#0D6EFD] dark:via-[#60A5FA] dark:to-[#7DD3FC]"
         />
       </div>
 
@@ -119,16 +119,16 @@ export function HomeStoryRail({ onScrollToSection }: HomeStoryRailProps) {
               }}
               aria-current={isActive ? 'location' : undefined}
               aria-label={`Lompat ke bab ${ch.num}: ${ch.label}`}
-              className={`group relative min-h-9 min-w-9 px-2 rounded-full inline-flex items-center justify-center text-[11px] font-semibold tabular-nums backdrop-blur-xl transition-[background-color,color,transform,box-shadow] duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A6E61] dark:focus-visible:ring-[#2DD4BF] ${
+              className={`group relative min-h-9 min-w-9 px-2 rounded-full inline-flex items-center justify-center text-[11px] font-semibold tabular-nums backdrop-blur-xl transition-[background-color,color,transform,box-shadow] duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A58CA] dark:focus-visible:ring-[#60A5FA] ${
                 isActive
-                  ? 'bg-[#0A6E61] text-white dark:bg-[#2DD4BF] dark:text-[#0B100F] shadow-[0_6px_16px_-4px_rgba(10,110,97,0.45)] ring-1 ring-white/20 dark:ring-[#5EEAD4]/40'
-                  : 'bg-white/80 text-[#3D3D3D] hover:bg-[#DDF1EC] hover:text-[#0A6E61] dark:bg-[#141D1B]/85 dark:text-[#C2D1CD] dark:hover:bg-[#133530] dark:hover:text-[#5EEAD4] ring-1 ring-black/8 dark:ring-white/12'
+                  ? 'bg-[#0B63CE] text-white dark:bg-[#60A5FA] dark:text-[#080D18] shadow-[0_6px_16px_-4px_rgba(11,99,206,0.45)] ring-1 ring-white/28 dark:ring-[#7DD3FC]/45'
+                  : 'bg-white/82 text-[#334155] hover:bg-[#E8F3FF] hover:text-[#0A58CA] dark:bg-[#0D1628]/88 dark:text-[#C5D4E8] dark:hover:bg-[#132945] dark:hover:text-[#7DD3FC] ring-1 ring-black/8 dark:ring-white/12'
               }`}
             >
               <span>{ch.num}</span>
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute right-full mr-2 whitespace-nowrap rounded-lg bg-[#1C1C1C] text-white dark:bg-[#EEF4F2] dark:text-[#0B100F] px-2.5 py-1 text-[11.5px] font-medium shadow-md opacity-0 translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 group-focus-visible:opacity-100 group-focus-visible:translate-x-0 transition-[opacity,transform] duration-150"
+                className="pointer-events-none absolute right-full mr-2 whitespace-nowrap rounded-lg bg-[#0F172A] text-white dark:bg-[#F0F6FC] dark:text-[#080D18] px-2.5 py-1 text-[11.5px] font-medium shadow-md opacity-0 translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 group-focus-visible:opacity-100 group-focus-visible:translate-x-0 transition-[opacity,transform] duration-150"
               >
                 {ch.label}
               </span>

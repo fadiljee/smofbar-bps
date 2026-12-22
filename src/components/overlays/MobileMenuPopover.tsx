@@ -37,7 +37,7 @@ export function MobileMenuPopover({
         role="dialog"
         aria-modal="true"
         aria-label="Menu Navigasi SMOFBAR"
-        className={`bg-white/78 dark:bg-[#141D1B]/92 backdrop-blur-2xl backdrop-saturate-150 ring-1 ring-white/85 dark:ring-white/12 rounded-[22px] p-4 w-[330px] max-w-[calc(100vw-2rem)] max-h-[82vh] overflow-y-auto shadow-[0_24px_56px_-12px_rgba(20,20,20,0.24),inset_0_1px_0_rgba(255,255,255,0.95)] dark:shadow-[0_24px_56px_-12px_rgba(0,0,0,0.7),inset_0_1px_0_rgba(255,255,255,0.1)] flex flex-col gap-1.5 origin-top-right transition-[transform,opacity] duration-200 ease-out ${
+        className={`bg-white/82 dark:bg-[#0D1628]/94 backdrop-blur-2xl backdrop-saturate-150 ring-1 ring-white/85 dark:ring-white/12 rounded-[22px] p-4 w-[330px] max-w-[calc(100vw-2rem)] max-h-[82vh] overflow-y-auto shadow-[0_24px_56px_-12px_rgba(15,23,42,0.24),inset_0_1px_0_rgba(255,255,255,0.95)] dark:shadow-[0_24px_56px_-12px_rgba(0,0,0,0.7),inset_0_1px_0_rgba(255,255,255,0.1)] flex flex-col gap-1.5 origin-top-right transition-[transform,opacity] duration-200 ease-out ${
           animateIn
             ? 'opacity-100 translate-y-0 scale-100'
             : 'opacity-0 -translate-y-2 scale-95 pointer-events-none'
@@ -46,17 +46,17 @@ export function MobileMenuPopover({
         data-name="Overlay / Mobile Menu Popover"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b border-[#DDF1EC] dark:border-white/10 pb-2.5 mb-1">
-          <span className="font-fira font-semibold text-[10.5px] text-[#3D3D3D]">
+        <div className="flex items-center justify-between border-b border-[#DCEEFF] dark:border-white/10 pb-2.5 mb-1">
+          <span className="font-fira font-semibold text-[10.5px] text-[#334155]">
             NAVIGASI SMOFBAR ({ORDERED_PAGE_IDS.length} KANAL)
           </span>
           <button
             type="button"
             onClick={onClose}
-            className="bg-[#1C1C1C] hover:bg-[#3D3D3D] text-[#DDF1EC] font-fira font-semibold text-[10px] px-3 py-1.5 rounded-full cursor-pointer flex items-center gap-1 transition-colors"
+            className="bg-[#0B63CE] hover:bg-[#084FB0] text-white font-fira font-semibold text-[10px] px-3 py-1.5 rounded-full cursor-pointer flex items-center gap-1 transition-colors"
           >
             <span>TUTUP</span>
-            <X className="size-3 text-[#E6E6E6]" aria-hidden="true" />
+            <X className="size-3 text-white" aria-hidden="true" />
           </button>
         </div>
 
@@ -70,8 +70,8 @@ export function MobileMenuPopover({
               onClick={() => handleSelect(id)}
               className={`${
                 active
-                  ? 'bg-[#1C1C1C] text-[#DDF1EC] dark:bg-[#0D9488]/28 dark:text-[#5EEAD4] dark:ring-1 dark:ring-[#2DD4BF]/30'
-                  : 'bg-white/60 hover:bg-[#DDF1EC]/85 text-[#1C1C1C] dark:bg-[#1A2422]/80 dark:hover:bg-[#133530] dark:text-[#EEF4F2]'
+                  ? 'bg-[#0B63CE] text-white dark:bg-[#0D6EFD]/32 dark:text-[#7DD3FC] dark:ring-1 dark:ring-[#60A5FA]/35'
+                  : 'bg-white/65 hover:bg-[#E8F3FF]/90 text-[#0F172A] dark:bg-[#17233B]/82 dark:hover:bg-[#132945] dark:text-[#F0F6FC]'
               } group rounded-[12px] min-h-[44px] px-3.5 py-2 flex items-center justify-between text-left cursor-pointer transition-colors`}
             >
               <span className="font-jakarta font-medium text-[13px]">{meta.title}</span>

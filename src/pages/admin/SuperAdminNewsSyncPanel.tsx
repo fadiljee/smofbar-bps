@@ -148,7 +148,7 @@ export function SuperAdminNewsSyncPanel({ onNotify, onError, onRequestConfirm }:
           <CardHeader className="pb-2">
             <CardDescription>Berita Aktif (&le; 7 Hari)</CardDescription>
             <CardTitle className="text-3xl font-bold tabular-nums flex items-center gap-2">
-              <Newspaper className="size-6 text-[#0A6E61]" aria-hidden="true" />
+              <Newspaper className="size-6 text-[#0A58CA]" aria-hidden="true" />
               <span>{summary?.active_news_count ?? 0}</span>
             </CardTitle>
           </CardHeader>
@@ -161,7 +161,7 @@ export function SuperAdminNewsSyncPanel({ onNotify, onError, onRequestConfirm }:
           <CardHeader className="pb-2">
             <CardDescription>Arsip Berita (&gt; 7 Hari)</CardDescription>
             <CardTitle className="text-3xl font-bold tabular-nums flex items-center gap-2">
-              <ArchiveBox className="size-6 text-[#0A6E61]" aria-hidden="true" />
+              <ArchiveBox className="size-6 text-[#0A58CA]" aria-hidden="true" />
               <span>{summary?.archived_news_count ?? 0}</span>
             </CardTitle>
           </CardHeader>
@@ -188,7 +188,7 @@ export function SuperAdminNewsSyncPanel({ onNotify, onError, onRequestConfirm }:
             {summary?.last_sync ? (
               <span>
                 Status:{' '}
-                <strong className="text-[#0A6E61] uppercase">{summary.last_sync.status}</strong> (
+                <strong className="text-[#0A58CA] uppercase">{summary.last_sync.status}</strong> (
                 +{summary.last_sync.inserted} baru)
               </span>
             ) : (

@@ -110,7 +110,7 @@ export function Navbar({
         Lewati ke konten utama
       </a>
 
-      <div className="flex w-full max-w-[1360px] items-center justify-between gap-3 rounded-full bg-white/70 dark:bg-[#141D1B]/82 backdrop-blur-2xl backdrop-saturate-150 px-3.5 py-2 shadow-[0_10px_30px_-10px_rgba(20,20,20,0.14),inset_0_1px_0_rgba(255,255,255,0.95),inset_0_-1px_0_rgba(255,255,255,0.45)] dark:shadow-[0_10px_30px_-10px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.12),inset_0_-1px_0_rgba(255,255,255,0.04)] ring-1 ring-white/80 dark:ring-white/12">
+      <div className="flex w-full max-w-[1360px] items-center justify-between gap-3 rounded-full bg-white/74 dark:bg-[#0D1628]/84 backdrop-blur-2xl backdrop-saturate-150 px-3.5 py-2 shadow-[0_10px_30px_-10px_rgba(15,23,42,0.14),inset_0_1px_0_rgba(255,255,255,0.95),inset_0_-1px_0_rgba(147,197,253,0.28)] dark:shadow-[0_10px_30px_-10px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.14),inset_0_-1px_0_rgba(125,211,252,0.08)] ring-1 ring-white/85 dark:ring-white/12">
         <button
           type="button"
           onClick={() => onNavigate('01')}
@@ -140,15 +140,15 @@ export function Navbar({
                 onFocus={() => prefetchPageData(nav.id)}
                 className={`relative h-9 rounded-full px-3.5 text-[13px] whitespace-nowrap cursor-pointer transition-colors duration-150 flex items-center gap-1.5 ${
                   active
-                    ? 'font-semibold text-[#0A6E61]'
-                    : 'font-medium text-[#595959] hover:text-[#1C1C1C]'
+                    ? 'font-semibold text-[#0A58CA] dark:text-[#7DD3FC]'
+                    : 'font-medium text-[#526075] hover:text-[#0F172A]'
                 }`}
               >
                 {active && (
                   <motion.span
                     layoutId="smofbar-nav-active-pill"
                     transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                    className="absolute inset-0 rounded-full bg-[#DDF1EC]/75 -z-10"
+                    className="absolute inset-0 rounded-full bg-[#E8F3FF]/85 dark:bg-[#0D6EFD]/25 -z-10"
                   />
                 )}
                 <span className="relative z-10">{nav.label}</span>
@@ -183,7 +183,7 @@ export function Navbar({
             <ChevronDown
               aria-hidden="true"
               className={`size-3.5 transition-transform duration-200 ${
-                isMoreOpen ? 'rotate-180 text-[#0A6E61]' : 'rotate-0 opacity-75'
+                isMoreOpen ? 'rotate-180 text-[#0A58CA]' : 'rotate-0 opacity-75'
               }`}
             />
           </button>
@@ -195,7 +195,7 @@ export function Navbar({
             onClick={onOpenSearch}
             aria-label="Cari di SMOFBAR (Ctrl+K)"
             title="Cari di SMOFBAR (Ctrl+K)"
-            className="bg-[#F5F5F5] hover:bg-[#DDF1EC] text-[#3D3D3D] hover:text-[#0A6E61] cursor-pointer size-11 sm:size-9 rounded-full flex items-center justify-center transition-colors duration-150 shrink-0"
+            className="bg-[#F4F7FB] hover:bg-[#E8F3FF] text-[#334155] hover:text-[#0A58CA] cursor-pointer size-11 sm:size-9 rounded-full flex items-center justify-center transition-colors duration-150 shrink-0"
             data-node-id="1:25"
           >
             <Search aria-hidden="true" className="size-4 shrink-0" />
@@ -233,9 +233,9 @@ export function Navbar({
                 onClick={() => setProfileOpen(true)}
                 title={`Profil (${user.name})`}
                 aria-label="Buka profil akun"
-                className="flex items-center gap-2 rounded-full bg-[#F5F5F5] hover:bg-[#DDF1EC] text-[#1C1C1C] hover:text-[#0A6E61] pl-1 pr-1 sm:pr-3 min-h-11 sm:min-h-9 cursor-pointer transition-colors shrink-0 ring-1 ring-black/6"
+                className="flex items-center gap-2 rounded-full bg-[#F4F7FB] hover:bg-[#E8F3FF] text-[#0F172A] hover:text-[#0A58CA] pl-1 pr-1 sm:pr-3 min-h-11 sm:min-h-9 cursor-pointer transition-colors shrink-0 ring-1 ring-black/6"
               >
-                <span className="size-8 sm:size-7 rounded-full overflow-hidden bg-[#DDF1EC] text-[#0A6E61] font-bold text-[11px] flex items-center justify-center shrink-0">
+                <span className="size-8 sm:size-7 rounded-full overflow-hidden bg-[#E8F3FF] text-[#0A58CA] font-bold text-[11px] flex items-center justify-center shrink-0">
                   {user.avatar_url ? (
                     <img
                       src={user.avatar_url}

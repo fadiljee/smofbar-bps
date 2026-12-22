@@ -61,17 +61,17 @@ function SlotLinkRow({
         href={safeHref(url)}
         target="_blank"
         rel="noopener noreferrer"
-        className="group rounded-2xl bg-white px-4 py-3 ring-1 ring-black/6 hover:bg-[#DDF1EC]/60 hover:ring-[#0A6E61]/25 flex items-center justify-between gap-3 transition min-h-[44px]"
+        className="group rounded-2xl bg-white px-4 py-3 ring-1 ring-black/6 hover:bg-[#E8F3FF]/60 hover:ring-[#0B63CE]/25 flex items-center justify-between gap-3 transition min-h-[44px]"
       >
         <div className="min-w-0">
-          <p className="text-[14px] font-semibold text-[#1C1C1C] group-hover:text-[#0A6E61] truncate">
+          <p className="text-[14px] font-semibold text-[#1C1C1C] group-hover:text-[#0A58CA] truncate">
             {label}
           </p>
           {subtitle && <p className="text-[12px] text-[#6B6B6B] truncate">{subtitle}</p>}
         </div>
         <ArrowUpRight
           aria-hidden="true"
-          className="size-4 text-[#0A6E61] shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+          className="size-4 text-[#0A58CA] shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
         />
       </a>
     );
@@ -271,7 +271,7 @@ export function PembinaanSektoralPage(props: PageNavigationProps) {
           <div className="space-y-3">
             <div className="flex items-center justify-between gap-3">
               <p className="label-kartu flex items-center gap-1.5">
-                <Globe aria-hidden="true" className="size-4 text-[#0A6E61]" />
+                <Globe aria-hidden="true" className="size-4 text-[#0A58CA]" />
                 <span>01 · Portal Utama</span>
               </p>
               <span className="chip shrink-0">Web PSS</span>
@@ -311,7 +311,7 @@ export function PembinaanSektoralPage(props: PageNavigationProps) {
           <div className="space-y-3">
             <div className="flex items-center justify-between gap-3">
               <p className="label-kartu flex items-center gap-1.5">
-                <FolderOpen aria-hidden="true" className="size-4 text-[#0A6E61]" />
+                <FolderOpen aria-hidden="true" className="size-4 text-[#0A58CA]" />
                 <span>02 · Dokumen SPK</span>
               </p>
               <span className="chip shrink-0">OPD</span>
@@ -342,7 +342,7 @@ export function PembinaanSektoralPage(props: PageNavigationProps) {
           <div className="space-y-2">
             <div className="flex items-center justify-between gap-3">
               <p className="label-kartu flex items-center gap-1.5">
-                <LinkIcon aria-hidden="true" className="size-4 text-[#0A6E61]" />
+                <LinkIcon aria-hidden="true" className="size-4 text-[#0A58CA]" />
                 <span>03 · Direktori Tautan</span>
               </p>
               <span className="chip tabular-nums shrink-0">{kumpulanLinks.length} tautan</span>
@@ -374,7 +374,7 @@ export function PembinaanSektoralPage(props: PageNavigationProps) {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="space-y-1">
             <p className="label-kartu flex items-center gap-1.5">
-              <Database aria-hidden="true" className="size-4 text-[#0A6E61]" />
+              <Database aria-hidden="true" className="size-4 text-[#0A58CA]" />
               <span>04 · Layanan Statistik Sektoral</span>
             </p>
             <h2 className="text-[22px] font-semibold tracking-tight text-[#1C1C1C]">
@@ -388,7 +388,7 @@ export function PembinaanSektoralPage(props: PageNavigationProps) {
           {/* Sub-card: Romantik */}
           <div className="rounded-[20px] bg-[#F5F5F5] p-5 ring-1 ring-black/5 flex flex-col gap-3">
             <div>
-              <p className="text-[11px] font-semibold r text-[#0A6E61]">
+              <p className="text-[11px] font-semibold r text-[#0A58CA]">
                 Rekomendasi Statistik
               </p>
               <h3 className="text-[17px] font-semibold text-[#1C1C1C] mt-0.5">Romantik</h3>
@@ -408,7 +408,7 @@ export function PembinaanSektoralPage(props: PageNavigationProps) {
           {/* Sub-card: Metadata */}
           <div className="rounded-[20px] bg-[#F5F5F5] p-5 ring-1 ring-black/5 flex flex-col gap-3">
             <div>
-              <p className="text-[11px] font-semibold r text-[#0A6E61]">
+              <p className="text-[11px] font-semibold r text-[#0A58CA]">
                 Metadata Statistik
               </p>
               <h3 className="text-[17px] font-semibold text-[#1C1C1C] mt-0.5">Metadata</h3>
@@ -428,7 +428,7 @@ export function PembinaanSektoralPage(props: PageNavigationProps) {
           {/* Sub-card: Spesial */}
           <div className="rounded-[20px] bg-[#F5F5F5] p-5 ring-1 ring-black/5 flex flex-col gap-3">
             <div>
-              <p className="text-[11px] font-semibold r text-[#0A6E61]">
+              <p className="text-[11px] font-semibold r text-[#0A58CA]">
                 Layanan Khusus
               </p>
               <h3 className="text-[17px] font-semibold text-[#1C1C1C] mt-0.5">Spesial</h3>
@@ -461,7 +461,7 @@ export function PembinaanSektoralPage(props: PageNavigationProps) {
           <div className="space-y-2">
             <div className="flex items-center justify-between gap-3">
               <p className="label-kartu flex items-center gap-1.5">
-                <TableCells aria-hidden="true" className="size-4 text-[#0A6E61]" />
+                <TableCells aria-hidden="true" className="size-4 text-[#0A58CA]" />
                 <span>05 · Perencanaan Pembinaan</span>
               </p>
               <span className="chip shrink-0">Spreadsheet</span>
@@ -492,7 +492,7 @@ export function PembinaanSektoralPage(props: PageNavigationProps) {
           <div className="space-y-2">
             <div className="flex items-center justify-between gap-3">
               <p className="label-kartu flex items-center gap-1.5">
-                <ClipboardList aria-hidden="true" className="size-4 text-[#0A6E61]" />
+                <ClipboardList aria-hidden="true" className="size-4 text-[#0A58CA]" />
                 <span>06 · Pemantauan Data</span>
               </p>
               <span className="chip shrink-0">Lembar Kerja</span>
@@ -520,11 +520,11 @@ export function PembinaanSektoralPage(props: PageNavigationProps) {
       </div>
 
       {/* Baris 4: Card 7 (EPSS - Evaluasi Pembinaan Statistik Sektoral) */}
-      <article className="rounded-[28px] bg-[#DDF1EC]/65 p-6 sm:p-7 shadow-sm ring-1 ring-[#4DB6AC]/35 flex flex-col gap-5">
+      <article className="rounded-[28px] bg-[#E8F3FF]/65 p-6 sm:p-7 shadow-sm ring-1 ring-[#2294F2]/35 flex flex-col gap-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="space-y-1">
-            <p className="label-kartu text-[#0A6E61] flex items-center gap-1.5">
-              <ChartBar aria-hidden="true" className="size-4 text-[#0A6E61]" />
+            <p className="label-kartu text-[#0A58CA] flex items-center gap-1.5">
+              <ChartBar aria-hidden="true" className="size-4 text-[#0A58CA]" />
               <span>07 · Evaluasi Pembinaan Statistik Sektoral</span>
             </p>
             <h2 className="text-[22px] font-semibold tracking-tight text-[#1C1C1C]">
@@ -548,10 +548,10 @@ export function PembinaanSektoralPage(props: PageNavigationProps) {
                   className="group rounded-[20px] bg-white p-5 shadow-sm ring-1 ring-black/5 hover:shadow-[0_12px_32px_-8px_rgba(20,20,20,0.10),0_2px_6px_rgba(20,20,20,0.04)] flex flex-col justify-between gap-4 transition-shadow h-full"
                 >
                   <div className="space-y-1.5">
-                    <span className="inline-flex rounded-full bg-[#DDF1EC] px-2.5 py-0.5 text-[11px] font-semibold text-[#0A6E61]">
+                    <span className="inline-flex rounded-full bg-[#E8F3FF] px-2.5 py-0.5 text-[11px] font-semibold text-[#0A58CA]">
                       {link.badge || slot.tag}
                     </span>
-                    <h3 className="font-semibold text-[15px] text-[#1C1C1C] leading-snug group-hover:text-[#0A6E61]">
+                    <h3 className="font-semibold text-[15px] text-[#1C1C1C] leading-snug group-hover:text-[#0A58CA]">
                       {link.title}
                     </h3>
                     {(link.description || slot.subtitle) && (
@@ -560,7 +560,7 @@ export function PembinaanSektoralPage(props: PageNavigationProps) {
                       </p>
                     )}
                   </div>
-                  <span className="text-[12.5px] font-semibold text-[#0A6E61] inline-flex items-center gap-1 pt-1">
+                  <span className="text-[12.5px] font-semibold text-[#0A58CA] inline-flex items-center gap-1 pt-1">
                     <span>Buka Tautan</span>
                     <ArrowUpRight aria-hidden="true" className="size-3.5" />
                   </span>
@@ -594,7 +594,7 @@ export function PembinaanSektoralPage(props: PageNavigationProps) {
           })}
         </div>
         {unmatchedEpssLinks.length > 0 && (
-          <div className="flex flex-wrap gap-2.5 pt-2 border-t border-[#4DB6AC]/30">
+          <div className="flex flex-wrap gap-2.5 pt-2 border-t border-[#2294F2]/30">
             {unmatchedEpssLinks.map((link) => (
               <ApiLinkButton key={link.id} link={link} variant="sunken" />
             ))}
@@ -607,7 +607,7 @@ export function PembinaanSektoralPage(props: PageNavigationProps) {
         <article className="card flex flex-col gap-5">
           <div className="flex items-center justify-between gap-3">
             <p className="label-kartu flex items-center gap-1.5">
-              <Calendar aria-hidden="true" className="size-4 text-[#0A6E61]" />
+              <Calendar aria-hidden="true" className="size-4 text-[#0A58CA]" />
               <span>Agenda Pembinaan Statistik Sektoral</span>
             </p>
             <span className="chip tabular-nums">{agendas.length} series</span>
@@ -619,7 +619,7 @@ export function PembinaanSektoralPage(props: PageNavigationProps) {
                 className="rounded-[20px] bg-[#F5F5F5] p-5 ring-1 ring-black/5 flex flex-col justify-between gap-4"
               >
                 <div className="space-y-1.5">
-                  <span className="text-[12px] font-semibold text-[#0A6E61] tabular-nums">
+                  <span className="text-[12px] font-semibold text-[#0A58CA] tabular-nums">
                     TA {agenda.year} · Series {agenda.series} · {formatDate(agenda.scheduled_at)}
                   </span>
                   <h3 className="text-[17px] font-semibold text-[#1C1C1C] leading-snug">
@@ -646,7 +646,7 @@ export function PembinaanSektoralPage(props: PageNavigationProps) {
                       className="btn-white min-h-11 sm:min-h-9 px-3.5 text-[12px]"
                     >
                       <span>Daftar Hadir</span>
-                      <ArrowUpRight aria-hidden="true" className="size-3.5 text-[#0A6E61]" />
+                      <ArrowUpRight aria-hidden="true" className="size-3.5 text-[#0A58CA]" />
                     </a>
                   )}
                   {agenda.certificate_url && (
@@ -657,7 +657,7 @@ export function PembinaanSektoralPage(props: PageNavigationProps) {
                       className="btn-white min-h-11 sm:min-h-9 px-3.5 text-[12px]"
                     >
                       <span>Sertifikat</span>
-                      <ArrowUpRight aria-hidden="true" className="size-3.5 text-[#0A6E61]" />
+                      <ArrowUpRight aria-hidden="true" className="size-3.5 text-[#0A58CA]" />
                     </a>
                   )}
                 </div>
@@ -671,7 +671,7 @@ export function PembinaanSektoralPage(props: PageNavigationProps) {
         <article className="card flex flex-col gap-5">
           <div className="flex items-center justify-between gap-3">
             <p className="label-kartu flex items-center gap-1.5">
-              <BookOpen aria-hidden="true" className="size-4 text-[#0A6E61]" />
+              <BookOpen aria-hidden="true" className="size-4 text-[#0A58CA]" />
               <span>Modul Pembinaan Statistik Sektoral</span>
             </p>
             <span className="chip tabular-nums">{modules.length} modul</span>
@@ -695,7 +695,7 @@ export function PembinaanSektoralPage(props: PageNavigationProps) {
                     </p>
                   )}
                 </div>
-                <span className="text-[12.5px] font-semibold text-[#0A6E61] inline-flex items-center gap-1 pt-2">
+                <span className="text-[12.5px] font-semibold text-[#0A58CA] inline-flex items-center gap-1 pt-2">
                   <span>Buka Modul</span>
                   <ArrowUpRight aria-hidden="true" className="size-3.5" />
                 </span>
@@ -721,14 +721,14 @@ export function PembinaanSektoralPage(props: PageNavigationProps) {
                 className="rounded-[20px] bg-[#F5F5F5] hover:bg-white p-5 ring-1 ring-black/5 hover:shadow-sm flex flex-col justify-between gap-3 transition"
               >
                 <div className="space-y-1">
-                  <span className="text-[12px] font-semibold text-[#0A6E61] tabular-nums">
+                  <span className="text-[12px] font-semibold text-[#0A58CA] tabular-nums">
                     TA {item.year} · {formatDate(item.held_at)}
                   </span>
                   <h3 className="font-semibold text-[15px] text-[#1C1C1C] leading-snug">
                     {item.title}
                   </h3>
                 </div>
-                <span className="text-[12.5px] font-semibold text-[#0A6E61] inline-flex items-center gap-1">
+                <span className="text-[12.5px] font-semibold text-[#0A58CA] inline-flex items-center gap-1">
                   <span>Buka Folder Arsip</span>
                   <ArrowUpRight aria-hidden="true" className="size-3.5" />
                 </span>

@@ -26,16 +26,16 @@ export function DataDeletionPage(props: PageNavigationProps) {
       subtitle="Formulir resmi penghapusan atau pencabutan data profil pegawai/mitra pada direktori internal SMOFBAR BPS Kabupaten Bangka Barat."
       {...props}
     >
-      <div className="bg-white border border-[#d6e0de] rounded-[14px] p-[29px] max-w-3xl">
+      <div className="bg-white border border-[#CBDDF5] rounded-[14px] p-[29px] max-w-3xl">
         {submitted ? (
-          <div className="bg-[#e7f0e4] border border-[#c5d9bf] rounded-[12px] p-6 space-y-3">
-            <p className="font-fira font-bold text-[#134f5c] text-[11px]">
+          <div className="bg-[#E8F3FF] border border-[#93C5FD] rounded-[12px] p-6 space-y-3">
+            <p className="font-fira font-bold text-[#0A58CA] text-[11px]">
               TIKET PERMOHONAN TERCATAT • TIM PTI &amp; SUBBAGIAN UMUM
             </p>
-            <h3 className="font-jakarta font-semibold text-[#0e1d21] text-[20px]">
+            <h3 className="font-jakarta font-semibold text-[#0B1D3A] text-[20px]">
               Permohonan Penghapusan / Pemutakhiran Data Berhasil Dikirim
             </h3>
-            <p className="font-jakarta text-[14px] text-[#3d5258]">
+            <p className="font-jakarta text-[14px] text-[#334155]">
               Permohonan atas nama <strong>{name}</strong> (ID/NIP: <strong>{nipOrId}</strong>) pada
               kategori <strong>{category}</strong> telah direkam untuk diverifikasi oleh Admin PTI
               (IPDS) dan Subbagian Umum BPS Kabupaten Bangka Barat dalam waktu maksimal 3x24 jam
@@ -55,12 +55,12 @@ export function DataDeletionPage(props: PageNavigationProps) {
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
-            <p className="font-fira font-bold text-[#134f5c] text-[11px]">
+            <p className="font-fira font-bold text-[#0A58CA] text-[11px]">
               FORMULIR PENGHAPUSAN / ANONIMISASI DATA DIREKTORI SMOFBAR
             </p>
 
             <div>
-              <label className="block font-jakarta font-bold text-[13px] text-[#0e1d21] mb-1">
+              <label className="block font-jakarta font-bold text-[13px] text-[#0B1D3A] mb-1">
                 Nama Lengkap (Sesuai Direktori SDM / Mitra)
               </label>
               <input
@@ -69,13 +69,13 @@ export function DataDeletionPage(props: PageNavigationProps) {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Contoh: Ahmad Fauzi"
-                className="w-full bg-[#f7f9f8] border border-[#d6e0de] rounded-[8px] px-3.5 py-2.5 font-jakarta text-[14px] text-[#0e1d21] focus-visible:outline-none focus-visible:border-[#0A6E61] focus-visible:ring-4 focus-visible:ring-[#DDF1EC]"
+                className="w-full bg-[#F4F7FB] border border-[#CBDDF5] rounded-[8px] px-3.5 py-2.5 font-jakarta text-[14px] text-[#0B1D3A] focus-visible:outline-none focus-visible:border-[#0B63CE] focus-visible:ring-4 focus-visible:ring-[#E8F3FF]"
               />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block font-jakarta font-bold text-[13px] text-[#0e1d21] mb-1">
+                <label className="block font-jakarta font-bold text-[13px] text-[#0B1D3A] mb-1">
                   NIP /Sobat ID Mitra / Email BPS
                 </label>
                 <input
@@ -84,12 +84,12 @@ export function DataDeletionPage(props: PageNavigationProps) {
                   value={nipOrId}
                   onChange={(e) => setNipOrId(e.target.value)}
                   placeholder="1903xxxxxxxx / nama@bps.go.id"
-                  className="w-full bg-[#f7f9f8] border border-[#d6e0de] rounded-[8px] px-3.5 py-2.5 font-jakarta text-[14px] text-[#0e1d21] focus-visible:outline-none focus-visible:border-[#0A6E61] focus-visible:ring-4 focus-visible:ring-[#DDF1EC]"
+                  className="w-full bg-[#F4F7FB] border border-[#CBDDF5] rounded-[8px] px-3.5 py-2.5 font-jakarta text-[14px] text-[#0B1D3A] focus-visible:outline-none focus-visible:border-[#0B63CE] focus-visible:ring-4 focus-visible:ring-[#E8F3FF]"
                 />
               </div>
 
               <div>
-                <label className="block font-jakarta font-bold text-[13px] text-[#0e1d21] mb-1">
+                <label className="block font-jakarta font-bold text-[13px] text-[#0B1D3A] mb-1">
                   Kategori Direktori Data
                 </label>
                 <SelectField
@@ -106,7 +106,7 @@ export function DataDeletionPage(props: PageNavigationProps) {
             </div>
 
             <div>
-              <label className="block font-jakarta font-bold text-[13px] text-[#0e1d21] mb-1">
+              <label className="block font-jakarta font-bold text-[13px] text-[#0B1D3A] mb-1">
                 Alasan &amp; Rincian Data yang Dimohonkan untuk Dihapus
               </label>
               <Textarea

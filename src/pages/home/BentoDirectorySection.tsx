@@ -249,7 +249,7 @@ export function BentoDirectorySection({ onNavigate }: BentoDirectorySectionProps
                     {unit.desc}
                   </p>
 
-                  <div className="mt-auto pt-6 flex items-center gap-1.5 text-[13px] font-semibold text-[#0A6E61]">
+                  <div className="mt-auto pt-6 flex items-center gap-1.5 text-[13px] font-semibold text-[#0A58CA]">
                     <span>Buka halaman</span>
                     <ArrowRightIcon
                       aria-hidden="true"

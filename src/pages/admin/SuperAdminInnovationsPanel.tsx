@@ -382,7 +382,7 @@ export function SuperAdminInnovationsPanel({
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-1.5 flex-wrap">
-                      <span className="font-mono text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white text-[#0A6E61] ring-1 ring-black/5">
+                      <span className="font-mono text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white text-[#0A58CA] ring-1 ring-black/5">
                         {item.code}
                       </span>
                       <Badge variant="outline" className="text-[10.5px]">
@@ -424,7 +424,7 @@ export function SuperAdminInnovationsPanel({
                       href={safeHref(item.href)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 font-mono text-[11px] text-[#0A6E61] hover:underline truncate max-w-full pt-0.5"
+                      className="inline-flex items-center gap-1 font-mono text-[11px] text-[#0A58CA] hover:underline truncate max-w-full pt-0.5"
                     >
                       <span className="truncate">{item.href}</span>
                       <ExternalLink className="size-3 shrink-0" />
@@ -482,7 +482,7 @@ export function SuperAdminInnovationsPanel({
                           loading="lazy"
                         />
                       ) : (
-                        <div className="size-8 rounded-lg bg-[#DDF1EC] text-[#0A6E61] flex items-center justify-center shrink-0">
+                        <div className="size-8 rounded-lg bg-[#E8F3FF] text-[#0A58CA] flex items-center justify-center shrink-0">
                           <PhotoIcon className="size-4" aria-hidden="true" />
                         </div>
                       )}
@@ -645,7 +645,7 @@ export function SuperAdminInnovationsPanel({
                       className="size-14 rounded-2xl object-cover ring-1 ring-black/10 bg-white shrink-0"
                     />
                   ) : (
-                    <div className="size-14 rounded-2xl bg-[#DDF1EC] text-[#0A6E61] flex items-center justify-center shrink-0 ring-1 ring-[#86CDB9]/50">
+                    <div className="size-14 rounded-2xl bg-[#E8F3FF] text-[#0A58CA] flex items-center justify-center shrink-0 ring-1 ring-[#93C5FD]/50">
                       <PhotoIcon className="size-6" aria-hidden="true" />
                     </div>
                   )}
@@ -661,7 +661,7 @@ export function SuperAdminInnovationsPanel({
                           className="block w-full text-xs text-slate-700 file:mr-2.5 file:rounded-lg file:border-0 file:bg-[#1C1C1C] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white hover:file:bg-[#333333] cursor-pointer"
                         />
                         {logoFile && (
-                          <div className="flex items-center gap-2 text-[11px] text-[#0A6E61]">
+                          <div className="flex items-center gap-2 text-[11px] text-[#0A58CA]">
                             <span className="truncate">{logoFile.name}</span>
                             <button
                               type="button"

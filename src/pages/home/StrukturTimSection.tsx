@@ -58,7 +58,7 @@ export function StrukturTimSection() {
               onClick={() => setIsZoomOpen(true)}
               className="btn-white self-start sm:self-auto"
             >
-              <ZoomIn className="size-4 text-[#0A6E61]" aria-hidden="true" />
+              <ZoomIn className="size-4 text-[#0A58CA]" aria-hidden="true" />
               <span>Perbesar Bagan</span>
             </button>
           )}

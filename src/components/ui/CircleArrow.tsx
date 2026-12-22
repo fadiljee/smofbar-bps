@@ -21,10 +21,10 @@ export function CircleArrow({
       className={cn(
         'inline-flex items-center justify-center rounded-full shrink-0 transition-[background-color,border-color,color,box-shadow,transform,opacity] duration-150',
         size === 'sm' ? 'size-9' : 'size-10',
-        variant === 'light' && 'bg-white text-[#141414] dark:bg-[#1D2825] dark:text-[#EEF4F2]',
+        variant === 'light' && 'bg-white text-[#0F172A] dark:bg-[#17233B] dark:text-[#F0F6FC]',
         variant === 'outline' &&
-          'bg-white border border-[#CFCBC2] text-[#141414] group-hover:border-[#141414] group-hover:bg-[#141414] group-hover:text-white dark:bg-[#1D2825] dark:border-[#344743] dark:text-[#EEF4F2] dark:group-hover:border-[#2DD4BF]/60 dark:group-hover:bg-[#133530] dark:group-hover:text-[#5EEAD4]',
-        variant === 'solid' && 'bg-[#141414] text-white dark:bg-[#2DD4BF] dark:text-[#0B100F]',
+          'bg-white border border-[#CBDDF5] text-[#0F172A] group-hover:border-[#0B63CE] group-hover:bg-[#0B63CE] group-hover:text-white dark:bg-[#17233B] dark:border-[#2E4266] dark:text-[#F0F6FC] dark:group-hover:border-[#60A5FA]/65 dark:group-hover:bg-[#132945] dark:group-hover:text-[#7DD3FC]',
+        variant === 'solid' && 'bg-[#0B63CE] text-white dark:bg-[#60A5FA] dark:text-[#080D18]',
         className
       )}
     >

@@ -109,11 +109,11 @@ export function TaskAlertBanner({
         <>
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-6 bottom-0 h-10 rounded-[22px] bg-white/30 dark:bg-[#141D1B]/45 backdrop-blur-xl shadow-[0_12px_28px_-10px_rgba(20,20,20,0.18),inset_0_1px_0_rgba(255,255,255,0.6)] dark:shadow-[0_12px_28px_-10px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.08)]"
+            className="pointer-events-none absolute inset-x-6 bottom-0 h-10 rounded-[22px] bg-white/30 dark:bg-[#0D1628]/48 backdrop-blur-xl shadow-[0_12px_28px_-10px_rgba(15,23,42,0.18),inset_0_1px_0_rgba(255,255,255,0.6)] dark:shadow-[0_12px_28px_-10px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.08)]"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-3 bottom-1.5 h-10 rounded-[23px] bg-white/42 dark:bg-[#141D1B]/65 backdrop-blur-xl shadow-[0_14px_32px_-10px_rgba(20,20,20,0.20),inset_0_1px_0_rgba(255,255,255,0.75)] dark:shadow-[0_14px_32px_-10px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.1)]"
+            className="pointer-events-none absolute inset-x-3 bottom-1.5 h-10 rounded-[23px] bg-white/42 dark:bg-[#0D1628]/68 backdrop-blur-xl shadow-[0_14px_32px_-10px_rgba(15,23,42,0.20),inset_0_1px_0_rgba(255,255,255,0.75)] dark:shadow-[0_14px_32px_-10px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.1)]"
           />
         </>
       )}
@@ -122,7 +122,7 @@ export function TaskAlertBanner({
       <div
         onClick={onPrimary}
         className={`group relative rounded-[24px] px-4 py-3.5 backdrop-blur-2xl backdrop-saturate-150 shadow-[0_20px_48px_-14px_rgba(20,20,20,0.22),inset_0_1px_1px_rgba(255,255,255,0.92),inset_0_-1px_1px_rgba(255,255,255,0.35)] dark:shadow-[0_20px_48px_-14px_rgba(0,0,0,0.68),inset_0_1px_1px_rgba(255,255,255,0.12),inset_0_-1px_1px_rgba(255,255,255,0.04)] transition-[background-color,transform] duration-200 ${
-          isUrgent ? 'bg-rose-50/72 hover:bg-rose-50/82 dark:bg-rose-950/88 dark:hover:bg-rose-950/95' : 'bg-white/64 hover:bg-white/76 dark:bg-[#161F1D]/90 dark:hover:bg-[#1C2825]/95'
+          isUrgent ? 'bg-rose-50/72 hover:bg-rose-50/82 dark:bg-rose-950/88 dark:hover:bg-rose-950/95' : 'bg-white/68 hover:bg-white/80 dark:bg-[#111B2E]/92 dark:hover:bg-[#17233B]/95'
         } ${onPrimary ? 'cursor-pointer' : ''}`}
       >
         <div className="flex items-start gap-3.5">
@@ -149,7 +149,7 @@ export function TaskAlertBanner({
                       onClose();
                     }}
                     aria-label="Tutup notifikasi"
-                    className="size-6 rounded-full bg-black/6 hover:bg-black/14 text-[#3D3D3D] dark:bg-white/10 dark:hover:bg-white/16 dark:text-[#C6D4D0] inline-flex items-center justify-center cursor-pointer transition-colors"
+                    className="size-6 rounded-full bg-black/6 hover:bg-black/14 text-[#334155] dark:bg-white/10 dark:hover:bg-white/16 dark:text-[#C5D4E8] inline-flex items-center justify-center cursor-pointer transition-colors"
                   >
                     <X className="size-3.5" aria-hidden="true" />
                   </button>
@@ -176,7 +176,7 @@ export function TaskAlertBanner({
                     className={`h-7 px-3 rounded-full text-[12px] font-semibold cursor-pointer transition-colors ${
                       isUrgent
                         ? 'bg-rose-600/12 text-rose-700 hover:bg-rose-600/20 dark:bg-rose-500/20 dark:text-rose-300 dark:hover:bg-rose-500/30'
-                        : 'bg-[#0A6E61]/12 text-[#0A6E61] hover:bg-[#0A6E61]/20 dark:bg-[#0D9488]/25 dark:text-[#5EEAD4] dark:hover:bg-[#0D9488]/35'
+                        : 'bg-[#0B63CE]/12 text-[#0A58CA] hover:bg-[#0B63CE]/20 dark:bg-[#0D6EFD]/25 dark:text-[#7DD3FC] dark:hover:bg-[#0D6EFD]/35'
                     }`}
                   >
                     {primaryLabel}
@@ -189,7 +189,7 @@ export function TaskAlertBanner({
                       e.stopPropagation();
                       onSecondary();
                     }}
-                    className="h-7 px-3 rounded-full bg-black/6 hover:bg-black/12 text-[#3D3D3D] dark:bg-white/10 dark:hover:bg-white/16 dark:text-[#C6D4D0] text-[12px] font-medium cursor-pointer transition-colors"
+                    className="h-7 px-3 rounded-full bg-black/6 hover:bg-black/12 text-[#334155] dark:bg-white/10 dark:hover:bg-white/16 dark:text-[#C5D4E8] text-[12px] font-medium cursor-pointer transition-colors"
                   >
                     {secondaryLabel}
                   </button>
@@ -404,8 +404,8 @@ export function NavbarNotificationBell({
         title={count > 0 ? `${count} penugasan aktif` : 'Notifikasi tugas'}
         className={`relative size-11 sm:size-9 rounded-full flex items-center justify-center cursor-pointer transition-colors shrink-0 ${
           open
-            ? 'bg-[#DDF1EC] text-[#0A6E61]'
-            : 'bg-[#F5F5F5] hover:bg-[#DDF1EC] text-[#3D3D3D] hover:text-[#0A6E61]'
+            ? 'bg-[#E8F3FF] text-[#0A58CA]'
+            : 'bg-[#F4F7FB] hover:bg-[#E8F3FF] text-[#334155] hover:text-[#0A58CA]'
         }`}
       >
         <Bell aria-hidden="true" className="size-4 shrink-0" />
@@ -423,16 +423,16 @@ export function NavbarNotificationBell({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 4, scale: 0.98 }}
             transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute right-0 mt-2.5 w-[340px] max-w-[calc(100vw-2rem)] rounded-[22px] bg-white/80 dark:bg-[#141D1B]/92 backdrop-blur-2xl backdrop-saturate-150 ring-1 ring-white/85 dark:ring-white/12 shadow-[0_24px_56px_-12px_rgba(20,20,20,0.22),inset_0_1px_0_rgba(255,255,255,0.95)] dark:shadow-[0_24px_56px_-12px_rgba(0,0,0,0.7),inset_0_1px_0_rgba(255,255,255,0.1)] overflow-hidden z-50"
+            className="absolute right-0 mt-2.5 w-[340px] max-w-[calc(100vw-2rem)] rounded-[22px] bg-white/84 dark:bg-[#0D1628]/94 backdrop-blur-2xl backdrop-saturate-150 ring-1 ring-white/85 dark:ring-white/12 shadow-[0_24px_56px_-12px_rgba(15,23,42,0.22),inset_0_1px_0_rgba(255,255,255,0.95)] dark:shadow-[0_24px_56px_-12px_rgba(0,0,0,0.7),inset_0_1px_0_rgba(255,255,255,0.1)] overflow-hidden z-50"
           >
             <div className="px-4 py-3 border-b border-black/6 flex items-center justify-between gap-2 bg-white/55">
               <div className="flex items-center gap-2">
-                <ClipboardList className="size-4 text-[#0A6E61]" aria-hidden="true" />
-                <span className="text-[13px] font-semibold text-[#1C1C1C]">
+                <ClipboardList className="size-4 text-[#0A58CA]" aria-hidden="true" />
+                <span className="text-[13px] font-semibold text-[#0F172A]">
                   Notifikasi Tugas
                 </span>
               </div>
-              <span className="text-[11.5px] font-semibold text-[#0A6E61] tabular-nums">
+              <span className="text-[11.5px] font-semibold text-[#0A58CA] tabular-nums">
                 {count} aktif
               </span>
             </div>
@@ -459,7 +459,7 @@ export function NavbarNotificationBell({
                       setOpen(false);
                       onNavigate('15');
                     }}
-                    className="w-full px-4 py-3 text-left hover:bg-[#F5FAF8] transition-colors cursor-pointer flex flex-col gap-1.5"
+                    className="w-full px-4 py-3 text-left hover:bg-[#F0F6FE] transition-colors cursor-pointer flex flex-col gap-1.5"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <PriorityBadge priority={item.priority} />

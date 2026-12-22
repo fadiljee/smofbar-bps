@@ -372,11 +372,11 @@ export function DashboardOverviewPanel({
       ];
 
   const barColors = [
-    'bg-[#DDF1EC] text-[#0A6E61] border-[#86CDB9]/50 dark:bg-[#133530] dark:text-[#5EEAD4] dark:border-[#2DD4BF]/30',
-    'bg-[#F5F5F5] text-[#1C1C1C] border-[#E6E6E6] dark:bg-[#1D2825] dark:text-[#EEF4F2] dark:border-[#2D3E3A]',
-    'bg-[#DDF1EC]/75 text-[#0A6E61] border-[#86CDB9]/40 dark:bg-[#102E2A] dark:text-[#5EEAD4] dark:border-[#2DD4BF]/25',
-    'bg-[#F5F5F5] text-[#1C1C1C] border-[#E6E6E6] dark:bg-[#1D2825] dark:text-[#EEF4F2] dark:border-[#2D3E3A]',
-    'bg-[#DDF1EC]/60 text-[#0A6E61] border-[#86CDB9]/35 dark:bg-[#0E2723] dark:text-[#7EE3D4] dark:border-[#2DD4BF]/20',
+    'bg-[#E8F3FF] text-[#0A58CA] border-[#93C5FD]/60 dark:bg-[#132945] dark:text-[#7DD3FC] dark:border-[#60A5FA]/35',
+    'bg-[#F5F5F5] text-[#1C1C1C] border-[#E6E6E6] dark:bg-[#17233B] dark:text-[#F0F6FC] dark:border-[#233350]',
+    'bg-[#E8F3FF]/80 text-[#0A58CA] border-[#93C5FD]/50 dark:bg-[#102642] dark:text-[#7DD3FC] dark:border-[#60A5FA]/30',
+    'bg-[#F5F5F5] text-[#1C1C1C] border-[#E6E6E6] dark:bg-[#17233B] dark:text-[#F0F6FC] dark:border-[#233350]',
+    'bg-[#E8F3FF]/65 text-[#0A58CA] border-[#93C5FD]/40 dark:bg-[#0D1E36] dark:text-[#7DD3FC] dark:border-[#60A5FA]/25',
   ];
 
   return (
@@ -427,13 +427,13 @@ export function DashboardOverviewPanel({
               key={act.id}
               type="button"
               onClick={() => onSelectTab(act.id)}
-              className="group text-left rounded-[16px] border border-[#E6E6E6] bg-white hover:border-[#0A6E61]/40 hover:bg-[#F5F5F5]/60 dark:hover:bg-[#1D2825] p-4 flex items-center gap-3.5 transition-colors"
+              className="group text-left rounded-[16px] border border-[#E6E6E6] bg-white hover:border-[#0B63CE]/40 hover:bg-[#F5F5F5]/60 dark:hover:bg-[#17233B] p-4 flex items-center gap-3.5 transition-colors"
             >
               <LiquidGlassIcon tone={act.tone} size="md">
                 <Icon aria-hidden="true" className="size-5" />
               </LiquidGlassIcon>
               <span className="min-w-0">
-                <span className="block text-[13.5px] font-semibold text-[#1C1C1C] truncate group-hover:text-[#0A6E61] dark:group-hover:text-[#5EEAD4] transition-colors">
+                <span className="block text-[13.5px] font-semibold text-[#1C1C1C] truncate group-hover:text-[#0A58CA] dark:group-hover:text-[#7DD3FC] transition-colors">
                   {act.title}
                 </span>
                 <span className="block text-[12px] text-[#6B6B6B] truncate">
@@ -469,7 +469,7 @@ export function DashboardOverviewPanel({
                 <span className="font-display text-2xl font-bold tabular-nums text-[#1C1C1C]">
                   {kpi.value}
                 </span>
-                <span className="text-[12px] font-medium text-[#0A6E61] truncate">
+                <span className="text-[12px] font-medium text-[#0A58CA] truncate">
                   {kpi.meta}
                 </span>
               </div>
@@ -610,7 +610,7 @@ export function DashboardOverviewPanel({
                 <path
                   d="M 24 102 A 76 76 0 0 1 176 102"
                   fill="none"
-                  stroke="#4DB6AC"
+                  stroke="#2294F2"
                   strokeWidth="14"
                   strokeLinecap="round"
                   strokeDasharray={`${seg2Len} ${halfCircumference}`}
@@ -622,7 +622,7 @@ export function DashboardOverviewPanel({
                 <path
                   d="M 24 102 A 76 76 0 0 1 176 102"
                   fill="none"
-                  stroke="#86CDB9"
+                  stroke="#7DC4FF"
                   strokeWidth="14"
                   strokeLinecap="round"
                   strokeDasharray={`${seg3Len} ${halfCircumference}`}
@@ -662,7 +662,7 @@ export function DashboardOverviewPanel({
             </div>
             <div>
               <span className="flex items-center gap-1.5 text-[var(--adm-muted)]">
-                <span className="size-2 rounded-full bg-[#4DB6AC]" aria-hidden="true" />
+                <span className="size-2 rounded-full bg-[#2294F2]" aria-hidden="true" />
                 Konten
               </span>
               <p className="font-semibold tabular-nums text-[var(--adm-ink)] mt-0.5">
@@ -671,7 +671,7 @@ export function DashboardOverviewPanel({
             </div>
             <div>
               <span className="flex items-center gap-1.5 text-[var(--adm-muted)]">
-                <span className="size-2 rounded-full bg-[#86CDB9]" aria-hidden="true" />
+                <span className="size-2 rounded-full bg-[#7DC4FF]" aria-hidden="true" />
                 Admin
               </span>
               <p className="font-semibold tabular-nums text-[var(--adm-ink)] mt-0.5">
@@ -785,7 +785,7 @@ export function DashboardOverviewPanel({
                   x2={activePoint.x}
                   y1={padTop}
                   y2={padTop + plotH}
-                  stroke="#4DB6AC"
+                  stroke="#2294F2"
                   strokeWidth="1"
                   strokeDasharray="3 3"
                 />
@@ -872,7 +872,7 @@ export function DashboardOverviewPanel({
                         <span
                           className={`size-8 rounded-full font-bold text-[11.5px] tabular-nums flex items-center justify-center shrink-0 ${
                             idx === 0
-                              ? 'bg-[#0A6E61] text-white'
+                              ? 'bg-[#0B63CE] text-white'
                               : 'bg-[var(--adm-accent-soft)] text-[var(--adm-accent-ink)]'
                           }`}
                         >
@@ -890,7 +890,7 @@ export function DashboardOverviewPanel({
                           </p>
                         </div>
                       </div>
-                      <span className="shrink-0 rounded-full bg-[#DDF1EC] text-[#0A6E61] px-2.5 py-0.5 text-[11px] font-semibold tabular-nums">
+                      <span className="shrink-0 rounded-full bg-[#E8F3FF] text-[#0A58CA] px-2.5 py-0.5 text-[11px] font-semibold tabular-nums">
                         {formatDuration(item.duration_seconds)}
                       </span>
                     </div>

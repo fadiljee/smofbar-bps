@@ -69,14 +69,14 @@ export function HomeFooterSection({ onNavigate }: HomeFooterSectionProps) {
                   <p className="font-semibold text-[#1C1C1C] text-[15px] leading-snug">
                     Badan Pusat Statistik Kabupaten Bangka Barat
                   </p>
-                  <p className="text-[12px] font-medium text-[#0A6E61]">
+                  <p className="text-[12px] font-medium text-[#0A58CA]">
                     Portal Smart Office (SMOFBAR)
                   </p>
                 </div>
               </div>
 
               <div className="flex items-start gap-2 text-[#3D3D3D]">
-                <MapPin className="size-4 text-[#0A6E61] shrink-0 mt-0.5" aria-hidden="true" />
+                <MapPin className="size-4 text-[#0A58CA] shrink-0 mt-0.5" aria-hidden="true" />
                 <p className="text-[13px] leading-relaxed">
                   Kompleks Perkantoran Pemerintah Kabupaten Bangka Barat, Kp. Daya Baru, Belo Laut,
                   Muntok (Mentok), Kep. Bangka Belitung 33351
@@ -110,8 +110,8 @@ export function HomeFooterSection({ onNavigate }: HomeFooterSectionProps) {
                     aria-pressed={mapLayer === 'h'}
                     className={`${
                       mapLayer === 'h'
-                        ? 'bg-[#0A6E61] text-white font-semibold shadow-xs'
-                        : 'text-[#3D3D3D] hover:text-[#1C1C1C] font-medium'
+                        ? 'bg-[#0B63CE] text-white font-semibold shadow-xs'
+                        : 'text-[#334155] hover:text-[#0F172A] font-medium'
                     } min-h-7 px-3 rounded-full text-[11.5px] cursor-pointer transition-colors`}
                   >
                     Satelit
@@ -122,8 +122,8 @@ export function HomeFooterSection({ onNavigate }: HomeFooterSectionProps) {
                     aria-pressed={mapLayer === 'm'}
                     className={`${
                       mapLayer === 'm'
-                        ? 'bg-[#0A6E61] text-white font-semibold shadow-xs'
-                        : 'text-[#3D3D3D] hover:text-[#1C1C1C] font-medium'
+                        ? 'bg-[#0B63CE] text-white font-semibold shadow-xs'
+                        : 'text-[#334155] hover:text-[#0F172A] font-medium'
                     } min-h-7 px-3 rounded-full text-[11.5px] cursor-pointer transition-colors`}
                   >
                     Peta
@@ -134,7 +134,7 @@ export function HomeFooterSection({ onNavigate }: HomeFooterSectionProps) {
                   href={`https://www.google.com/maps?q=${OFFICE_COORDINATES}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="btn-white min-h-9 h-9 rounded-full px-3.5 py-1.5 text-[12px] text-[#0A6E61] gap-1.5"
+                  className="btn-white min-h-9 h-9 rounded-full px-3.5 py-1.5 text-[12px] text-[#0A58CA] gap-1.5"
                 >
                   <span>Buka Google Maps</span>
                   <ArrowUpRight className="size-3.5" aria-hidden="true" />
@@ -159,7 +159,7 @@ export function HomeFooterSection({ onNavigate }: HomeFooterSectionProps) {
                 </span>
                 <span className="hidden sm:inline chip shrink-0">skd.bps.go.id</span>
               </div>
-              <ArrowUpRight className="size-4 text-[#0A6E61] shrink-0" aria-hidden="true" />
+              <ArrowUpRight className="size-4 text-[#0A58CA] shrink-0" aria-hidden="true" />
             </a>
 
             <div className="rounded-[24px] bg-white p-3 shadow-sm ring-1 ring-black/5 grid grid-cols-1 sm:grid-cols-2 gap-1 w-full">
@@ -174,7 +174,7 @@ export function HomeFooterSection({ onNavigate }: HomeFooterSectionProps) {
                   <span className="text-[13px] font-medium text-[#3D3D3D] group-hover:text-[#1C1C1C] truncate">
                     {item.label}
                   </span>
-                  <ArrowUpRight className="size-3.5 text-[#6B6B6B] group-hover:text-[#0A6E61] shrink-0" aria-hidden="true" />
+                  <ArrowUpRight className="size-3.5 text-[#526075] group-hover:text-[#0A58CA] shrink-0" aria-hidden="true" />
                 </a>
               ))}
             </div>
@@ -202,7 +202,7 @@ export function HomeFooterSection({ onNavigate }: HomeFooterSectionProps) {
                 className="btn-white rounded-full px-4"
               >
                 <span>Kembali ke Atas</span>
-                <ArrowUp className="size-4 text-[#0A6E61]" aria-hidden="true" />
+                <ArrowUp className="size-4 text-[#0A58CA]" aria-hidden="true" />
               </button>
             </div>
           </div>

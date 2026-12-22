@@ -284,7 +284,7 @@ export function HarianEkonomiNeracaSection({
                 onChange={(e) => setSearchInput(e.target.value)}
                 aria-label="Cari judul berita Bangka Barat"
                 placeholder="Cari judul berita Bangka Barat..."
-                className="w-full h-11 bg-[#F5F5F5] ring-1 ring-[#E6E6E6] focus-visible:ring-2 focus-visible:ring-[#0A6E61] focus-visible:bg-white focus-visible:outline-none rounded-xl pl-9 pr-3 text-[13.5px] text-[#1C1C1C] placeholder:text-[#6B6B6B] transition"
+                className="w-full h-11 bg-[#F5F5F5] ring-1 ring-[#E6E6E6] focus-visible:ring-2 focus-visible:ring-[#0B63CE] focus-visible:bg-white focus-visible:outline-none rounded-xl pl-9 pr-3 text-[13.5px] text-[#1C1C1C] placeholder:text-[#6B6B6B] transition"
               />
             </div>
             <button type="submit" className="btn-brand h-11 px-5 shrink-0">
@@ -299,7 +299,7 @@ export function HarianEkonomiNeracaSection({
               className="btn-white h-11 px-4 shrink-0"
             >
               <span>Kanal Nerwilis</span>
-              <ArrowUpRight aria-hidden="true" className="size-4 text-[#0A6E61]" />
+              <ArrowUpRight aria-hidden="true" className="size-4 text-[#0A58CA]" />
             </button>
           )}
         </div>
@@ -319,7 +319,7 @@ export function HarianEkonomiNeracaSection({
             onClick={() => handleSwitchMode('recent')}
             className={`min-h-10 sm:min-h-9 px-4 rounded-full text-[12.5px] font-semibold inline-flex items-center gap-1.5 transition-colors ${
               viewMode === 'recent'
-                ? 'bg-white text-[#0A6E61] shadow-sm'
+                ? 'bg-white text-[#0A58CA] shadow-sm'
                 : 'text-[#3D3D3D] hover:text-[#1C1C1C]'
             }`}
           >
@@ -333,7 +333,7 @@ export function HarianEkonomiNeracaSection({
             onClick={() => handleSwitchMode('archive')}
             className={`min-h-10 sm:min-h-9 px-4 rounded-full text-[12.5px] font-semibold inline-flex items-center gap-1.5 transition-colors ${
               viewMode === 'archive'
-                ? 'bg-white text-[#0A6E61] shadow-sm'
+                ? 'bg-white text-[#0A58CA] shadow-sm'
                 : 'text-[#3D3D3D] hover:text-[#1C1C1C]'
             }`}
           >
@@ -372,7 +372,7 @@ export function HarianEkonomiNeracaSection({
               setTimePreset('');
               setPage(1);
             }}
-            className="min-h-11 sm:min-h-9 rounded-xl bg-[#F5F5F5] ring-1 ring-[#E6E6E6] px-3 text-[12.5px] text-[#1C1C1C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A6E61]"
+            className="min-h-11 sm:min-h-9 rounded-xl bg-[#F5F5F5] ring-1 ring-[#E6E6E6] px-3 text-[12.5px] text-[#1C1C1C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B63CE]"
           />
           <span className="text-[12px] text-[#6B6B6B]">s.d.</span>
           <input
@@ -384,7 +384,7 @@ export function HarianEkonomiNeracaSection({
               setTimePreset('');
               setPage(1);
             }}
-            className="min-h-11 sm:min-h-9 rounded-xl bg-[#F5F5F5] ring-1 ring-[#E6E6E6] px-3 text-[12.5px] text-[#1C1C1C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A6E61]"
+            className="min-h-11 sm:min-h-9 rounded-xl bg-[#F5F5F5] ring-1 ring-[#E6E6E6] px-3 text-[12.5px] text-[#1C1C1C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B63CE]"
           />
 
           <div className="relative min-w-[165px]">
@@ -432,8 +432,8 @@ export function HarianEkonomiNeracaSection({
               }}
               className={`min-h-11 sm:min-h-9 px-3.5 py-1.5 rounded-full text-[12px] font-semibold transition-colors cursor-pointer ${
                 active
-                  ? 'bg-[#0A6E61] text-white'
-                  : 'bg-[#F0F0F0] hover:bg-[#DDF1EC] text-[#3D3D3D] hover:text-[#0A6E61]'
+                  ? 'bg-[#0B63CE] text-white'
+                  : 'bg-[#F0F0F0] hover:bg-[#E8F3FF] text-[#3D3D3D] hover:text-[#0A58CA]'
               }`}
             >
               {cat.label}
@@ -521,7 +521,7 @@ export function HarianEkonomiNeracaSection({
                 {items.map((item) => (
                   <article
                     key={item.id}
-                    className="group rounded-[20px] bg-white ring-1 ring-black/6 hover:ring-[#0A6E61]/30 hover:shadow-card p-5 flex flex-col justify-between gap-3.5 min-h-[205px] transition-[border-color,box-shadow]"
+                    className="group rounded-[20px] bg-white ring-1 ring-black/6 hover:ring-[#0B63CE]/30 hover:shadow-card p-5 flex flex-col justify-between gap-3.5 min-h-[205px] transition-[border-color,box-shadow]"
                   >
                     <div className="space-y-2.5">
                       <div className="flex flex-wrap items-center justify-between gap-1.5">
@@ -539,7 +539,7 @@ export function HarianEkonomiNeracaSection({
                         </span>
                       </div>
 
-                      <h3 className="font-semibold text-[15px] text-[#1C1C1C] group-hover:text-[#0A6E61] transition-colors leading-snug line-clamp-3 min-h-[60px]">
+                      <h3 className="font-semibold text-[15px] text-[#1C1C1C] group-hover:text-[#0A58CA] transition-colors leading-snug line-clamp-3 min-h-[60px]">
                         {item.title}
                       </h3>
 
@@ -547,7 +547,7 @@ export function HarianEkonomiNeracaSection({
                         <span className="truncate font-medium text-[#3D3D3D]">{item.source}</span>
                         {item.region && (
                           <span className="inline-flex items-center gap-0.5 shrink-0">
-                            <MapPin aria-hidden="true" className="size-3 text-[#0A6E61]" />
+                            <MapPin aria-hidden="true" className="size-3 text-[#0A58CA]" />
                             {item.region}
                           </span>
                         )}
@@ -558,7 +558,7 @@ export function HarianEkonomiNeracaSection({
                       <button
                         type="button"
                         onClick={() => handleOpenDetail(item)}
-                        className="h-8 px-3 rounded-full bg-[#F5F5F5] hover:bg-[#DDF1EC] text-[#3D3D3D] hover:text-[#0A6E61] font-semibold text-[12px] cursor-pointer transition-colors"
+                        className="h-8 px-3 rounded-full bg-[#F5F5F5] hover:bg-[#E8F3FF] text-[#3D3D3D] hover:text-[#0A58CA] font-semibold text-[12px] cursor-pointer transition-colors"
                       >
                         Ringkasan
                       </button>
@@ -566,7 +566,7 @@ export function HarianEkonomiNeracaSection({
                         href={safeHref(item.url)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 font-semibold text-[12.5px] text-[#0A6E61] hover:underline h-8 px-1"
+                        className="inline-flex items-center gap-1 font-semibold text-[12.5px] text-[#0A58CA] hover:underline h-8 px-1"
                       >
                         <span>Baca Sumber</span>
                         <ArrowUpRight aria-hidden="true" className="size-3.5" />
@@ -634,7 +634,7 @@ export function HarianEkonomiNeracaSection({
                   </span>
                   {selectedNews.region && (
                     <span className="inline-flex items-center gap-0.5 shrink-0">
-                      <MapPin aria-hidden="true" className="size-3 text-[#0A6E61]" />
+                      <MapPin aria-hidden="true" className="size-3 text-[#0A58CA]" />
                       {selectedNews.region}
                     </span>
                   )}

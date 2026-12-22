@@ -225,7 +225,7 @@ export function ActivityLogsPanel() {
               <CardTitle>
                 {isHeadView ? 'Log Penugasan & Penyelesaian Tugas' : 'Log Aktivitas Sistem'}
               </CardTitle>
-              <span className="inline-flex items-center gap-1 rounded-full bg-[#DDF1EC] px-2.5 py-0.5 text-[11px] font-semibold text-[#0A6E61]">
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#E8F3FF] px-2.5 py-0.5 text-[11px] font-semibold text-[#0A58CA]">
                 <Lock className="size-3" aria-hidden="true" />
                 {isHeadView ? 'Monitoring Kepala BPS' : 'Khusus Super Admin'}
               </span>
@@ -289,7 +289,7 @@ export function ActivityLogsPanel() {
                   className={`h-8 px-3 rounded-lg text-[12px] font-semibold transition-colors cursor-pointer ${
                     active
                       ? 'bg-[#1C1C1C] text-white'
-                      : 'bg-[#DDF1EC]/65 text-[#0A6E61] hover:bg-[#DDF1EC]'
+                      : 'bg-[#E8F3FF]/65 text-[#0A58CA] hover:bg-[#E8F3FF]'
                   }`}
                 >
                   {label}
@@ -315,8 +315,8 @@ export function ActivityLogsPanel() {
                   onClick={() => handleSelectPreset(preset.id)}
                   className={`h-8 px-3 rounded-lg text-[12px] font-semibold transition-colors cursor-pointer ${
                     active
-                      ? 'bg-[#0A6E61] text-white'
-                      : 'bg-[#F5F5F5] text-[#3D3D3D] hover:bg-[#DDF1EC] hover:text-[#0A6E61]'
+                      ? 'bg-[#0B63CE] text-white'
+                      : 'bg-[#F5F5F5] text-[#3D3D3D] hover:bg-[#E8F3FF] hover:text-[#0A58CA]'
                   }`}
                 >
                   {preset.label}

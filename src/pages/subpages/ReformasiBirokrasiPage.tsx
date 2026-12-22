@@ -71,14 +71,14 @@ function ArchiveSlotRow({ slot, matched }: { slot: ZiArchiveSlot; matched: ApiLi
         href={safeHref(url)}
         target="_blank"
         rel="noopener noreferrer"
-        className="group rounded-2xl bg-white px-4 py-3.5 ring-1 ring-black/6 hover:bg-[#DDF1EC]/60 hover:ring-[#0A6E61]/25 flex items-center justify-between gap-3 transition min-h-[44px]"
+        className="group rounded-2xl bg-white px-4 py-3.5 ring-1 ring-black/6 hover:bg-[#E8F3FF]/60 hover:ring-[#0B63CE]/25 flex items-center justify-between gap-3 transition min-h-[44px]"
       >
         <div className="flex items-center gap-3 min-w-0">
           <LiquidGlassIcon tone="mint" size="sm">
             <Icon aria-hidden="true" className="size-4" />
           </LiquidGlassIcon>
           <div className="min-w-0">
-            <p className="text-[14px] font-semibold text-[#1C1C1C] group-hover:text-[#0A6E61] truncate">
+            <p className="text-[14px] font-semibold text-[#1C1C1C] group-hover:text-[#0A58CA] truncate">
               {matched?.title || slot.label}
             </p>
             <p className="text-[12px] text-[#6B6B6B] line-clamp-2">{subtitle}</p>
@@ -86,7 +86,7 @@ function ArchiveSlotRow({ slot, matched }: { slot: ZiArchiveSlot; matched: ApiLi
         </div>
         <ArrowUpRight
           aria-hidden="true"
-          className="size-4 text-[#0A6E61] shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+          className="size-4 text-[#0A58CA] shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
         />
       </a>
     );
@@ -198,7 +198,7 @@ export function ReformasiBirokrasiPage(props: PageNavigationProps) {
           <div className="space-y-3">
             <div className="flex items-center justify-between gap-3">
               <p className="label-kartu flex items-center gap-1.5">
-                <ShieldCheck aria-hidden="true" className="size-4 text-[#0A6E61]" />
+                <ShieldCheck aria-hidden="true" className="size-4 text-[#0A58CA]" />
                 <span>01 · Portal Aktif</span>
               </p>
               <span className="chip shrink-0">Tahun Berjalan</span>
@@ -238,7 +238,7 @@ export function ReformasiBirokrasiPage(props: PageNavigationProps) {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="space-y-1">
               <p className="label-kartu flex items-center gap-1.5">
-                <ArchiveBox aria-hidden="true" className="size-4 text-[#0A6E61]" />
+                <ArchiveBox aria-hidden="true" className="size-4 text-[#0A58CA]" />
                 <span>02 · Repositori Arsip</span>
               </p>
               <h2 className="text-[22px] font-semibold tracking-tight text-[#1C1C1C]">
@@ -251,7 +251,7 @@ export function ReformasiBirokrasiPage(props: PageNavigationProps) {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {/* Tahun 2024 */}
             <div className="rounded-[20px] bg-[#F5F5F5] p-4 ring-1 ring-black/5 flex flex-col gap-2.5">
-              <p className="text-[11px] font-semibold r text-[#0A6E61] px-1">
+              <p className="text-[11px] font-semibold r text-[#0A58CA] px-1">
                 Arsip Tahun 2024
               </p>
               {arsip2024Matches.map(({ slot, matched }) => (
@@ -265,7 +265,7 @@ export function ReformasiBirokrasiPage(props: PageNavigationProps) {
 
             {/* Tahun 2025 */}
             <div className="rounded-[20px] bg-[#F5F5F5] p-4 ring-1 ring-black/5 flex flex-col gap-2.5">
-              <p className="text-[11px] font-semibold r text-[#0A6E61] px-1">
+              <p className="text-[11px] font-semibold r text-[#0A58CA] px-1">
                 Arsip Tahun 2025
               </p>
               {arsip2025Matches.map(({ slot, matched }) => (
@@ -292,7 +292,7 @@ export function ReformasiBirokrasiPage(props: PageNavigationProps) {
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E6E6E6] pb-4">
           <div>
             <p className="label-kartu flex items-center gap-1.5">
-              <ShieldCheck aria-hidden="true" className="size-4 text-[#0A6E61]" />
+              <ShieldCheck aria-hidden="true" className="size-4 text-[#0A58CA]" />
               <span>Bukti Dukung 6 Pilar Zona Integritas (TA {selectedYear})</span>
             </p>
             <h2 className="text-[20px] font-semibold text-[#1C1C1C] mt-1">
@@ -321,7 +321,7 @@ export function ReformasiBirokrasiPage(props: PageNavigationProps) {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {[
             { label: 'Pemenuhan', items: pemenuhan, bg: 'bg-[#F5F5F5]' },
-            { label: 'Reform', items: reform, bg: 'bg-[#DDF1EC]/50' },
+            { label: 'Reform', items: reform, bg: 'bg-[#E8F3FF]/50' },
           ].map((group) => (
             <div key={group.label} className="flex flex-col gap-3">
               <p className="label-kartu text-[#1C1C1C]">
@@ -350,7 +350,7 @@ export function ReformasiBirokrasiPage(props: PageNavigationProps) {
                           <span className="truncate">{ev.title}</span>
                           <span className="flex items-center gap-2 shrink-0">
                             <span className="chip text-[11px] py-0.5">{ev.status}</span>
-                            <ArrowUpRight aria-hidden="true" className="size-3.5 text-[#0A6E61]" />
+                            <ArrowUpRight aria-hidden="true" className="size-3.5 text-[#0A58CA]" />
                           </span>
                         </a>
                       ))}

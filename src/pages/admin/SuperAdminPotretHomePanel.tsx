@@ -163,7 +163,7 @@ export function SuperAdminPotretHomePanel({
           onClick={() => setSubTab('indicators')}
           className={`inline-flex items-center gap-2 h-9 px-4 rounded-xl text-xs sm:text-[13px] font-semibold transition-colors ${
             subTab === 'indicators'
-              ? 'bg-white text-[#0A6E61] shadow-xs'
+              ? 'bg-white text-[#0A58CA] shadow-xs'
               : 'text-[#595959] hover:text-[#1C1C1C]'
           }`}
         >
@@ -177,7 +177,7 @@ export function SuperAdminPotretHomePanel({
           onClick={() => setSubTab('slides')}
           className={`inline-flex items-center gap-2 h-9 px-4 rounded-xl text-xs sm:text-[13px] font-semibold transition-colors ${
             subTab === 'slides'
-              ? 'bg-white text-[#0A6E61] shadow-xs'
+              ? 'bg-white text-[#0A58CA] shadow-xs'
               : 'text-[#595959] hover:text-[#1C1C1C]'
           }`}
         >
@@ -247,7 +247,7 @@ export function SuperAdminPotretHomePanel({
                         className={`inline-flex rounded-full px-2.5 py-0.5 text-[11.5px] font-medium ${
                           item.tone === 'success'
                             ? 'bg-[#D6F5DC] text-[#2E9E4F]'
-                            : 'bg-[#DDF1EC] text-[#0A6E61]'
+                            : 'bg-[#E8F3FF] text-[#0A58CA]'
                         }`}
                       >
                         {item.label}
@@ -258,7 +258,7 @@ export function SuperAdminPotretHomePanel({
                           href={safeHref(item.source_url)}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 font-mono text-[11px] text-[#0A6E61] hover:underline truncate max-w-full"
+                          className="inline-flex items-center gap-1 font-mono text-[11px] text-[#0A58CA] hover:underline truncate max-w-full"
                         >
                           <span className="truncate">{item.source_url}</span>
                           <ExternalLink className="size-3 shrink-0" />

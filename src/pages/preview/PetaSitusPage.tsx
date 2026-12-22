@@ -30,7 +30,7 @@ const FLOW_CARDS: { code: string; desc: string; target: PageId }[] = [
 export function PetaSitusPage({ onNavigate }: PageNavigationProps) {
   return (
     <div
-      className="bg-[#09252c] min-h-screen w-full text-white flex flex-col justify-between"
+      className="bg-[#0D254A] min-h-screen w-full text-white flex flex-col justify-between"
       data-node-id="1:1461"
       data-name="00 / Panduan Alur Presentasi & Peta Situs (14 Halaman)"
     >
@@ -46,7 +46,7 @@ export function PetaSitusPage({ onNavigate }: PageNavigationProps) {
               <p className="font-fira font-bold text-[11px] text-[#facc15]">
                 PANDUAN ALUR PRESENTASI INTERAKTIF &nbsp;|&nbsp; 14 HALAMAN PORTAL + 21 ASET
               </p>
-              <h1 className="font-jakarta font-semibold text-[24px] sm:text-[28px] text-[#f8faf9]">
+              <h1 className="font-jakarta font-semibold text-[24px] sm:text-[28px] text-[#F4F7FB]">
                 SMOFBAR Peta Situs &amp; Alur Presentasi
               </h1>
             </div>
@@ -81,10 +81,10 @@ export function PetaSitusPage({ onNavigate }: PageNavigationProps) {
             <button
               key={fc.code}
               onClick={() => onNavigate(fc.target)}
-              className="group bg-[#0c343d] hover:bg-[#103e4a] border border-[#245866] rounded-[10px] px-4 py-3 flex flex-col gap-1 items-start text-left cursor-pointer transition-colors"
+              className="group bg-[#0B1D3A] hover:bg-[#143669] border border-[#1E3A5F] rounded-[10px] px-4 py-3 flex flex-col gap-1 items-start text-left cursor-pointer transition-colors"
             >
               <span className="font-fira font-bold text-[#facc15] text-[10px]">{fc.code}</span>
-              <span className="font-jakarta font-bold text-[#f8faf9] text-[13px] flex items-center justify-between w-full gap-1.5">
+              <span className="font-jakarta font-bold text-[#F4F7FB] text-[13px] flex items-center justify-between w-full gap-1.5">
                 <span>{fc.desc}</span>
                 <ArrowRight className="size-3.5 text-[#facc15] shrink-0 transition-transform duration-150 group-hover:translate-x-0.5" />
               </span>
@@ -94,7 +94,7 @@ export function PetaSitusPage({ onNavigate }: PageNavigationProps) {
 
         {/* Interactive 13-Page Sitemap Matrix */}
         <div
-          className="bg-[#0c343d] border border-[#245866] rounded-[16px] p-[25px] flex flex-col gap-[18px] w-full"
+          className="bg-[#0B1D3A] border border-[#1E3A5F] rounded-[16px] p-[25px] flex flex-col gap-[18px] w-full"
           data-node-id="1:1486"
         >
           <p className="font-fira font-bold text-[#facc15] text-[11px]">
@@ -109,15 +109,15 @@ export function PetaSitusPage({ onNavigate }: PageNavigationProps) {
                 <button
                   key={id}
                   onClick={() => onNavigate(id)}
-                  className="bg-[#103e4a] hover:bg-[#134f5c] hover:border-[#facc15]/60 border border-[#245866] rounded-[10px] p-[15px] flex flex-col gap-[4px] items-start text-left cursor-pointer transition-[background-color,border-color,color,box-shadow,transform,opacity]"
+                  className="bg-[#143669] hover:bg-[#123261] hover:border-[#facc15]/60 border border-[#1E3A5F] rounded-[10px] p-[15px] flex flex-col gap-[4px] items-start text-left cursor-pointer transition-[background-color,border-color,color,box-shadow,transform,opacity]"
                 >
                   <span className="font-fira font-bold text-[#facc15] text-[10px]">
                     {meta.code} / {meta.fileName}
                   </span>
-                  <span className="font-jakarta font-bold text-[#f8faf9] text-[15px]">
+                  <span className="font-jakarta font-bold text-[#F4F7FB] text-[15px]">
                     {meta.title}
                   </span>
-                  <span className="font-jakarta font-normal text-[#c2d8dc] text-[12px] leading-snug">
+                  <span className="font-jakarta font-normal text-[#CBDDF5] text-[12px] leading-snug">
                     {meta.summary}
                   </span>
                 </button>
@@ -126,12 +126,12 @@ export function PetaSitusPage({ onNavigate }: PageNavigationProps) {
           </div>
 
           {/* Mobile & Legal Shortcuts Strip */}
-          <div className="border-t border-[#245866] pt-[16px] flex flex-wrap items-center justify-between gap-3">
+          <div className="border-t border-[#1E3A5F] pt-[16px] flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-fira text-[11px] text-[#9ec0c7]">RESPONSIF MOBILE 390PX:</span>
+              <span className="font-fira text-[11px] text-[#93C5FD]">RESPONSIF MOBILE 390PX:</span>
               <button
                 onClick={() => onNavigate('M1')}
-                className="group btn-dark min-h-9 px-3 py-1.5 font-fira text-[11px] text-[#86CDB9] cursor-pointer gap-1.5"
+                className="group btn-dark min-h-9 px-3 py-1.5 font-fira text-[11px] text-[#7DD3FC] cursor-pointer gap-1.5"
               >
                 <span>M1 / Mobile Beranda (390px)</span>
                 <ArrowRight className="size-3 transition-transform duration-150 group-hover:translate-x-0.5" />
@@ -141,11 +141,11 @@ export function PetaSitusPage({ onNavigate }: PageNavigationProps) {
                 className="group btn-dark min-h-9 px-3 py-1.5 font-fira text-[11px] cursor-pointer gap-1.5"
               >
                 <span>M2 / Mobile Subbagian Umum (390px)</span>
-                <ArrowRight className="size-3 text-[#86CDB9] transition-transform duration-150 group-hover:translate-x-0.5" />
+                <ArrowRight className="size-3 text-[#7DD3FC] transition-transform duration-150 group-hover:translate-x-0.5" />
               </button>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3 text-[12px] font-jakarta text-[#c2d8dc]">
+            <div className="flex flex-wrap items-center gap-3 text-[12px] font-jakarta text-[#CBDDF5]">
               <button
                 onClick={() => onNavigate('privacy')}
                 className="hover:text-[#facc15] cursor-pointer"
