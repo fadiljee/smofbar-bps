@@ -21,10 +21,10 @@ export function CircleArrow({
       className={cn(
         'inline-flex items-center justify-center rounded-full shrink-0 transition-[background-color,border-color,color,box-shadow,transform,opacity] duration-150',
         size === 'sm' ? 'size-9' : 'size-10',
-        variant === 'light' && 'bg-white text-[#141414]',
+        variant === 'light' && 'bg-white text-[#141414] dark:bg-[#1D2825] dark:text-[#EEF4F2]',
         variant === 'outline' &&
-          'bg-white border border-[#CFCBC2] text-[#141414] group-hover:border-[#141414] group-hover:bg-[#141414] group-hover:text-white',
-        variant === 'solid' && 'bg-[#141414] text-white',
+          'bg-white border border-[#CFCBC2] text-[#141414] group-hover:border-[#141414] group-hover:bg-[#141414] group-hover:text-white dark:bg-[#1D2825] dark:border-[#344743] dark:text-[#EEF4F2] dark:group-hover:border-[#2DD4BF]/60 dark:group-hover:bg-[#133530] dark:group-hover:text-[#5EEAD4]',
+        variant === 'solid' && 'bg-[#141414] text-white dark:bg-[#2DD4BF] dark:text-[#0B100F]',
         className
       )}
     >

@@ -3,7 +3,7 @@ import { cn } from '../../lib/utils';
 
 export function Table({ className, ...props }: React.HTMLAttributes<HTMLTableElement>) {
   return (
-    <div className="relative w-full overflow-x-auto min-h-[360px] bg-white">
+    <div className="relative w-full overflow-x-auto min-h-[360px] bg-white dark:bg-[#161F1D]">
       <table className={cn('w-full caption-bottom text-[14px]', className)} {...props} />
     </div>
   );
@@ -13,7 +13,7 @@ export function TableHeader({ className, ...props }: React.HTMLAttributes<HTMLTa
   return (
     <thead
       className={cn(
-        'sticky top-0 z-10 [&_tr]:border-b border-[#E6E6E6] bg-[#F7F7F7]/95 backdrop-blur-xs [&_tr]:hover:bg-transparent',
+        'sticky top-0 z-10 [&_tr]:border-b border-[#E6E6E6] dark:border-[#273532] bg-[#F7F7F7]/95 dark:bg-[#121A18]/95 backdrop-blur-xs [&_tr]:hover:bg-transparent',
         className
       )}
       {...props}
@@ -28,7 +28,7 @@ export function TableBody({ className, ...props }: React.HTMLAttributes<HTMLTabl
 export function TableRow({ className, ...props }: React.HTMLAttributes<HTMLTableRowElement>) {
   return (
     <tr
-      className={cn('border-b border-[#E6E6E6] transition-colors hover:bg-[#F5F9F8]', className)}
+      className={cn('border-b border-[#E6E6E6] dark:border-[#273532] transition-colors hover:bg-[#F5F9F8] dark:hover:bg-[#1D2A27]', className)}
       {...props}
     />
   );
@@ -38,7 +38,7 @@ export function TableHead({ className, ...props }: React.ThHTMLAttributes<HTMLTa
   return (
     <th
       className={cn(
-        'h-11 px-4 text-left align-middle font-semibold text-[#6B6B6B] text-[12px] ',
+        'h-11 px-4 text-left align-middle font-semibold text-[#6B6B6B] dark:text-[#8FA59F] text-[12px] ',
         className
       )}
       {...props}
@@ -47,5 +47,5 @@ export function TableHead({ className, ...props }: React.ThHTMLAttributes<HTMLTa
 }
 
 export function TableCell({ className, ...props }: React.TdHTMLAttributes<HTMLTableCellElement>) {
-  return <td className={cn('px-4 py-3.5 align-middle text-[#1C1C1C]', className)} {...props} />;
+  return <td className={cn('px-4 py-3.5 align-middle text-[#1C1C1C] dark:text-[#EEF4F2]', className)} {...props} />;
 }

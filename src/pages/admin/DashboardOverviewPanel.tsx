@@ -372,11 +372,11 @@ export function DashboardOverviewPanel({
       ];
 
   const barColors = [
-    'bg-[#DDF1EC] text-[#0A6E61] border-[#86CDB9]/50',
-    'bg-[#F5F5F5] text-[#1C1C1C] border-[#E6E6E6]',
-    'bg-[#DDF1EC]/75 text-[#0A6E61] border-[#86CDB9]/40',
-    'bg-[#F5F5F5] text-[#1C1C1C] border-[#E6E6E6]',
-    'bg-[#DDF1EC]/60 text-[#0A6E61] border-[#86CDB9]/35',
+    'bg-[#DDF1EC] text-[#0A6E61] border-[#86CDB9]/50 dark:bg-[#133530] dark:text-[#5EEAD4] dark:border-[#2DD4BF]/30',
+    'bg-[#F5F5F5] text-[#1C1C1C] border-[#E6E6E6] dark:bg-[#1D2825] dark:text-[#EEF4F2] dark:border-[#2D3E3A]',
+    'bg-[#DDF1EC]/75 text-[#0A6E61] border-[#86CDB9]/40 dark:bg-[#102E2A] dark:text-[#5EEAD4] dark:border-[#2DD4BF]/25',
+    'bg-[#F5F5F5] text-[#1C1C1C] border-[#E6E6E6] dark:bg-[#1D2825] dark:text-[#EEF4F2] dark:border-[#2D3E3A]',
+    'bg-[#DDF1EC]/60 text-[#0A6E61] border-[#86CDB9]/35 dark:bg-[#0E2723] dark:text-[#7EE3D4] dark:border-[#2DD4BF]/20',
   ];
 
   return (
@@ -427,13 +427,13 @@ export function DashboardOverviewPanel({
               key={act.id}
               type="button"
               onClick={() => onSelectTab(act.id)}
-              className="group text-left rounded-[16px] border border-[#E6E6E6] bg-white hover:border-[#0A6E61]/40 hover:bg-[#F5F5F5]/60 p-4 flex items-center gap-3.5 transition-colors"
+              className="group text-left rounded-[16px] border border-[#E6E6E6] bg-white hover:border-[#0A6E61]/40 hover:bg-[#F5F5F5]/60 dark:hover:bg-[#1D2825] p-4 flex items-center gap-3.5 transition-colors"
             >
               <LiquidGlassIcon tone={act.tone} size="md">
                 <Icon aria-hidden="true" className="size-5" />
               </LiquidGlassIcon>
               <span className="min-w-0">
-                <span className="block text-[13.5px] font-semibold text-[#1C1C1C] truncate group-hover:text-[#0A6E61] transition-colors">
+                <span className="block text-[13.5px] font-semibold text-[#1C1C1C] truncate group-hover:text-[#0A6E61] dark:group-hover:text-[#5EEAD4] transition-colors">
                   {act.title}
                 </span>
                 <span className="block text-[12px] text-[#6B6B6B] truncate">
@@ -590,7 +590,7 @@ export function DashboardOverviewPanel({
               <path
                 d="M 24 102 A 76 76 0 0 1 176 102"
                 fill="none"
-                stroke="#E6E6E6"
+                stroke="var(--adm-border)"
                 strokeWidth="14"
                 strokeLinecap="round"
               />
@@ -599,7 +599,7 @@ export function DashboardOverviewPanel({
                 <path
                   d="M 24 102 A 76 76 0 0 1 176 102"
                   fill="none"
-                  stroke="#0A6E61"
+                  stroke="var(--adm-accent)"
                   strokeWidth="14"
                   strokeLinecap="round"
                   strokeDasharray={`${seg1Len} ${halfCircumference}`}
@@ -634,7 +634,7 @@ export function DashboardOverviewPanel({
                 y="84"
                 textAnchor="middle"
                 className="font-display font-bold text-[26px]"
-                fill="#1C1C1C"
+                fill="var(--adm-ink)"
               >
                 {actionBreakdown.total > 0 ? `${actionBreakdown.primaryPct}%` : '0%'}
               </text>
@@ -643,7 +643,7 @@ export function DashboardOverviewPanel({
                 y="102"
                 textAnchor="middle"
                 className="text-[10.5px]"
-                fill="#6B6B6B"
+                fill="var(--adm-muted)"
               >
                 auth &amp; konten
               </text>
@@ -653,7 +653,7 @@ export function DashboardOverviewPanel({
           <div className="grid grid-cols-3 gap-2 pt-2 border-t border-[var(--adm-border)] text-[12px]">
             <div>
               <span className="flex items-center gap-1.5 text-[var(--adm-muted)]">
-                <span className="size-2 rounded-full bg-[#0A6E61]" aria-hidden="true" />
+                <span className="size-2 rounded-full bg-[var(--adm-accent)]" aria-hidden="true" />
                 Auth
               </span>
               <p className="font-semibold tabular-nums text-[var(--adm-ink)] mt-0.5">
@@ -763,7 +763,7 @@ export function DashboardOverviewPanel({
                       x2={svgWidth - padRight}
                       y1={y}
                       y2={y}
-                      stroke="#E6E6E6"
+                      stroke="var(--adm-border)"
                       strokeDasharray="3 3"
                     />
                     <text
@@ -771,7 +771,7 @@ export function DashboardOverviewPanel({
                       y={y + 4}
                       textAnchor="end"
                       className="text-[10px] font-mono"
-                      fill="#6B6B6B"
+                      fill="var(--adm-muted)"
                     >
                       {tick}
                     </text>
@@ -795,7 +795,7 @@ export function DashboardOverviewPanel({
                 <path
                   d={linePath}
                   fill="none"
-                  stroke="#0A6E61"
+                  stroke="var(--adm-accent)"
                   strokeWidth="2.2"
                   strokeLinejoin="round"
                   strokeLinecap="round"
@@ -808,8 +808,8 @@ export function DashboardOverviewPanel({
                     cx={pt.x}
                     cy={pt.y}
                     r={hoveredIdx === idx ? 5 : 3}
-                    fill="#0A6E61"
-                    stroke="#FFFFFF"
+                    fill="var(--adm-accent)"
+                    stroke="var(--adm-card)"
                     strokeWidth={hoveredIdx === idx ? 2 : 1.5}
                   />
                   <rect
@@ -827,7 +827,7 @@ export function DashboardOverviewPanel({
                       y={svgHeight - 6}
                       textAnchor="middle"
                       className="text-[10px]"
-                      fill="#6B6B6B"
+                      fill="var(--adm-muted)"
                     >
                       {pt.label}
                     </text>
