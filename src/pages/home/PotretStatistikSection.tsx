@@ -1,9 +1,11 @@
 import React, { useMemo } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   ArrowUpRight as ArrowUpRightIcon,
   ChevronLeft,
   ChevronRight,
+  Pause,
+  Play,
 } from 'lucide-react';
 import { PotretSlideVisual } from '../../components';
 import { sanitizeHref } from '../../components/common/ApiStateFeedback';
@@ -30,6 +32,7 @@ export const DEFAULT_MACRO_INDICATORS: MacroIndicatorView[] = [
 ];
 
 export function PotretStatistikSection() {
+  const prefersReduced = useReducedMotion();
   const indicatorsRes = useApiQuery<{ data: ApiMacroIndicator[] }>('/api/macro-indicators');
   const slidesRes = useApiQuery<{ data: ApiSlide[] }>('/api/slides?context=potret');
 
@@ -78,7 +81,7 @@ export function PotretStatistikSection() {
     }));
   }, [apiSlides, slidesRes.data, slidesRes.error]);
 
-  const { index, setIndex, next, prev } = useAutoSlide({
+  const { index, setIndex, paused, togglePause, next, prev } = useAutoSlide({
     total: slides.length,
     intervalMs: 5500,
   });
@@ -114,7 +117,7 @@ export function PotretStatistikSection() {
         {/* 4 Metric Cards (§6.7) */}
         {indicators.length > 0 && (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {indicators.map((item) => {
+          {indicators.map((item, idx) => {
             const safeUrl = item.sourceUrl ? sanitizeHref(item.sourceUrl) : null;
             const hasLink = Boolean(safeUrl && safeUrl !== '#');
             const cardBody = (
@@ -148,31 +151,54 @@ export function PotretStatistikSection() {
                     />
                   )}
                 </div>
+                <motion.div
+                  aria-hidden="true"
+                  initial={prefersReduced ? false : { scaleX: 0 }}
+                  whileInView={{ scaleX: 1 }}
+                  viewport={{ once: true, amount: 0.4 }}
+                  transition={{
+                    duration: prefersReduced ? 0 : 0.45,
+                    delay: prefersReduced ? 0 : idx * 0.06 + 0.1,
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
+                  className={`mt-4 h-[2.5px] w-full rounded-full origin-left ${
+                    item.tone === 'success'
+                      ? 'bg-[#2E9E4F]/70 dark:bg-[#34D399]/70'
+                      : 'bg-[#0A6E61]/70 dark:bg-[#2DD4BF]/70'
+                  }`}
+                />
               </>
             );
 
-            if (hasLink && safeUrl) {
-              return (
-                <a
-                  key={item.id}
-                  href={safeUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  title={`Lihat sumber data ${item.label}`}
-                  className="group rounded-[24px] bg-white p-5 shadow-sm ring-1 ring-black/5 hover:ring-[#4DB6AC] hover:shadow-card transition-[background-color,border-color,color,box-shadow,transform,opacity] flex flex-col justify-between h-full"
-                >
-                  {cardBody}
-                </a>
-              );
-            }
-
             return (
-              <div
+              <motion.div
                 key={item.id}
-                className="rounded-[24px] bg-white p-5 shadow-sm ring-1 ring-black/5 flex flex-col justify-between h-full"
+                initial={prefersReduced ? false : { opacity: 0, y: 14 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.18 }}
+                transition={{
+                  duration: prefersReduced ? 0 : 0.3,
+                  delay: prefersReduced ? 0 : idx * 0.06,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+                className="h-full"
               >
-                {cardBody}
-              </div>
+                {hasLink && safeUrl ? (
+                  <a
+                    href={safeUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title={`Lihat sumber data ${item.label}`}
+                    className="group rounded-[24px] bg-white p-5 shadow-sm ring-1 ring-black/5 hover:ring-[#4DB6AC] hover:shadow-card transition-[background-color,border-color,color,box-shadow,transform,opacity] flex flex-col justify-between h-full"
+                  >
+                    {cardBody}
+                  </a>
+                ) : (
+                  <div className="rounded-[24px] bg-white p-5 shadow-sm ring-1 ring-black/5 flex flex-col justify-between h-full">
+                    {cardBody}
+                  </div>
+                )}
+              </motion.div>
             );
           })}
         </div>
@@ -263,6 +289,20 @@ export function PotretStatistikSection() {
             </div>
 
             <div className="flex gap-2 items-center" data-node-id="1:1796">
+              {slides.length > 1 && (
+                <button
+                  type="button"
+                  onClick={togglePause}
+                  aria-label={paused ? 'Putar slide otomatis' : 'Jeda slide otomatis'}
+                  className="btn-white size-10 px-0 rounded-full"
+                >
+                  {paused ? (
+                    <Play className="size-4" aria-hidden="true" />
+                  ) : (
+                    <Pause className="size-4" aria-hidden="true" />
+                  )}
+                </button>
+              )}
               <button
                 type="button"
                 onClick={prev}

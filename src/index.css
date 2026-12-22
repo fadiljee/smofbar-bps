@@ -926,3 +926,63 @@ html.dark .skeleton-shimmer::after {
     --tw-ring-color: rgba(244, 63, 94, 0.35);
   }
 }
+
+/* ==========================================================================
+   Scroll-Driven Animations (Progressive Enhancement + Reduced Motion Safe)
+   ========================================================================== */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    @keyframes smofbarScrollProgress {
+      from {
+        transform: scaleX(0);
+      }
+      to {
+        transform: scaleX(1);
+      }
+    }
+
+    .smofbar-scroll-progress-bar {
+      transform-origin: 0 50%;
+      animation: smofbarScrollProgress auto linear both;
+      animation-timeline: scroll(root block);
+    }
+  }
+
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @keyframes smofbarHeroBgParallax {
+      from {
+        transform: scale(1.04) translateY(0px);
+      }
+      to {
+        transform: scale(1.1) translateY(56px);
+      }
+    }
+
+    @keyframes smofbarHeroCardsLift {
+      from {
+        transform: translateY(0px);
+      }
+      to {
+        transform: translateY(-16px);
+      }
+    }
+
+    .hero-parallax-scope {
+      view-timeline: --smofbar-hero block;
+    }
+
+    .hero-parallax-bg {
+      will-change: transform;
+      animation: smofbarHeroBgParallax auto linear both;
+      animation-timeline: --smofbar-hero;
+      animation-range: exit 0% exit 100%;
+    }
+
+    .hero-parallax-cards {
+      will-change: transform;
+      animation: smofbarHeroCardsLift auto linear both;
+      animation-timeline: --smofbar-hero;
+      animation-range: exit 0% exit 100%;
+    }
+  }
+}

@@ -1,4 +1,5 @@
 import React from 'react';
+import { motion, useReducedMotion } from 'motion/react';
 import { ArrowRight as ArrowRightIcon, ArrowUpRight as ArrowUpRightIcon } from 'lucide-react';
 import { PageId } from '../../types';
 
@@ -6,7 +7,11 @@ interface EvaluasiPengembanganSectionProps {
   onNavigate: (page: PageId) => void;
 }
 
+const EVALUASI_DIMENSIONS = ['Akses', 'Tampilan', 'Kemudahan', 'Editing', 'Fitur'];
+
 export function EvaluasiPengembanganSection({ onNavigate }: EvaluasiPengembanganSectionProps) {
+  const prefersReduced = useReducedMotion();
+
   return (
     <section
       id="section-evaluasi"
@@ -15,7 +20,13 @@ export function EvaluasiPengembanganSection({ onNavigate }: EvaluasiPengembangan
     >
       <div className="container-smofbar">
         {/* Single Dark Banner per Page (§6.12) */}
-        <div className="rounded-[40px] bg-[#1C1C1C] p-8 sm:p-10 lg:p-12 text-white shadow-[0_12px_32px_-8px_rgba(20,20,20,0.16)]">
+        <motion.div
+          initial={prefersReduced ? false : { opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: prefersReduced ? 0 : 0.36, ease: [0.22, 1, 0.36, 1] }}
+          className="rounded-[40px] bg-[#1C1C1C] p-8 sm:p-10 lg:p-12 text-white shadow-[0_12px_32px_-8px_rgba(20,20,20,0.16)]"
+        >
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-7 space-y-4">
               <p className="text-[12px] font-semibold text-[#86CDB9]">
@@ -28,6 +39,28 @@ export function EvaluasiPengembanganSection({ onNavigate }: EvaluasiPengembangan
                 Kirim masukan melalui angket 5 dimensi layanan, pantau hasil analisis kepuasan,
                 atau cek daftar rencana pengembangan fitur per fungsi.
               </p>
+
+              <ul
+                aria-label="Lima dimensi evaluasi layanan SMOFBAR"
+                className="flex flex-wrap gap-2 pt-1"
+              >
+                {EVALUASI_DIMENSIONS.map((dim, idx) => (
+                  <motion.li
+                    key={dim}
+                    initial={prefersReduced ? false : { opacity: 0, y: 8 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.5 }}
+                    transition={{
+                      duration: prefersReduced ? 0 : 0.25,
+                      delay: prefersReduced ? 0 : 0.08 + idx * 0.04,
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
+                    className="rounded-full bg-white/8 px-3 py-1 text-[12px] font-medium text-[#DDF1EC] ring-1 ring-white/12 tabular-nums"
+                  >
+                    {idx + 1}. {dim}
+                  </motion.li>
+                ))}
+              </ul>
 
               <div className="flex flex-wrap gap-3 pt-2">
                 <button
@@ -62,7 +95,7 @@ export function EvaluasiPengembanganSection({ onNavigate }: EvaluasiPengembangan
               </a>
             </div>
           </div>
-        </div>
+        </motion.div>
       </div>
     </section>
   );
