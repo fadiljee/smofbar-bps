@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
 import { LiquidGlassIcon } from '../../components/ui/liquid-glass-icon';
 import { withBasePath } from '../../lib/routes';
 import {
@@ -26,6 +27,7 @@ export function StrukturTimSection() {
 
   const [imageError, setImageError] = useState(false);
   const [isZoomOpen, setIsZoomOpen] = useState(false);
+  const prefersReduced = useReducedMotion();
 
   useEffect(() => {
     setImageError(false);
@@ -62,7 +64,11 @@ export function StrukturTimSection() {
           )}
         </div>
 
-        <div
+        <motion.div
+          initial={prefersReduced ? false : { opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: prefersReduced ? 0 : 0.35, ease: [0.22, 1, 0.36, 1] }}
           className="card overflow-hidden w-full p-4 sm:p-6"
           data-node-id="1:1722"
         >
@@ -71,7 +77,7 @@ export function StrukturTimSection() {
               type="button"
               onClick={() => setIsZoomOpen(true)}
               aria-label="Perbesar Bagan Struktur Tim Kerja BPS Kabupaten Bangka Barat"
-              className="w-full aspect-[16/9] max-h-[640px] flex items-center justify-center cursor-zoom-in rounded-[20px] overflow-hidden bg-[#FAFAFA]"
+              className="group w-full aspect-[16/9] max-h-[640px] flex items-center justify-center cursor-zoom-in rounded-[20px] overflow-hidden bg-[#FAFAFA]"
             >
               <img
                 src={imageSrc}
@@ -80,7 +86,7 @@ export function StrukturTimSection() {
                 height={900}
                 loading="lazy"
                 onError={() => setImageError(true)}
-                className="size-full object-contain"
+                className="size-full object-contain transition-transform duration-300 group-hover:scale-[1.01]"
               />
             </button>
           ) : (
@@ -103,7 +109,7 @@ export function StrukturTimSection() {
               {imageCaption}
             </p>
           )}
-        </div>
+        </motion.div>
       </div>
 
       <DialogRoot
