@@ -14,9 +14,9 @@ import {
 } from 'lucide-react';
 import {
   ApiErrorCard,
-  ApiLinkButton,
   AwardCardsSkeleton,
   CardGridSkeleton,
+  DynamicTeamCardGrid,
   SubpageLayout,
   TableSkeleton,
 } from '../../components';
@@ -120,7 +120,7 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
 
   const cards = resolvePageCards(pageRes.data, {
     fallbackMeta: Object.fromEntries(
-      Object.entries(SECTION_LABELS).map(([k, v]) => [k, { title: v.title }])
+      Object.entries(SECTION_LABELS).map(([k, v]) => [k, { kicker: v.kicker, title: v.title }])
     ),
   });
   const employees = employeesRes.data?.data ?? [];
@@ -249,40 +249,7 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
       {pageRes.error && <ApiErrorCard message={pageRes.error} onRetry={pageRes.refetch} />}
 
       {!pageRes.loading && !pageRes.error && cards.length > 0 && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 w-full">
-          {cards.map((card) => {
-            const kicker = SECTION_LABELS[card.section]?.kicker ?? card.section.replace(/_/g, ' ');
-            const items = card.links;
-            return (
-              <article
-                key={card.section}
-                className="card flex flex-col gap-4 h-full min-w-0 hover:shadow-[0_12px_32px_-8px_rgba(20,20,20,0.10),0_2px_6px_rgba(20,20,20,0.04)] transition-shadow"
-              >
-                <div className="flex items-center justify-between gap-3">
-                  <p className="label-kartu">{kicker}</p>
-                  <span className="chip tabular-nums shrink-0">{items.length} tautan</span>
-                </div>
-                <div className="space-y-1.5">
-                  <h2 className="text-[20px] font-semibold tracking-tight text-[#1C1C1C] leading-snug">
-                    {card.title}
-                  </h2>
-                  {card.description && (
-                    <p className="text-[14px] text-[#3D3D3D] leading-relaxed">{card.description}</p>
-                  )}
-                </div>
-                <div className="mt-auto pt-2 flex flex-wrap gap-2.5">
-                  {items.length > 0 ? (
-                    items.map((link) => (
-                      <ApiLinkButton key={link.id} link={link} variant="sunken" />
-                    ))
-                  ) : (
-                    <p className="text-[13px] text-[#6B6B6B]">Belum ada tautan pada kartu ini.</p>
-                  )}
-                </div>
-              </article>
-            );
-          })}
-        </div>
+        <DynamicTeamCardGrid cards={cards} />
       )}
 
       {/* Pegawai Teladan */}

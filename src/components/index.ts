@@ -1,5 +1,6 @@
 export { BackToTopButton } from './common/BackToTopButton';
 export { ApiErrorCard, ApiLinkButton, ApiLoadingCard } from './common/ApiStateFeedback';
+export { DynamicTeamCardGrid, DynamicTeamCardItem } from './common/DynamicTeamCardGrid';
 export {
   AppShellSkeleton,
   AwardCardsSkeleton,

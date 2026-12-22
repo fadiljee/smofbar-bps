@@ -1,5 +1,5 @@
 import React from 'react';
-import { ApiErrorCard, ApiLinkButton, CardGridSkeleton, SubpageLayout } from '../../components';
+import { ApiErrorCard, CardGridSkeleton, DynamicTeamCardGrid, SubpageLayout } from '../../components';
 import { useApiQuery } from '../../hooks';
 import { resolvePageCards } from '../../lib/pageCards';
 import { ApiPageDetail, PageNavigationProps } from '../../types';
@@ -52,7 +52,17 @@ export function SubbagianUmumPage(props: PageNavigationProps) {
     fallbackMeta: Object.fromEntries(
       Object.entries(SECTION_META).map(([k, v]) => [
         k,
-        { title: v.title, description: v.subtitle ?? null },
+        {
+          kicker: v.kicker,
+          title: v.title,
+          description: v.subtitle ?? null,
+          displayConfig:
+            k === 'persuratan' || k === 'anggaran_emonev'
+              ? { span: 'full' }
+              : k === 'apel'
+                ? { variant: 'mint' }
+                : undefined,
+        },
       ])
     ),
   });
@@ -76,53 +86,10 @@ export function SubbagianUmumPage(props: PageNavigationProps) {
       )}
 
       {!loading && !error && cards.length > 0 && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 w-full">
-          {cards.map((card) => {
-            const kicker = SECTION_META[card.section]?.kicker ?? card.section.replace(/_/g, ' ');
-            const items = card.links;
-            const isFullWidth = card.section === 'persuratan' || card.section === 'anggaran_emonev';
-            const isHighlighted = card.section === 'apel';
-
-            return (
-              <article
-                key={card.section}
-                className={`rounded-[28px] p-6 sm:p-7 flex flex-col gap-4 h-full min-w-0 transition-shadow duration-200 ${
-                  isHighlighted
-                    ? 'bg-[#DDF1EC]/65 shadow-sm ring-1 ring-[#4DB6AC]/30 hover:shadow-[0_12px_32px_-8px_rgba(20,20,20,0.10),0_2px_6px_rgba(20,20,20,0.04)]'
-                    : 'bg-white shadow-sm ring-1 ring-black/5 hover:shadow-[0_12px_32px_-8px_rgba(20,20,20,0.10),0_2px_6px_rgba(20,20,20,0.04)]'
-                } ${isFullWidth ? 'lg:col-span-2' : ''}`}
-              >
-                <div className="flex items-center justify-between gap-3">
-                  <p className="label-kartu">{kicker}</p>
-                  <span className="chip tabular-nums shrink-0">{items.length} tautan</span>
-                </div>
-
-                <div className="space-y-1.5">
-                  <h2 className="text-[20px] font-semibold tracking-tight text-[#1C1C1C] leading-snug">
-                    {card.title}
-                  </h2>
-                  {card.description && (
-                    <p className="text-[14px] text-[#3D3D3D] leading-relaxed">{card.description}</p>
-                  )}
-                </div>
-
-                <div className="mt-auto pt-2 flex flex-wrap gap-2.5 items-start w-full">
-                  {items.length > 0 ? (
-                    items.map((link) => (
-                      <ApiLinkButton
-                        key={link.id}
-                        link={link}
-                        variant={link.badge === 'AKTIF' ? 'gold' : 'sunken'}
-                      />
-                    ))
-                  ) : (
-                    <p className="text-[13px] text-[#6B6B6B]">Belum ada tautan pada kartu ini.</p>
-                  )}
-                </div>
-              </article>
-            );
-          })}
-        </div>
+        <DynamicTeamCardGrid
+          cards={cards}
+          getLinkVariant={(link) => (link.badge === 'AKTIF' ? 'gold' : 'sunken')}
+        />
       )}
     </SubpageLayout>
   );
