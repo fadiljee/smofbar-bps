@@ -38,6 +38,7 @@ import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
 import { ConfirmDialog } from '../../components/ui/confirm-dialog';
 import { Input } from '../../components/ui/input';
+import { ModeToggle } from '../../components/ui/mode-toggle';
 import { PaginationBar } from '../../components/ui/pagination';
 import { Sheet } from '../../components/ui/sheet';
 import { FloatingToast } from '../../components/ui/toast';
@@ -628,7 +629,7 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
             </div>
 
             <div className="flex items-center gap-2 shrink-0">
-             
+              <ModeToggle />
 
               <button
                 type="button"
