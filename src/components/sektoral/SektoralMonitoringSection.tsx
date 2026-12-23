@@ -48,11 +48,26 @@ import { FloatingToast } from '../ui/toast';
 import { SektoralActivityDetailModal } from './SektoralActivityDetailModal';
 import { SektoralActivityFormModal } from './SektoralActivityFormModal';
 import { SektoralImportModal } from './SektoralImportModal';
-import { SektoralMonitoringCharts } from './SektoralMonitoringCharts';
+import {
+  SektoralMonitoringCharts,
+  SektoralStepFilter,
+} from './SektoralMonitoringCharts';
 
-type SegmentKey = 'all' | 'pemda' | 'vertikal' | 'target2027' | 'priority' | 'urgent';
-type StepFilterKey = 'all' | 'done' | 'progress' | 'none' | 'missing_link';
-type PlannedFilterKey = 'all' | 'yes' | 'no' | 'unset';
+type QuickFilterKey =
+  | 'all'
+  | 'target2027'
+  | 'priority'
+  | 'urgent'
+  | 'pemda'
+  | 'vertikal'
+  | 'rom_done'
+  | 'rom_progress'
+  | 'rom_none'
+  | 'meta_done'
+  | 'meta_progress'
+  | 'meta_none'
+  | 'meta_missing_link';
+
 type ViewMode = 'grouped' | 'rekap';
 
 interface SektoralMonitoringSectionProps {
@@ -111,7 +126,53 @@ function buildWhatsappSummary(
   return lines.join('\n');
 }
 
-function StepPill({
+function CheckBoxCell({
+  title,
+  checked,
+  interactive,
+  disabled,
+  onToggle,
+}: {
+  title: string;
+  checked: boolean;
+  interactive: boolean;
+  disabled?: boolean;
+  onToggle: () => void;
+}) {
+  const boxClass = `mx-auto size-6 rounded-[6px] inline-flex items-center justify-center transition-colors ${
+    checked
+      ? 'bg-[#0B63CE] text-white dark:bg-[#60A5FA] dark:text-[#080D18] shadow-[0_1px_2px_rgba(11,99,206,0.3)]'
+      : 'bg-white dark:bg-[#0D1628] ring-1 ring-[#CBD5E1] dark:ring-[#334155]'
+  }`;
+
+  if (!interactive) {
+    return (
+      <span
+        className={boxClass}
+        title={`${title}: ${checked ? 'Selesai' : 'Belum'}`}
+        aria-label={`${title}: ${checked ? 'Selesai' : 'Belum'}`}
+      >
+        {checked && <Check aria-hidden="true" className="size-3.5 stroke-[3]" />}
+      </span>
+    );
+  }
+
+  return (
+    <button
+      type="button"
+      disabled={disabled}
+      onClick={onToggle}
+      aria-pressed={checked}
+      aria-label={`${title}: ${checked ? 'Selesai' : 'Belum'}`}
+      title={`Klik untuk ubah: ${title}`}
+      className={`${boxClass} cursor-pointer hover:ring-2 hover:ring-[#0B63CE]/50 dark:hover:ring-[#7DD3FC]/60 disabled:opacity-55 disabled:cursor-wait focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A58CA] dark:focus-visible:ring-[#60A5FA]`}
+    >
+      {checked && <Check aria-hidden="true" className="size-3.5 stroke-[3]" />}
+    </button>
+  );
+}
+
+function MobileStepPill({
   num,
   label,
   title,
@@ -136,7 +197,7 @@ function StepPill({
 
   if (!interactive) {
     return (
-      <span className={baseClass} title={`${num}. ${title}: ${checked ? 'Selesai' : 'Belum'}`}>
+      <span className={baseClass} title={`${num}. ${title}`}>
         <span
           className={`size-3.5 rounded-[4px] inline-flex items-center justify-center shrink-0 ${
             checked
@@ -146,9 +207,7 @@ function StepPill({
         >
           {checked && <Check aria-hidden="true" className="size-2.5 stroke-[3]" />}
         </span>
-        <span>
-          {num}. {label}
-        </span>
+        <span>{label}</span>
       </span>
     );
   }
@@ -159,8 +218,8 @@ function StepPill({
       disabled={disabled}
       onClick={onToggle}
       aria-pressed={checked}
-      title={`Klik untuk ubah tahap ${num}. ${title}`}
-      className={`${baseClass} cursor-pointer hover:ring-[#0B63CE]/55 dark:hover:ring-[#7DD3FC]/60 disabled:opacity-60 disabled:cursor-wait focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A58CA] dark:focus-visible:ring-[#60A5FA]`}
+      title={`Klik untuk ubah ${num}. ${title}`}
+      className={`${baseClass} cursor-pointer disabled:opacity-60`}
     >
       <span
         className={`size-3.5 rounded-[4px] inline-flex items-center justify-center shrink-0 ${
@@ -171,9 +230,7 @@ function StepPill({
       >
         {checked && <Check aria-hidden="true" className="size-2.5 stroke-[3]" />}
       </span>
-      <span>
-        {num}. {label}
-      </span>
+      <span>{label}</span>
     </button>
   );
 }
@@ -202,15 +259,12 @@ export function SektoralMonitoringSection({
 
   const summary = useMemo(() => computeSummaryFromItems(items), [items]);
 
-  // Filters & view state
-  const [segment, setSegment] = useState<SegmentKey>('all');
+  // Clean minimal UI defaults: charts hidden on demand, 1 unified filter dropdown
+  const [showCharts, setShowCharts] = useState(false);
   const [viewMode, setViewMode] = useState<ViewMode>('grouped');
-  const [showCharts, setShowCharts] = useState(true);
   const [search, setSearch] = useState('');
   const [opdFilter, setOpdFilter] = useState('');
-  const [plannedFilter, setPlannedFilter] = useState<PlannedFilterKey>('all');
-  const [romFilter, setRomFilter] = useState<StepFilterKey>('all');
-  const [metaFilter, setMetaFilter] = useState<StepFilterKey>('all');
+  const [quickFilter, setQuickFilter] = useState<QuickFilterKey>('all');
   const [opdPerPage, setOpdPerPage] = useState<'5' | '10' | '20' | 'all'>('5');
   const [currentPage, setCurrentPage] = useState(1);
   const [collapsedOpds, setCollapsedOpds] = useState<Record<string, boolean>>({});
@@ -221,7 +275,7 @@ export function SektoralMonitoringSection({
   const [linkDraft, setLinkDraft] = useState('');
   const [copiedOpd, setCopiedOpd] = useState<string | null>(null);
 
-  // Modals & local notifications (for subpage mode)
+  // Modals & local notifications
   const [formOpen, setFormOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<ApiSektoralActivity | null>(null);
   const [prefillOpd, setPrefillOpd] = useState<{ kl_pemda: string; producer_unit: string } | null>(
@@ -232,7 +286,10 @@ export function SektoralMonitoringSection({
   const [importOpen, setImportOpen] = useState(false);
   const [importing, setImporting] = useState(false);
 
-  const [localToast, setLocalToast] = useState<{ msg: string; variant: 'success' | 'destructive' } | null>(null);
+  const [localToast, setLocalToast] = useState<{
+    msg: string;
+    variant: 'success' | 'destructive';
+  } | null>(null);
   const [localConfirm, setLocalConfirm] = useState<{
     open: boolean;
     title: string;
@@ -271,73 +328,82 @@ export function SektoralMonitoringSection({
   };
 
   const opdSuggestions = useMemo(
-    () => Array.from(new Set(items.map((i) => i.producer_unit))).sort((a, b) => a.localeCompare(b, 'id')),
+    () =>
+      Array.from(new Set(items.map((i) => i.producer_unit))).sort((a, b) =>
+        a.localeCompare(b, 'id')
+      ),
     [items]
   );
 
   const klSuggestions = useMemo(
-    () => Array.from(new Set(items.map((i) => i.kl_pemda))).sort((a, b) => a.localeCompare(b, 'id')),
+    () =>
+      Array.from(new Set(items.map((i) => i.kl_pemda))).sort((a, b) =>
+        a.localeCompare(b, 'id')
+      ),
     [items]
   );
 
-  const hasActiveFilters =
-    segment !== 'all' ||
-    search.trim() !== '' ||
-    opdFilter !== '' ||
-    plannedFilter !== 'all' ||
-    romFilter !== 'all' ||
-    metaFilter !== 'all';
+  const hasActiveFilters = search.trim() !== '' || opdFilter !== '' || quickFilter !== 'all';
 
   const resetFilters = () => {
-    setSegment('all');
     setSearch('');
     setOpdFilter('');
-    setPlannedFilter('all');
-    setRomFilter('all');
-    setMetaFilter('all');
+    setQuickFilter('all');
   };
 
   const filteredItems = useMemo(() => {
     const q = search.trim().toLowerCase();
     return items.filter((item) => {
-      if (segment === 'pemda' && item.kl_category !== 'pemda') return false;
-      if (segment === 'vertikal' && item.kl_category !== 'vertikal') return false;
-      if (segment === 'target2027' && item.planned_2027 !== true) return false;
-      if (segment === 'priority' && item.is_priority !== true) return false;
-      if (
-        segment === 'urgent' &&
-        !(
-          item.active_2026 !== 'Duplikat' &&
-          item.is_priority === true &&
-          (item.romantik_progress < 3 || item.metadata_progress < 3)
-        )
-      ) {
-        return false;
+      switch (quickFilter) {
+        case 'target2027':
+          if (item.planned_2027 !== true) return false;
+          break;
+        case 'priority':
+          if (item.is_priority !== true) return false;
+          break;
+        case 'urgent':
+          if (
+            !(
+              item.active_2026 !== 'Duplikat' &&
+              item.is_priority === true &&
+              (item.romantik_progress < 3 || item.metadata_progress < 3)
+            )
+          ) {
+            return false;
+          }
+          break;
+        case 'pemda':
+          if (item.kl_category !== 'pemda') return false;
+          break;
+        case 'vertikal':
+          if (item.kl_category !== 'vertikal') return false;
+          break;
+        case 'rom_done':
+          if (item.romantik_progress !== 3) return false;
+          break;
+        case 'rom_progress':
+          if (!(item.romantik_progress > 0 && item.romantik_progress < 3)) return false;
+          break;
+        case 'rom_none':
+          if (item.romantik_progress !== 0) return false;
+          break;
+        case 'meta_done':
+          if (item.metadata_progress !== 3) return false;
+          break;
+        case 'meta_progress':
+          if (!(item.metadata_progress > 0 && item.metadata_progress < 3)) return false;
+          break;
+        case 'meta_none':
+          if (item.metadata_progress !== 0) return false;
+          break;
+        case 'meta_missing_link':
+          if (!(item.metadata_sirusa && !item.metadata_url)) return false;
+          break;
+        default:
+          break;
       }
 
       if (opdFilter && item.producer_unit !== opdFilter) return false;
-
-      if (plannedFilter === 'yes' && item.planned_2027 !== true) return false;
-      if (plannedFilter === 'no' && item.planned_2027 !== false) return false;
-      if (plannedFilter === 'unset' && item.planned_2027 !== null) return false;
-
-      if (romFilter === 'done' && item.romantik_progress !== 3) return false;
-      if (romFilter === 'progress' && !(item.romantik_progress > 0 && item.romantik_progress < 3)) {
-        return false;
-      }
-      if (romFilter === 'none' && item.romantik_progress !== 0) return false;
-
-      if (metaFilter === 'done' && item.metadata_progress !== 3) return false;
-      if (
-        metaFilter === 'progress' &&
-        !(item.metadata_progress > 0 && item.metadata_progress < 3)
-      ) {
-        return false;
-      }
-      if (metaFilter === 'none' && item.metadata_progress !== 0) return false;
-      if (metaFilter === 'missing_link' && !(item.metadata_sirusa && !item.metadata_url)) {
-        return false;
-      }
 
       if (!q) return true;
       return (
@@ -349,10 +415,13 @@ export function SektoralMonitoringSection({
         (item.notes ?? '').toLowerCase().includes(q)
       );
     });
-  }, [items, segment, opdFilter, plannedFilter, romFilter, metaFilter, search]);
+  }, [items, quickFilter, opdFilter, search]);
 
   const groupedByOpd = useMemo(() => {
-    const map = new Map<string, { klPemda: string; klCategory: 'pemda' | 'vertikal'; rows: ApiSektoralActivity[] }>();
+    const map = new Map<
+      string,
+      { klPemda: string; klCategory: 'pemda' | 'vertikal'; rows: ApiSektoralActivity[] }
+    >();
     for (const item of filteredItems) {
       const existing = map.get(item.producer_unit);
       if (existing) {
@@ -395,7 +464,7 @@ export function SektoralMonitoringSection({
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [segment, search, opdFilter, plannedFilter, romFilter, metaFilter, batchYear, opdPerPage]);
+  }, [search, opdFilter, quickFilter, batchYear, opdPerPage]);
 
   const pageSize =
     opdPerPage === 'all' ? Math.max(1, groupedByOpd.length) : Number(opdPerPage);
@@ -428,6 +497,27 @@ export function SektoralMonitoringSection({
     });
   };
 
+  // Bridge unified quickFilter to chart active props
+  const activeRomFilter: SektoralStepFilter =
+    quickFilter === 'rom_done'
+      ? 'done'
+      : quickFilter === 'rom_progress'
+        ? 'progress'
+        : quickFilter === 'rom_none'
+          ? 'none'
+          : 'all';
+
+  const activeMetaFilter: SektoralStepFilter =
+    quickFilter === 'meta_done'
+      ? 'done'
+      : quickFilter === 'meta_progress'
+        ? 'progress'
+        : quickFilter === 'meta_none'
+          ? 'none'
+          : quickFilter === 'meta_missing_link'
+            ? 'missing_link'
+            : 'all';
+
   const patchActivityOptimistic = async (
     item: ApiSektoralActivity,
     patch: Partial<SektoralActivityPayload>,
@@ -451,10 +541,13 @@ export function SektoralMonitoringSection({
     setSavingIds((curr) => ({ ...curr, [item.id]: true }));
 
     try {
-      const apiRes = await api<{ data: ApiSektoralActivity }>(`/api/sektoral/activities/${item.id}`, {
-        method: 'PUT',
-        body: JSON.stringify(patch),
-      });
+      const apiRes = await api<{ data: ApiSektoralActivity }>(
+        `/api/sektoral/activities/${item.id}`,
+        {
+          method: 'PUT',
+          body: JSON.stringify(patch),
+        }
+      );
       setItems((curr) => curr.map((row) => (row.id === item.id ? apiRes.data : row)));
       clearApiQueryCache();
       if (successMsg) notify(successMsg);
@@ -583,15 +676,6 @@ export function SektoralMonitoringSection({
     patchActivityOptimistic(item, { planned_2027: next });
   };
 
-  const segmentTabs: { key: SegmentKey; label: string; count: number }[] = [
-    { key: 'all', label: 'Semua', count: summary.total_activities },
-    { key: 'pemda', label: 'OPD Pemda Babar', count: summary.pemda_count },
-    { key: 'vertikal', label: 'Vertikal & Provinsi', count: summary.vertikal_count },
-    { key: 'target2027', label: `Target ${batchYear} ✓`, count: summary.planned_2027_yes },
-    { key: 'priority', label: 'Data Prioritas', count: summary.priority_count },
-    { key: 'urgent', label: 'Prioritas Belum Lengkap', count: summary.priority_incomplete_count },
-  ];
-
   const targetPct =
     summary.effective_activities > 0
       ? Math.round((summary.planned_2027_yes / summary.effective_activities) * 100)
@@ -600,46 +684,44 @@ export function SektoralMonitoringSection({
   return (
     <section
       aria-label="Monitoring dan Identifikasi Kegiatan Statistik Sektoral"
-      className="card p-5 sm:p-7 flex flex-col gap-5 w-full min-w-0"
+      className="card p-5 sm:p-6 flex flex-col gap-4 w-full min-w-0"
     >
-      {/* Header + Toolbar */}
-      <div className="flex flex-col xl:flex-row xl:items-end justify-between gap-4 border-b border-black/8 dark:border-white/10 pb-4">
-        <div className="flex items-start gap-3.5 min-w-0">
-          <LiquidGlassIcon tone="brand" size="lg" className="mt-0.5 shrink-0">
-            <ListChecks aria-hidden="true" className="size-5" />
+      {/* LAYER 1: Compact Header + Actions */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="flex items-center gap-3 min-w-0">
+          <LiquidGlassIcon tone="brand" size="md" className="shrink-0">
+            <ListChecks aria-hidden="true" className="size-4" />
           </LiquidGlassIcon>
-          <div className="space-y-1 min-w-0">
-            <p className="label-kartu">
-              Identifikasi &amp; Monitoring · Tim PSS ({batchYear})
-            </p>
-            <h2 className="font-display font-bold text-[#0F172A] dark:text-[#F0F6FC] text-[21px] sm:text-[24px] tracking-tight leading-snug">
-              Monitoring Kegiatan Statistik Sektoral
-            </h2>
-            <p className="text-[13px] text-[#526075] dark:text-[#8EA3C0]">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="font-display font-bold text-[#0F172A] dark:text-[#F0F6FC] text-[19px] sm:text-[21px] tracking-tight leading-tight">
+                Monitoring Kegiatan Sektoral
+              </h2>
+              <div className="w-[82px]">
+                <SelectField
+                  aria-label="Pilih tahun batch"
+                  value={String(batchYear)}
+                  onValueChange={(v) => setBatchYear(Number(v) || 2027)}
+                  className="h-7 text-[11.5px] font-semibold tabular-nums px-2"
+                  options={availableYears.map((y) => ({ value: String(y), label: `${y}` }))}
+                />
+              </div>
+            </div>
+            <p className="text-[12.5px] text-[#526075] dark:text-[#8EA3C0] truncate">
               {canManage
-                ? 'Mode kelola aktif: centang tahap Romantik & Metadata, tautkan Link INDAH BPS, atau tambah kegiatan langsung per OPD.'
-                : 'Pantauan progres identifikasi kegiatan, rekomendasi Romantik, dan publikasi Metadata INDAH BPS per OPD.'}
+                ? 'Klik kotak ceklis untuk update progres Romantik & Metadata, atau klik judul untuk detail lengkap.'
+                : 'Klik judul kegiatan untuk melihat detail lengkap 17 atribut dan Link INDAH BPS.'}
             </p>
           </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2 shrink-0">
-          <div className="w-[104px]">
-            <SelectField
-              aria-label="Pilih tahun batch"
-              value={String(batchYear)}
-              onValueChange={(v) => setBatchYear(Number(v) || 2027)}
-              className="h-9 text-[12.5px] font-semibold tabular-nums"
-              options={availableYears.map((y) => ({ value: String(y), label: `${y}` }))}
-            />
-          </div>
-
           <button
             type="button"
             disabled={items.length === 0}
             onClick={() => setShowCharts((v) => !v)}
             aria-pressed={showCharts}
-            className={`min-h-9 h-9 px-3.5 rounded-full text-[12.5px] font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50 ${
+            className={`min-h-9 h-9 px-3 rounded-full text-[12px] font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50 ${
               showCharts
                 ? 'bg-[#E8F3FF] text-[#0A58CA] ring-1 ring-[#0B63CE]/30 dark:bg-[#13315C] dark:text-[#7DD3FC] dark:ring-[#60A5FA]/40'
                 : 'btn-white'
@@ -653,10 +735,10 @@ export function SektoralMonitoringSection({
             type="button"
             disabled={items.length === 0}
             onClick={() => exportSektoralActivitiesToExcel(items, batchYear)}
-            className="btn-white min-h-9 h-9 px-3.5 text-[12.5px] gap-1.5 cursor-pointer disabled:opacity-50"
+            className="btn-white min-h-9 h-9 px-3 text-[12px] gap-1.5 cursor-pointer disabled:opacity-50"
           >
             <Download aria-hidden="true" className="size-3.5 text-[#0A58CA] dark:text-[#7DD3FC]" />
-            <span>Ekspor Excel</span>
+            <span>Ekspor</span>
           </button>
 
           {canManage && (
@@ -664,15 +746,15 @@ export function SektoralMonitoringSection({
               <button
                 type="button"
                 onClick={() => setImportOpen(true)}
-                className="btn-white min-h-9 h-9 px-3.5 text-[12.5px] gap-1.5 cursor-pointer"
+                className="btn-white min-h-9 h-9 px-3 text-[12px] gap-1.5 cursor-pointer"
               >
                 <Upload aria-hidden="true" className="size-3.5 text-[#0A58CA] dark:text-[#7DD3FC]" />
-                <span>Impor CSV/Excel</span>
+                <span>Impor</span>
               </button>
               <Button
                 type="button"
                 size="sm"
-                className="h-9 rounded-full px-4 text-[12.5px]"
+                className="h-9 rounded-full px-3.5 text-[12px]"
                 onClick={() => {
                   setEditingItem(null);
                   setPrefillOpd(null);
@@ -680,192 +762,118 @@ export function SektoralMonitoringSection({
                 }}
               >
                 <Plus aria-hidden="true" className="size-3.5" />
-                <span>Tambah Kegiatan</span>
+                <span>Tambah</span>
               </Button>
             </>
           )}
         </div>
       </div>
 
-      {/* 3 Global Progress Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="rounded-2xl bg-[#F4F7FB] dark:bg-[#17233B]/80 ring-1 ring-black/6 dark:ring-white/10 p-4 space-y-2.5">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-[12px] font-semibold text-[#526075] dark:text-[#8EA3C0]">
-              Identifikasi &amp; Target {batchYear}
+      {/* Slim 1-Line Progress Strip */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+        <div className="rounded-xl bg-[#F4F7FB] dark:bg-[#17233B]/75 ring-1 ring-black/6 dark:ring-white/10 px-3.5 py-2.5 space-y-1.5">
+          <div className="flex items-center justify-between gap-2 text-[12px]">
+            <span className="font-semibold text-[#334155] dark:text-[#C5D4E8]">
+              Kegiatan &amp; Target {batchYear}
             </span>
-            <BarChart3 aria-hidden="true" className="size-4 text-[#0A58CA] dark:text-[#7DD3FC]" />
-          </div>
-          <div className="flex items-baseline justify-between gap-2">
-            <span className="font-display text-[26px] font-bold tabular-nums text-[#0F172A] dark:text-[#F0F6FC] leading-none">
-              {summary.effective_activities}
-            </span>
-            <span className="text-[12px] font-medium text-[#526075] dark:text-[#8EA3C0] tabular-nums">
-              {summary.total_opd} OPD
-              {summary.duplicate_count > 0 ? ` · ${summary.duplicate_count} duplikat` : ''}
+            <span className="tabular-nums font-bold text-[#0F172A] dark:text-[#F0F6FC]">
+              {summary.effective_activities}{' '}
+              <span className="font-normal text-[#526075] dark:text-[#8EA3C0]">
+                ({summary.total_opd} OPD)
+              </span>
             </span>
           </div>
-          <div className="h-2 rounded-full bg-white dark:bg-[#0D1628] overflow-hidden ring-1 ring-black/6 dark:ring-white/10">
+          <div className="h-1.5 rounded-full bg-white dark:bg-[#0D1628] overflow-hidden">
             <div
               className={`h-full rounded-full transition-[width] duration-300 ${barToneClass(targetPct)}`}
               style={{ width: `${targetPct}%` }}
             />
           </div>
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11.5px] text-[#526075] dark:text-[#8EA3C0] tabular-nums">
-            <span className="font-semibold text-[#0A58CA] dark:text-[#7DD3FC]">
-              ✓ Ya: {summary.planned_2027_yes}
-            </span>
-            <span>× Tidak: {summary.planned_2027_no}</span>
-            <span>Belum: {summary.planned_2027_unset}</span>
-          </div>
+          <p className="text-[11px] text-[#526075] dark:text-[#8EA3C0] tabular-nums">
+            ✓ {summary.planned_2027_yes} lanjut · × {summary.planned_2027_no} tidak · {summary.priority_count} prioritas
+          </p>
         </div>
 
-        <div className="rounded-2xl bg-[#F4F7FB] dark:bg-[#17233B]/80 ring-1 ring-black/6 dark:ring-white/10 p-4 space-y-2.5">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-[12px] font-semibold text-[#526075] dark:text-[#8EA3C0]">
-              Progres Romantik (3 Tahap)
-            </span>
-            <span className="rounded-full bg-[#E8F3FF] dark:bg-[#132945] px-2 py-0.5 text-[11px] font-semibold tabular-nums text-[#0A58CA] dark:text-[#7DD3FC]">
+        <div className="rounded-xl bg-[#F4F7FB] dark:bg-[#17233B]/75 ring-1 ring-black/6 dark:ring-white/10 px-3.5 py-2.5 space-y-1.5">
+          <div className="flex items-center justify-between gap-2 text-[12px]">
+            <span className="font-semibold text-[#334155] dark:text-[#C5D4E8]">Romantik</span>
+            <span className="tabular-nums font-bold text-[#0A58CA] dark:text-[#7DD3FC]">
               {summary.romantik_percent.toFixed(1)}%
             </span>
           </div>
-          <div className="flex items-baseline justify-between gap-2">
-            <span className="font-display text-[26px] font-bold tabular-nums text-[#0F172A] dark:text-[#F0F6FC] leading-none">
-              {summary.romantik_done}
-              <span className="text-[14px] font-medium text-[#526075] dark:text-[#8EA3C0]">
-                /{summary.effective_activities}
-              </span>
-            </span>
-            <span className="text-[12px] font-medium text-[#526075] dark:text-[#8EA3C0]">
-              selesai 3/3
-            </span>
-          </div>
-          <div className="h-2 rounded-full bg-white dark:bg-[#0D1628] overflow-hidden ring-1 ring-black/6 dark:ring-white/10">
+          <div className="h-1.5 rounded-full bg-white dark:bg-[#0D1628] overflow-hidden">
             <div
               className={`h-full rounded-full transition-[width] duration-300 ${barToneClass(summary.romantik_percent)}`}
               style={{ width: `${summary.romantik_percent}%` }}
             />
           </div>
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11.5px] text-[#526075] dark:text-[#8EA3C0] tabular-nums">
-            <span className="font-semibold text-[#0A58CA] dark:text-[#7DD3FC]">
-              3/3: {summary.romantik_done}
-            </span>
-            <span>Proses: {summary.romantik_progress}</span>
-            <span>Belum: {summary.romantik_none}</span>
-          </div>
+          <p className="text-[11px] text-[#526075] dark:text-[#8EA3C0] tabular-nums">
+            {summary.romantik_done}/{summary.effective_activities} selesai 3/3 · {summary.romantik_progress} proses
+          </p>
         </div>
 
-        <div className="rounded-2xl bg-[#F4F7FB] dark:bg-[#17233B]/80 ring-1 ring-black/6 dark:ring-white/10 p-4 space-y-2.5">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-[12px] font-semibold text-[#526075] dark:text-[#8EA3C0]">
-              Progres Metadata (INDAH &amp; SIRUSA)
+        <div className="rounded-xl bg-[#F4F7FB] dark:bg-[#17233B]/75 ring-1 ring-black/6 dark:ring-white/10 px-3.5 py-2.5 space-y-1.5">
+          <div className="flex items-center justify-between gap-2 text-[12px]">
+            <span className="font-semibold text-[#334155] dark:text-[#C5D4E8]">
+              Metadata (INDAH)
             </span>
-            <span className="rounded-full bg-[#E8F3FF] dark:bg-[#132945] px-2 py-0.5 text-[11px] font-semibold tabular-nums text-[#0A58CA] dark:text-[#7DD3FC]">
+            <span className="tabular-nums font-bold text-[#0A58CA] dark:text-[#7DD3FC]">
               {summary.metadata_percent.toFixed(1)}%
             </span>
           </div>
-          <div className="flex items-baseline justify-between gap-2">
-            <span className="font-display text-[26px] font-bold tabular-nums text-[#0F172A] dark:text-[#F0F6FC] leading-none">
-              {summary.metadata_done}
-              <span className="text-[14px] font-medium text-[#526075] dark:text-[#8EA3C0]">
-                /{summary.effective_activities}
-              </span>
-            </span>
-            <span className="text-[12px] font-medium text-[#526075] dark:text-[#8EA3C0] tabular-nums">
-              {summary.metadata_with_link} Link INDAH
-            </span>
-          </div>
-          <div className="h-2 rounded-full bg-white dark:bg-[#0D1628] overflow-hidden ring-1 ring-black/6 dark:ring-white/10">
+          <div className="h-1.5 rounded-full bg-white dark:bg-[#0D1628] overflow-hidden">
             <div
               className={`h-full rounded-full transition-[width] duration-300 ${barToneClass(summary.metadata_percent)}`}
               style={{ width: `${summary.metadata_percent}%` }}
             />
           </div>
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11.5px] text-[#526075] dark:text-[#8EA3C0] tabular-nums">
-            <span className="font-semibold text-[#0A58CA] dark:text-[#7DD3FC]">
-              3/3: {summary.metadata_done}
-            </span>
-            <span>Proses: {summary.metadata_progress}</span>
-            <span>Belum: {summary.metadata_none}</span>
-          </div>
+          <p className="text-[11px] text-[#526075] dark:text-[#8EA3C0] tabular-nums">
+            {summary.metadata_done}/{summary.effective_activities} terbit SIRUSA · {summary.metadata_with_link} Link
+          </p>
         </div>
       </div>
 
-      {/* Interactive Charts Panel */}
+      {/* Optional On-Demand Charts Panel */}
       {showCharts && items.length > 0 && (
         <SektoralMonitoringCharts
           items={items}
           batchYear={batchYear}
           activeOpdFilter={opdFilter}
-          activeRomFilter={romFilter}
-          activeMetaFilter={metaFilter}
+          activeRomFilter={activeRomFilter}
+          activeMetaFilter={activeMetaFilter}
           onSelectOpdFilter={(opd) => {
             setOpdFilter((curr) => (curr === opd ? '' : opd));
             setViewMode('grouped');
           }}
-          onSelectRomFilter={(status) =>
-            setRomFilter((curr) => (curr === status ? 'all' : status))
-          }
-          onSelectMetaFilter={(status) =>
-            setMetaFilter((curr) => (curr === status ? 'all' : status))
-          }
+          onSelectRomFilter={(status) => {
+            const mapped: QuickFilterKey =
+              status === 'done'
+                ? 'rom_done'
+                : status === 'progress'
+                  ? 'rom_progress'
+                  : status === 'none'
+                    ? 'rom_none'
+                    : 'all';
+            setQuickFilter((curr) => (curr === mapped ? 'all' : mapped));
+          }}
+          onSelectMetaFilter={(status) => {
+            const mapped: QuickFilterKey =
+              status === 'done'
+                ? 'meta_done'
+                : status === 'progress'
+                  ? 'meta_progress'
+                  : status === 'none'
+                    ? 'meta_none'
+                    : status === 'missing_link'
+                      ? 'meta_missing_link'
+                      : 'all';
+            setQuickFilter((curr) => (curr === mapped ? 'all' : mapped));
+          }}
         />
       )}
 
-      {/* Legend Strip */}
-      <div className="rounded-2xl bg-[#E8F3FF]/60 dark:bg-[#10233F]/75 ring-1 ring-[#93C5FD]/40 dark:ring-[#3B82F6]/30 px-4 py-2.5 flex flex-col lg:flex-row lg:items-center justify-between gap-2 text-[12px] text-[#0F172A] dark:text-[#E2ECF8]">
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <span className="font-semibold text-[#0A58CA] dark:text-[#7DD3FC]">Romantik:</span>
-          <span>1. Pengajuan Romantik</span>
-          <span className="opacity-45">·</span>
-          <span>2. Surat Rekomendasi</span>
-          <span className="opacity-45">·</span>
-          <span>3. Surat Komitmen</span>
-        </div>
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <span className="font-semibold text-[#0A58CA] dark:text-[#7DD3FC]">Metadata (INDAH BPS):</span>
-          <span>1. Input</span>
-          <span className="opacity-45">·</span>
-          <span>2. Perinda</span>
-          <span className="opacity-45">·</span>
-          <span>3. Terbit SIRUSA</span>
-        </div>
-      </div>
-
-      {/* Segmentation Tabs */}
-      <div className="flex flex-wrap gap-2" role="tablist" aria-label="Pembagian kegiatan sektoral">
-        {segmentTabs.map((tab) => {
-          const active = segment === tab.key;
-          return (
-            <button
-              key={tab.key}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              onClick={() => setSegment(tab.key)}
-              className={`min-h-9 px-3.5 py-1.5 rounded-full text-[12.5px] font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
-                active
-                  ? 'bg-[#0B63CE] text-white dark:bg-[#60A5FA] dark:text-[#080D18]'
-                  : 'bg-[#EDF3FA] hover:bg-[#E8F3FF] text-[#334155] hover:text-[#0A58CA] dark:bg-[#17233B] dark:hover:bg-[#132945] dark:text-[#C5D4E8] dark:hover:text-[#7DD3FC]'
-              }`}
-            >
-              <span>{tab.label}</span>
-              <span
-                className={`px-1.5 py-0.5 rounded-full text-[11px] tabular-nums leading-none ${
-                  active
-                    ? 'bg-white/25 text-white dark:bg-[#080D18]/20 dark:text-[#080D18]'
-                    : 'bg-white text-[#0A58CA] dark:bg-[#0D1628] dark:text-[#7DD3FC]'
-                }`}
-              >
-                {tab.count}
-              </span>
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Filter Bar + View Switcher */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-[minmax(220px,1.4fr)_1.2fr_150px_150px_170px_auto] gap-2.5 items-center">
+      {/* LAYER 2: Single Unified Toolbar Row */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[minmax(200px,1.4fr)_1.1fr_210px_auto] gap-2 items-center pt-1">
         <div className="relative">
           <Search
             aria-hidden="true"
@@ -874,8 +882,8 @@ export function SektoralMonitoringSection({
           <Input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Cari OPD, kegiatan, indikator..."
-            className="pl-9 h-9 text-[13px]"
+            placeholder="Cari OPD atau kegiatan..."
+            className="pl-9 h-9 text-[12.5px]"
           />
         </div>
 
@@ -891,42 +899,24 @@ export function SektoralMonitoringSection({
         />
 
         <SelectField
-          aria-label="Filter status tahun 2027"
-          value={plannedFilter}
-          onValueChange={(v) => setPlannedFilter(v as PlannedFilterKey)}
+          aria-label="Filter status kegiatan"
+          value={quickFilter}
+          onValueChange={(v) => setQuickFilter(v as QuickFilterKey)}
           className="h-9 text-[12.5px]"
           options={[
-            { value: 'all', label: `Tahun ${batchYear}: Semua` },
-            { value: 'yes', label: '✓ Ya' },
-            { value: 'no', label: '× Tidak' },
-            { value: 'unset', label: 'Belum diisi' },
-          ]}
-        />
-
-        <SelectField
-          aria-label="Filter tahap Romantik"
-          value={romFilter}
-          onValueChange={(v) => setRomFilter(v as StepFilterKey)}
-          className="h-9 text-[12.5px]"
-          options={[
-            { value: 'all', label: 'Romantik: Semua' },
-            { value: 'done', label: 'Selesai (3/3)' },
-            { value: 'progress', label: 'Proses (1-2/3)' },
-            { value: 'none', label: 'Belum (0/3)' },
-          ]}
-        />
-
-        <SelectField
-          aria-label="Filter tahap Metadata"
-          value={metaFilter}
-          onValueChange={(v) => setMetaFilter(v as StepFilterKey)}
-          className="h-9 text-[12.5px]"
-          options={[
-            { value: 'all', label: 'Metadata: Semua' },
-            { value: 'done', label: 'Terbit SIRUSA (3/3)' },
-            { value: 'progress', label: 'Proses (1-2/3)' },
-            { value: 'none', label: 'Belum (0/3)' },
-            { value: 'missing_link', label: 'SIRUSA tanpa Link' },
+            { value: 'all', label: `Filter: Semua (${summary.total_activities})` },
+            { value: 'target2027', label: `Target ${batchYear} ✓ (${summary.planned_2027_yes})` },
+            { value: 'priority', label: `Data Prioritas (${summary.priority_count})` },
+            { value: 'urgent', label: `Prioritas Belum Lengkap (${summary.priority_incomplete_count})` },
+            { value: 'pemda', label: `OPD Pemda Babar (${summary.pemda_count})` },
+            { value: 'vertikal', label: `Vertikal & Provinsi (${summary.vertikal_count})` },
+            { value: 'rom_done', label: `Romantik Selesai 3/3 (${summary.romantik_done})` },
+            { value: 'rom_progress', label: `Romantik Proses 1-2/3 (${summary.romantik_progress})` },
+            { value: 'rom_none', label: `Romantik Belum 0/3 (${summary.romantik_none})` },
+            { value: 'meta_done', label: `Metadata Terbit 3/3 (${summary.metadata_done})` },
+            { value: 'meta_progress', label: `Metadata Proses 1-2/3 (${summary.metadata_progress})` },
+            { value: 'meta_none', label: `Metadata Belum 0/3 (${summary.metadata_none})` },
+            { value: 'meta_missing_link', label: 'SIRUSA Tanpa Link INDAH' },
           ]}
         />
 
@@ -935,12 +925,28 @@ export function SektoralMonitoringSection({
             <button
               type="button"
               onClick={resetFilters}
-              className="inline-flex items-center gap-1 h-9 px-3 rounded-full text-[12px] font-semibold bg-[#EDF3FA] hover:bg-[#DCE5F0] text-[#334155] dark:bg-[#17233B] dark:hover:bg-[#1E2E4D] dark:text-[#C5D4E8] cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-1 h-9 px-2.5 rounded-full text-[12px] font-semibold bg-[#EDF3FA] hover:bg-[#DCE5F0] text-[#334155] dark:bg-[#17233B] dark:hover:bg-[#1E2E4D] dark:text-[#C5D4E8] cursor-pointer whitespace-nowrap"
             >
               <RotateCcw aria-hidden="true" className="size-3.5" />
               <span>Reset</span>
             </button>
           )}
+
+          {viewMode === 'grouped' && paginatedGroups.length > 0 && (
+            <button
+              type="button"
+              onClick={toggleAllVisibleOpds}
+              title={allVisibleCollapsed ? 'Buka semua grup OPD' : 'Lipat semua grup OPD'}
+              className="hidden sm:inline-flex items-center justify-center size-9 rounded-full bg-[#EDF3FA] hover:bg-[#E8F3FF] text-[#334155] hover:text-[#0A58CA] dark:bg-[#17233B] dark:hover:bg-[#132945] dark:text-[#C5D4E8] dark:hover:text-[#7DD3FC] cursor-pointer transition-colors shrink-0"
+            >
+              {allVisibleCollapsed ? (
+                <ChevronsUpDown aria-hidden="true" className="size-4" />
+              ) : (
+                <ChevronsDownUp aria-hidden="true" className="size-4" />
+              )}
+            </button>
+          )}
+
           <div className="inline-flex rounded-full bg-[#EDF3FA] dark:bg-[#17233B] p-0.5 ring-1 ring-black/6 dark:ring-white/10 shrink-0">
             <button
               type="button"
@@ -951,7 +957,7 @@ export function SektoralMonitoringSection({
                   : 'text-[#526075] hover:text-[#0F172A] dark:text-[#8EA3C0] dark:hover:text-[#F0F6FC]'
               }`}
             >
-              Grup OPD
+              Tabel
             </button>
             <button
               type="button"
@@ -968,39 +974,692 @@ export function SektoralMonitoringSection({
         </div>
       </div>
 
-      {/* Loading / Error / Empty */}
-      {groupedByOpd.length > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-2.5 pt-1">
-          <p className="text-[12px] text-[#526075] dark:text-[#8EA3C0] tabular-nums">
-            Menampilkan OPD{' '}
-            <span className="font-semibold text-[#0F172A] dark:text-[#F0F6FC]">
-              {startOpdIndex}-{endOpdIndex}
-            </span>{' '}
-            dari {groupedByOpd.length} OPD ({visibleActivityCount} dari {filteredItems.length} kegiatan)
+      {/* LAYER 3: Data Table / Rekap */}
+      {res.loading && items.length === 0 ? (
+        <TableRowsSkeleton rows={6} cols={6} />
+      ) : res.error && items.length === 0 ? (
+        <div className="rounded-2xl bg-red-50 dark:bg-red-950/40 ring-1 ring-red-200 dark:ring-red-800/60 p-6 text-center space-y-2">
+          <p className="text-[13.5px] font-semibold text-red-700 dark:text-red-300">
+            {res.error}
           </p>
+          <Button type="button" variant="outline" size="sm" onClick={res.refetch}>
+            Coba Lagi
+          </Button>
+        </div>
+      ) : groupedByOpd.length === 0 ? (
+        <div className="rounded-2xl bg-[#F4F7FB] dark:bg-[#17233B]/70 ring-1 ring-black/6 dark:ring-white/10 p-8 text-center space-y-2">
+          <ClipboardCheck
+            aria-hidden="true"
+            className="size-8 mx-auto text-[#526075] dark:text-[#8EA3C0]"
+          />
+          <p className="text-[14px] font-semibold text-[#0F172A] dark:text-[#F0F6FC]">
+            {items.length === 0
+              ? `Belum ada data kegiatan untuk batch ${batchYear}.`
+              : 'Tidak ada kegiatan yang cocok dengan filter.'}
+          </p>
+          {items.length === 0 && canManage && (
+            <p className="text-[12.5px] text-[#526075] dark:text-[#8EA3C0]">
+              Gunakan tombol Tambah atau Impor untuk memulai.
+            </p>
+          )}
+        </div>
+      ) : viewMode === 'rekap' ? (
+        /* REKAP PER OPD VIEW */
+        <div className="rounded-2xl ring-1 ring-black/8 dark:ring-white/10 overflow-x-auto bg-white dark:bg-[#0E1626]">
+          <table className="w-full text-left border-collapse min-w-[740px]">
+            <thead className="bg-[#EDF3FA] dark:bg-[#17233B] text-[12px] font-semibold text-[#334155] dark:text-[#C5D4E8]">
+              <tr>
+                <th className="px-4 py-2.5 w-11">No</th>
+                <th className="px-4 py-2.5">OPD / Instansi</th>
+                <th className="px-3 py-2.5 text-center">Kegiatan</th>
+                <th className="px-3 py-2.5 text-center">Target {batchYear}</th>
+                <th className="px-4 py-2.5 w-[165px]">Romantik</th>
+                <th className="px-4 py-2.5 w-[165px]">Metadata</th>
+                <th className="px-3 py-2.5 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-black/6 dark:divide-white/8 text-[13px]">
+              {paginatedGroups.map((group) => (
+                <tr
+                  key={group.opd}
+                  className="hover:bg-[#E8F3FF]/35 dark:hover:bg-[#132945]/45 transition-colors"
+                >
+                  <td className="px-4 py-2.5 tabular-nums text-[#526075] dark:text-[#8EA3C0] font-medium">
+                    {group.opdNumber}
+                  </td>
+                  <td className="px-4 py-2.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setOpdFilter(group.opd);
+                        setViewMode('grouped');
+                      }}
+                      className="text-left group/opd cursor-pointer"
+                    >
+                      <p className="font-semibold text-[#0F172A] dark:text-[#F0F6FC] group-hover/opd:text-[#0A58CA] dark:group-hover/opd:text-[#7DD3FC]">
+                        {group.opd}
+                      </p>
+                      <p className="text-[11px] text-[#526075] dark:text-[#8EA3C0]">
+                        {group.klPemda}
+                      </p>
+                    </button>
+                  </td>
+                  <td className="px-3 py-2.5 text-center tabular-nums font-semibold text-[#0F172A] dark:text-[#F0F6FC]">
+                    {group.effectiveCount}
+                  </td>
+                  <td className="px-3 py-2.5 text-center tabular-nums text-[#0A58CA] dark:text-[#7DD3FC] font-semibold">
+                    {group.target2027}
+                  </td>
+                  <td className="px-4 py-2.5">
+                    <div className="space-y-1">
+                      <div className="flex items-center justify-between text-[11px] tabular-nums">
+                        <span className="font-semibold text-[#0F172A] dark:text-[#F0F6FC]">
+                          {group.romDone}/{group.effectiveCount}
+                        </span>
+                        <span className="text-[#526075] dark:text-[#8EA3C0]">{group.romPct}%</span>
+                      </div>
+                      <div className="h-1.5 rounded-full bg-[#EDF3FA] dark:bg-[#17233B] overflow-hidden">
+                        <div
+                          className={`h-full rounded-full ${barToneClass(group.romPct)}`}
+                          style={{ width: `${group.romPct}%` }}
+                        />
+                      </div>
+                    </div>
+                  </td>
+                  <td className="px-4 py-2.5">
+                    <div className="space-y-1">
+                      <div className="flex items-center justify-between text-[11px] tabular-nums">
+                        <span className="font-semibold text-[#0F172A] dark:text-[#F0F6FC]">
+                          {group.metaDone}/{group.effectiveCount}
+                        </span>
+                        <span className="text-[#526075] dark:text-[#8EA3C0]">{group.metaPct}%</span>
+                      </div>
+                      <div className="h-1.5 rounded-full bg-[#EDF3FA] dark:bg-[#17233B] overflow-hidden">
+                        <div
+                          className={`h-full rounded-full ${barToneClass(group.metaPct)}`}
+                          style={{ width: `${group.metaPct}%` }}
+                        />
+                      </div>
+                    </div>
+                  </td>
+                  <td className="px-3 py-2.5 text-right">
+                    <button
+                      type="button"
+                      onClick={() => handleCopyWa(group.opd, group.rows)}
+                      className="inline-flex items-center gap-1 h-7 px-2.5 rounded-full text-[11px] font-semibold bg-[#EDF3FA] hover:bg-[#E8F3FF] text-[#334155] hover:text-[#0A58CA] dark:bg-[#17233B] dark:hover:bg-[#132945] dark:text-[#C5D4E8] dark:hover:text-[#7DD3FC] cursor-pointer whitespace-nowrap"
+                    >
+                      {copiedOpd === group.opd ? (
+                        <Check aria-hidden="true" className="size-3" />
+                      ) : (
+                        <Copy aria-hidden="true" className="size-3" />
+                      )}
+                      <span>{copiedOpd === group.opd ? 'Disalin' : 'Salin WA'}</span>
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        /* CLEAN HORIZONTAL MATRIX TABLE (Full-width OPD Banner + 2-level grouped header) */
+        <>
+          <div className="hidden lg:block rounded-2xl ring-1 ring-black/8 dark:ring-white/10 overflow-x-auto bg-white dark:bg-[#0E1626]">
+            <table className="w-full text-left border-collapse min-w-[920px]">
+              <thead className="bg-[#EDF3FA] dark:bg-[#17233B] text-[#334155] dark:text-[#C5D4E8]">
+                <tr className="border-b border-black/8 dark:border-white/10 text-[12px] font-semibold">
+                  <th
+                    rowSpan={2}
+                    className="px-4 py-2.5 align-middle border-r border-black/6 dark:border-white/10"
+                  >
+                    Identifikasi Kegiatan
+                  </th>
+                  <th
+                    rowSpan={2}
+                    className="px-2 py-2.5 w-[58px] text-center align-middle border-r border-black/6 dark:border-white/10 tabular-nums"
+                  >
+                    {batchYear}
+                  </th>
+                  <th
+                    colSpan={4}
+                    className="px-2 py-1.5 text-center border-b border-r border-black/6 dark:border-white/10 text-[#0A58CA] dark:text-[#7DD3FC]"
+                  >
+                    Romantik
+                  </th>
+                  <th
+                    colSpan={4}
+                    className="px-2 py-1.5 text-center border-b border-black/6 dark:border-white/10 text-[#0A58CA] dark:text-[#7DD3FC]"
+                  >
+                    Metadata (INDAH)
+                  </th>
+                </tr>
+                <tr className="border-b border-black/8 dark:border-white/10 text-[10.5px] font-semibold text-[#526075] dark:text-[#8EA3C0]">
+                  <th className="px-1.5 py-1.5 w-[68px] text-center">Pengajuan</th>
+                  <th className="px-1.5 py-1.5 w-[58px] text-center">Rekom</th>
+                  <th className="px-1.5 py-1.5 w-[58px] text-center">Komit</th>
+                  <th className="px-1.5 py-1.5 w-[52px] text-center border-r border-black/6 dark:border-white/10">
+                    Prog
+                  </th>
+                  <th className="px-1.5 py-1.5 w-[52px] text-center">Input</th>
+                  <th className="px-1.5 py-1.5 w-[58px] text-center">Perinda</th>
+                  <th className="px-1.5 py-1.5 w-[58px] text-center">SIRUSA</th>
+                  <th className="px-2 py-1.5 w-[112px] text-center">INDAH</th>
+                </tr>
+              </thead>
 
-          <div className="flex flex-wrap items-center gap-2">
-            {viewMode === 'grouped' && (
-              <button
-                type="button"
-                onClick={toggleAllVisibleOpds}
-                className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full text-[12px] font-semibold bg-[#EDF3FA] hover:bg-[#E8F3FF] text-[#334155] hover:text-[#0A58CA] dark:bg-[#17233B] dark:hover:bg-[#132945] dark:text-[#C5D4E8] dark:hover:text-[#7DD3FC] cursor-pointer transition-colors whitespace-nowrap"
-              >
-                {allVisibleCollapsed ? (
-                  <>
-                    <ChevronsUpDown aria-hidden="true" className="size-3.5" />
-                    <span>Buka Semua</span>
-                  </>
-                ) : (
-                  <>
-                    <ChevronsDownUp aria-hidden="true" className="size-3.5" />
-                    <span>Lipat Semua</span>
-                  </>
-                )}
-              </button>
-            )}
+              {paginatedGroups.map((group) => {
+                const isCollapsed = Boolean(collapsedOpds[group.opd]);
 
-            <div className="w-[126px]">
+                return (
+                  <tbody
+                    key={group.opd}
+                    className="border-b border-[#DCE5F0] dark:border-[#233350] last:border-b-0"
+                  >
+                    {/* Full-Width OPD Banner Row */}
+                    <tr className="bg-[#F4F7FB] dark:bg-[#142036] border-b border-black/6 dark:border-white/8">
+                      <td colSpan={10} className="px-3.5 py-2">
+                        <div className="flex items-center justify-between gap-3">
+                          <button
+                            type="button"
+                            onClick={() => toggleCollapseOpd(group.opd)}
+                            aria-expanded={!isCollapsed}
+                            className="flex items-center gap-2 min-w-0 flex-1 text-left cursor-pointer group/hdr"
+                          >
+                            <span className="size-5 rounded-md bg-white dark:bg-[#0D1628] ring-1 ring-black/8 dark:ring-white/10 inline-flex items-center justify-center text-[#526075] dark:text-[#8EA3C0] shrink-0">
+                              {isCollapsed ? (
+                                <ChevronRight aria-hidden="true" className="size-3.5" />
+                              ) : (
+                                <ChevronDown aria-hidden="true" className="size-3.5" />
+                              )}
+                            </span>
+                            <span className="size-5 rounded-full bg-[#0B63CE] text-white dark:bg-[#60A5FA] dark:text-[#080D18] text-[10.5px] font-bold tabular-nums inline-flex items-center justify-center shrink-0">
+                              {group.opdNumber}
+                            </span>
+                            <span className="text-[13px] font-semibold text-[#0F172A] dark:text-[#F0F6FC] group-hover/hdr:text-[#0A58CA] dark:group-hover/hdr:text-[#7DD3FC] truncate">
+                              {group.opd}
+                            </span>
+                            <span className="text-[11px] font-medium text-[#526075] dark:text-[#8EA3C0] tabular-nums shrink-0 whitespace-nowrap">
+                              {group.effectiveCount} keg · R {group.romDone}/{group.effectiveCount} · M {group.metaDone}/{group.effectiveCount}
+                            </span>
+                          </button>
+
+                          <div className="flex items-center gap-1.5 shrink-0">
+                            <button
+                              type="button"
+                              onClick={() => handleCopyWa(group.opd, group.rows)}
+                              className="inline-flex items-center gap-1 h-7 px-2.5 rounded-full text-[11px] font-semibold text-[#526075] hover:text-[#0A58CA] hover:bg-white dark:text-[#8EA3C0] dark:hover:text-[#7DD3FC] dark:hover:bg-[#0D1628] cursor-pointer transition-colors"
+                            >
+                              {copiedOpd === group.opd ? (
+                                <Check aria-hidden="true" className="size-3" />
+                              ) : (
+                                <Copy aria-hidden="true" className="size-3" />
+                              )}
+                              <span>{copiedOpd === group.opd ? 'Disalin' : 'Salin WA'}</span>
+                            </button>
+
+                            {canManage && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setEditingItem(null);
+                                  setPrefillOpd({
+                                    kl_pemda: group.klPemda,
+                                    producer_unit: group.opd,
+                                  });
+                                  setFormOpen(true);
+                                }}
+                                className="inline-flex items-center gap-1 h-7 px-2.5 rounded-full text-[11px] font-semibold bg-white hover:bg-[#E8F3FF] text-[#0A58CA] ring-1 ring-[#0B63CE]/25 dark:bg-[#0D1628] dark:hover:bg-[#132945] dark:text-[#7DD3FC] dark:ring-[#60A5FA]/35 cursor-pointer transition-colors"
+                              >
+                                <Plus aria-hidden="true" className="size-3" />
+                                <span>Tambah</span>
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      </td>
+                    </tr>
+
+                    {/* Compact Horizontal Activity Rows (~48px each) */}
+                    {!isCollapsed &&
+                      group.rows.map((item, rowIdx) => {
+                        const isSaving = Boolean(savingIds[item.id]);
+                        const missingLink = item.metadata_sirusa && !item.metadata_url;
+                        const safeMetaUrl = item.metadata_url ? safeHref(item.metadata_url) : null;
+                        const isEditingLink = editingLinkId === item.id;
+
+                        return (
+                          <React.Fragment key={item.id}>
+                            <tr
+                              className={`group/row border-b border-black/5 dark:border-white/6 last:border-b-0 transition-colors ${
+                                item.active_2026 === 'Duplikat'
+                                  ? 'bg-[#F8FAFC] dark:bg-[#10192A]/70 opacity-70'
+                                  : 'hover:bg-[#E8F3FF]/30 dark:hover:bg-[#132945]/35'
+                              }`}
+                            >
+                              {/* Identifikasi Kegiatan */}
+                              <td className="px-4 py-2.5 border-r border-black/5 dark:border-white/5 align-middle">
+                                <div className="flex items-center justify-between gap-2">
+                                  <div className="flex items-baseline gap-2 min-w-0">
+                                    <span className="text-[11.5px] font-mono font-semibold text-[#526075] dark:text-[#8EA3C0] shrink-0 w-4">
+                                      {indexToAlpha(rowIdx)}.
+                                    </span>
+                                    <button
+                                      type="button"
+                                      onClick={() => setDetailItem(item)}
+                                      className="text-left text-[13px] font-medium text-[#0F172A] dark:text-[#F0F6FC] hover:text-[#0A58CA] dark:hover:text-[#7DD3FC] leading-snug cursor-pointer line-clamp-2"
+                                    >
+                                      {item.title}
+                                    </button>
+                                    {item.is_priority === true && (
+                                      <span
+                                        title="Data Prioritas"
+                                        className="shrink-0 rounded-full bg-amber-50 dark:bg-amber-950/60 ring-1 ring-amber-200 dark:ring-amber-700/60 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800 dark:text-amber-300 leading-none"
+                                      >
+                                        Prioritas
+                                      </span>
+                                    )}
+                                    {item.is_new_romantik && (
+                                      <span className="shrink-0 rounded-full bg-[#E0F2FE] dark:bg-[#0C2D4A] px-1.5 py-0.5 text-[10px] font-semibold text-[#075985] dark:text-[#7DD3FC] leading-none">
+                                        Baru
+                                      </span>
+                                    )}
+                                    {item.active_2026 === 'Duplikat' && (
+                                      <span className="shrink-0 rounded-full bg-rose-50 dark:bg-rose-950/60 ring-1 ring-rose-200 dark:ring-rose-700/60 px-1.5 py-0.5 text-[10px] font-semibold text-rose-700 dark:text-rose-300 leading-none">
+                                        Duplikat
+                                      </span>
+                                    )}
+                                  </div>
+
+                                  {canManage && (
+                                    <div className="flex items-center gap-0.5 shrink-0 opacity-65 group-hover/row:opacity-100 transition-opacity">
+                                      <button
+                                        type="button"
+                                        title="Edit kegiatan"
+                                        aria-label={`Edit ${item.title}`}
+                                        onClick={() => {
+                                          setEditingItem(item);
+                                          setPrefillOpd(null);
+                                          setFormOpen(true);
+                                        }}
+                                        className="size-7 rounded-md text-[#526075] hover:text-[#0A58CA] hover:bg-[#E8F3FF] dark:text-[#8EA3C0] dark:hover:text-[#7DD3FC] dark:hover:bg-[#132945] flex items-center justify-center cursor-pointer"
+                                      >
+                                        <Pencil aria-hidden="true" className="size-3.5" />
+                                      </button>
+                                      <button
+                                        type="button"
+                                        title="Hapus kegiatan"
+                                        aria-label={`Hapus ${item.title}`}
+                                        onClick={() => handleDelete(item)}
+                                        className="size-7 rounded-md text-[#526075] hover:text-[#B91C1C] hover:bg-red-50 dark:text-[#8EA3C0] dark:hover:text-red-300 dark:hover:bg-red-950/50 flex items-center justify-center cursor-pointer"
+                                      >
+                                        <Trash2 aria-hidden="true" className="size-3.5" />
+                                      </button>
+                                    </div>
+                                  )}
+                                </div>
+                              </td>
+
+                              {/* Tahun 2027 */}
+                              <td className="px-2 py-2 text-center border-r border-black/5 dark:border-white/5 align-middle">
+                                {canManage ? (
+                                  <button
+                                    type="button"
+                                    disabled={isSaving}
+                                    onClick={() => cyclePlanned2027(item)}
+                                    title="Klik untuk ubah status (Ya / Tidak / Belum)"
+                                    aria-label={`Status tahun ${batchYear} untuk ${item.title}`}
+                                    className={`mx-auto size-7 rounded-full inline-flex items-center justify-center font-bold text-[12px] cursor-pointer transition-colors disabled:opacity-60 ${
+                                      item.planned_2027 === true
+                                        ? 'bg-[#0B63CE] text-white dark:bg-[#60A5FA] dark:text-[#080D18]'
+                                        : item.planned_2027 === false
+                                          ? 'bg-rose-50 text-rose-700 ring-1 ring-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:ring-rose-700/60'
+                                          : 'bg-[#EDF3FA] text-[#526075] hover:bg-[#DCE5F0] dark:bg-[#17233B] dark:text-[#8EA3C0]'
+                                    }`}
+                                  >
+                                    {item.planned_2027 === true ? (
+                                      <Check aria-hidden="true" className="size-3.5 stroke-[2.5]" />
+                                    ) : item.planned_2027 === false ? (
+                                      <X aria-hidden="true" className="size-3.5 stroke-[2.5]" />
+                                    ) : (
+                                      '-'
+                                    )}
+                                  </button>
+                                ) : (
+                                  <span
+                                    className={`mx-auto size-6 rounded-full inline-flex items-center justify-center font-bold text-[11px] ${
+                                      item.planned_2027 === true
+                                        ? 'bg-[#E8F3FF] text-[#0A58CA] dark:bg-[#132945] dark:text-[#7DD3FC]'
+                                        : item.planned_2027 === false
+                                          ? 'bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300'
+                                          : 'bg-[#EDF3FA] text-[#526075] dark:bg-[#17233B] dark:text-[#8EA3C0]'
+                                    }`}
+                                  >
+                                    {item.planned_2027 === true ? (
+                                      <Check aria-hidden="true" className="size-3 stroke-[2.5]" />
+                                    ) : item.planned_2027 === false ? (
+                                      <X aria-hidden="true" className="size-3 stroke-[2.5]" />
+                                    ) : (
+                                      '-'
+                                    )}
+                                  </span>
+                                )}
+                              </td>
+
+                              {/* Romantik 3 Checkboxes + Progress */}
+                              {ROMANTIK_STEPS.map((step) => (
+                                <td key={step.key} className="px-1 py-2 text-center align-middle">
+                                  <CheckBoxCell
+                                    title={`Romantik ${step.num}. ${step.label}`}
+                                    checked={item[step.key]}
+                                    interactive={canManage}
+                                    disabled={isSaving}
+                                    onToggle={() =>
+                                      patchActivityOptimistic(item, {
+                                        [step.key]: !item[step.key],
+                                      })
+                                    }
+                                  />
+                                </td>
+                              ))}
+                              <td className="px-1.5 py-2 text-center border-r border-black/5 dark:border-white/5 align-middle">
+                                <span
+                                  className={`inline-block rounded-full px-1.5 py-0.5 text-[10.5px] font-bold tabular-nums leading-none ${progressBadgeClass(item.romantik_progress)}`}
+                                >
+                                  {item.romantik_progress}/3
+                                </span>
+                              </td>
+
+                              {/* Metadata 3 Checkboxes + INDAH */}
+                              {METADATA_STEPS.map((step) => (
+                                <td key={step.key} className="px-1 py-2 text-center align-middle">
+                                  <CheckBoxCell
+                                    title={`Metadata ${step.num}. ${step.label}`}
+                                    checked={item[step.key]}
+                                    interactive={canManage}
+                                    disabled={isSaving}
+                                    onToggle={() =>
+                                      patchActivityOptimistic(item, {
+                                        [step.key]: !item[step.key],
+                                      })
+                                    }
+                                  />
+                                </td>
+                              ))}
+                              <td className="px-2 py-2 align-middle">
+                                <div className="flex items-center justify-center gap-1">
+                                  <span
+                                    className={`inline-block rounded-full px-1.5 py-0.5 text-[10.5px] font-bold tabular-nums leading-none shrink-0 ${progressBadgeClass(item.metadata_progress)}`}
+                                  >
+                                    {item.metadata_progress}/3
+                                  </span>
+
+                                  {safeMetaUrl ? (
+                                    <a
+                                      href={safeMetaUrl}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      title="Buka Link INDAH BPS"
+                                      className="inline-flex items-center justify-center size-6 rounded-md bg-[#E8F3FF] hover:bg-[#D6EBFF] text-[#0A58CA] dark:bg-[#132945] dark:hover:bg-[#1B3A63] dark:text-[#7DD3FC] shrink-0"
+                                    >
+                                      <ExternalLink aria-hidden="true" className="size-3" />
+                                    </a>
+                                  ) : missingLink ? (
+                                    <span
+                                      title="Terbit SIRUSA dicentang, tetapi Link INDAH belum diisi"
+                                      className="inline-flex items-center justify-center size-6 rounded-md bg-amber-50 dark:bg-amber-950/60 ring-1 ring-amber-200 dark:ring-amber-700/60 text-amber-700 dark:text-amber-300 shrink-0"
+                                    >
+                                      <AlertCircle aria-hidden="true" className="size-3" />
+                                    </span>
+                                  ) : null}
+
+                                  {canManage && (
+                                    <button
+                                      type="button"
+                                      title={safeMetaUrl ? 'Ubah Link INDAH' : 'Tambah Link INDAH'}
+                                      aria-label={
+                                        safeMetaUrl
+                                          ? `Ubah Link INDAH ${item.title}`
+                                          : `Tambah Link INDAH ${item.title}`
+                                      }
+                                      onClick={() => {
+                                        if (isEditingLink) {
+                                          setEditingLinkId(null);
+                                          setLinkDraft('');
+                                        } else {
+                                          setEditingLinkId(item.id);
+                                          setLinkDraft(item.metadata_url ?? '');
+                                        }
+                                      }}
+                                      className={`inline-flex items-center justify-center size-6 rounded-md cursor-pointer shrink-0 transition-colors ${
+                                        isEditingLink
+                                          ? 'bg-[#0B63CE] text-white dark:bg-[#60A5FA] dark:text-[#080D18]'
+                                          : 'text-[#526075] hover:text-[#0A58CA] hover:bg-[#E8F3FF] dark:text-[#8EA3C0] dark:hover:text-[#7DD3FC] dark:hover:bg-[#132945]'
+                                      }`}
+                                    >
+                                      <Link2 aria-hidden="true" className="size-3" />
+                                    </button>
+                                  )}
+                                </div>
+                              </td>
+                            </tr>
+
+                            {/* Dedicated inline row for Link INDAH editor (keeps table column widths steady) */}
+                            {isEditingLink && canManage && (
+                              <tr className="bg-[#F4F9FF] dark:bg-[#10203A] border-b border-[#93C5FD]/35 dark:border-[#3B82F6]/30">
+                                <td colSpan={10} className="px-4 py-2">
+                                  <div className="flex flex-wrap items-center gap-2">
+                                    <span className="text-[11.5px] font-semibold text-[#0A58CA] dark:text-[#7DD3FC] shrink-0">
+                                      Link INDAH BPS:
+                                    </span>
+                                    <Input
+                                      type="url"
+                                      autoFocus
+                                      value={linkDraft}
+                                      onChange={(e) => setLinkDraft(e.target.value)}
+                                      placeholder="https://indah.bps.go.id/..."
+                                      className="h-8 text-[12px] flex-1 min-w-[220px] max-w-lg"
+                                      onKeyDown={(e) => {
+                                        if (e.key === 'Escape') {
+                                          setEditingLinkId(null);
+                                          setLinkDraft('');
+                                        } else if (e.key === 'Enter') {
+                                          e.preventDefault();
+                                          handleSaveLink(item);
+                                        }
+                                      }}
+                                    />
+                                    <Button
+                                      type="button"
+                                      size="sm"
+                                      className="h-8 px-3 text-[11.5px] rounded-full"
+                                      disabled={isSaving}
+                                      onClick={() => handleSaveLink(item)}
+                                    >
+                                      Simpan
+                                    </Button>
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        setEditingLinkId(null);
+                                        setLinkDraft('');
+                                      }}
+                                      className="h-8 px-2 text-[11.5px] font-medium text-[#526075] hover:text-[#0F172A] dark:text-[#8EA3C0] dark:hover:text-[#F0F6FC] cursor-pointer"
+                                    >
+                                      Batal
+                                    </button>
+                                  </div>
+                                </td>
+                              </tr>
+                            )}
+                          </React.Fragment>
+                        );
+                      })}
+                  </tbody>
+                );
+              })}
+            </table>
+          </div>
+
+          {/* Mobile / Tablet Responsive Cards */}
+          <div className="lg:hidden space-y-3">
+            {paginatedGroups.map((group) => {
+              const isCollapsed = Boolean(collapsedOpds[group.opd]);
+              return (
+                <div
+                  key={group.opd}
+                  className="rounded-2xl ring-1 ring-black/8 dark:ring-white/10 overflow-hidden bg-white dark:bg-[#0E1626]"
+                >
+                  <div className="px-3.5 py-2.5 bg-[#EDF3FA] dark:bg-[#17233B] flex items-center justify-between gap-2">
+                    <button
+                      type="button"
+                      onClick={() => toggleCollapseOpd(group.opd)}
+                      aria-expanded={!isCollapsed}
+                      className="flex items-center gap-2 min-w-0 flex-1 text-left cursor-pointer"
+                    >
+                      <span className="size-6 rounded-full bg-[#0B63CE] text-white dark:bg-[#60A5FA] dark:text-[#080D18] text-[11px] font-bold tabular-nums flex items-center justify-center shrink-0">
+                        {group.opdNumber}
+                      </span>
+                      <div className="min-w-0">
+                        <p className="text-[13px] font-semibold text-[#0F172A] dark:text-[#F0F6FC] leading-snug inline-flex items-center gap-1">
+                          <span className="truncate">{group.opd}</span>
+                          {isCollapsed ? (
+                            <ChevronRight aria-hidden="true" className="size-3.5 shrink-0" />
+                          ) : (
+                            <ChevronDown aria-hidden="true" className="size-3.5 shrink-0" />
+                          )}
+                        </p>
+                        <p className="text-[11px] text-[#526075] dark:text-[#8EA3C0] tabular-nums">
+                          {group.effectiveCount} keg · R {group.romDone}/{group.effectiveCount} · M {group.metaDone}/{group.effectiveCount}
+                        </p>
+                      </div>
+                    </button>
+
+                    <div className="flex items-center gap-1 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => handleCopyWa(group.opd, group.rows)}
+                        className="size-8 rounded-full bg-white dark:bg-[#0D1628] text-[#0A58CA] dark:text-[#7DD3FC] flex items-center justify-center cursor-pointer"
+                        aria-label={`Salin rekap WA ${group.opd}`}
+                      >
+                        {copiedOpd === group.opd ? (
+                          <Check aria-hidden="true" className="size-3.5" />
+                        ) : (
+                          <Copy aria-hidden="true" className="size-3.5" />
+                        )}
+                      </button>
+                      {canManage && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingItem(null);
+                            setPrefillOpd({ kl_pemda: group.klPemda, producer_unit: group.opd });
+                            setFormOpen(true);
+                          }}
+                          className="size-8 rounded-full bg-[#0B63CE] text-white dark:bg-[#60A5FA] dark:text-[#080D18] flex items-center justify-center cursor-pointer"
+                          aria-label={`Tambah kegiatan ${group.opd}`}
+                        >
+                          <Plus aria-hidden="true" className="size-3.5" />
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  {!isCollapsed && (
+                    <div className="divide-y divide-black/6 dark:divide-white/8">
+                      {group.rows.map((item, rowIdx) => {
+                        const isSaving = Boolean(savingIds[item.id]);
+                        const safeMetaUrl = item.metadata_url ? safeHref(item.metadata_url) : null;
+                        return (
+                          <div key={item.id} className="p-3.5 space-y-2.5">
+                            <div className="flex items-start justify-between gap-2">
+                              <button
+                                type="button"
+                                onClick={() => setDetailItem(item)}
+                                className="text-left text-[13px] font-semibold text-[#0F172A] dark:text-[#F0F6FC] leading-snug cursor-pointer"
+                              >
+                                {indexToAlpha(rowIdx)}. {item.title}
+                              </button>
+                              <span className="shrink-0 rounded-full bg-[#E8F3FF] dark:bg-[#132945] px-2 py-0.5 text-[10.5px] font-semibold text-[#0A58CA] dark:text-[#7DD3FC]">
+                                {item.planned_2027 === true ? '✓' : item.planned_2027 === false ? '×' : '-'}
+                              </span>
+                            </div>
+
+                            <div className="space-y-1.5">
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <span className="text-[11px] font-semibold text-[#526075] dark:text-[#8EA3C0] w-16 shrink-0 tabular-nums">
+                                  Rom {item.romantik_progress}/3
+                                </span>
+                                {ROMANTIK_STEPS.map((s) => (
+                                  <MobileStepPill
+                                    key={s.key}
+                                    num={s.num}
+                                    label={s.shortLabel}
+                                    title={s.label}
+                                    checked={item[s.key]}
+                                    interactive={canManage}
+                                    disabled={isSaving}
+                                    onToggle={() =>
+                                      patchActivityOptimistic(item, { [s.key]: !item[s.key] })
+                                    }
+                                  />
+                                ))}
+                              </div>
+
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <span className="text-[11px] font-semibold text-[#526075] dark:text-[#8EA3C0] w-16 shrink-0 tabular-nums">
+                                  Meta {item.metadata_progress}/3
+                                </span>
+                                {METADATA_STEPS.map((s) => (
+                                  <MobileStepPill
+                                    key={s.key}
+                                    num={s.num}
+                                    label={s.shortLabel}
+                                    title={s.label}
+                                    checked={item[s.key]}
+                                    interactive={canManage}
+                                    disabled={isSaving}
+                                    onToggle={() =>
+                                      patchActivityOptimistic(item, { [s.key]: !item[s.key] })
+                                    }
+                                  />
+                                ))}
+                                {safeMetaUrl && (
+                                  <a
+                                    href={safeMetaUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0A58CA] dark:text-[#7DD3FC]"
+                                  >
+                                    <ExternalLink aria-hidden="true" className="size-3" />
+                                    <span>INDAH</span>
+                                  </a>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </>
+      )}
+
+      {/* Single Bottom Footer Bar: Range + Per-Page + Pagination */}
+      {groupedByOpd.length > 0 && (
+        <div className="space-y-3 pt-1">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-[12px] text-[#526075] dark:text-[#8EA3C0] tabular-nums">
+            <span>
+              OPD{' '}
+              <span className="font-semibold text-[#0F172A] dark:text-[#F0F6FC]">
+                {startOpdIndex}-{endOpdIndex}
+              </span>{' '}
+              dari {groupedByOpd.length} OPD ({visibleActivityCount} dari {filteredItems.length} kegiatan)
+            </span>
+            <div className="w-[120px]">
               <SelectField
                 aria-label="Jumlah OPD per halaman"
                 value={opdPerPage}
@@ -1015,805 +1674,14 @@ export function SektoralMonitoringSection({
               />
             </div>
           </div>
+
+          <PaginationBar
+            currentPage={safePage}
+            lastPage={totalPages}
+            total={groupedByOpd.length}
+            onPageChange={(page) => setCurrentPage(page)}
+          />
         </div>
-      )}
-
-      {res.loading && items.length === 0 ? (
-        <TableRowsSkeleton rows={6} cols={5} />
-      ) : res.error && items.length === 0 ? (
-        <div className="rounded-2xl bg-red-50 dark:bg-red-950/40 ring-1 ring-red-200 dark:ring-red-800/60 p-6 text-center space-y-2">
-          <p className="text-[13.5px] font-semibold text-red-700 dark:text-red-300">
-            {res.error}
-          </p>
-          <Button type="button" variant="outline" size="sm" onClick={res.refetch}>
-            Coba Lagi
-          </Button>
-        </div>
-      ) : groupedByOpd.length === 0 ? (
-        <div className="rounded-2xl bg-[#F4F7FB] dark:bg-[#17233B]/70 ring-1 ring-black/6 dark:ring-white/10 p-8 text-center space-y-2">
-          <ClipboardCheck aria-hidden="true" className="size-8 mx-auto text-[#526075] dark:text-[#8EA3C0]" />
-          <p className="text-[14px] font-semibold text-[#0F172A] dark:text-[#F0F6FC]">
-            {items.length === 0
-              ? `Belum ada data kegiatan untuk batch ${batchYear}.`
-              : 'Tidak ada kegiatan yang cocok dengan filter.'}
-          </p>
-          {items.length === 0 && canManage && (
-            <p className="text-[12.5px] text-[#526075] dark:text-[#8EA3C0]">
-              Gunakan tombol Tambah Kegiatan atau Impor CSV/Excel untuk memulai.
-            </p>
-          )}
-        </div>
-      ) : viewMode === 'rekap' ? (
-        /* REKAP PER OPD VIEW */
-        <div className="rounded-2xl ring-1 ring-black/8 dark:ring-white/10 overflow-x-auto bg-white dark:bg-[#0E1626]">
-          <table className="w-full text-left border-collapse min-w-[760px]">
-            <thead className="bg-[#EDF3FA] dark:bg-[#17233B] text-[12px] font-semibold text-[#334155] dark:text-[#C5D4E8]">
-              <tr>
-                <th className="px-4 py-3 w-12">No</th>
-                <th className="px-4 py-3">OPD / Instansi</th>
-                <th className="px-3 py-3 text-center">Kegiatan</th>
-                <th className="px-3 py-3 text-center">Prioritas</th>
-                <th className="px-3 py-3 text-center">Target {batchYear}</th>
-                <th className="px-4 py-3 w-[170px]">Progres Romantik</th>
-                <th className="px-4 py-3 w-[170px]">Progres Metadata</th>
-                <th className="px-3 py-3 text-right">Aksi</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-black/6 dark:divide-white/8 text-[13px]">
-              {paginatedGroups.map((group) => (
-                <tr
-                  key={group.opd}
-                  className="hover:bg-[#E8F3FF]/35 dark:hover:bg-[#132945]/45 transition-colors"
-                >
-                  <td className="px-4 py-3 tabular-nums text-[#526075] dark:text-[#8EA3C0] font-medium">
-                    {group.opdNumber}
-                  </td>
-                  <td className="px-4 py-3">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setOpdFilter(group.opd);
-                        setViewMode('grouped');
-                      }}
-                      className="text-left group/opd cursor-pointer"
-                    >
-                      <p className="font-semibold text-[#0F172A] dark:text-[#F0F6FC] group-hover/opd:text-[#0A58CA] dark:group-hover/opd:text-[#7DD3FC]">
-                        {group.opd}
-                      </p>
-                      <p className="text-[11.5px] text-[#526075] dark:text-[#8EA3C0]">
-                        {group.klPemda}
-                      </p>
-                    </button>
-                  </td>
-                  <td className="px-3 py-3 text-center tabular-nums font-semibold text-[#0F172A] dark:text-[#F0F6FC]">
-                    {group.effectiveCount}
-                  </td>
-                  <td className="px-3 py-3 text-center tabular-nums text-[#334155] dark:text-[#C5D4E8]">
-                    {group.priorityCount}
-                  </td>
-                  <td className="px-3 py-3 text-center tabular-nums text-[#0A58CA] dark:text-[#7DD3FC] font-semibold">
-                    {group.target2027}
-                  </td>
-                  <td className="px-4 py-3">
-                    <div className="space-y-1">
-                      <div className="flex items-center justify-between text-[11.5px] tabular-nums">
-                        <span className="font-semibold text-[#0F172A] dark:text-[#F0F6FC]">
-                          {group.romDone}/{group.effectiveCount} selesai
-                        </span>
-                        <span className="text-[#526075] dark:text-[#8EA3C0]">{group.romPct}%</span>
-                      </div>
-                      <div className="h-1.5 rounded-full bg-[#EDF3FA] dark:bg-[#17233B] overflow-hidden">
-                        <div
-                          className={`h-full rounded-full ${barToneClass(group.romPct)}`}
-                          style={{ width: `${group.romPct}%` }}
-                        />
-                      </div>
-                    </div>
-                  </td>
-                  <td className="px-4 py-3">
-                    <div className="space-y-1">
-                      <div className="flex items-center justify-between text-[11.5px] tabular-nums">
-                        <span className="font-semibold text-[#0F172A] dark:text-[#F0F6FC]">
-                          {group.metaDone}/{group.effectiveCount} terbit
-                        </span>
-                        <span className="text-[#526075] dark:text-[#8EA3C0]">{group.metaPct}%</span>
-                      </div>
-                      <div className="h-1.5 rounded-full bg-[#EDF3FA] dark:bg-[#17233B] overflow-hidden">
-                        <div
-                          className={`h-full rounded-full ${barToneClass(group.metaPct)}`}
-                          style={{ width: `${group.metaPct}%` }}
-                        />
-                      </div>
-                    </div>
-                  </td>
-                  <td className="px-3 py-3 text-right">
-                    <button
-                      type="button"
-                      onClick={() => handleCopyWa(group.opd, group.rows)}
-                      title="Salin rekap WA untuk OPD ini"
-                      className="inline-flex items-center gap-1 h-8 px-2.5 rounded-full text-[11.5px] font-semibold bg-[#EDF3FA] hover:bg-[#E8F3FF] text-[#334155] hover:text-[#0A58CA] dark:bg-[#17233B] dark:hover:bg-[#132945] dark:text-[#C5D4E8] dark:hover:text-[#7DD3FC] cursor-pointer whitespace-nowrap"
-                    >
-                      {copiedOpd === group.opd ? (
-                        <Check aria-hidden="true" className="size-3.5" />
-                      ) : (
-                        <Copy aria-hidden="true" className="size-3.5" />
-                      )}
-                      <span>{copiedOpd === group.opd ? 'Disalin' : 'Salin WA'}</span>
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      ) : (
-        /* TABEL GRUP OPD VIEW (Matches user sketch 1:1) */
-        <>
-          <div className="hidden lg:block rounded-2xl ring-1 ring-black/8 dark:ring-white/10 overflow-x-auto bg-white dark:bg-[#0E1626]">
-            <table className="w-full text-left border-collapse min-w-[1040px]">
-              <thead className="bg-[#EDF3FA] dark:bg-[#17233B] text-[12px] font-semibold text-[#334155] dark:text-[#C5D4E8]">
-                <tr className="border-b border-black/8 dark:border-white/10">
-                  <th className="px-4 py-3 w-[23%] min-w-[230px]">OPD</th>
-                  <th className="px-4 py-3 w-[30%] min-w-[260px]">Identifikasi Kegiatan</th>
-                  <th className="px-3 py-3 w-[88px] text-center whitespace-nowrap">
-                    Tahun {batchYear}
-                  </th>
-                  <th className="px-3 py-3 w-[20%] min-w-[205px]">Romantik (0/3 - 3/3)</th>
-                  <th className="px-3 py-3 w-[22%] min-w-[225px]">
-                    Metadata (Link INDAH)
-                  </th>
-                </tr>
-              </thead>
-
-              {paginatedGroups.map((group) => {
-                const isCollapsed = Boolean(collapsedOpds[group.opd]);
-                const spanCount = group.rows.length + (canManage ? 1 : 0);
-
-                if (isCollapsed) {
-                  return (
-                    <tbody
-                      key={group.opd}
-                      className="border-b-2 border-[#DCE5F0] dark:border-[#233350] last:border-b-0"
-                    >
-                      <tr className="bg-[#F8FAFC]/80 dark:bg-[#111B2E]/85 hover:bg-[#E8F3FF]/45 dark:hover:bg-[#132945]/50 transition-colors">
-                        <td className="px-4 py-3 border-r border-black/6 dark:border-white/8">
-                          <div className="flex items-start gap-2">
-                            <span className="mt-0.5 inline-flex items-center justify-center size-6 rounded-full bg-[#0B63CE] text-white dark:bg-[#60A5FA] dark:text-[#080D18] text-[11.5px] font-bold tabular-nums shrink-0">
-                              {group.opdNumber}
-                            </span>
-                            <button
-                              type="button"
-                              onClick={() => toggleCollapseOpd(group.opd)}
-                              aria-expanded={false}
-                              className="min-w-0 flex-1 text-left group/exp cursor-pointer"
-                            >
-                              <p className="text-[13px] font-semibold text-[#0F172A] dark:text-[#F0F6FC] group-hover/exp:text-[#0A58CA] dark:group-hover/exp:text-[#7DD3FC] leading-snug inline-flex items-center gap-1">
-                                <span>{group.opd}</span>
-                                <ChevronRight aria-hidden="true" className="size-3.5 shrink-0" />
-                              </p>
-                              <p className="text-[11px] text-[#526075] dark:text-[#8EA3C0] mt-0.5">
-                                {group.klPemda}
-                              </p>
-                            </button>
-                          </div>
-                        </td>
-                        <td className="px-4 py-3 border-r border-black/5 dark:border-white/5">
-                          <button
-                            type="button"
-                            onClick={() => toggleCollapseOpd(group.opd)}
-                            className="inline-flex items-center gap-1.5 rounded-full bg-[#E8F3FF] hover:bg-[#D6EBFF] text-[#0A58CA] dark:bg-[#132945] dark:hover:bg-[#1B3A63] dark:text-[#7DD3FC] px-3 py-1 text-[12px] font-semibold cursor-pointer tabular-nums"
-                          >
-                            <ChevronRight aria-hidden="true" className="size-3.5" />
-                            <span>
-                              Lihat {group.rows.length} kegiatan
-                              {group.priorityCount > 0 ? ` (${group.priorityCount} prioritas)` : ''}
-                            </span>
-                          </button>
-                        </td>
-                        <td className="px-3 py-3 text-center border-r border-black/5 dark:border-white/5 tabular-nums text-[12px] font-semibold text-[#0A58CA] dark:text-[#7DD3FC]">
-                          ✓ {group.target2027}/{group.effectiveCount}
-                        </td>
-                        <td className="px-3 py-3 border-r border-black/5 dark:border-white/5">
-                          <div className="space-y-1">
-                            <div className="flex items-center justify-between text-[11.5px] tabular-nums">
-                              <span className="font-semibold text-[#0F172A] dark:text-[#F0F6FC]">
-                                {group.romDone}/{group.effectiveCount} selesai
-                              </span>
-                              <span className="text-[#526075] dark:text-[#8EA3C0]">
-                                {group.romPct}%
-                              </span>
-                            </div>
-                            <div className="h-1.5 rounded-full bg-[#EDF3FA] dark:bg-[#17233B] overflow-hidden">
-                              <div
-                                className={`h-full rounded-full ${barToneClass(group.romPct)}`}
-                                style={{ width: `${group.romPct}%` }}
-                              />
-                            </div>
-                          </div>
-                        </td>
-                        <td className="px-3 py-3">
-                          <div className="space-y-1">
-                            <div className="flex items-center justify-between text-[11.5px] tabular-nums">
-                              <span className="font-semibold text-[#0F172A] dark:text-[#F0F6FC]">
-                                {group.metaDone}/{group.effectiveCount} terbit
-                              </span>
-                              <span className="text-[#526075] dark:text-[#8EA3C0]">
-                                {group.metaPct}% · {group.linkCount} Link
-                              </span>
-                            </div>
-                            <div className="h-1.5 rounded-full bg-[#EDF3FA] dark:bg-[#17233B] overflow-hidden">
-                              <div
-                                className={`h-full rounded-full ${barToneClass(group.metaPct)}`}
-                                style={{ width: `${group.metaPct}%` }}
-                              />
-                            </div>
-                          </div>
-                        </td>
-                      </tr>
-                    </tbody>
-                  );
-                }
-
-                return (
-                  <tbody
-                    key={group.opd}
-                    className="border-b-2 border-[#DCE5F0] dark:border-[#233350] last:border-b-0"
-                  >
-                    {group.rows.map((item, rowIdx) => {
-                      const isSaving = Boolean(savingIds[item.id]);
-                      const missingLink = item.metadata_sirusa && !item.metadata_url;
-                      const safeMetaUrl = item.metadata_url ? safeHref(item.metadata_url) : null;
-                      const isEditingLink = editingLinkId === item.id;
-
-                      return (
-                        <tr
-                          key={item.id}
-                          className={`border-b border-black/6 dark:border-white/8 last:border-b-0 align-top transition-colors ${
-                            item.active_2026 === 'Duplikat'
-                              ? 'bg-[#F8FAFC] dark:bg-[#10192A]/70 opacity-75'
-                              : 'hover:bg-[#E8F3FF]/30 dark:hover:bg-[#132945]/35'
-                          }`}
-                        >
-                          {rowIdx === 0 && (
-                            <td
-                              rowSpan={spanCount}
-                              className="px-4 py-3.5 align-top bg-[#F8FAFC]/80 dark:bg-[#111B2E]/85 border-r border-black/6 dark:border-white/8"
-                            >
-                              <div className="space-y-2.5 sticky top-20">
-                                <div className="flex items-start gap-2">
-                                  <span className="mt-0.5 inline-flex items-center justify-center size-6 rounded-full bg-[#0B63CE] text-white dark:bg-[#60A5FA] dark:text-[#080D18] text-[11.5px] font-bold tabular-nums shrink-0">
-                                    {group.opdNumber}
-                                  </span>
-                                  <div className="min-w-0">
-                                    <p className="text-[13px] font-semibold text-[#0F172A] dark:text-[#F0F6FC] leading-snug">
-                                      {group.opd}
-                                    </p>
-                                    <p className="text-[11px] text-[#526075] dark:text-[#8EA3C0] mt-0.5">
-                                      {group.klPemda}
-                                    </p>
-                                  </div>
-                                </div>
-
-                                <div className="flex flex-wrap gap-1.5 text-[10.5px] font-semibold tabular-nums">
-                                  <span className="rounded-full bg-[#E8F3FF] text-[#0A58CA] dark:bg-[#132945] dark:text-[#7DD3FC] px-2 py-0.5">
-                                    Romantik {group.romDone}/{group.effectiveCount}
-                                  </span>
-                                  <span className="rounded-full bg-[#E8F3FF] text-[#0A58CA] dark:bg-[#132945] dark:text-[#7DD3FC] px-2 py-0.5">
-                                    Metadata {group.metaDone}/{group.effectiveCount}
-                                  </span>
-                                </div>
-
-                                <div className="flex flex-wrap items-center gap-1.5">
-                                  <button
-                                    type="button"
-                                    onClick={() => toggleCollapseOpd(group.opd)}
-                                    aria-expanded={true}
-                                    className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold bg-white hover:bg-[#E8F3FF] text-[#334155] hover:text-[#0A58CA] ring-1 ring-black/8 dark:bg-[#17233B] dark:hover:bg-[#132945] dark:text-[#C5D4E8] dark:hover:text-[#7DD3FC] dark:ring-white/10 cursor-pointer transition-colors"
-                                  >
-                                    <ChevronDown aria-hidden="true" className="size-3" />
-                                    <span>Lipat</span>
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={() => handleCopyWa(group.opd, group.rows)}
-                                    className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold bg-white hover:bg-[#E8F3FF] text-[#334155] hover:text-[#0A58CA] ring-1 ring-black/8 dark:bg-[#17233B] dark:hover:bg-[#132945] dark:text-[#C5D4E8] dark:hover:text-[#7DD3FC] dark:ring-white/10 cursor-pointer transition-colors"
-                                  >
-                                    {copiedOpd === group.opd ? (
-                                      <Check aria-hidden="true" className="size-3" />
-                                    ) : (
-                                      <Copy aria-hidden="true" className="size-3" />
-                                    )}
-                                    <span>{copiedOpd === group.opd ? 'Tersalin' : 'Salin WA'}</span>
-                                  </button>
-                                </div>
-                              </div>
-                            </td>
-                          )}
-
-                          {/* Identifikasi Kegiatan */}
-                          <td className="px-4 py-3 border-r border-black/5 dark:border-white/5">
-                            <div className="flex items-start justify-between gap-2">
-                              <div className="flex items-start gap-2 min-w-0">
-                                <span className="text-[12.5px] font-mono font-semibold text-[#526075] dark:text-[#8EA3C0] shrink-0 mt-0.5 w-5">
-                                  {indexToAlpha(rowIdx)}.
-                                </span>
-                                <div className="min-w-0 space-y-1.5">
-                                  <button
-                                    type="button"
-                                    onClick={() => setDetailItem(item)}
-                                    className="text-left text-[13px] font-medium text-[#0F172A] dark:text-[#F0F6FC] hover:text-[#0A58CA] dark:hover:text-[#7DD3FC] leading-snug cursor-pointer"
-                                  >
-                                    {item.title}
-                                  </button>
-                                  <div className="flex flex-wrap items-center gap-1.5">
-                                    {item.is_priority === true && (
-                                      <span className="rounded-full bg-amber-50 dark:bg-amber-950/50 ring-1 ring-amber-200 dark:ring-amber-700/60 px-2 py-0.5 text-[10.5px] font-semibold text-amber-800 dark:text-amber-300">
-                                        Prioritas
-                                      </span>
-                                    )}
-                                    {item.is_new_romantik && (
-                                      <span className="rounded-full bg-[#E0F2FE] dark:bg-[#0C2D4A] px-2 py-0.5 text-[10.5px] font-semibold text-[#075985] dark:text-[#7DD3FC]">
-                                        Baru
-                                      </span>
-                                    )}
-                                    {item.active_2026 === 'Duplikat' && (
-                                      <span className="rounded-full bg-rose-50 dark:bg-rose-950/50 ring-1 ring-rose-200 dark:ring-rose-700/60 px-2 py-0.5 text-[10.5px] font-semibold text-rose-700 dark:text-rose-300">
-                                        Duplikat
-                                      </span>
-                                    )}
-                                    {item.period && (
-                                      <span className="rounded-full bg-[#EDF3FA] dark:bg-[#17233B] px-2 py-0.5 text-[10.5px] font-medium text-[#526075] dark:text-[#8EA3C0]">
-                                        {item.period}
-                                      </span>
-                                    )}
-                                    {item.division && (
-                                      <span className="rounded-full bg-[#EDF3FA] dark:bg-[#17233B] px-2 py-0.5 text-[10.5px] font-medium text-[#526075] dark:text-[#8EA3C0] max-w-[180px] truncate">
-                                        {item.division}
-                                      </span>
-                                    )}
-                                  </div>
-                                </div>
-                              </div>
-
-                              {canManage && (
-                                <div className="flex items-center gap-0.5 shrink-0">
-                                  <button
-                                    type="button"
-                                    title="Edit kegiatan"
-                                    aria-label={`Edit ${item.title}`}
-                                    onClick={() => {
-                                      setEditingItem(item);
-                                      setPrefillOpd(null);
-                                      setFormOpen(true);
-                                    }}
-                                    className="size-7 rounded-lg text-[#526075] hover:text-[#0A58CA] hover:bg-[#E8F3FF] dark:text-[#8EA3C0] dark:hover:text-[#7DD3FC] dark:hover:bg-[#132945] flex items-center justify-center cursor-pointer"
-                                  >
-                                    <Pencil aria-hidden="true" className="size-3.5" />
-                                  </button>
-                                  <button
-                                    type="button"
-                                    title="Hapus kegiatan"
-                                    aria-label={`Hapus ${item.title}`}
-                                    onClick={() => handleDelete(item)}
-                                    className="size-7 rounded-lg text-[#526075] hover:text-[#B91C1C] hover:bg-red-50 dark:text-[#8EA3C0] dark:hover:text-red-300 dark:hover:bg-red-950/50 flex items-center justify-center cursor-pointer"
-                                  >
-                                    <Trash2 aria-hidden="true" className="size-3.5" />
-                                  </button>
-                                </div>
-                              )}
-                            </div>
-                          </td>
-
-                          {/* Tahun 2027 */}
-                          <td className="px-3 py-3 text-center border-r border-black/5 dark:border-white/5">
-                            {canManage ? (
-                              <button
-                                type="button"
-                                disabled={isSaving}
-                                onClick={() => cyclePlanned2027(item)}
-                                title="Klik untuk ubah status (Ya / Tidak / Belum diisi)"
-                                aria-label={`Status tahun ${batchYear} untuk ${item.title}`}
-                                className={`mx-auto size-8 rounded-full inline-flex items-center justify-center font-bold text-[14px] cursor-pointer transition-colors disabled:opacity-60 ${
-                                  item.planned_2027 === true
-                                    ? 'bg-[#0B63CE] text-white dark:bg-[#60A5FA] dark:text-[#080D18]'
-                                    : item.planned_2027 === false
-                                      ? 'bg-rose-50 text-rose-700 ring-1 ring-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:ring-rose-700/60'
-                                      : 'bg-[#EDF3FA] text-[#526075] hover:bg-[#DCE5F0] dark:bg-[#17233B] dark:text-[#8EA3C0] dark:hover:bg-[#1E2E4D]'
-                                }`}
-                              >
-                                {item.planned_2027 === true ? (
-                                  <Check aria-hidden="true" className="size-4 stroke-[2.5]" />
-                                ) : item.planned_2027 === false ? (
-                                  <X aria-hidden="true" className="size-4 stroke-[2.5]" />
-                                ) : (
-                                  <span className="text-[12px]">-</span>
-                                )}
-                              </button>
-                            ) : (
-                              <span
-                                className={`mx-auto size-7 rounded-full inline-flex items-center justify-center font-bold ${
-                                  item.planned_2027 === true
-                                    ? 'bg-[#E8F3FF] text-[#0A58CA] dark:bg-[#132945] dark:text-[#7DD3FC]'
-                                    : item.planned_2027 === false
-                                      ? 'bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300'
-                                      : 'bg-[#EDF3FA] text-[#526075] dark:bg-[#17233B] dark:text-[#8EA3C0]'
-                                }`}
-                              >
-                                {item.planned_2027 === true ? (
-                                  <Check aria-hidden="true" className="size-3.5 stroke-[2.5]" />
-                                ) : item.planned_2027 === false ? (
-                                  <X aria-hidden="true" className="size-3.5 stroke-[2.5]" />
-                                ) : (
-                                  '-'
-                                )}
-                              </span>
-                            )}
-                          </td>
-
-                          {/* Romantik (3 steps) */}
-                          <td className="px-3 py-3 border-r border-black/5 dark:border-white/5">
-                            <div className="space-y-2">
-                              <div className="flex items-center gap-2">
-                                <span
-                                  className={`rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums shrink-0 ${progressBadgeClass(item.romantik_progress)}`}
-                                >
-                                  {item.romantik_progress}/3
-                                </span>
-                                <div className="flex-1 h-1.5 rounded-full bg-[#EDF3FA] dark:bg-[#17233B] overflow-hidden">
-                                  <div
-                                    className={`h-full rounded-full transition-[width] duration-200 ${barToneClass((item.romantik_progress / 3) * 100)}`}
-                                    style={{ width: `${(item.romantik_progress / 3) * 100}%` }}
-                                  />
-                                </div>
-                              </div>
-                              <div className="flex flex-col items-start gap-1">
-                                {ROMANTIK_STEPS.map((step) => (
-                                  <StepPill
-                                    key={step.key}
-                                    num={step.num}
-                                    label={step.shortLabel}
-                                    title={step.label}
-                                    checked={item[step.key]}
-                                    interactive={canManage}
-                                    disabled={isSaving}
-                                    onToggle={() =>
-                                      patchActivityOptimistic(item, {
-                                        [step.key]: !item[step.key],
-                                      })
-                                    }
-                                  />
-                                ))}
-                              </div>
-                            </div>
-                          </td>
-
-                          {/* Metadata (3 steps + Link INDAH BPS) */}
-                          <td className="px-3 py-3">
-                            <div className="space-y-2">
-                              <div className="flex items-center gap-2">
-                                <span
-                                  className={`rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums shrink-0 ${progressBadgeClass(item.metadata_progress)}`}
-                                >
-                                  {item.metadata_progress}/3
-                                </span>
-                                <div className="flex-1 h-1.5 rounded-full bg-[#EDF3FA] dark:bg-[#17233B] overflow-hidden">
-                                  <div
-                                    className={`h-full rounded-full transition-[width] duration-200 ${barToneClass((item.metadata_progress / 3) * 100)}`}
-                                    style={{ width: `${(item.metadata_progress / 3) * 100}%` }}
-                                  />
-                                </div>
-                              </div>
-
-                              <div className="flex flex-col items-start gap-1">
-                                {METADATA_STEPS.map((step) => (
-                                  <StepPill
-                                    key={step.key}
-                                    num={step.num}
-                                    label={step.shortLabel}
-                                    title={step.label}
-                                    checked={item[step.key]}
-                                    interactive={canManage}
-                                    disabled={isSaving}
-                                    onToggle={() =>
-                                      patchActivityOptimistic(item, {
-                                        [step.key]: !item[step.key],
-                                      })
-                                    }
-                                  />
-                                ))}
-                              </div>
-
-                              {/* Link INDAH BPS */}
-                              {isEditingLink ? (
-                                <div className="pt-1 space-y-1.5">
-                                  <Input
-                                    type="url"
-                                    value={linkDraft}
-                                    onChange={(e) => setLinkDraft(e.target.value)}
-                                    placeholder="https://indah.bps.go.id/..."
-                                    className="h-8 text-[11.5px]"
-                                  />
-                                  <div className="flex items-center gap-1.5">
-                                    <Button
-                                      type="button"
-                                      size="sm"
-                                      className="h-7 px-2.5 text-[11px] rounded-full"
-                                      disabled={isSaving}
-                                      onClick={() => handleSaveLink(item)}
-                                    >
-                                      Simpan
-                                    </Button>
-                                    <button
-                                      type="button"
-                                      onClick={() => {
-                                        setEditingLinkId(null);
-                                        setLinkDraft('');
-                                      }}
-                                      className="h-7 px-2 text-[11px] font-medium text-[#526075] hover:text-[#0F172A] dark:text-[#8EA3C0] dark:hover:text-[#F0F6FC] cursor-pointer"
-                                    >
-                                      Batal
-                                    </button>
-                                  </div>
-                                </div>
-                              ) : (
-                                <div className="pt-0.5 flex flex-wrap items-center gap-1.5">
-                                  {safeMetaUrl ? (
-                                    <a
-                                      href={safeMetaUrl}
-                                      target="_blank"
-                                      rel="noopener noreferrer"
-                                      className="inline-flex items-center gap-1 rounded-full bg-[#E8F3FF] hover:bg-[#D6EBFF] text-[#0A58CA] dark:bg-[#132945] dark:hover:bg-[#1B3A63] dark:text-[#7DD3FC] px-2.5 py-0.5 text-[11px] font-semibold"
-                                    >
-                                      <ExternalLink aria-hidden="true" className="size-3" />
-                                      <span>INDAH</span>
-                                    </a>
-                                  ) : missingLink ? (
-                                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 dark:bg-amber-950/50 ring-1 ring-amber-200 dark:ring-amber-700/60 px-2 py-0.5 text-[10.5px] font-semibold text-amber-800 dark:text-amber-300">
-                                      <AlertCircle aria-hidden="true" className="size-3" />
-                                      <span>Link belum diisi</span>
-                                    </span>
-                                  ) : null}
-
-                                  {canManage && (
-                                    <button
-                                      type="button"
-                                      onClick={() => {
-                                        setEditingLinkId(item.id);
-                                        setLinkDraft(item.metadata_url ?? '');
-                                      }}
-                                      className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10.5px] font-semibold text-[#526075] hover:text-[#0A58CA] hover:bg-[#E8F3FF] dark:text-[#8EA3C0] dark:hover:text-[#7DD3FC] dark:hover:bg-[#132945] cursor-pointer"
-                                    >
-                                      <Link2 aria-hidden="true" className="size-3" />
-                                      <span>{safeMetaUrl ? 'Ubah Link' : 'Tambah Link'}</span>
-                                    </button>
-                                  )}
-                                </div>
-                              )}
-                            </div>
-                          </td>
-                        </tr>
-                      );
-                    })}
-
-                    {/* Per-OPD "+ Tambah Kegiatan" row matching [ Add ] in sketch */}
-                    {canManage && (
-                      <tr className="bg-[#F8FAFC]/50 dark:bg-[#0D1628]/50">
-                        <td colSpan={4} className="px-4 py-2">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setEditingItem(null);
-                              setPrefillOpd({
-                                kl_pemda: group.klPemda,
-                                producer_unit: group.opd,
-                              });
-                              setFormOpen(true);
-                            }}
-                            className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12px] font-semibold text-[#0A58CA] hover:bg-[#E8F3FF] dark:text-[#7DD3FC] dark:hover:bg-[#132945] ring-1 ring-dashed ring-[#0B63CE]/35 dark:ring-[#60A5FA]/40 cursor-pointer transition-colors"
-                          >
-                            <Plus aria-hidden="true" className="size-3.5" />
-                            <span>Tambah kegiatan di {group.opd}</span>
-                          </button>
-                        </td>
-                      </tr>
-                    )}
-                  </tbody>
-                );
-              })}
-            </table>
-          </div>
-
-          {/* Mobile / Tablet Responsive Cards */}
-          <div className="lg:hidden space-y-4">
-            {paginatedGroups.map((group) => {
-              const isCollapsed = Boolean(collapsedOpds[group.opd]);
-              return (
-              <div
-                key={group.opd}
-                className="rounded-2xl ring-1 ring-black/8 dark:ring-white/10 overflow-hidden bg-white dark:bg-[#0E1626]"
-              >
-                <div className="px-4 py-3 bg-[#EDF3FA] dark:bg-[#17233B] flex items-start justify-between gap-2">
-                  <button
-                    type="button"
-                    onClick={() => toggleCollapseOpd(group.opd)}
-                    aria-expanded={!isCollapsed}
-                    className="flex items-start gap-2.5 min-w-0 flex-1 text-left cursor-pointer"
-                  >
-                    <span className="mt-0.5 size-6 rounded-full bg-[#0B63CE] text-white dark:bg-[#60A5FA] dark:text-[#080D18] text-[11.5px] font-bold tabular-nums flex items-center justify-center shrink-0">
-                      {group.opdNumber}
-                    </span>
-                    <div className="min-w-0">
-                      <p className="text-[13.5px] font-semibold text-[#0F172A] dark:text-[#F0F6FC] leading-snug inline-flex items-center gap-1">
-                        <span>{group.opd}</span>
-                        {isCollapsed ? (
-                          <ChevronRight aria-hidden="true" className="size-4 shrink-0" />
-                        ) : (
-                          <ChevronDown aria-hidden="true" className="size-4 shrink-0" />
-                        )}
-                      </p>
-                      <p className="text-[11px] text-[#526075] dark:text-[#8EA3C0] tabular-nums mt-0.5">
-                        {group.effectiveCount} kegiatan · Romantik {group.romDone}/{group.effectiveCount} · Metadata {group.metaDone}/{group.effectiveCount}
-                      </p>
-                    </div>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleCopyWa(group.opd, group.rows)}
-                    className="size-8 rounded-full bg-white dark:bg-[#0D1628] text-[#0A58CA] dark:text-[#7DD3FC] flex items-center justify-center shrink-0 cursor-pointer"
-                    aria-label={`Salin rekap WA ${group.opd}`}
-                  >
-                    {copiedOpd === group.opd ? (
-                      <Check aria-hidden="true" className="size-3.5" />
-                    ) : (
-                      <Copy aria-hidden="true" className="size-3.5" />
-                    )}
-                  </button>
-                </div>
-
-                {!isCollapsed && (
-                <div className="divide-y divide-black/6 dark:divide-white/8">
-                  {group.rows.map((item, rowIdx) => {
-                    const isSaving = Boolean(savingIds[item.id]);
-                    const safeMetaUrl = item.metadata_url ? safeHref(item.metadata_url) : null;
-                    return (
-                      <div key={item.id} className="p-4 space-y-3">
-                        <div className="flex items-start justify-between gap-2">
-                          <div className="min-w-0 space-y-1">
-                            <button
-                              type="button"
-                              onClick={() => setDetailItem(item)}
-                              className="text-left text-[13.5px] font-semibold text-[#0F172A] dark:text-[#F0F6FC] leading-snug cursor-pointer"
-                            >
-                              {indexToAlpha(rowIdx)}. {item.title}
-                            </button>
-                            <div className="flex flex-wrap gap-1.5">
-                              {item.is_priority === true && (
-                                <span className="rounded-full bg-amber-50 dark:bg-amber-950/50 px-2 py-0.5 text-[10.5px] font-semibold text-amber-800 dark:text-amber-300">
-                                  Prioritas
-                                </span>
-                              )}
-                              <span className="rounded-full bg-[#E8F3FF] dark:bg-[#132945] px-2 py-0.5 text-[10.5px] font-semibold text-[#0A58CA] dark:text-[#7DD3FC]">
-                                {batchYear}: {item.planned_2027 === true ? '✓ Ya' : item.planned_2027 === false ? '× Tidak' : 'Belum'}
-                              </span>
-                            </div>
-                          </div>
-                          {canManage && (
-                            <div className="flex items-center gap-1 shrink-0">
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setEditingItem(item);
-                                  setPrefillOpd(null);
-                                  setFormOpen(true);
-                                }}
-                                className="size-8 rounded-lg bg-[#F4F7FB] dark:bg-[#17233B] text-[#334155] dark:text-[#C5D4E8] flex items-center justify-center cursor-pointer"
-                              >
-                                <Pencil aria-hidden="true" className="size-3.5" />
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => handleDelete(item)}
-                                className="size-8 rounded-lg bg-red-50 dark:bg-red-950/50 text-red-700 dark:text-red-300 flex items-center justify-center cursor-pointer"
-                              >
-                                <Trash2 aria-hidden="true" className="size-3.5" />
-                              </button>
-                            </div>
-                          )}
-                        </div>
-
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                          <div className="space-y-1.5">
-                            <p className="text-[11.5px] font-semibold text-[#526075] dark:text-[#8EA3C0] tabular-nums">
-                              Romantik ({item.romantik_progress}/3)
-                            </p>
-                            <div className="flex flex-wrap gap-1.5">
-                              {ROMANTIK_STEPS.map((s) => (
-                                <StepPill
-                                  key={s.key}
-                                  num={s.num}
-                                  label={s.shortLabel}
-                                  title={s.label}
-                                  checked={item[s.key]}
-                                  interactive={canManage}
-                                  disabled={isSaving}
-                                  onToggle={() =>
-                                    patchActivityOptimistic(item, { [s.key]: !item[s.key] })
-                                  }
-                                />
-                              ))}
-                            </div>
-                          </div>
-
-                          <div className="space-y-1.5">
-                            <p className="text-[11.5px] font-semibold text-[#526075] dark:text-[#8EA3C0] tabular-nums">
-                              Metadata ({item.metadata_progress}/3)
-                            </p>
-                            <div className="flex flex-wrap gap-1.5">
-                              {METADATA_STEPS.map((s) => (
-                                <StepPill
-                                  key={s.key}
-                                  num={s.num}
-                                  label={s.shortLabel}
-                                  title={s.label}
-                                  checked={item[s.key]}
-                                  interactive={canManage}
-                                  disabled={isSaving}
-                                  onToggle={() =>
-                                    patchActivityOptimistic(item, { [s.key]: !item[s.key] })
-                                  }
-                                />
-                              ))}
-                            </div>
-                            {safeMetaUrl && (
-                              <a
-                                href={safeMetaUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1 text-[11.5px] font-semibold text-[#0A58CA] dark:text-[#7DD3FC]"
-                              >
-                                <ExternalLink aria-hidden="true" className="size-3" />
-                                <span>Buka Link INDAH</span>
-                              </a>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-                )}
-
-                {!isCollapsed && canManage && (
-                  <div className="px-4 py-2.5 bg-[#F8FAFC] dark:bg-[#0D1628]/70 border-t border-black/6 dark:border-white/8">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setEditingItem(null);
-                        setPrefillOpd({ kl_pemda: group.klPemda, producer_unit: group.opd });
-                        setFormOpen(true);
-                      }}
-                      className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#0A58CA] dark:text-[#7DD3FC] cursor-pointer"
-                    >
-                      <Plus aria-hidden="true" className="size-3.5" />
-                      <span>Tambah kegiatan di OPD ini</span>
-                    </button>
-                  </div>
-                )}
-              </div>
-              );
-            })}
-          </div>
-        </>
-      )}
-
-      {/* Pagination & Footer */}
-      {groupedByOpd.length > 0 && (
-        <PaginationBar
-          currentPage={safePage}
-          lastPage={totalPages}
-          total={groupedByOpd.length}
-          onPageChange={(page) => setCurrentPage(page)}
-        />
       )}
 
       {/* Modals */}
@@ -1852,7 +1720,6 @@ export function SektoralMonitoringSection({
         onConfirmImport={handleImport}
       />
 
-      {/* Local toast & confirm when rendered directly in subpage */}
       {mode === 'subpage' && (
         <>
           <FloatingToast
