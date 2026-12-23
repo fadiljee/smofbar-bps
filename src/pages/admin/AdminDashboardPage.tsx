@@ -33,6 +33,7 @@ import {
 import { BatchPreviewSkeleton } from '../../components/common/PageSkeletons';
 import { BpsLogoBadge } from '../../components/common/VisualAssets';
 import { ProfileModal } from '../../components/common/ProfileModal';
+import { UserAvatarMenu } from '../../components/common/UserAvatarMenu';
 import { Badge, StatusBadge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
@@ -95,6 +96,7 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
+  const [profileTab, setProfileTab] = useState<'profile' | 'password'>('profile');
 
   const navItems = useMemo(() => {
     const items: { id: string; label: string; group: string; icon: React.ReactNode }[] = [
@@ -514,7 +516,10 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
         <div className="flex items-center justify-between gap-2 px-1">
           <button
             type="button"
-            onClick={() => setProfileOpen(true)}
+            onClick={() => {
+              setProfileTab('profile');
+              setProfileOpen(true);
+            }}
             title="Edit Profil & Kata Sandi"
             className="flex items-center gap-2.5 min-w-0 text-left rounded-xl p-1 -m-1 hover:bg-[var(--adm-hover)] transition-colors cursor-pointer"
           >
@@ -650,6 +655,28 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
                   <Plus className="size-3.5" />
                   <span className="hidden sm:inline">Pengguna</span>
                 </button>
+              )}
+
+              {user && (
+                <UserAvatarMenu
+                  user={user}
+                  variant="admin"
+                  onNavigate={onNavigate}
+                  onOpenProfile={(tab) => {
+                    setProfileTab(tab);
+                    setProfileOpen(true);
+                  }}
+                  onRequestLogout={() =>
+                    requestConfirm({
+                      title: 'Keluar dari SMOFBAR?',
+                      description: `Sesi aktif akun ${user.name || 'Anda'} akan diakhiri.`,
+                      confirmLabel: 'Ya, Keluar',
+                      onConfirm: async () => {
+                        await logout();
+                      },
+                    })
+                  }
+                />
               )}
             </div>
           </header>
@@ -1319,7 +1346,11 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
         }}
       />
 
-      <ProfileModal open={profileOpen} onClose={() => setProfileOpen(false)} />
+      <ProfileModal
+        open={profileOpen}
+        initialTab={profileTab}
+        onClose={() => setProfileOpen(false)}
+      />
 
       <ConfirmDialog
         open={Boolean(confirmState?.open)}
