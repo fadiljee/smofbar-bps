@@ -152,7 +152,7 @@ function AuthenticatedPortal({ intendedPath }: { intendedPath?: string | null })
   };
 
   const ActivePage = PAGE_REGISTRY[effectivePage] ?? PAGE_REGISTRY['01'];
-  const showPortalNavbar = !['admin', '00', 'M1', 'M2'].includes(effectivePage);
+  const showPortalNavbar = !['admin', 'M1', 'M2'].includes(effectivePage);
 
   return (
     <PortalProvider enabled>
@@ -201,7 +201,7 @@ function AuthenticatedPortal({ intendedPath }: { intendedPath?: string | null })
             </motion.div>
           </AnimatePresence>
 
-          <BackToTopButton />
+          <BackToTopButton hideOnXl={effectivePage === '01'} />
         </div>
       ) : (
         <AnimatePresence mode="wait">

@@ -378,7 +378,7 @@ export function SuperAdminUsersPanel({
             </Button>
             <a
               href={`${API_BASE_URL}/api/admin/exports/users`}
-              className="inline-flex items-center gap-1.5 min-h-11 sm:min-h-10 px-3.5 rounded-xl border border-[#E6E6E6] bg-white hover:bg-[#DDF1EC] text-xs font-semibold text-[#1C1C1C] hover:text-[#0A6E61] transition-colors"
+              className="btn-white min-h-11 sm:min-h-10 px-3.5 text-xs gap-1.5"
             >
               <Download className="size-4" aria-hidden="true" />
               <span>Ekspor CSV</span>
@@ -439,8 +439,8 @@ export function SuperAdminUsersPanel({
                             aria-hidden="true"
                             className={`size-9 rounded-full shrink-0 flex items-center justify-center text-xs font-bold tracking-tight ${
                               u.is_super_admin
-                                ? 'bg-[#0A6E61] text-white'
-                                : 'bg-[#DDF1EC] text-[#0A6E61]'
+                                ? 'bg-[#0B63CE] text-white'
+                                : 'bg-[#E8F3FF] text-[#0A58CA]'
                             }`}
                           >
                             {initials || 'U'}
@@ -836,7 +836,7 @@ export function SuperAdminUsersPanel({
 
           {/* Matriks Role 12 Tim Kerja */}
           {isSuper || isHead ? (
-            <div className="rounded-lg border border-[#7FD1C3]/60 bg-[#DDF1EC]/50 px-3.5 py-3 text-xs text-[#0A6E61]">
+            <div className="rounded-lg border border-[#93C5FD]/60 bg-[#E8F3FF]/50 px-3.5 py-3 text-xs text-[#0A58CA]">
               Akun <strong>{isSuper ? 'Admin Super' : 'Kepala BPS'}</strong> tidak dapat diberikan peran Ketua/Anggota Tim kerja lain.
             </div>
           ) : (
@@ -937,7 +937,7 @@ export function SuperAdminUsersPanel({
               )}
 
               {importPreview.applied && (
-                <div className="rounded-lg bg-[#DDF1EC] text-[#0A6E61] px-3 py-2 font-medium flex flex-wrap items-center justify-between gap-2">
+                <div className="rounded-lg bg-[#E8F3FF] text-[#0A58CA] px-3 py-2 font-medium flex flex-wrap items-center justify-between gap-2">
                   <span>Impor berhasil diterapkan.</span>
                   {importPreview.hasCredentials && (
                     <a

@@ -10,8 +10,8 @@ import { SelectField } from '../../components/ui/select';
 import { Textarea } from '../../components/ui/textarea';
 import {
   ApiErrorCard,
-  ApiLinkButton,
   CardGridSkeleton,
+  DynamicTeamCardGrid,
   EvaluationFormSkeleton,
   SubpageLayout,
 } from '../../components';
@@ -41,7 +41,7 @@ export function AnalisisEvaluasiPage(props: PageNavigationProps) {
   const periods = periodsRes.data?.data ?? [];
   const cards = resolvePageCards(pageRes.data, {
     fallbackMeta: Object.fromEntries(
-      Object.entries(EVALUASI_SECTIONS).map(([k, v]) => [k, { title: v.title }])
+      Object.entries(EVALUASI_SECTIONS).map(([k, v]) => [k, { kicker: v.kicker, title: v.title }])
     ),
   });
 
@@ -109,42 +109,7 @@ export function AnalisisEvaluasiPage(props: PageNavigationProps) {
       {pageRes.error && <ApiErrorCard message={pageRes.error} onRetry={pageRes.refetch} />}
 
       {!pageRes.loading && !pageRes.error && cards.length > 0 && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 w-full">
-          {cards.map((card) => {
-            const kicker = EVALUASI_SECTIONS[card.section]?.kicker ?? card.section.replace(/_/g, ' ');
-            const items = card.links;
-            return (
-              <article
-                key={card.section}
-                className={`card flex flex-col gap-4 h-full min-w-0 hover:shadow-[0_12px_32px_-8px_rgba(20,20,20,0.10),0_2px_6px_rgba(20,20,20,0.04)] transition-shadow ${
-                  cards.length === 1 ? 'lg:col-span-2' : ''
-                }`}
-              >
-                <div className="flex items-center justify-between gap-3">
-                  <p className="label-kartu">{kicker}</p>
-                  <span className="chip tabular-nums">{items.length} tautan</span>
-                </div>
-                <div className="space-y-1.5">
-                  <h2 className="text-[20px] font-semibold tracking-tight text-[#1C1C1C]">
-                    {card.title}
-                  </h2>
-                  {card.description && (
-                    <p className="text-[14px] text-[#3D3D3D] leading-relaxed">{card.description}</p>
-                  )}
-                </div>
-                <div className="mt-auto pt-2 flex flex-wrap gap-2.5">
-                  {items.length > 0 ? (
-                    items.map((link) => (
-                      <ApiLinkButton key={link.id} link={link} variant="sunken" />
-                    ))
-                  ) : (
-                    <p className="text-[13px] text-[#6B6B6B]">Belum ada tautan pada kartu ini.</p>
-                  )}
-                </div>
-              </article>
-            );
-          })}
-        </div>
+        <DynamicTeamCardGrid cards={cards} />
       )}
 
       {periodsRes.loading && <EvaluationFormSkeleton />}
@@ -163,7 +128,7 @@ export function AnalisisEvaluasiPage(props: PageNavigationProps) {
             <div
               role="status"
               aria-live="polite"
-              className="rounded-2xl bg-[#DDF1EC] text-[#0A6E61] ring-1 ring-[#0A6E61]/20 px-4 py-3 text-[13.5px] font-semibold flex items-center gap-2.5"
+              className="rounded-2xl bg-[#E8F3FF] text-[#0A58CA] ring-1 ring-[#0B63CE]/20 px-4 py-3 text-[13.5px] font-semibold flex items-center gap-2.5"
             >
               <CheckCircle2 aria-hidden="true" className="size-4.5 shrink-0" />
               <span>{submitMsg}</span>
@@ -208,22 +173,16 @@ export function AnalisisEvaluasiPage(props: PageNavigationProps) {
                               setSubmitErr(null);
                               setSubmitMsg(null);
                             }}
-                            className={`group rounded-2xl px-4 py-3 min-h-[56px] text-left transition-[background-color,border-color,color,box-shadow,transform,opacity] flex items-center justify-between gap-3 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A6E61] focus-visible:ring-offset-2 ${
+                            className={`group rounded-2xl px-4 py-3 min-h-[56px] text-left transition-[background-color,border-color,color,box-shadow,transform,opacity] flex items-center justify-between gap-3 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B63CE] focus-visible:ring-offset-2 ${
                               active
-                                ? 'bg-[#DDF1EC]/65 ring-2 ring-[#0A6E61] text-[#1C1C1C]'
+                                ? 'bg-[#E8F3FF]/65 ring-2 ring-[#0B63CE] text-[#1C1C1C]'
                                 : 'bg-[#F5F5F5] hover:bg-[#EFEFEF] ring-1 ring-black/6 text-[#3D3D3D]'
                             }`}
                           >
                             <div className="flex items-center gap-3 min-w-0">
-                              <span
-                                className={`size-9 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
-                                  active
-                                    ? 'bg-[#0A6E61] text-white'
-                                    : 'bg-white text-[#6B6B6B] ring-1 ring-black/8'
-                                }`}
-                              >
-                                <CalendarDaysIcon aria-hidden="true" className="size-4.5" />
-                              </span>
+                              <LiquidGlassIcon tone={active ? 'brand' : 'neutral'} size="sm">
+                                <CalendarDaysIcon aria-hidden="true" className="size-4" />
+                              </LiquidGlassIcon>
                               <div className="min-w-0">
                                 <p className="text-[13.5px] font-semibold text-[#1C1C1C] truncate">
                                   {p.name}
@@ -236,10 +195,10 @@ export function AnalisisEvaluasiPage(props: PageNavigationProps) {
                             <span
                               className={`shrink-0 rounded-full px-2.5 py-0.5 text-[10.5px] font-semibold ${
                                 p.has_submitted
-                                  ? 'bg-white text-[#0A6E61] ring-1 ring-[#0A6E61]/25'
+                                  ? 'bg-white text-[#0A58CA] ring-1 ring-[#0B63CE]/25'
                                   : p.is_open === false
                                   ? 'bg-white text-[#6B6B6B] ring-1 ring-black/8'
-                                  : 'bg-[#DDF1EC] text-[#0A6E61]'
+                                  : 'bg-[#E8F3FF] text-[#0A58CA]'
                               }`}
                             >
                               {p.has_submitted ? 'Sudah Diisi' : p.is_open === false ? 'Ditutup' : 'Dibuka'}
@@ -278,7 +237,7 @@ export function AnalisisEvaluasiPage(props: PageNavigationProps) {
               </div>
 
               {hasSubmitted ? (
-                <div className="rounded-[22px] bg-[#DDF1EC]/55 border border-[#0A6E61]/25 p-5 flex items-start gap-4">
+                <div className="rounded-[22px] bg-[#E8F3FF]/55 border border-[#0B63CE]/25 p-5 flex items-start gap-4">
                   <LiquidGlassIcon tone="brand" size="md">
                     <CheckCircle2 aria-hidden="true" className="size-5" />
                   </LiquidGlassIcon>
@@ -288,16 +247,16 @@ export function AnalisisEvaluasiPage(props: PageNavigationProps) {
                     </p>
                     <p className="text-[13px] text-[#3D3D3D] leading-relaxed">
                       Anda telah mengisi angket evaluasi untuk periode{' '}
-                      <strong className="font-semibold text-[#0A6E61]">{selectedPeriod?.name}</strong>.
+                      <strong className="font-semibold text-[#0A58CA]">{selectedPeriod?.name}</strong>.
                       Terima kasih atas partisipasi Anda dalam pengembangan portal SMOFBAR.
                     </p>
                   </div>
                 </div>
               ) : !isPeriodOpen ? (
                 <div className="rounded-[22px] bg-[#F5F5F5] border border-[#E6E6E6] p-5 flex items-start gap-4">
-                  <span className="size-10 rounded-2xl bg-white text-[#6B6B6B] ring-1 ring-black/6 flex items-center justify-center shrink-0">
+                  <LiquidGlassIcon tone="neutral" size="md">
                     <LockClosedIcon aria-hidden="true" className="size-5" />
-                  </span>
+                  </LiquidGlassIcon>
                   <div className="min-w-0 space-y-1">
                     <p className="text-[14.5px] font-semibold text-[#1C1C1C]">
                       Periode Pengisian Ditutup
@@ -332,7 +291,7 @@ export function AnalisisEvaluasiPage(props: PageNavigationProps) {
                             >
                               {dim.label}
                             </span>
-                            <span className="text-[11.5px] font-semibold text-[#0A6E61] tabular-nums">
+                            <span className="text-[11.5px] font-semibold text-[#0A58CA] tabular-nums">
                               {scores[dim.key]} / 5
                             </span>
                           </div>
@@ -351,10 +310,10 @@ export function AnalisisEvaluasiPage(props: PageNavigationProps) {
                                   aria-checked={selected}
                                   aria-label={`${dim.label}: nilai ${val} dari 5`}
                                   onClick={() => setScores((prev) => ({ ...prev, [dim.key]: val }))}
-                                  className={`min-h-11 flex-1 rounded-xl font-semibold text-[13px] tabular-nums transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A6E61] focus-visible:ring-offset-1 ${
+                                  className={`min-h-11 flex-1 rounded-xl font-semibold text-[13px] tabular-nums transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B63CE] focus-visible:ring-offset-1 ${
                                     selected
-                                      ? 'bg-[#0A6E61] text-white shadow-xs'
-                                      : 'bg-white text-[#3D3D3D] ring-1 ring-black/8 hover:bg-[#DDF1EC] hover:text-[#0A6E61]'
+                                      ? 'bg-[#0B63CE] text-white shadow-xs'
+                                      : 'bg-white text-[#3D3D3D] ring-1 ring-black/8 hover:bg-[#E8F3FF] hover:text-[#0A58CA]'
                                   }`}
                                 >
                                   {val}

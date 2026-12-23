@@ -19,6 +19,7 @@ import {
   X as XMarkIcon,
 } from 'lucide-react';
 import { SubpageLayout } from '../../components';
+import { LiquidGlassIcon, LiquidGlassIconTone } from '../../components/ui/liquid-glass-icon';
 import {
   INOVASI_CATEGORIES,
   INOVASI_ITEMS,
@@ -90,14 +91,8 @@ function InovasiEmblem({
 
   const iconSizeClass = size === 'lg' ? 'size-7' : 'size-5';
 
-  const toneClass =
-    tone === 'dark'
-      ? 'bg-[#DDF1EC]/12 border border-[#4DB6AC]/30 text-[#86CDB9]'
-      : tone === 'mint'
-      ? 'bg-[#0A6E61] border border-[#0A6E61] text-white shadow-xs'
-      : tone === 'neutral'
-      ? 'bg-[#F5F5F5] border border-[#E6E6E6] text-[#0A6E61]'
-      : 'bg-[#DDF1EC] border border-[#86CDB9]/50 text-[#0A6E61]';
+  const glassTone: LiquidGlassIconTone =
+    tone === 'dark' ? 'dark' : tone === 'mint' ? 'brand' : tone === 'neutral' ? 'neutral' : 'mint';
 
   if (item.logoSrc) {
     const logoFrameClass =
@@ -117,9 +112,13 @@ function InovasiEmblem({
   }
 
   return (
-    <div className={`${sizeClass} ${toneClass} shrink-0 flex items-center justify-center`}>
+    <LiquidGlassIcon
+      tone={glassTone}
+      size="lg"
+      className={size === 'lg' ? 'size-14 rounded-2xl' : size === 'md' ? 'size-12 rounded-2xl' : undefined}
+    >
       {renderInovasiIcon(item.iconKey, iconSizeClass)}
-    </div>
+    </LiquidGlassIcon>
   );
 }
 
@@ -153,7 +152,7 @@ function CopyLinkButton({
       {copied ? (
         <>
           <CheckIcon
-            className={`size-4 ${variant === 'dark' ? 'text-[#86CDB9]' : 'text-[#0A6E61]'}`}
+            className={`size-4 ${variant === 'dark' ? 'text-[#7DD3FC]' : 'text-[#0A58CA]'}`}
             aria-hidden="true"
           />
           <span>Tersalin</span>
@@ -269,7 +268,7 @@ function InovasiDetailModal({
           <div className="flex items-center gap-3.5 min-w-0">
             <InovasiEmblem item={item} tone="soft" size="md" />
             <div className="min-w-0 space-y-0.5">
-              <p className="text-[11.5px] font-semibold text-[#0A6E61] tabular-nums">
+              <p className="text-[11.5px] font-semibold text-[#0A58CA] tabular-nums">
                 {item.code} · {item.category}
               </p>
               <h2
@@ -298,17 +297,17 @@ function InovasiDetailModal({
           </div>
 
           <div className="space-y-1">
-            <p className="label-kartu text-[#0A6E61]">Tujuan &amp; Kegunaan</p>
+            <p className="label-kartu text-[#0A58CA]">Tujuan &amp; Kegunaan</p>
             <p className="text-[14px] text-[#3D3D3D] leading-relaxed">{item.purpose}</p>
           </div>
 
           {item.functions.length > 0 && (
             <div className="space-y-2">
-              <p className="label-kartu text-[#0A6E61]">Fungsi Utama</p>
+              <p className="label-kartu text-[#0A58CA]">Fungsi Utama</p>
               <ul className="space-y-2">
                 {item.functions.map((fn) => (
                   <li key={fn} className="flex items-start gap-2.5 text-[13.5px] text-[#3D3D3D] leading-relaxed">
-                    <span className="mt-0.5 size-5 rounded-full bg-[#DDF1EC] text-[#0A6E61] flex items-center justify-center shrink-0">
+                    <span className="mt-0.5 size-5 rounded-full bg-[#E8F3FF] text-[#0A58CA] flex items-center justify-center shrink-0">
                       <CheckIcon className="size-3.5" aria-hidden="true" />
                     </span>
                     <span>{fn}</span>
@@ -340,7 +339,7 @@ function InovasiDetailModal({
           <button
             type="button"
             onClick={onClose}
-            className="min-h-11 rounded-xl px-4 bg-[#F5F5F5] hover:bg-[#EBEBEB] text-[13px] font-semibold text-[#3D3D3D] cursor-pointer transition-colors"
+            className="btn-white min-h-11 px-4 text-[13px] cursor-pointer"
           >
             Tutup
           </button>
@@ -370,20 +369,20 @@ function FlagshipCard({
       className={
         isDark
           ? 'relative overflow-hidden rounded-[32px] bg-[#1C1C1C] text-white p-7 sm:p-9 ring-4 ring-white shadow-card border border-[#262626] flex flex-col justify-between gap-6 h-full min-w-0'
-          : 'relative overflow-hidden rounded-[32px] bg-gradient-to-br from-[#DDF1EC] via-[#EEF8F5] to-[#FFFFFF] text-[#1C1C1C] p-7 sm:p-9 ring-4 ring-white shadow-card border border-[#86CDB9]/55 flex flex-col justify-between gap-6 h-full min-w-0'
+          : 'relative overflow-hidden rounded-[32px] bg-gradient-to-br from-[#E8F3FF] via-[#F2F8FF] to-[#FFFFFF] dark:from-[#132945] dark:via-[#0E1E36] dark:to-[#111B2E] text-[#1C1C1C] p-7 sm:p-9 ring-4 ring-white shadow-card border border-[#7DC4FF]/55 flex flex-col justify-between gap-6 h-full min-w-0'
       }
     >
       {/* Aksen garis arsitektural halus untuk membedakan kartu unggulan tanpa glow */}
       <div
         aria-hidden="true"
         className={`pointer-events-none absolute -top-16 -right-16 size-56 rounded-full border ${
-          isDark ? 'border-[#4DB6AC]/15' : 'border-[#0A6E61]/10'
+          isDark ? 'border-[#60A5FA]/18' : 'border-[#0B63CE]/12'
         }`}
       />
       <div
         aria-hidden="true"
         className={`pointer-events-none absolute -top-6 -right-6 size-32 rounded-full border ${
-          isDark ? 'border-[#4DB6AC]/10' : 'border-[#0A6E61]/10'
+          isDark ? 'border-[#60A5FA]/12' : 'border-[#0B63CE]/12'
         }`}
       />
 
@@ -393,8 +392,8 @@ function FlagshipCard({
           <span
             className={`inline-flex items-center rounded-full px-3 py-1 text-[11px] font-semibold tabular-nums ${
               isDark
-                ? 'bg-white/10 border border-white/10 text-[#DDF1EC]'
-                : 'bg-white/90 border border-[#86CDB9]/60 text-[#0A6E61]'
+                ? 'bg-white/10 border border-white/10 text-[#E8F3FF]'
+                : 'bg-white/90 border border-[#7DC4FF]/60 text-[#0A58CA]'
             }`}
           >
             {item.code} · Layanan Unggulan
@@ -404,7 +403,7 @@ function FlagshipCard({
         <div className="space-y-2.5">
           <p
             className={`text-[12px] font-semibold ${
-              isDark ? 'text-[#86CDB9]' : 'text-[#0A6E61]'
+              isDark ? 'text-[#7DD3FC]' : 'text-[#0A58CA]'
             }`}
           >
             {item.category}
@@ -418,7 +417,7 @@ function FlagshipCard({
           </h2>
           <p
             className={`text-[14.5px] leading-[1.6] max-w-[52ch] ${
-              isDark ? 'text-[#DDF1EC]/90' : 'text-[#3D3D3D]'
+              isDark ? 'text-[#E8F3FF]/90' : 'text-[#3D3D3D]'
             }`}
           >
             {item.description}
@@ -429,19 +428,19 @@ function FlagshipCard({
           className={`rounded-2xl p-3.5 space-y-1 ${
             isDark
               ? 'bg-white/[0.05] border border-white/10'
-              : 'bg-white/75 border border-[#86CDB9]/45'
+              : 'bg-white/75 border border-[#7DC4FF]/45'
           }`}
         >
           <p
             className={`text-[11px] font-semibold ${
-              isDark ? 'text-[#86CDB9]' : 'text-[#0A6E61]'
+              isDark ? 'text-[#7DD3FC]' : 'text-[#0A58CA]'
             }`}
           >
             Kegunaan &amp; Fungsi
           </p>
           <p
             className={`text-[13px] leading-relaxed ${
-              isDark ? 'text-[#DDF1EC]/90' : 'text-[#3D3D3D]'
+              isDark ? 'text-[#E8F3FF]/90' : 'text-[#3D3D3D]'
             }`}
           >
             {item.purpose}
@@ -455,8 +454,8 @@ function FlagshipCard({
                 key={highlight}
                 className={`rounded-lg px-2.5 py-1 text-[12px] font-medium ${
                   isDark
-                    ? 'bg-white/[0.06] border border-white/10 text-[#DDF1EC]'
-                    : 'bg-white/85 border border-[#86CDB9]/50 text-[#1C1C1C]'
+                    ? 'bg-white/[0.06] border border-white/10 text-[#E8F3FF]'
+                    : 'bg-white/85 border border-[#7DC4FF]/50 text-[#1C1C1C]'
                 }`}
               >
                 {highlight}
@@ -468,7 +467,7 @@ function FlagshipCard({
 
       <div
         className={`relative z-10 pt-5 mt-auto border-t flex flex-wrap items-center gap-2.5 ${
-          isDark ? 'border-white/10' : 'border-[#86CDB9]/40'
+          isDark ? 'border-white/10' : 'border-[#7DC4FF]/40'
         }`}
       >
         <PrimaryInovasiAction
@@ -722,7 +721,7 @@ export function InovasiPage(props: PageNavigationProps) {
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Cari nama inovasi..."
             aria-label="Cari nama inovasi"
-            className="w-full min-h-[42px] bg-[#F5F5F5] focus:bg-white border border-[#E6E6E6] focus:border-[#0A6E61] rounded-xl pl-10 pr-10 py-2 text-[13.5px] text-[#1C1C1C] placeholder:text-[#6B6B6B] transition-colors"
+            className="w-full min-h-[42px] bg-[#F5F5F5] focus:bg-white border border-[#E6E6E6] focus:border-[#0B63CE] rounded-xl pl-10 pr-10 py-2 text-[13.5px] text-[#1C1C1C] placeholder:text-[#6B6B6B] transition-colors"
           />
           {searchQuery && (
             <button
@@ -858,7 +857,7 @@ export function InovasiPage(props: PageNavigationProps) {
                 setSelectedCategory('Semua');
                 setSearchQuery('');
               }}
-              className="text-[13px] font-semibold text-[#0A6E61] hover:text-[#1C1C1C] cursor-pointer transition-colors"
+              className="text-[13px] font-semibold text-[#0A58CA] hover:text-[#1C1C1C] cursor-pointer transition-colors"
             >
               Reset filter
             </button>

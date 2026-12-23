@@ -33,6 +33,8 @@ import {
 import { BatchPreviewSkeleton } from '../../components/common/PageSkeletons';
 import { BpsLogoBadge } from '../../components/common/VisualAssets';
 import { ProfileModal } from '../../components/common/ProfileModal';
+import { SektoralMonitoringSection } from '../../components/sektoral/SektoralMonitoringSection';
+import { UserAvatarMenu } from '../../components/common/UserAvatarMenu';
 import { Badge, StatusBadge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
@@ -53,6 +55,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useApiQuery } from '../../hooks';
 import { API_BASE_URL, api, extractErrorMessage } from '../../lib/api';
 import { adminTabToPath, pathToAdminTab, pushUrl } from '../../lib/routes';
+import { groupBy } from '../../lib/utils';
 import {
   ApiActivityLog,
   ApiActivityMySummary,
@@ -68,6 +71,7 @@ import { AdminActivitiesPanel } from './AdminActivitiesPanel';
 import { AdminEvaluationsPanel } from './AdminEvaluationsPanel';
 import { AdminHrPanel } from './AdminHrPanel';
 import { AdminSlidesPanel } from './AdminSlidesPanel';
+import { AdminSocialSurveyPanel } from './AdminSocialSurveyPanel';
 import { DashboardOverviewPanel } from './DashboardOverviewPanel';
 import { HeadProgressPanel } from './HeadProgressPanel';
 import { SuperAdminHomeMatriksPanel } from './SuperAdminHomeMatriksPanel';
@@ -92,6 +96,7 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
+  const [profileTab, setProfileTab] = useState<'profile' | 'password'>('profile');
 
   const navItems = useMemo(() => {
     const items: { id: string; label: string; group: string; icon: React.ReactNode }[] = [
@@ -148,29 +153,67 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
           icon: <ClipboardCheck className="size-4 shrink-0" />,
         });
       }
-      if (team.code === 'nerwilis') {
+      if (team.code === 'sosial') {
         items.push(
           {
-            id: 'mod:news',
-            label: 'Berita Nerwilis',
+            id: 'mod:sosial-monitoring',
+            label: 'Progres Mitra Sosial',
+            group: 'Konten Tim Kerja',
+            icon: <ClipboardCheck className="size-4 shrink-0" />,
+          },
+          {
+            id: 'mod:news-sosial',
+            label: 'Berita Sosial',
             group: 'Konten Tim Kerja',
             icon: <Newspaper className="size-4 shrink-0" />,
           },
           {
+            id: 'mod:slides-sosial',
+            label: 'Galeri Foto Sosial',
+            group: 'Konten Tim Kerja',
+            icon: <PhotoIcon className="size-4 shrink-0" />,
+          }
+        );
+        if (!items.some((item) => item.id === 'mod:news-sync')) {
+          items.push({
             id: 'mod:news-sync',
             label: 'Kontrol Berita & Sync',
             group: 'Konten Tim Kerja',
             icon: <RefreshCw className="size-4 shrink-0" />,
-          }
-        );
+          });
+        }
+      }
+      if (team.code === 'nerwilis') {
+        items.push({
+          id: 'mod:news',
+          label: 'Berita Nerwilis',
+          group: 'Konten Tim Kerja',
+          icon: <Newspaper className="size-4 shrink-0" />,
+        });
+        if (!items.some((item) => item.id === 'mod:news-sync')) {
+          items.push({
+            id: 'mod:news-sync',
+            label: 'Kontrol Berita & Sync',
+            group: 'Konten Tim Kerja',
+            icon: <RefreshCw className="size-4 shrink-0" />,
+          });
+        }
       }
       if (team.code === 'pss') {
-        items.push({
-          id: 'mod:sektoral',
-          label: 'Agenda & Modul PSS',
-          group: 'Konten Tim Kerja',
-          icon: <BookOpen className="size-4 shrink-0" />,
-        });
+        items.push(
+          {
+            id: 'mod:sektoral-monitoring',
+            label: 'Identifikasi & Monitoring PSS',
+            group: 'Konten Tim Kerja',
+            icon: <ClipboardCheck className="size-4 shrink-0" />,
+          },
+          {
+            id: 'mod:sektoral',
+            label: 'Agenda & Modul PSS',
+            group: 'Konten Tim Kerja',
+            icon: <BookOpen className="size-4 shrink-0" />,
+          }
+        );
       }
       if (team.code === 'rb') {
         items.push({
@@ -375,7 +418,7 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
 
   const groupedNav = useMemo(
     () =>
-      Object.entries(Object.groupBy(navItems, (item) => item.group)).filter(
+      Object.entries(groupBy(navItems, (item) => item.group)).filter(
         (entry): entry is [string, typeof navItems] => Array.isArray(entry[1])
       ),
     [navItems]
@@ -423,12 +466,12 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
                       collapsed ? 'justify-center' : 'justify-between text-left'
                     } ${
                       active
-                        ? 'bg-[#DDF1EC] text-[#0A6E61] font-semibold'
+                        ? 'bg-[#E8F3FF] text-[#0A58CA] font-semibold'
                         : 'text-[#3D3D3D] font-medium hover:bg-[#EBEBEB] hover:text-[#1C1C1C]'
                     }`}
                   >
                     <span className="flex items-center gap-2.5 min-w-0">
-                      <span className={active ? 'text-[#0A6E61]' : 'text-[#6B6B6B]'}>
+                      <span className={active ? 'text-[#0A58CA]' : 'text-[#6B6B6B]'}>
                         {item.icon}
                       </span>
                       {!collapsed && (
@@ -481,7 +524,10 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
         <div className="flex items-center justify-between gap-2 px-1">
           <button
             type="button"
-            onClick={() => setProfileOpen(true)}
+            onClick={() => {
+              setProfileTab('profile');
+              setProfileOpen(true);
+            }}
             title="Edit Profil & Kata Sandi"
             className="flex items-center gap-2.5 min-w-0 text-left rounded-xl p-1 -m-1 hover:bg-[var(--adm-hover)] transition-colors cursor-pointer"
           >
@@ -597,12 +643,10 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
             </div>
 
             <div className="flex items-center gap-2 shrink-0">
-             
-
               <button
                 type="button"
                 onClick={() => onNavigate('01')}
-                className="hidden sm:inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full border border-[#E6E6E6] bg-[#F5F5F5] hover:bg-[#DDF1EC] text-[12.5px] font-medium text-[#1C1C1C] hover:text-[#0A6E61] transition-colors"
+                className="hidden sm:inline-flex btn-white min-h-9 h-9 px-3.5 rounded-full text-[12.5px] gap-1.5 cursor-pointer"
               >
                 <ArrowLeft className="size-3.5" />
                 <span>Home Page</span>
@@ -617,6 +661,28 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
                   <Plus className="size-3.5" />
                   <span className="hidden sm:inline">Pengguna</span>
                 </button>
+              )}
+
+              {user && (
+                <UserAvatarMenu
+                  user={user}
+                  variant="admin"
+                  onNavigate={onNavigate}
+                  onOpenProfile={(tab) => {
+                    setProfileTab(tab);
+                    setProfileOpen(true);
+                  }}
+                  onRequestLogout={() =>
+                    requestConfirm({
+                      title: 'Keluar dari SMOFBAR?',
+                      description: `Sesi aktif akun ${user.name || 'Anda'} akan diakhiri.`,
+                      confirmLabel: 'Ya, Keluar',
+                      onConfirm: async () => {
+                        await logout();
+                      },
+                    })
+                  }
+                />
               )}
             </div>
           </header>
@@ -634,7 +700,7 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
               <div
                 role="status"
                 aria-live="polite"
-                className="rounded-2xl bg-[#DDF1EC]/75 border border-[#0A6E61]/30 px-4 py-3.5 flex flex-wrap items-center justify-between gap-3"
+                className="rounded-2xl bg-[#E8F3FF]/75 border border-[#0B63CE]/30 px-4 py-3.5 flex flex-wrap items-center justify-between gap-3"
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <LiquidGlassIcon tone="brand" size="sm">
@@ -770,7 +836,7 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
                               {b.has_credentials && (
                                 <a
                                   href={`${API_BASE_URL}/api/admin/imports/${b.id}/credentials`}
-                                  className="inline-flex items-center gap-1.5 min-h-11 sm:min-h-9 px-3.5 rounded-xl bg-[#0A6E61] hover:bg-[#085A4F] text-white text-xs font-semibold shadow-xs transition-colors"
+                                  className="btn-brand gap-1.5 min-h-11 sm:min-h-9 px-3.5 text-xs"
                                 >
                                   <Download className="size-3.5" />
                                   <span>Unduh Kredensial (1x)</span>
@@ -923,8 +989,8 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
           {isSuperAdmin && activeTab === 'logs' && <ActivityLogsPanel />}
           {(isHead || isSuperAdmin) && activeTab === 'progress' && <HeadProgressPanel />}
 
-          {/* KETUA TIM NERWILIS: KONTROL BERITA & SYNC */}
-          {isTeamAdmin('nerwilis') && activeTab === 'mod:news-sync' && (
+          {/* KETUA TIM NERWILIS & SOSIAL: KONTROL BERITA & SYNC */}
+          {(isTeamAdmin('nerwilis') || isTeamAdmin('sosial')) && activeTab === 'mod:news-sync' && (
             <SuperAdminNewsSyncPanel
               onNotify={(msg) => {
                 setActionErr(null);
@@ -1006,6 +1072,40 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
             />
           )}
 
+          {/* KETUA TIM SOSIAL: MONITORING SURVEI & PROGRES MITRA */}
+          {isTeamAdmin('sosial') && activeTab === 'mod:sosial-monitoring' && (
+            <AdminSocialSurveyPanel
+              onNotify={(msg) => {
+                setActionErr(null);
+                setFeedback(msg);
+              }}
+              onError={(msg) => {
+                setFeedback(null);
+                setActionErr(msg);
+              }}
+              onRequestConfirm={requestConfirm}
+            />
+          )}
+
+          {/* KETUA TIM SOSIAL: GALERI FOTO DOKUMENTASI */}
+          {isTeamAdmin('sosial') && activeTab === 'mod:slides-sosial' && (
+            <AdminSlidesPanel
+              key="slides-sosial"
+              allowedContexts={['sosial_dokumentasi']}
+              title="Galeri Foto Dokumentasi Statistik Sosial"
+              description="Kelola foto dokumentasi kegiatan Sakernas, Susenas, Podes, dan SP2020 pada halaman Statistik Sosial."
+              onNotify={(msg) => {
+                setActionErr(null);
+                setFeedback(msg);
+              }}
+              onError={(msg) => {
+                setFeedback(null);
+                setActionErr(msg);
+              }}
+              onRequestConfirm={requestConfirm}
+            />
+          )}
+
           {/* KETUA TIM HUMAS: SLIDE POTRET STATISTIK */}
           {isTeamAdmin('humas') && activeTab === 'mod:slides-potret' && (
             <AdminSlidesPanel
@@ -1045,6 +1145,36 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
           {/* KETUA TIM: MODUL KHUSUS */}
           {isTeamAdmin('nerwilis') && activeTab === 'mod:news' && (
             <NerwilisNewsCrudCard
+              onNotify={(msg) => {
+                setActionErr(null);
+                setFeedback(msg);
+              }}
+              onError={(msg) => {
+                setFeedback(null);
+                setActionErr(msg);
+              }}
+              onRequestConfirm={requestConfirm}
+            />
+          )}
+
+          {isTeamAdmin('sosial') && activeTab === 'mod:news-sosial' && (
+            <NerwilisNewsCrudCard
+              variant="sosial"
+              onNotify={(msg) => {
+                setActionErr(null);
+                setFeedback(msg);
+              }}
+              onError={(msg) => {
+                setFeedback(null);
+                setActionErr(msg);
+              }}
+              onRequestConfirm={requestConfirm}
+            />
+          )}
+
+          {isTeamAdmin('pss') && activeTab === 'mod:sektoral-monitoring' && (
+            <SektoralMonitoringSection
+              mode="admin"
               onNotify={(msg) => {
                 setActionErr(null);
                 setFeedback(msg);
@@ -1131,9 +1261,9 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
                 <p className="text-[11px] text-[#6B6B6B]">Total Baris</p>
                 <p className="font-bold text-lg tabular-nums">{previewBatchRes.data.data.total_rows}</p>
               </div>
-              <div className="rounded-xl bg-[#DDF1EC] p-3 text-center">
-                <p className="text-[11px] text-[#0A6E61]">Baru</p>
-                <p className="font-bold text-lg tabular-nums text-[#0A6E61]">
+              <div className="rounded-xl bg-[#E8F3FF] p-3 text-center">
+                <p className="text-[11px] text-[#0A58CA]">Baru</p>
+                <p className="font-bold text-lg tabular-nums text-[#0A58CA]">
                   +{previewBatchRes.data.data.new_count}
                 </p>
               </div>
@@ -1237,7 +1367,11 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
         }}
       />
 
-      <ProfileModal open={profileOpen} onClose={() => setProfileOpen(false)} />
+      <ProfileModal
+        open={profileOpen}
+        initialTab={profileTab}
+        onClose={() => setProfileOpen(false)}
+      />
 
       <ConfirmDialog
         open={Boolean(confirmState?.open)}

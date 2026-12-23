@@ -127,7 +127,7 @@ export function LoginPage() {
     <div className="relative min-h-screen w-full bg-[#F5F5F5] flex flex-col justify-between overflow-hidden">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 h-[420px] w-[720px] rounded-full bg-[#DDF1EC]/80 blur-3xl"
+        className="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 h-[420px] w-[720px] rounded-full bg-[#DCEEFF]/85 dark:bg-[#0D6EFD]/22 blur-3xl"
       />
 
       <main className="relative z-10 flex-1 flex items-center justify-center px-4 py-8 sm:py-12">
@@ -160,13 +160,13 @@ export function LoginPage() {
                 <label
                   htmlFor="portal-login-id"
                   className={`text-[13px] font-semibold transition-colors duration-200 ${
-                    focusedField === 'id' ? 'text-[#0A6E61]' : 'text-[#1C1C1C]'
+                    focusedField === 'id' ? 'text-[#0A58CA]' : 'text-[#0F172A]'
                   }`}
                 >
                   NIP atau Email Dinas
                 </label>
                 {loginId.length > 0 && (
-                  <span className="text-[11px] font-medium text-[#0A6E61] tabular-nums transition-opacity">
+                  <span className="text-[11px] font-medium text-[#0A58CA] tabular-nums transition-opacity">
                     {loginId.length} karakter
                   </span>
                 )}
@@ -175,28 +175,28 @@ export function LoginPage() {
               <div
                 className={`relative rounded-2xl overflow-hidden transition-[background-color,border-color,color,box-shadow,transform,opacity] duration-200 ${
                   focusedField === 'id'
-                    ? 'ring-4 ring-[#DDF1EC] border border-[#0F9D8A] bg-white'
-                    : 'border border-[#E6E6E6] bg-[#F5F5F5]'
+                    ? 'ring-4 ring-[#E8F3FF] border border-[#0B63CE] bg-white'
+                    : 'border border-[#DCE5F0] bg-[#F4F7FB]'
                 }`}
               >
                 <Mail
                   aria-hidden="true"
                   className={`size-[18px] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none transition-[background-color,border-color,color,box-shadow,transform,opacity] duration-200 ${
                     typingField === 'id'
-                      ? 'text-[#0A6E61] scale-115'
+                      ? 'text-[#0A58CA] scale-115'
                       : focusedField === 'id'
-                      ? 'text-[#0A6E61] scale-105'
-                      : 'text-[#6B6B6B]'
+                      ? 'text-[#0A58CA] scale-105'
+                      : 'text-[#526075]'
                   }`}
                 />
 
                 {showTypewriter && (
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-y-0 left-11 right-4 flex items-center text-[14px] text-[#6B6B6B] select-none overflow-hidden"
+                    className="pointer-events-none absolute inset-y-0 left-11 right-4 flex items-center text-[14px] text-[#526075] select-none overflow-hidden"
                   >
                     <span className="truncate">{animatedPlaceholder}</span>
-                    <span className="animate-typing-caret ml-0.5 inline-block h-4 w-[1.5px] bg-[#0A6E61] rounded-full shrink-0" />
+                    <span className="animate-typing-caret ml-0.5 inline-block h-4 w-[1.5px] bg-[#0B63CE] rounded-full shrink-0" />
                   </div>
                 )}
 
@@ -213,7 +213,7 @@ export function LoginPage() {
                     triggerTypingPulse('id');
                   }}
                   placeholder={focusedField === 'id' ? 'NIP atau nama@bps.go.id' : ''}
-                  className="w-full h-12 bg-transparent pl-11 pr-4 text-[14px] text-[#1C1C1C] placeholder:text-[#6B6B6B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#0A6E61] rounded-2xl"
+                  className="w-full h-12 bg-transparent pl-11 pr-4 text-[14px] text-[#0F172A] placeholder:text-[#526075] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#0A58CA] rounded-2xl"
                 />
 
                 {/* Animated typing progress + keystroke shimmer bar */}
@@ -222,7 +222,7 @@ export function LoginPage() {
                   className="pointer-events-none absolute inset-x-0 bottom-0 h-[2.5px] bg-transparent overflow-hidden"
                 >
                   <div
-                    className="h-full bg-gradient-to-r from-[#4DB6AC] to-[#0F9D8A] transition-[width] duration-200 ease-out"
+                    className="h-full bg-gradient-to-r from-[#38BDF8] to-[#0B63CE] transition-[width] duration-200 ease-out"
                     style={{ width: `${focusedField === 'id' ? Math.max(8, idProgress) : idProgress}%` }}
                   />
                   {idPulseKey > 0 && (
@@ -241,7 +241,7 @@ export function LoginPage() {
                 <label
                   htmlFor="portal-login-password"
                   className={`text-[13px] font-semibold transition-colors duration-200 ${
-                    focusedField === 'password' ? 'text-[#0A6E61]' : 'text-[#1C1C1C]'
+                    focusedField === 'password' ? 'text-[#0A58CA]' : 'text-[#0F172A]'
                   }`}
                 >
                   Kata Sandi
@@ -253,8 +253,8 @@ export function LoginPage() {
                         key={idx}
                         className={`h-1.5 w-3 rounded-full transition-[background-color,border-color,color,box-shadow,transform,opacity] duration-200 ${
                           password.length >= (idx + 1) * 3
-                            ? 'bg-[#0A6E61] scale-100'
-                            : 'bg-[#E6E6E6] scale-95'
+                            ? 'bg-[#0B63CE] scale-100'
+                            : 'bg-[#DCE5F0] scale-95'
                         }`}
                       />
                     ))}
@@ -265,18 +265,18 @@ export function LoginPage() {
               <div
                 className={`relative rounded-2xl overflow-hidden transition-[background-color,border-color,color,box-shadow,transform,opacity] duration-200 ${
                   focusedField === 'password'
-                    ? 'ring-4 ring-[#DDF1EC] border border-[#0F9D8A] bg-white'
-                    : 'border border-[#E6E6E6] bg-[#F5F5F5]'
+                    ? 'ring-4 ring-[#E8F3FF] border border-[#0B63CE] bg-white'
+                    : 'border border-[#DCE5F0] bg-[#F4F7FB]'
                 }`}
               >
                 <Lock
                   aria-hidden="true"
                   className={`size-[18px] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none transition-[background-color,border-color,color,box-shadow,transform,opacity] duration-200 ${
                     typingField === 'password'
-                      ? 'text-[#0A6E61] scale-115'
+                      ? 'text-[#0A58CA] scale-115'
                       : focusedField === 'password'
-                      ? 'text-[#0A6E61] scale-105'
-                      : 'text-[#6B6B6B]'
+                      ? 'text-[#0A58CA] scale-105'
+                      : 'text-[#526075]'
                   }`}
                 />
 
@@ -293,14 +293,14 @@ export function LoginPage() {
                     triggerTypingPulse('password');
                   }}
                   placeholder="Masukkan kata sandi"
-                  className="w-full h-12 bg-transparent pl-11 pr-12 text-[14px] text-[#1C1C1C] placeholder:text-[#6B6B6B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#0A6E61] rounded-2xl"
+                  className="w-full h-12 bg-transparent pl-11 pr-12 text-[14px] text-[#0F172A] placeholder:text-[#526075] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#0A58CA] rounded-2xl"
                 />
 
                 <button
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
                   aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
-                  className="absolute right-1.5 top-1/2 -translate-y-1/2 size-9 rounded-xl text-[#6B6B6B] hover:text-[#1C1C1C] hover:bg-[#E6E6E6]/60 flex items-center justify-center cursor-pointer transition-colors"
+                  className="absolute right-1.5 top-1/2 -translate-y-1/2 size-9 rounded-xl text-[#526075] hover:text-[#0F172A] hover:bg-[#DCE5F0]/60 flex items-center justify-center cursor-pointer transition-colors"
                 >
                   {showPassword ? (
                     <EyeOff className="size-4" aria-hidden="true" />
@@ -314,7 +314,7 @@ export function LoginPage() {
                   className="pointer-events-none absolute inset-x-0 bottom-0 h-[2.5px] bg-transparent overflow-hidden"
                 >
                   <div
-                    className="h-full bg-gradient-to-r from-[#4DB6AC] to-[#0F9D8A] transition-[width] duration-200 ease-out"
+                    className="h-full bg-gradient-to-r from-[#38BDF8] to-[#0B63CE] transition-[width] duration-200 ease-out"
                     style={{
                       width: `${focusedField === 'password' ? Math.max(8, pwdProgress) : pwdProgress}%`,
                     }}
@@ -332,7 +332,7 @@ export function LoginPage() {
             <button
               type="submit"
               disabled={submitting}
-              className="group w-full h-12 mt-2 rounded-xl bg-[#0A6E61] hover:bg-[#085A4F] active:scale-[0.99] disabled:opacity-60 text-white font-semibold text-[14px] shadow-xs inline-flex items-center justify-center gap-2 transition-[background-color,transform] duration-150 cursor-pointer"
+              className="group btn-brand w-full h-12 mt-2 disabled:opacity-60 text-[14px] cursor-pointer"
             >
               <span>{submitting ? 'Memverifikasi...' : 'Masuk ke Portal'}</span>
               <ArrowRightIcon

@@ -5,6 +5,23 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
+export function groupBy<T, K extends string>(
+  items: readonly T[],
+  getKey: (item: T) => K
+): Partial<Record<K, T[]>> {
+  const result: Partial<Record<K, T[]>> = {};
+  for (const item of items) {
+    const key = getKey(item);
+    const bucket = result[key];
+    if (bucket) {
+      bucket.push(item);
+    } else {
+      result[key] = [item];
+    }
+  }
+  return result;
+}
+
 /**
  * Sanitasi URL dinamis dari API/user agar tidak bisa mengeksekusi skema `javascript:` atau `data:`.
  */

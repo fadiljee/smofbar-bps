@@ -61,12 +61,42 @@ export interface ApiLink {
   is_active?: boolean;
 }
 
+export type TeamCardSpan = 'half' | 'full' | 'third';
+export type TeamCardVariant = 'default' | 'mint' | 'dark' | 'outline';
+export type TeamCardItemStyle = 'pills' | 'list' | 'grid' | 'compact';
+export type TeamCardIconKey =
+  | 'none'
+  | 'folder'
+  | 'spreadsheet'
+  | 'chart'
+  | 'users'
+  | 'map'
+  | 'shield'
+  | 'globe'
+  | 'megaphone'
+  | 'clipboard'
+  | 'book'
+  | 'building';
+export type TeamCardIconTone = 'mint' | 'brand' | 'teal' | 'neutral' | 'dark';
+
+export interface TeamCardDisplayConfig {
+  span?: TeamCardSpan;
+  variant?: TeamCardVariant;
+  item_style?: TeamCardItemStyle;
+  icon?: TeamCardIconKey;
+  icon_tone?: TeamCardIconTone;
+  kicker?: string;
+  badge_text?: string;
+  show_count?: boolean;
+}
+
 export interface ApiTeamCard {
   id: number;
   team_id: number;
   section: string;
   title: string;
   description: string | null;
+  display_config?: TeamCardDisplayConfig | null;
   sort_order: number;
   is_active: boolean;
 }
@@ -144,7 +174,15 @@ export interface ApiEmployee {
 
 export interface ApiSlide {
   id: number;
-  context: 'potret' | 'distribusi_dokumentasi' | 'distribusi_inflasi' | 'struktur_tim';
+  context:
+    | 'potret'
+    | 'struktur_tim'
+    | 'distribusi_dokumentasi'
+    | 'distribusi_inflasi'
+    | 'produksi_hayati'
+    | 'produksi_mineral'
+    | 'produksi_industri'
+    | 'sosial_dokumentasi';
   title: string;
   caption: string | null;
   image_url: string;
@@ -212,6 +250,102 @@ export interface ApiSektoralResponse {
   agendas: ApiSektoralAgenda[];
   modules: ApiSektoralModule[];
   bimtek_archives: ApiBimtekArchive[];
+}
+
+export interface ApiSektoralActivity {
+  id: number;
+  batch_year: number;
+  row_number: number | null;
+  kl_pemda: string;
+  kl_category: 'pemda' | 'vertikal';
+  producer_unit: string;
+  division: string | null;
+  title: string;
+  period: string | null;
+  last_activity_year: number | null;
+  collection_method: 1 | 2 | 3 | 4 | null;
+  main_indicator: string | null;
+  is_priority: boolean | null;
+  data_utilization: 1 | 2 | 3 | null;
+  active_2026: 'Ya' | 'Tidak' | 'Duplikat' | null;
+  latest_year: number | null;
+  planned_2027: boolean | null;
+  romantik_pengajuan: boolean;
+  romantik_rekomendasi: boolean;
+  romantik_komitmen: boolean;
+  romantik_progress: number;
+  metadata_input: boolean;
+  metadata_perinda: boolean;
+  metadata_sirusa: boolean;
+  metadata_progress: number;
+  metadata_url: string | null;
+  is_new_romantik: boolean;
+  notes: string | null;
+  sort_order: number;
+  updated_by_name: string | null;
+  updated_at: string | null;
+}
+
+export interface ApiSektoralActivitiesSummary {
+  total_activities: number;
+  effective_activities: number;
+  duplicate_count: number;
+  total_opd: number;
+  pemda_count: number;
+  vertikal_count: number;
+  priority_count: number;
+  priority_incomplete_count: number;
+  planned_2027_yes: number;
+  planned_2027_no: number;
+  planned_2027_unset: number;
+  romantik_done: number;
+  romantik_progress: number;
+  romantik_none: number;
+  romantik_steps_done: number;
+  romantik_steps_total: number;
+  romantik_percent: number;
+  metadata_done: number;
+  metadata_progress: number;
+  metadata_none: number;
+  metadata_steps_done: number;
+  metadata_steps_total: number;
+  metadata_percent: number;
+  metadata_with_link: number;
+}
+
+export interface ApiSektoralActivitiesResponse {
+  batch_year: number;
+  available_years: number[];
+  summary: ApiSektoralActivitiesSummary;
+  items: ApiSektoralActivity[];
+}
+
+export interface SektoralActivityPayload {
+  batch_year?: number;
+  row_number?: number | null;
+  kl_pemda: string;
+  kl_category?: 'pemda' | 'vertikal';
+  producer_unit: string;
+  division?: string | null;
+  title: string;
+  period?: string | null;
+  last_activity_year?: number | null;
+  collection_method?: 1 | 2 | 3 | 4 | null;
+  main_indicator?: string | null;
+  is_priority?: boolean | null;
+  data_utilization?: 1 | 2 | 3 | null;
+  active_2026?: 'Ya' | 'Tidak' | 'Duplikat' | null;
+  latest_year?: number | null;
+  planned_2027?: boolean | null;
+  romantik_pengajuan?: boolean;
+  romantik_rekomendasi?: boolean;
+  romantik_komitmen?: boolean;
+  metadata_input?: boolean;
+  metadata_perinda?: boolean;
+  metadata_sirusa?: boolean;
+  metadata_url?: string | null;
+  is_new_romantik?: boolean;
+  notes?: string | null;
 }
 
 export interface ApiZiEvidence {
@@ -459,4 +593,85 @@ export interface ApiFastestCompletion {
   duration_seconds: number;
   created_at: string | null;
   completed_at: string | null;
+}
+
+export interface ApiSocialSurveyStats {
+  total_sls: number;
+  total_target: number;
+  total_realisasi: number;
+  total_approved: number;
+  completed_sls: number;
+  percent_realisasi: number;
+  percent_approved: number;
+}
+
+export interface ApiSocialSurvey {
+  id: number;
+  code: string;
+  name: string;
+  period: string | null;
+  mode: 'simple' | 'fasih';
+  description: string | null;
+  is_active: boolean;
+  sort_order: number;
+  updated_at: string | null;
+  stats?: ApiSocialSurveyStats;
+}
+
+export interface ApiSocialSurveyAssignment {
+  id: number;
+  social_survey_id: number;
+  kecamatan: string;
+  desa: string | null;
+  sls_code: string | null;
+  sls_name: string | null;
+  nks: string | null;
+  ppl_name: string;
+  pml_name: string | null;
+  target: number;
+  realisasi: number;
+  open_count: number;
+  draft_count: number;
+  submitted_count: number;
+  rejected_count: number;
+  approved_count: number;
+  percent: number;
+  percent_approved: number;
+  notes: string | null;
+  updated_at: string | null;
+}
+
+export interface ApiSocialSurveyDetailResponse {
+  survey: ApiSocialSurvey;
+  summary: {
+    total_sls: number;
+    total_target: number;
+    total_realisasi: number;
+    total_approved: number;
+    percent_realisasi: number;
+    percent_approved: number;
+    completed_count: number;
+    in_progress_count: number;
+    not_started_count: number;
+    by_kecamatan: Array<{
+      kecamatan: string;
+      sls_count: number;
+      target: number;
+      realisasi: number;
+      approved: number;
+      percent: number;
+    }>;
+    by_ppl: Array<{
+      ppl_name: string;
+      pml_name: string | null;
+      kecamatan: string | null;
+      sls_count: number;
+      target: number;
+      realisasi: number;
+      approved: number;
+      percent: number;
+      percent_approved: number;
+    }>;
+  };
+  assignments: ApiSocialSurveyAssignment[];
 }

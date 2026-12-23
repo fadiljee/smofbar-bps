@@ -1,9 +1,11 @@
 import React, { useMemo } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   ArrowUpRight as ArrowUpRightIcon,
   ChevronLeft,
   ChevronRight,
+  Pause,
+  Play,
 } from 'lucide-react';
 import { PotretSlideVisual } from '../../components';
 import { sanitizeHref } from '../../components/common/ApiStateFeedback';
@@ -30,6 +32,7 @@ export const DEFAULT_MACRO_INDICATORS: MacroIndicatorView[] = [
 ];
 
 export function PotretStatistikSection() {
+  const prefersReduced = useReducedMotion();
   const indicatorsRes = useApiQuery<{ data: ApiMacroIndicator[] }>('/api/macro-indicators');
   const slidesRes = useApiQuery<{ data: ApiSlide[] }>('/api/slides?context=potret');
 
@@ -78,7 +81,7 @@ export function PotretStatistikSection() {
     }));
   }, [apiSlides, slidesRes.data, slidesRes.error]);
 
-  const { index, setIndex, next, prev } = useAutoSlide({
+  const { index, setIndex, paused, togglePause, next, prev } = useAutoSlide({
     total: slides.length,
     intervalMs: 5500,
   });
@@ -114,7 +117,7 @@ export function PotretStatistikSection() {
         {/* 4 Metric Cards (§6.7) */}
         {indicators.length > 0 && (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {indicators.map((item) => {
+          {indicators.map((item, idx) => {
             const safeUrl = item.sourceUrl ? sanitizeHref(item.sourceUrl) : null;
             const hasLink = Boolean(safeUrl && safeUrl !== '#');
             const cardBody = (
@@ -136,7 +139,7 @@ export function PotretStatistikSection() {
                     className={`inline-flex rounded-full px-2.5 py-0.5 text-[12px] font-medium ${
                       item.tone === 'success'
                         ? 'bg-[#D6F5DC] text-[#2E9E4F]'
-                        : 'bg-[#DDF1EC] text-[#0A6E61]'
+                        : 'bg-[#E8F3FF] text-[#0A58CA]'
                     }`}
                   >
                     {item.label}
@@ -144,35 +147,58 @@ export function PotretStatistikSection() {
                   {hasLink && (
                     <ArrowUpRightIcon
                       aria-hidden="true"
-                      className="size-4 text-[#0A6E61] opacity-65 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-[background-color,border-color,color,box-shadow,transform,opacity] shrink-0"
+                      className="size-4 text-[#0A58CA] opacity-65 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-[background-color,border-color,color,box-shadow,transform,opacity] shrink-0"
                     />
                   )}
                 </div>
+                <motion.div
+                  aria-hidden="true"
+                  initial={prefersReduced ? false : { scaleX: 0 }}
+                  whileInView={{ scaleX: 1 }}
+                  viewport={{ once: true, amount: 0.4 }}
+                  transition={{
+                    duration: prefersReduced ? 0 : 0.45,
+                    delay: prefersReduced ? 0 : idx * 0.06 + 0.1,
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
+                  className={`mt-4 h-[2.5px] w-full rounded-full origin-left ${
+                    item.tone === 'success'
+                      ? 'bg-[#2E9E4F]/70 dark:bg-[#34D399]/70'
+                      : 'bg-[#0B63CE]/75 dark:bg-[#60A5FA]/75'
+                  }`}
+                />
               </>
             );
 
-            if (hasLink && safeUrl) {
-              return (
-                <a
-                  key={item.id}
-                  href={safeUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  title={`Lihat sumber data ${item.label}`}
-                  className="group rounded-[24px] bg-white p-5 shadow-sm ring-1 ring-black/5 hover:ring-[#4DB6AC] hover:shadow-card transition-[background-color,border-color,color,box-shadow,transform,opacity] flex flex-col justify-between h-full"
-                >
-                  {cardBody}
-                </a>
-              );
-            }
-
             return (
-              <div
+              <motion.div
                 key={item.id}
-                className="rounded-[24px] bg-white p-5 shadow-sm ring-1 ring-black/5 flex flex-col justify-between h-full"
+                initial={prefersReduced ? false : { opacity: 0, y: 14 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.18 }}
+                transition={{
+                  duration: prefersReduced ? 0 : 0.3,
+                  delay: prefersReduced ? 0 : idx * 0.06,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+                className="h-full"
               >
-                {cardBody}
-              </div>
+                {hasLink && safeUrl ? (
+                  <a
+                    href={safeUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title={`Lihat sumber data ${item.label}`}
+                    className="group rounded-[24px] bg-white p-5 shadow-sm ring-1 ring-black/5 hover:ring-[#60A5FA] hover:shadow-card transition-[background-color,border-color,color,box-shadow,transform,opacity] flex flex-col justify-between h-full"
+                  >
+                    {cardBody}
+                  </a>
+                ) : (
+                  <div className="rounded-[24px] bg-white p-5 shadow-sm ring-1 ring-black/5 flex flex-col justify-between h-full">
+                    {cardBody}
+                  </div>
+                )}
+              </motion.div>
             );
           })}
         </div>
@@ -204,15 +230,16 @@ export function PotretStatistikSection() {
                       alt={currentPotret.title}
                       className="w-full h-full object-cover"
                     />
-                    <div className="absolute inset-x-3 bottom-3 sm:inset-x-5 sm:bottom-5 rounded-[18px] bg-[#1C1C1C]/52 backdrop-blur-xl backdrop-saturate-150 ring-1 ring-white/25 shadow-[0_12px_28px_-8px_rgba(0,0,0,0.32),inset_0_1px_0_rgba(255,255,255,0.22)] p-4 sm:p-5 text-white">
-                      <p className="text-[11px] font-semibold text-white/85">
-                        {currentPotret.code}
-                      </p>
-                      <h3 className="mt-1 text-lg sm:text-xl font-bold leading-snug">
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/55 via-black/15 to-transparent"
+                    />
+                    <div className="absolute inset-x-3 bottom-3 sm:left-5 sm:right-auto sm:bottom-5 sm:max-w-2xl rounded-[18px] bg-[#141414]/65 backdrop-blur-xl backdrop-saturate-150 ring-1 ring-white/25 shadow-[0_12px_28px_-8px_rgba(0,0,0,0.42),inset_0_1px_0_rgba(255,255,255,0.22)] px-4 py-3.5 sm:px-5 sm:py-4 text-white">
+                      <h3 className="text-white text-base sm:text-xl font-bold leading-snug tracking-tight drop-shadow-[0_1px_2px_rgba(0,0,0,0.35)]">
                         {currentPotret.title}
                       </h3>
                       {currentPotret.caption && (
-                        <p className="mt-1 text-xs sm:text-sm text-white/85 line-clamp-2 max-w-2xl">
+                        <p className="mt-1 text-xs sm:text-sm text-white/90 line-clamp-2 leading-relaxed">
                           {currentPotret.caption}
                         </p>
                       )}
@@ -251,8 +278,8 @@ export function PotretStatistikSection() {
                     onClick={() => setIndex(idx)}
                     className={`${
                       active
-                        ? 'bg-[#1C1C1C] text-white font-semibold'
-                        : 'bg-[#F0F0F0] hover:bg-[#DDF1EC] text-[#3D3D3D] hover:text-[#0A6E61] font-medium'
+                        ? 'bg-[#0B63CE] text-white font-semibold'
+                        : 'bg-[#EDF3FA] hover:bg-[#E8F3FF] text-[#334155] hover:text-[#0A58CA] font-medium'
                     } cursor-pointer rounded-full min-h-9 min-w-9 px-2 flex items-center justify-center text-[12px] tabular-nums transition-colors`}
                   >
                     {slideItem.slide}
@@ -262,6 +289,20 @@ export function PotretStatistikSection() {
             </div>
 
             <div className="flex gap-2 items-center" data-node-id="1:1796">
+              {slides.length > 1 && (
+                <button
+                  type="button"
+                  onClick={togglePause}
+                  aria-label={paused ? 'Putar slide otomatis' : 'Jeda slide otomatis'}
+                  className="btn-white size-10 px-0 rounded-full"
+                >
+                  {paused ? (
+                    <Play className="size-4" aria-hidden="true" />
+                  ) : (
+                    <Pause className="size-4" aria-hidden="true" />
+                  )}
+                </button>
+              )}
               <button
                 type="button"
                 onClick={prev}

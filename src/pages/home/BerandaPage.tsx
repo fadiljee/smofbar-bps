@@ -4,6 +4,7 @@ import { BentoDirectorySection } from './BentoDirectorySection';
 import { EvaluasiPengembanganSection } from './EvaluasiPengembanganSection';
 import { HeroSection } from './HeroSection';
 import { HomeFooterSection } from './HomeFooterSection';
+import { HomeStoryRail } from './HomeStoryRail';
 import { MatrixEvaluasiSection } from './MatrixEvaluasiSection';
 import { PotretStatistikSection } from './PotretStatistikSection';
 import { StrukturTimSection } from './StrukturTimSection';
@@ -20,6 +21,7 @@ export function BerandaPage({ onNavigate }: PageNavigationProps) {
       data-node-id="1:2"
       data-name="01 / Beranda - SMOFBAR"
     >
+      <HomeStoryRail onScrollToSection={scrollToSection} />
       <main id="main-content" className="w-full flex flex-col">
         <HeroSection onScrollToSection={scrollToSection} />
         <BentoDirectorySection onNavigate={onNavigate} />

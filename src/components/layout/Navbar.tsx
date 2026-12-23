@@ -1,11 +1,9 @@
 import React, { useMemo, useState } from 'react';
 import { motion } from 'motion/react';
 import {
-  LogOut,
   Menu,
   ChevronDown,
   Search,
-  LayoutDashboard as DashboardIcon,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { usePortalPages } from '../../context/PortalContext';
@@ -15,6 +13,7 @@ import { ApiActivityMySummary, NavItem, PageId } from '../../types';
 import { BpsLogoBadge } from '../common/VisualAssets';
 import { ProfileModal } from '../common/ProfileModal';
 import { NavbarNotificationBell } from '../common/TaskNotificationCenter';
+import { UserAvatarMenu } from '../common/UserAvatarMenu';
 import { ConfirmDialog } from '../ui/confirm-dialog';
 
 interface NavbarProps {
@@ -37,14 +36,9 @@ export function Navbar({
   const { user, logout } = useAuth();
   const { pages: portalPages } = usePortalPages();
   const [profileOpen, setProfileOpen] = useState(false);
+  const [profileTab, setProfileTab] = useState<'profile' | 'password'>('profile');
   const [confirmLogoutOpen, setConfirmLogoutOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
-  const userInitials = (user?.name || 'U')
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((p) => p[0]?.toUpperCase() ?? '')
-    .join('');
   const activitySummaryRes = useApiQuery<ApiActivityMySummary>(
     user ? '/api/activities/my-summary' : null
   );
@@ -109,7 +103,7 @@ export function Navbar({
         Lewati ke konten utama
       </a>
 
-      <div className="flex w-full max-w-[1360px] items-center justify-between gap-3 rounded-full bg-white/70 backdrop-blur-2xl backdrop-saturate-150 px-3.5 py-2 shadow-[0_10px_30px_-10px_rgba(20,20,20,0.14),inset_0_1px_0_rgba(255,255,255,0.95),inset_0_-1px_0_rgba(255,255,255,0.45)] ring-1 ring-white/80">
+      <div className="flex w-full max-w-[1360px] items-center justify-between gap-3 rounded-full bg-white/74 dark:bg-[#0D1628]/84 backdrop-blur-2xl backdrop-saturate-150 px-3.5 py-2 shadow-[0_10px_30px_-10px_rgba(15,23,42,0.14),inset_0_1px_0_rgba(255,255,255,0.95),inset_0_-1px_0_rgba(147,197,253,0.28)] dark:shadow-[0_10px_30px_-10px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.14),inset_0_-1px_0_rgba(125,211,252,0.08)] ring-1 ring-white/85 dark:ring-white/12">
         <button
           type="button"
           onClick={() => onNavigate('01')}
@@ -139,15 +133,15 @@ export function Navbar({
                 onFocus={() => prefetchPageData(nav.id)}
                 className={`relative h-9 rounded-full px-3.5 text-[13px] whitespace-nowrap cursor-pointer transition-colors duration-150 flex items-center gap-1.5 ${
                   active
-                    ? 'font-semibold text-[#0A6E61]'
-                    : 'font-medium text-[#595959] hover:text-[#1C1C1C]'
+                    ? 'font-semibold text-[#0A58CA] dark:text-[#7DD3FC]'
+                    : 'font-medium text-[#526075] hover:text-[#0F172A]'
                 }`}
               >
-                {active && (
+                {active && !isMoreOpen && (
                   <motion.span
                     layoutId="smofbar-nav-active-pill"
                     transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                    className="absolute inset-0 rounded-full bg-[#DDF1EC]/75 -z-10"
+                    className="nav-active-pill absolute inset-0 rounded-full -z-10"
                   />
                 )}
                 <span className="relative z-10">{nav.label}</span>
@@ -168,21 +162,34 @@ export function Navbar({
             onClick={onOpenMore}
             aria-expanded={isMoreOpen}
             title={isMorePage && currentMeta ? `Aktif: ${currentMeta.shortTitle}` : 'Menu Lainnya'}
-            className={`h-9 rounded-full px-3 text-[13px] whitespace-nowrap cursor-pointer transition-colors duration-150 flex items-center gap-1.5 ${
+            className={`relative h-9 rounded-full px-3 text-[13px] whitespace-nowrap cursor-pointer transition-colors duration-150 flex items-center gap-1.5 ${
               isMorePage || isMoreOpen
-                ? 'text-[#1C1C1C] font-semibold'
-                : 'text-[#595959] hover:text-[#1C1C1C] font-medium'
+                ? 'text-[#0A58CA] dark:text-[#7DD3FC] font-semibold'
+                : 'text-[#526075] hover:text-[#0F172A] font-medium'
             }`}
             data-node-id="1:22"
           >
-            <span>Lainnya</span>
-            <span className="text-[11px] font-semibold tabular-nums px-1.5 py-0.5 rounded-full bg-[#F0F0F0] text-[#3D3D3D] leading-none">
+            {(isMorePage || isMoreOpen) && (
+              <motion.span
+                layoutId="smofbar-nav-active-pill"
+                transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                className="nav-active-pill absolute inset-0 rounded-full -z-10"
+              />
+            )}
+            <span className="relative z-10">Lainnya</span>
+            <span
+              className={`relative z-10 text-[11px] font-semibold tabular-nums px-1.5 py-0.5 rounded-full leading-none ${
+                isMorePage || isMoreOpen
+                  ? 'bg-white/80 dark:bg-white/15 text-[#0A58CA] dark:text-[#7DD3FC]'
+                  : 'bg-[#F0F0F0] text-[#3D3D3D]'
+              }`}
+            >
               {MORE_PAGE_IDS.length}
             </span>
             <ChevronDown
               aria-hidden="true"
-              className={`size-3.5 transition-transform duration-200 ${
-                isMoreOpen ? 'rotate-180 text-[#0A6E61]' : 'rotate-0 opacity-75'
+              className={`relative z-10 size-3.5 transition-transform duration-200 ${
+                isMoreOpen ? 'rotate-180 text-[#0A58CA] dark:text-[#7DD3FC]' : 'rotate-0 opacity-75'
               }`}
             />
           </button>
@@ -194,7 +201,7 @@ export function Navbar({
             onClick={onOpenSearch}
             aria-label="Cari di SMOFBAR (Ctrl+K)"
             title="Cari di SMOFBAR (Ctrl+K)"
-            className="bg-[#F5F5F5] hover:bg-[#DDF1EC] text-[#3D3D3D] hover:text-[#0A6E61] cursor-pointer size-11 sm:size-9 rounded-full flex items-center justify-center transition-colors duration-150 shrink-0"
+            className="bg-[#F4F7FB] hover:bg-[#E8F3FF] text-[#334155] hover:text-[#0A58CA] cursor-pointer size-11 sm:size-9 rounded-full flex items-center justify-center transition-colors duration-150 shrink-0"
             data-node-id="1:25"
           >
             <Search aria-hidden="true" className="size-4 shrink-0" />
@@ -207,63 +214,24 @@ export function Navbar({
             />
           )}
 
-          {user?.can_access_admin && (
-            <button
-              type="button"
-              onClick={() => onNavigate('admin')}
-              className={`min-h-11 sm:min-h-9 rounded-full px-3.5 text-[13px] font-semibold flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-[background-color,color,transform] duration-150 ${
-                currentPage === 'admin'
-                  ? 'bg-[#DDF1EC] text-[#0A6E61] ring-1 ring-[#0A6E61]/20'
-                  : 'bg-[#0A6E61] text-white shadow-xs hover:bg-[#085A4F] hover:-translate-y-px active:translate-y-0'
-              }`}
-              title="Buka Dashboard Panel"
-            >
-              <DashboardIcon aria-hidden="true" className="size-4 shrink-0" />
-              <span className="hidden sm:inline">Dashboard</span>
-            </button>
-          )}
-
           {user && (
-            <>
-              <button
-                type="button"
-                onClick={() => setProfileOpen(true)}
-                title={`Profil (${user.name})`}
-                aria-label="Buka profil akun"
-                className="flex items-center gap-2 rounded-full bg-[#F5F5F5] hover:bg-[#DDF1EC] text-[#1C1C1C] hover:text-[#0A6E61] pl-1 pr-1 sm:pr-3 min-h-11 sm:min-h-9 cursor-pointer transition-colors shrink-0 ring-1 ring-black/6"
-              >
-                <span className="size-8 sm:size-7 rounded-full overflow-hidden bg-[#DDF1EC] text-[#0A6E61] font-bold text-[11px] flex items-center justify-center shrink-0">
-                  {user.avatar_url ? (
-                    <img
-                      src={user.avatar_url}
-                      alt={user.name}
-                      className="size-full object-cover"
-                    />
-                  ) : (
-                    userInitials
-                  )}
-                </span>
-                <span className="hidden md:inline text-[12.5px] font-semibold max-w-[110px] truncate">
-                  Profil
-                </span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setConfirmLogoutOpen(true)}
-                title={`Keluar (${user.name})`}
-                aria-label="Keluar dari SMOFBAR"
-                className="bg-[#F5F5F5] hover:bg-[#FDE8E8] size-11 sm:size-9 rounded-full text-[#3D3D3D] hover:text-[#B91C1C] flex items-center justify-center cursor-pointer transition-colors shrink-0"
-              >
-                <LogOut aria-hidden="true" className="size-4" />
-              </button>
-            </>
+            <UserAvatarMenu
+              user={user}
+              variant="navbar"
+              activeAssignmentCount={activeAssignmentCount}
+              onNavigate={onNavigate}
+              onOpenProfile={(tab) => {
+                setProfileTab(tab);
+                setProfileOpen(true);
+              }}
+              onRequestLogout={() => setConfirmLogoutOpen(true)}
+            />
           )}
 
           <button
             type="button"
             onClick={onOpenMobileMenu}
-            className="xl:hidden bg-[#0A6E61] hover:bg-[#085A4F] active:scale-[0.99] text-white font-semibold text-[13px] px-4 min-h-11 sm:min-h-9 rounded-full shadow-xs cursor-pointer whitespace-nowrap flex items-center gap-1.5 transition-[background-color,transform] duration-150"
+            className="xl:hidden btn-brand px-4 min-h-11 sm:min-h-9 rounded-full cursor-pointer whitespace-nowrap gap-1.5"
           >
             <Menu aria-hidden="true" className="size-4" />
             <span>Menu</span>
@@ -271,7 +239,11 @@ export function Navbar({
         </div>
       </div>
 
-      <ProfileModal open={profileOpen} onClose={() => setProfileOpen(false)} />
+      <ProfileModal
+        open={profileOpen}
+        initialTab={profileTab}
+        onClose={() => setProfileOpen(false)}
+      />
 
       <ConfirmDialog
         open={confirmLogoutOpen}

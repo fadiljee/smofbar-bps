@@ -11,7 +11,7 @@ export const TabsList = React.forwardRef<
   <TabsPrimitive.List
     ref={ref}
     className={cn(
-      'inline-flex items-center rounded-[12px] bg-[#F3F4F6] p-1 gap-1 text-[#525252]',
+      'inline-flex items-center rounded-full bg-[#EDF3FA] dark:bg-[#17233B] p-1 gap-1 text-[#526075] dark:text-[#8EA3C0]',
       className
     )}
     {...props}
@@ -26,7 +26,7 @@ export const TabsTrigger = React.forwardRef<
   <TabsPrimitive.Trigger
     ref={ref}
     className={cn(
-      'inline-flex min-h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-[8px] px-3.5 text-[13px] font-semibold transition-[background-color,border-color,color,box-shadow,transform,opacity] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A6E61] disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-white data-[state=active]:text-[#0A6E61] data-[state=active]:shadow-xs data-[state=active]:ring-1 data-[state=active]:ring-black/5 hover:text-[#1C1C1C]',
+      'inline-flex min-h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[13px] font-semibold transition-[background-color,border-color,color,box-shadow,transform,opacity] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A58CA] disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-white data-[state=active]:text-[#0A58CA] data-[state=active]:shadow-xs data-[state=active]:ring-1 data-[state=active]:ring-[#0B63CE]/12 hover:text-[#0F172A] dark:hover:text-[#F0F6FC] dark:data-[state=active]:bg-[#1D2C49] dark:data-[state=active]:text-[#7DD3FC] dark:data-[state=active]:ring-white/12',
       className
     )}
     {...props}
@@ -40,7 +40,7 @@ export const TabsContent = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <TabsPrimitive.Content
     ref={ref}
-    className={cn('focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A6E61] rounded-md', className)}
+    className={cn('focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A58CA] rounded-md', className)}
     {...props}
   />
 ));

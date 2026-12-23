@@ -11,12 +11,12 @@ export function TermsConditionsPage(props: PageNavigationProps) {
       subtitle="Pedoman etika, tata tertib akses, dan tanggung jawab penggunaan portal SMOFBAR BPS Kabupaten Bangka Barat."
       {...props}
     >
-      <div className="bg-white border border-[#d6e0de] rounded-[14px] p-[29px] space-y-5 font-jakarta text-[#3d5258] text-[14px] leading-relaxed">
+      <div className="bg-white border border-[#CBDDF5] rounded-[14px] p-[29px] space-y-5 font-jakarta text-[#334155] text-[14px] leading-relaxed">
         <div>
-          <p className="font-fira font-bold text-[#134f5c] text-[11px] mb-1">
+          <p className="font-fira font-bold text-[#0A58CA] text-[11px] mb-1">
             01 / PENGGUNAAN RESMI KEDINASAN
           </p>
-          <h2 className="font-jakarta font-bold text-[#0e1d21] text-[18px]">
+          <h2 className="font-jakarta font-bold text-[#0B1D3A] text-[18px]">
             Integritas Data &amp; Dokumen Operasional
           </h2>
           <p className="mt-1">
@@ -28,10 +28,10 @@ export function TermsConditionsPage(props: PageNavigationProps) {
         </div>
 
         <div>
-          <p className="font-fira font-bold text-[#134f5c] text-[11px] mb-1">
+          <p className="font-fira font-bold text-[#0A58CA] text-[11px] mb-1">
             02 / NILAI DASAR ASN BERAKHLAK
           </p>
-          <h2 className="font-jakarta font-bold text-[#0e1d21] text-[18px]">
+          <h2 className="font-jakarta font-bold text-[#0B1D3A] text-[18px]">
             Kepatuhan Zona Integritas (WBK / WBBM)
           </h2>
           <p className="mt-1">

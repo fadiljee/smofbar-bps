@@ -41,7 +41,7 @@ export const PRODUKSI_CATEGORIES: ProduksiCategory[] = [
     shortTitle: 'Sumber Daya Hayati',
     description:
       'Pendataan tanaman pangan (KSA & Ubinan), hortikultura, perkebunan, peternakan, perikanan, kehutanan, dan direktori pertanian.',
-    accentBg: 'from-[#0c343d] via-[#134f5c] to-[#1b6574]',
+    accentBg: 'from-[#0B1D3A] via-[#123261] to-[#1D4ED8]',
     accentText: '#a3e635',
     photos: [
       {
@@ -229,7 +229,7 @@ export const PRODUKSI_CATEGORIES: ProduksiCategory[] = [
     shortTitle: 'Sumber Daya Mineral & Konstruksi',
     description:
       'Pemutakhiran direktori dan pendataan perusahaan pertambangan, energi, kelistrikan, air bersih, konstruksi, serta galian URT.',
-    accentBg: 'from-[#0c343d] via-[#154552] to-[#1e5b6a]',
+    accentBg: 'from-[#0B1D3A] via-[#102E5C] to-[#1E4A8A]',
     accentText: '#facc15',
     photos: [
       {
@@ -323,7 +323,7 @@ export const PRODUKSI_CATEGORIES: ProduksiCategory[] = [
     shortTitle: 'Industri',
     description:
       'Pendataan kinerja industri manufaktur besar sedang (IBS/STPIM), industri mikro dan kecil (IMK), serta direktori perusahaan awal (DPA).',
-    accentBg: 'from-[#09252c] via-[#0c343d] to-[#134f5c]',
+    accentBg: 'from-[#0D254A] via-[#0B1D3A] to-[#123261]',
     accentText: '#38bdf8',
     photos: [
       {

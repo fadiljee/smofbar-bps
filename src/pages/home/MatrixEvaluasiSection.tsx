@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
 import { ArrowUpRight as ArrowUpRightIcon } from 'lucide-react';
 import { MatrixCardArtwork } from '../../components';
 import { sanitizeHref } from '../../components/common/ApiStateFeedback';
@@ -39,6 +40,7 @@ export const DEFAULT_HOME_MATRIKS: HomeMatriksCard[] = [
 ];
 
 export function MatrixEvaluasiSection() {
+  const prefersReduced = useReducedMotion();
   const linksRes = useApiQuery<PaginatedResponse<ApiLink>>(
     '/api/links?section=home_matriks&per_page=20'
   );
@@ -77,6 +79,14 @@ export function MatrixEvaluasiSection() {
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div className="space-y-2">
             <p className="label-kartu">Dokumen kendali operasional</p>
+            <motion.div
+              aria-hidden="true"
+              initial={prefersReduced ? false : { scaleX: 0 }}
+              whileInView={{ scaleX: 1 }}
+              viewport={{ once: true, amount: 0.5 }}
+              transition={{ duration: prefersReduced ? 0 : 0.45, ease: [0.22, 1, 0.36, 1] }}
+              className="h-[3px] w-16 rounded-full bg-[#0B63CE] dark:bg-[#60A5FA] origin-left"
+            />
             <h2
               className="font-display font-bold text-[#1C1C1C] leading-[1.15]"
               style={{ fontSize: 'var(--fs-section)' }}
@@ -94,8 +104,16 @@ export function MatrixEvaluasiSection() {
           data-node-id="1:113"
         >
           {cards.map((card, idx) => (
-            <article
+            <motion.article
               key={card.id}
+              initial={prefersReduced ? false : { opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.15 }}
+              transition={{
+                duration: prefersReduced ? 0 : 0.32,
+                delay: prefersReduced ? 0 : idx * 0.08,
+                ease: [0.22, 1, 0.36, 1],
+              }}
               className="card flex h-full min-w-0 flex-col justify-between gap-5"
             >
               <div className="flex flex-col gap-5">
@@ -122,15 +140,19 @@ export function MatrixEvaluasiSection() {
                   <span>{card.buttonLabel}</span>
                   <ArrowUpRightIcon
                     aria-hidden="true"
-                    className={`size-4 ${idx % 2 === 0 ? '' : 'text-[#0A6E61]'}`}
+                    className={`size-4 ${idx % 2 === 0 ? '' : 'text-[#0A58CA]'}`}
                   />
                 </a>
               </div>
-            </article>
+            </motion.article>
           ))}
         </div>
 
-        <blockquote
+        <motion.blockquote
+          initial={prefersReduced ? false : { opacity: 0, y: 12 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.35 }}
+          transition={{ duration: prefersReduced ? 0 : 0.32, delay: prefersReduced ? 0 : 0.1, ease: [0.22, 1, 0.36, 1] }}
           className="rounded-[28px] bg-white px-6 py-5 shadow-sm ring-1 ring-black/5 flex flex-col md:flex-row md:items-center justify-between gap-3"
           data-node-id="1:149"
         >
@@ -140,7 +162,7 @@ export function MatrixEvaluasiSection() {
           <cite className="not-italic chip shrink-0">
             Budaya Kerja · BPS Bangka Barat
           </cite>
-        </blockquote>
+        </motion.blockquote>
       </div>
     </section>
   );

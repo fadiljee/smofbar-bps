@@ -250,7 +250,7 @@ export function AdminHrPanel({ onNotify, onError, onRequestConfirm }: AdminHrPan
                 onClick={() => setSubTab(t.id)}
                 className={`min-h-9 px-4 rounded-full text-xs font-semibold cursor-pointer transition-colors ${
                   subTab === t.id
-                    ? 'bg-white text-[#0A6E61] shadow-xs'
+                    ? 'bg-white text-[#0A58CA] shadow-xs'
                     : 'text-[#3D3D3D] hover:text-[#1C1C1C]'
                 }`}
               >

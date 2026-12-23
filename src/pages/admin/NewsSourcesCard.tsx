@@ -159,7 +159,7 @@ export function NewsSourcesCard({
       <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3">
         <div>
           <CardTitle className="flex items-center gap-2">
-            <Globe className="size-4 text-[#0A6E61]" />
+            <Globe className="size-4 text-[#0A58CA]" />
             Sumber Link Scraping Berita
           </CardTitle>
           <CardDescription>

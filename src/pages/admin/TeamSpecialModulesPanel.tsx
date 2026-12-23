@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
-import { Plus, Search, Trash2 } from 'lucide-react';
+import { Archive, Newspaper, Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import { TableRowsSkeleton } from '../../components/common/PageSkeletons';
+import { NEWS_REGIONS, SOSIAL_NEWS_CATEGORIES } from '../../components/nerwilis/HarianEkonomiNeracaSection';
 import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
+import { Dialog } from '../../components/ui/dialog';
 import { Input } from '../../components/ui/input';
 import { Label } from '../../components/ui/label';
 import { PaginationBar } from '../../components/ui/pagination';
@@ -16,7 +18,7 @@ import {
   TableHeader,
   TableRow,
 } from '../../components/ui/table';
-import { useApiQuery } from '../../hooks';
+import { clearApiQueryCache, useApiQuery } from '../../hooks';
 import { api, extractErrorMessage } from '../../lib/api';
 import {
   ApiNewsItem,
@@ -38,19 +40,114 @@ interface ModuleCallbacks {
   }) => void;
 }
 
-export function NerwilisNewsCrudCard({ onNotify, onError, onRequestConfirm }: ModuleCallbacks) {
+const NERWILIS_CRUD_CATEGORIES = [
+  { value: 'ekonomi', label: 'Ekonomi' },
+  { value: 'pertambangan', label: 'Pertambangan & Timah' },
+  { value: 'pertanian', label: 'Pertanian & Perkebunan' },
+  { value: 'perikanan', label: 'Perikanan' },
+  { value: 'pemerintahan', label: 'Pemerintahan' },
+  { value: 'lingkungan', label: 'Lingkungan' },
+  { value: 'umum', label: 'Umum' },
+];
+
+const SOSIAL_CRUD_CATEGORIES = SOSIAL_NEWS_CATEGORIES.filter((c) => c.slug).map((c) => ({
+  value: c.slug,
+  label: c.label,
+}));
+
+const ALL_NEWS_CRUD_CATEGORIES = [...NERWILIS_CRUD_CATEGORIES, ...SOSIAL_CRUD_CATEGORIES];
+const REGION_SELECT_OPTIONS = NEWS_REGIONS.filter((r) => r.value);
+
+export function NerwilisNewsCrudCard({
+  onNotify,
+  onError,
+  onRequestConfirm,
+  variant = 'nerwilis',
+}: ModuleCallbacks & { variant?: 'nerwilis' | 'sosial' }) {
+  const isSosial = variant === 'sosial';
+  const categoryOptions = isSosial ? ALL_NEWS_CRUD_CATEGORIES : NERWILIS_CRUD_CATEGORIES;
+  const filterOptions = [
+    { value: '', label: 'Semua Kategori' },
+    ...categoryOptions,
+  ];
+  const [viewMode, setViewMode] = useState<'active' | 'archive'>('active');
+  const [filterCategory, setFilterCategory] = useState('');
+  const [filterRegion, setFilterRegion] = useState('');
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
   const [title, setTitle] = useState('');
   const [url, setUrl] = useState('');
   const [source, setSource] = useState('');
   const [region, setRegion] = useState('Bangka Barat');
+  const [categorySlug, setCategorySlug] = useState(isSosial ? 'umum' : 'ekonomi');
 
-  const newsQuery = `/api/news?per_page=10&page=${page}${search.trim() ? `&q=${encodeURIComponent(search.trim())}` : ''}`;
+  const [editingItem, setEditingItem] = useState<ApiNewsItem | null>(null);
+  const [editTitle, setEditTitle] = useState('');
+  const [editUrl, setEditUrl] = useState('');
+  const [editSource, setEditSource] = useState('');
+  const [editRegion, setEditRegion] = useState('Bangka Barat');
+  const [editCategorySlug, setEditCategorySlug] = useState(isSosial ? 'umum' : 'umum');
+  const [savingEdit, setSavingEdit] = useState(false);
+
+  const endpoint = viewMode === 'archive' ? '/api/news/archive' : '/api/news';
+  const categoryFilter = filterCategory ? `&category=${encodeURIComponent(filterCategory)}` : '';
+  const regionFilter = filterRegion ? `&region=${encodeURIComponent(filterRegion)}` : '';
+  const newsQuery = `${endpoint}?per_page=10&page=${page}${categoryFilter}${regionFilter}${search.trim() ? `&q=${encodeURIComponent(search.trim())}` : ''}`;
   const res = useApiQuery<PaginatedResponse<ApiNewsItem>>(newsQuery);
   const currentPage = res.data?.meta?.current_page ?? res.data?.current_page ?? page;
   const lastPage = res.data?.meta?.last_page ?? res.data?.last_page ?? 1;
   const total = res.data?.meta?.total ?? res.data?.total ?? res.data?.data.length ?? 0;
+
+  const editCategoryOptions = (() => {
+    const currentSlug = editingItem?.category?.slug;
+    if (!currentSlug || categoryOptions.some((o) => o.value === currentSlug)) {
+      return categoryOptions;
+    }
+    const matched = ALL_NEWS_CRUD_CATEGORIES.find((o) => o.value === currentSlug);
+    return [
+      { value: currentSlug, label: matched?.label ?? editingItem?.category?.name ?? currentSlug },
+      ...categoryOptions,
+    ];
+  })();
+
+  const handleOpenEdit = (item: ApiNewsItem) => {
+    setEditingItem(item);
+    setEditTitle(item.title);
+    setEditUrl(item.url);
+    setEditSource(item.source);
+    setEditRegion(item.region || 'Bangka Barat');
+    setEditCategorySlug(item.category?.slug || 'umum');
+  };
+
+  const handleSaveEdit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingItem) return;
+    setSavingEdit(true);
+    try {
+      const targetUrl =
+        viewMode === 'archive'
+          ? `/api/news/archive/${editingItem.id}`
+          : `/api/news/${editingItem.id}`;
+      await api(targetUrl, {
+        method: 'PUT',
+        body: JSON.stringify({
+          title: editTitle.trim(),
+          url: editUrl.trim(),
+          source: editSource.trim(),
+          region: editRegion.trim() || 'Bangka Barat',
+          category_slug: editCategorySlug,
+        }),
+      });
+      clearApiQueryCache();
+      setEditingItem(null);
+      res.refetch();
+      onNotify('Perubahan berita berhasil disimpan.');
+    } catch (err) {
+      onError(extractErrorMessage(err));
+    } finally {
+      setSavingEdit(false);
+    }
+  };
 
   const handleAdd = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -62,14 +159,21 @@ export function NerwilisNewsCrudCard({ onNotify, onError, onRequestConfirm }: Mo
           url: url.trim(),
           source: source.trim(),
           region: region.trim() || 'Bangka Barat',
+          category_slug: categorySlug,
           published_at: new Date().toISOString(),
         }),
       });
+      clearApiQueryCache();
       setTitle('');
       setUrl('');
       setSource('');
-      res.refetch();
-      onNotify('Berita Nerwilis berhasil ditambahkan.');
+      if (viewMode === 'archive') {
+        setViewMode('active');
+        setPage(1);
+      } else {
+        res.refetch();
+      }
+      onNotify(isSosial ? 'Berita Sosial berhasil ditambahkan.' : 'Berita Nerwilis berhasil ditambahkan.');
     } catch (err) {
       onError(extractErrorMessage(err));
     }
@@ -78,77 +182,211 @@ export function NerwilisNewsCrudCard({ onNotify, onError, onRequestConfirm }: Mo
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Card Berita Harian Ekonomi Nerwilis</CardTitle>
-        <CardDescription>Tambah atau hapus berita daerah Bangka Barat pada halaman Nerwilis.</CardDescription>
+        <CardTitle>
+          {isSosial ? 'Card Berita Statistik Sosial' : 'Card Berita Harian Ekonomi Nerwilis'}
+        </CardTitle>
+        <CardDescription>
+          {isSosial
+            ? 'Kelola seluruh berita daerah Bangka Barat lintas kategori dan wilayah kecamatan beserta arsipnya.'
+            : 'Tambah, edit, atau hapus berita daerah Bangka Barat pada halaman Nerwilis beserta arsipnya.'}
+        </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        <form onSubmit={handleAdd} className="grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
-          <div className="space-y-1">
-            <Label>Judul Berita</Label>
-            <Input required value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Judul artikel" />
-          </div>
-          <div className="space-y-1">
-            <Label>URL Sumber</Label>
-            <Input required value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://..." />
-          </div>
-          <div className="space-y-1">
-            <Label>Portal Sumber</Label>
-            <Input required value={source} onChange={(e) => setSource(e.target.value)} placeholder="Bangkapos / ANTARA" />
-          </div>
-          <div className="flex gap-2">
-            <Input value={region} onChange={(e) => setRegion(e.target.value)} placeholder="Wilayah" />
-            <Button type="submit">
-              <Plus className="size-4" />
-              <span>Tambah</span>
-            </Button>
-          </div>
-        </form>
+        {viewMode === 'active' && (
+          <form onSubmit={handleAdd} className="grid grid-cols-1 md:grid-cols-5 gap-3 items-end">
+            <div className="space-y-1">
+              <Label>Judul Berita</Label>
+              <Input required value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Judul artikel" />
+            </div>
+            <div className="space-y-1">
+              <Label>URL Sumber</Label>
+              <Input required value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://..." />
+            </div>
+            <div className="space-y-1">
+              <Label>Portal Sumber</Label>
+              <Input required value={source} onChange={(e) => setSource(e.target.value)} placeholder="Bangkapos / ANTARA" />
+            </div>
+            <div className="space-y-1">
+              <Label>Kategori</Label>
+              <SelectField
+                aria-label="Kategori berita"
+                value={categorySlug}
+                onValueChange={setCategorySlug}
+                options={categoryOptions}
+              />
+            </div>
+            <div className="flex gap-2 items-end">
+              {isSosial ? (
+                <div className="space-y-1 flex-1 min-w-0">
+                  <Label>Wilayah</Label>
+                  <SelectField
+                    aria-label="Wilayah berita"
+                    value={region}
+                    onValueChange={setRegion}
+                    options={REGION_SELECT_OPTIONS}
+                  />
+                </div>
+              ) : (
+                <Input value={region} onChange={(e) => setRegion(e.target.value)} placeholder="Wilayah" />
+              )}
+              <Button type="submit">
+                <Plus className="size-4" />
+                <span>Tambah</span>
+              </Button>
+            </div>
+          </form>
+        )}
 
-        <div className="relative max-w-xs">
-          <Search
-            aria-hidden="true"
-            className="size-4 text-[#6B6B6B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
-          />
-          <Input
-            type="search"
-            value={search}
-            onChange={(e) => {
-              setSearch(e.target.value);
-              setPage(1);
-            }}
-            placeholder="Cari judul atau sumber berita..."
-            aria-label="Cari berita Nerwilis"
-            className="h-9 pl-9 text-xs"
-          />
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+          <div
+            className="inline-flex items-center rounded-full bg-[#F0F0F0] p-1 self-start"
+            role="tablist"
+            aria-label="Mode daftar berita admin"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={viewMode === 'active'}
+              onClick={() => {
+                setViewMode('active');
+                setPage(1);
+              }}
+              className={`min-h-9 px-3.5 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
+                viewMode === 'active'
+                  ? 'bg-white text-[#0A58CA] shadow-sm'
+                  : 'text-[#3D3D3D] hover:text-[#1C1C1C]'
+              }`}
+            >
+              <Newspaper aria-hidden="true" className="size-3.5" />
+              <span>Berita Aktif (7 Hari)</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={viewMode === 'archive'}
+              onClick={() => {
+                setViewMode('archive');
+                setPage(1);
+              }}
+              className={`min-h-9 px-3.5 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
+                viewMode === 'archive'
+                  ? 'bg-white text-[#0A58CA] shadow-sm'
+                  : 'text-[#3D3D3D] hover:text-[#1C1C1C]'
+              }`}
+            >
+              <Archive aria-hidden="true" className="size-3.5" />
+              <span>Arsip (&gt; 7 Hari)</span>
+            </button>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="min-w-[180px]">
+              <SelectField
+                aria-label="Filter kategori berita"
+                value={filterCategory}
+                onValueChange={(v) => {
+                  setFilterCategory(v);
+                  setPage(1);
+                }}
+                options={filterOptions}
+              />
+            </div>
+
+            {isSosial && (
+              <div className="min-w-[170px]">
+                <SelectField
+                  aria-label="Filter wilayah berita"
+                  value={filterRegion}
+                  onValueChange={(v) => {
+                    setFilterRegion(v);
+                    setPage(1);
+                  }}
+                  options={NEWS_REGIONS}
+                />
+              </div>
+            )}
+
+            <div className="relative w-full sm:w-64">
+              <Search
+                aria-hidden="true"
+                className="size-4 text-[#6B6B6B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+              />
+              <Input
+                type="search"
+                value={search}
+                onChange={(e) => {
+                  setSearch(e.target.value);
+                  setPage(1);
+                }}
+                placeholder="Cari judul atau sumber berita..."
+                aria-label={isSosial ? 'Cari berita Statistik Sosial' : 'Cari berita Nerwilis'}
+                className="h-9 pl-9 text-xs"
+              />
+            </div>
+          </div>
         </div>
 
         <Table>
           <TableHeader>
             <TableRow>
               <TableHead>Judul</TableHead>
+              <TableHead>Kategori</TableHead>
+              <TableHead>Wilayah</TableHead>
               <TableHead>Sumber</TableHead>
               <TableHead className="text-right">Aksi</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {res.loading && !res.data ? (
-              <TableRowsSkeleton rows={5} cols={3} />
+              <TableRowsSkeleton rows={5} cols={5} />
+            ) : (res.data?.data ?? []).length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={5} className="text-center text-xs text-slate-500 py-8">
+                  {viewMode === 'archive'
+                    ? 'Tidak ada berita arsip yang cocok dengan filter.'
+                    : 'Tidak ada berita aktif yang cocok dengan filter.'}
+                </TableCell>
+              </TableRow>
             ) : (res.data?.data ?? []).map((n) => (
               <TableRow key={n.id}>
                 <TableCell className="font-medium max-w-md truncate">{n.title}</TableCell>
+                <TableCell>
+                  <Badge variant="secondary">{n.category?.name ?? 'Umum'}</Badge>
+                </TableCell>
+                <TableCell className="text-xs text-slate-600 whitespace-nowrap">
+                  {n.region || 'Bangka Barat'}
+                </TableCell>
                 <TableCell className="text-xs text-slate-600">{n.source}</TableCell>
-                <TableCell className="text-right">
+                <TableCell className="text-right whitespace-nowrap">
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    aria-label={`Edit ${n.title}`}
+                    onClick={() => handleOpenEdit(n)}
+                  >
+                    <Pencil className="size-4 text-[#0A58CA]" />
+                  </Button>
                   <Button
                     size="icon"
                     variant="ghost"
                     aria-label={`Hapus ${n.title}`}
                     onClick={() =>
                       onRequestConfirm({
-                        title: 'Hapus Berita Nerwilis?',
+                        title:
+                          viewMode === 'archive'
+                            ? 'Hapus Berita Arsip?'
+                            : isSosial
+                              ? 'Hapus Berita Sosial?'
+                              : 'Hapus Berita Nerwilis?',
                         description: `Berita "${n.title}" akan dihapus permanen.`,
                         confirmLabel: 'Ya, Hapus',
                         onConfirm: async () => {
-                          await api(`/api/news/${n.id}`, { method: 'DELETE' });
+                          const targetUrl =
+                            viewMode === 'archive'
+                              ? `/api/news/archive/${n.id}`
+                              : `/api/news/${n.id}`;
+                          await api(targetUrl, { method: 'DELETE' });
+                          clearApiQueryCache();
                           res.refetch();
                           onNotify('Berita dihapus.');
                         },
@@ -164,6 +402,94 @@ export function NerwilisNewsCrudCard({ onNotify, onError, onRequestConfirm }: Mo
         </Table>
         <PaginationBar currentPage={currentPage} lastPage={lastPage} total={total} onPageChange={setPage} />
       </CardContent>
+
+      <Dialog
+        open={Boolean(editingItem)}
+        onClose={() => !savingEdit && setEditingItem(null)}
+        title={viewMode === 'archive' ? 'Edit Berita Arsip' : 'Edit Berita'}
+        description="Perbarui judul, kategori, wilayah, portal sumber, atau tautan artikel."
+        className="max-w-lg"
+      >
+        <form onSubmit={handleSaveEdit} className="space-y-4">
+          <div className="space-y-1.5">
+            <Label htmlFor="edit-news-title">Judul Berita</Label>
+            <Input
+              id="edit-news-title"
+              required
+              value={editTitle}
+              onChange={(e) => setEditTitle(e.target.value)}
+              placeholder="Judul artikel"
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="edit-news-url">URL Sumber</Label>
+            <Input
+              id="edit-news-url"
+              type="url"
+              required
+              value={editUrl}
+              onChange={(e) => setEditUrl(e.target.value)}
+              placeholder="https://..."
+            />
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <Label htmlFor="edit-news-source">Portal Sumber</Label>
+              <Input
+                id="edit-news-source"
+                required
+                value={editSource}
+                onChange={(e) => setEditSource(e.target.value)}
+                placeholder="Bangkapos / ANTARA"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="edit-news-region">Wilayah</Label>
+              {isSosial ? (
+                <SelectField
+                  aria-label="Wilayah berita"
+                  value={editRegion}
+                  onValueChange={setEditRegion}
+                  options={
+                    REGION_SELECT_OPTIONS.some((r) => r.value === editRegion)
+                      ? REGION_SELECT_OPTIONS
+                      : [{ value: editRegion, label: editRegion }, ...REGION_SELECT_OPTIONS]
+                  }
+                />
+              ) : (
+                <Input
+                  id="edit-news-region"
+                  value={editRegion}
+                  onChange={(e) => setEditRegion(e.target.value)}
+                  placeholder="Bangka Barat"
+                />
+              )}
+            </div>
+          </div>
+          <div className="space-y-1.5">
+            <Label>Kategori</Label>
+            <SelectField
+              aria-label="Kategori berita"
+              value={editCategorySlug}
+              onValueChange={setEditCategorySlug}
+              options={editCategoryOptions}
+            />
+          </div>
+          <div className="flex justify-end gap-2 pt-2 border-t border-[#E6E6E6]">
+            <Button
+              type="button"
+              variant="outline"
+              disabled={savingEdit}
+              onClick={() => setEditingItem(null)}
+            >
+              Batal
+            </Button>
+            <Button type="submit" disabled={savingEdit}>
+              {savingEdit ? 'Menyimpan...' : 'Simpan Perubahan'}
+            </Button>
+          </div>
+        </form>
+      </Dialog>
     </Card>
   );
 }

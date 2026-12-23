@@ -86,7 +86,7 @@ export function TopProgressBar() {
       className="pointer-events-none fixed top-0 inset-x-0 z-[100] h-[3px] bg-transparent overflow-hidden"
     >
       <div
-        className="h-full bg-gradient-to-r from-[#0A6E61] via-[#26A69A] to-[#4DB6AC] shadow-[0_0_8px_rgba(10,110,97,0.45)] transition-[width,opacity] duration-200 ease-out"
+        className="h-full bg-gradient-to-r from-[#0A58CA] via-[#0D6EFD] to-[#38BDF8] shadow-[0_0_8px_rgba(11,99,206,0.48)] transition-[width,opacity] duration-200 ease-out"
         style={{
           width: `${progress}%`,
           opacity: progress >= 100 ? 0 : 1,

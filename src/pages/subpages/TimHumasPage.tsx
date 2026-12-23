@@ -7,7 +7,7 @@ import {
   Copy,
   Megaphone,
 } from 'lucide-react';
-import { ApiLinkButton, SocialIconBadge, SubpageLayout } from '../../components';
+import { ApiLinkButton, DynamicTeamCardGrid, SocialIconBadge, SubpageLayout } from '../../components';
 import { useApiQuery } from '../../hooks';
 import { resolvePageCards } from '../../lib/pageCards';
 import { ApiPageDetail, PageNavigationProps } from '../../types';
@@ -106,9 +106,9 @@ export function TimHumasPage(props: PageNavigationProps) {
         {/* Left: Primary Humas Portal */}
         <div className="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-between gap-6">
           <div className="space-y-3">
-            <div className="flex items-center gap-2 text-[#0A6E61]">
+            <div className="flex items-center gap-2 text-[#0A58CA]">
               <Megaphone className="size-4 shrink-0" aria-hidden="true" />
-              <span className="label-kartu text-[#0A6E61]">
+              <span className="label-kartu text-[#0A58CA]">
                 Portal Kehumasan BPS Kab. Bangka Barat
               </span>
             </div>
@@ -137,7 +137,7 @@ export function TimHumasPage(props: PageNavigationProps) {
               >
                 {copied ? (
                   <>
-                    <Check className="size-3.5 text-[#0A6E61]" aria-hidden="true" />
+                    <Check className="size-3.5 text-[#0A58CA]" aria-hidden="true" />
                     <span>Tersalin</span>
                   </>
                 ) : (
@@ -167,9 +167,9 @@ export function TimHumasPage(props: PageNavigationProps) {
         </div>
 
         {/* Right: Official Social Channels */}
-        <div className="lg:col-span-5 bg-[#DDF1EC]/55 p-6 sm:p-8 flex flex-col justify-between gap-5">
+        <div className="lg:col-span-5 bg-[#E8F3FF]/55 p-6 sm:p-8 flex flex-col justify-between gap-5">
           <div className="space-y-1.5">
-            <span className="label-kartu text-[#0A6E61]">Kanal Resmi Dikelola Humas</span>
+            <span className="label-kartu text-[#0A58CA]">Kanal Resmi Dikelola Humas</span>
             <h3 className="font-display font-bold text-[20px] text-[#1C1C1C]">
               Media Sosial BPS Bangka Barat
             </h3>
@@ -196,14 +196,14 @@ export function TimHumasPage(props: PageNavigationProps) {
                     </LiquidGlassIcon>
                   )}
                   <div className="min-w-0">
-                    <p className="font-semibold text-[14px] text-[#1C1C1C] group-hover:text-[#0A6E61] transition-colors">
+                    <p className="font-semibold text-[14px] text-[#1C1C1C] group-hover:text-[#0A58CA] transition-colors">
                       {channel.platform}
                     </p>
                     <p className="text-[12px] text-[#6B6B6B] truncate">{channel.handle}</p>
                   </div>
                 </div>
                 <ArrowUpRight
-                  className="size-4 text-[#6B6B6B] group-hover:text-[#0A6E61] shrink-0 transition-colors"
+                  className="size-4 text-[#6B6B6B] group-hover:text-[#0A58CA] shrink-0 transition-colors"
                   aria-hidden="true"
                 />
               </a>
@@ -213,40 +213,7 @@ export function TimHumasPage(props: PageNavigationProps) {
       </div>
 
       {/* Card Kustom Tambahan dari Database (CRUD Ketua Tim Humas) */}
-      {customCards.length > 0 && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 w-full">
-          {customCards.map((card) => (
-            <article
-              key={card.section}
-              className={`card flex flex-col gap-4 h-full min-w-0 hover:shadow-[0_12px_32px_-8px_rgba(20,20,20,0.10),0_2px_6px_rgba(20,20,20,0.04)] transition-shadow ${
-                customCards.length === 1 ? 'lg:col-span-2' : ''
-              }`}
-            >
-              <div className="flex items-center justify-between gap-3">
-                <p className="label-kartu">{card.section.replace(/_/g, ' ')}</p>
-                <span className="chip tabular-nums shrink-0">{card.links.length} tautan</span>
-              </div>
-              <div className="space-y-1">
-                <h2 className="text-[20px] font-semibold tracking-tight text-[#1C1C1C] leading-snug">
-                  {card.title}
-                </h2>
-                {card.description && (
-                  <p className="text-[13px] text-[#6B6B6B]">{card.description}</p>
-                )}
-              </div>
-              <div className="mt-auto pt-2 flex flex-wrap gap-2.5">
-                {card.links.length > 0 ? (
-                  card.links.map((link) => (
-                    <ApiLinkButton key={link.id} link={link} variant="sunken" />
-                  ))
-                ) : (
-                  <p className="text-[13px] text-[#6B6B6B]">Belum ada tautan pada kartu ini.</p>
-                )}
-              </div>
-            </article>
-          ))}
-        </div>
-      )}
+      {customCards.length > 0 && <DynamicTeamCardGrid cards={customCards} />}
     </SubpageLayout>
   );
 }

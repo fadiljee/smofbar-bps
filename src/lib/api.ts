@@ -44,30 +44,44 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   notifyLoadingListeners();
 
   try {
-    if (method !== 'GET' && method !== 'HEAD' && !csrfReady) {
+    const fetchCsrfCookie = async () => {
       await fetch(`${API_BASE_URL}/sanctum/csrf-cookie`, {
         credentials: 'include',
         headers: { Accept: 'application/json' },
       });
       csrfReady = true;
-    }
-
-    const isFormData = init.body instanceof FormData;
-    const xsrf = readXsrfToken();
-
-    const headers: Record<string, string> = {
-      Accept: 'application/json',
-      ...(xsrf ? { 'X-XSRF-TOKEN': xsrf } : {}),
-      ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
-      ...((init.headers as Record<string, string>) ?? {}),
     };
 
-    const res = await fetch(`${API_BASE_URL}${path}`, {
-      ...init,
-      cache: init.cache ?? 'no-store',
-      credentials: 'include',
-      headers,
-    });
+    const isFormData = init.body instanceof FormData;
+    const executeFetch = async () => {
+      const xsrf = readXsrfToken();
+      const headers: Record<string, string> = {
+        Accept: 'application/json',
+        ...(xsrf ? { 'X-XSRF-TOKEN': xsrf } : {}),
+        ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
+        ...((init.headers as Record<string, string>) ?? {}),
+      };
+
+      return fetch(`${API_BASE_URL}${path}`, {
+        ...init,
+        cache: init.cache ?? 'no-store',
+        credentials: 'include',
+        headers,
+      });
+    };
+
+    if (method !== 'GET' && method !== 'HEAD' && !csrfReady) {
+      await fetchCsrfCookie();
+    }
+
+    let res = await executeFetch();
+
+    // Auto-recover once when session/XSRF token expires in an idle tab.
+    if (res.status === 419 && method !== 'GET' && method !== 'HEAD') {
+      csrfReady = false;
+      await fetchCsrfCookie();
+      res = await executeFetch();
+    }
 
     if (res.status === 401 && path !== '/api/login') {
       window.dispatchEvent(new Event('smofbar:unauthenticated'));

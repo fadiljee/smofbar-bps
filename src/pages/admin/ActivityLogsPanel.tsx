@@ -225,7 +225,7 @@ export function ActivityLogsPanel() {
               <CardTitle>
                 {isHeadView ? 'Log Penugasan & Penyelesaian Tugas' : 'Log Aktivitas Sistem'}
               </CardTitle>
-              <span className="inline-flex items-center gap-1 rounded-full bg-[#DDF1EC] px-2.5 py-0.5 text-[11px] font-semibold text-[#0A6E61]">
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#E8F3FF] px-2.5 py-0.5 text-[11px] font-semibold text-[#0A58CA]">
                 <Lock className="size-3" aria-hidden="true" />
                 {isHeadView ? 'Monitoring Kepala BPS' : 'Khusus Super Admin'}
               </span>
@@ -246,7 +246,7 @@ export function ActivityLogsPanel() {
                   ...(dateFrom ? { date_from: dateFrom } : {}),
                   ...(dateTo ? { date_to: dateTo } : {}),
                 }).toString()}`}
-                className="inline-flex items-center gap-1.5 min-h-9 px-3 rounded-lg border border-[#E6E6E6] bg-white hover:bg-[#DDF1EC] text-xs font-semibold text-[#1C1C1C] hover:text-[#0A6E61] transition-colors"
+                className="btn-white min-h-9 h-9 px-3 rounded-lg text-xs gap-1.5"
               >
                 <Download className="size-3.5" aria-hidden="true" />
                 <span>Ekspor CSV</span>
@@ -289,7 +289,7 @@ export function ActivityLogsPanel() {
                   className={`h-8 px-3 rounded-lg text-[12px] font-semibold transition-colors cursor-pointer ${
                     active
                       ? 'bg-[#1C1C1C] text-white'
-                      : 'bg-[#DDF1EC]/65 text-[#0A6E61] hover:bg-[#DDF1EC]'
+                      : 'bg-[#E8F3FF]/65 text-[#0A58CA] hover:bg-[#E8F3FF]'
                   }`}
                 >
                   {label}
@@ -315,8 +315,8 @@ export function ActivityLogsPanel() {
                   onClick={() => handleSelectPreset(preset.id)}
                   className={`h-8 px-3 rounded-lg text-[12px] font-semibold transition-colors cursor-pointer ${
                     active
-                      ? 'bg-[#0A6E61] text-white'
-                      : 'bg-[#F5F5F5] text-[#3D3D3D] hover:bg-[#DDF1EC] hover:text-[#0A6E61]'
+                      ? 'bg-[#0B63CE] text-white'
+                      : 'bg-[#F5F5F5] text-[#3D3D3D] hover:bg-[#E8F3FF] hover:text-[#0A58CA]'
                   }`}
                 >
                   {preset.label}

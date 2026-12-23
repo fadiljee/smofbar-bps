@@ -14,9 +14,9 @@ import {
 } from 'lucide-react';
 import {
   ApiErrorCard,
-  ApiLinkButton,
   AwardCardsSkeleton,
   CardGridSkeleton,
+  DynamicTeamCardGrid,
   SubpageLayout,
   TableSkeleton,
 } from '../../components';
@@ -120,7 +120,7 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
 
   const cards = resolvePageCards(pageRes.data, {
     fallbackMeta: Object.fromEntries(
-      Object.entries(SECTION_LABELS).map(([k, v]) => [k, { title: v.title }])
+      Object.entries(SECTION_LABELS).map(([k, v]) => [k, { kicker: v.kicker, title: v.title }])
     ),
   });
   const employees = employeesRes.data?.data ?? [];
@@ -171,7 +171,7 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
 
     return (
       <span
-        className={`${sizeClasses} rounded-full overflow-hidden bg-[#DDF1EC] text-[#0A6E61] font-bold flex items-center justify-center shrink-0`}
+        className={`${sizeClasses} rounded-full overflow-hidden bg-[#E8F3FF] text-[#0A58CA] font-bold flex items-center justify-center shrink-0`}
       >
         {emp.avatar_url ? (
           <img
@@ -249,40 +249,7 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
       {pageRes.error && <ApiErrorCard message={pageRes.error} onRetry={pageRes.refetch} />}
 
       {!pageRes.loading && !pageRes.error && cards.length > 0 && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 w-full">
-          {cards.map((card) => {
-            const kicker = SECTION_LABELS[card.section]?.kicker ?? card.section.replace(/_/g, ' ');
-            const items = card.links;
-            return (
-              <article
-                key={card.section}
-                className="card flex flex-col gap-4 h-full min-w-0 hover:shadow-[0_12px_32px_-8px_rgba(20,20,20,0.10),0_2px_6px_rgba(20,20,20,0.04)] transition-shadow"
-              >
-                <div className="flex items-center justify-between gap-3">
-                  <p className="label-kartu">{kicker}</p>
-                  <span className="chip tabular-nums shrink-0">{items.length} tautan</span>
-                </div>
-                <div className="space-y-1.5">
-                  <h2 className="text-[20px] font-semibold tracking-tight text-[#1C1C1C] leading-snug">
-                    {card.title}
-                  </h2>
-                  {card.description && (
-                    <p className="text-[14px] text-[#3D3D3D] leading-relaxed">{card.description}</p>
-                  )}
-                </div>
-                <div className="mt-auto pt-2 flex flex-wrap gap-2.5">
-                  {items.length > 0 ? (
-                    items.map((link) => (
-                      <ApiLinkButton key={link.id} link={link} variant="sunken" />
-                    ))
-                  ) : (
-                    <p className="text-[13px] text-[#6B6B6B]">Belum ada tautan pada kartu ini.</p>
-                  )}
-                </div>
-              </article>
-            );
-          })}
-        </div>
+        <DynamicTeamCardGrid cards={cards} />
       )}
 
       {/* Pegawai Teladan */}
@@ -310,7 +277,7 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
                 key={award.id}
                 className="rounded-[20px] bg-[#F5F5F5] p-5 ring-1 ring-black/5 flex flex-col gap-1.5"
               >
-                <span className="text-[12px] font-semibold text-[#0A6E61] tabular-nums">
+                <span className="text-[12px] font-semibold text-[#0A58CA] tabular-nums">
                   TA {award.year} · Triwulan {award.quarter}
                   {award.rank ? ` · #${award.rank}` : ''}
                 </span>
@@ -379,7 +346,7 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
                     setEmpPage(1);
                   }}
                   placeholder="Cari nama, NIP, jabatan..."
-                  className="w-full h-11 bg-[#F5F5F5] ring-1 ring-[#E6E6E6] focus:ring-2 focus:ring-[#0A6E61] focus:bg-white focus:outline-none rounded-[12px] pl-10 pr-9 text-[13.5px] text-[#1C1C1C] placeholder:text-[#6B6B6B] transition"
+                  className="w-full h-11 bg-[#F5F5F5] ring-1 ring-[#E6E6E6] focus:ring-2 focus:ring-[#0B63CE] focus:bg-white focus:outline-none rounded-[12px] pl-10 pr-9 text-[13.5px] text-[#1C1C1C] placeholder:text-[#6B6B6B] transition"
                 />
                 {empQuery && (
                   <button
@@ -476,13 +443,13 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
                         tabIndex={0}
                         role="button"
                         aria-label={`Lihat detail ${emp.name}`}
-                        className="group cursor-pointer hover:bg-[#F5FAF8] focus-visible:outline-none focus-visible:bg-[#DDF1EC]/45 transition-colors"
+                        className="group cursor-pointer hover:bg-[#F0F6FE] focus-visible:outline-none focus-visible:bg-[#E8F3FF]/55 transition-colors"
                       >
                         <td className="px-4 py-3.5">
                           <div className="flex items-center gap-3 min-w-[210px]">
                             {renderAvatar(emp, 'md')}
                             <div className="min-w-0">
-                              <p className="font-semibold text-[#1C1C1C] group-hover:text-[#0A6E61] transition-colors truncate">
+                              <p className="font-semibold text-[#1C1C1C] group-hover:text-[#0A58CA] transition-colors truncate">
                                 {emp.name}
                               </p>
                               <p className="text-[12px] text-[#595959] truncate">
@@ -527,7 +494,7 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
                             </Badge>
                             <ChevronRightIcon
                               aria-hidden="true"
-                              className="size-4 text-[#8C8C8C] group-hover:text-[#0A6E61] group-hover:translate-x-0.5 transition-[background-color,border-color,color,box-shadow,transform,opacity]"
+                              className="size-4 text-[#8C8C8C] group-hover:text-[#0A58CA] group-hover:translate-x-0.5 transition-[background-color,border-color,color,box-shadow,transform,opacity]"
                             />
                           </div>
                         </td>
@@ -582,12 +549,12 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
                       <tr
                         key={emp.id}
                         onClick={() => openEmployeeDetail(emp)}
-                        className="group cursor-pointer hover:bg-[#F5FAF8] transition-colors"
+                        className="group cursor-pointer hover:bg-[#F0F6FE] transition-colors"
                       >
-                        <td className="sticky left-0 z-10 bg-white group-hover:bg-[#F5FAF8] px-4 py-3 font-semibold text-[#1C1C1C] whitespace-nowrap shadow-[1px_0_0_#E6E6E6]">
+                        <td className="sticky left-0 z-10 bg-white group-hover:bg-[#F0F6FE] px-4 py-3 font-semibold text-[#1C1C1C] whitespace-nowrap shadow-[1px_0_0_#E6E6E6]">
                           <div className="flex items-center gap-2.5">
                             {renderAvatar(emp, 'sm')}
-                            <span className="group-hover:text-[#0A6E61] transition-colors">
+                            <span className="group-hover:text-[#0A58CA] transition-colors">
                               {emp.name}
                             </span>
                           </div>
@@ -643,7 +610,7 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
       >
         {selectedEmployee && (
           <div className="flex flex-col flex-1 min-h-0 gap-4">
-            <div className="rounded-2xl bg-gradient-to-br from-[#F4FAF8] to-white p-4 ring-1 ring-[#0A6E61]/15">
+            <div className="rounded-2xl bg-gradient-to-br from-[#F0F6FE] to-white dark:from-[#132945] dark:to-[#111B2E] p-4 ring-1 ring-[#0B63CE]/15">
               <div className="flex items-center gap-4">
                 {renderAvatar(selectedEmployee, 'lg')}
                 <div className="min-w-0 flex-1">
@@ -659,7 +626,7 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
                     {selectedEmployee.position || 'Jabatan belum diisi'}
                   </p>
                   {selectedEmployee.division && (
-                    <span className="mt-1.5 inline-flex items-center rounded-full bg-[#DDF1EC]/80 px-2.5 py-0.5 text-[11.5px] font-medium text-[#0A6E61]">
+                    <span className="mt-1.5 inline-flex items-center rounded-full bg-[#E8F3FF]/80 px-2.5 py-0.5 text-[11.5px] font-medium text-[#0A58CA]">
                       {selectedEmployee.division}
                     </span>
                   )}
@@ -667,7 +634,7 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
               </div>
 
               {(selectedEmployee.nip || selectedEmployee.email) && (
-                <div className="mt-3.5 pt-3 border-t border-[#0A6E61]/10 flex flex-wrap gap-2">
+                <div className="mt-3.5 pt-3 border-t border-[#0B63CE]/10 flex flex-wrap gap-2">
                   {selectedEmployee.nip && (
                     <Button
                       variant="outline"
@@ -676,7 +643,7 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
                       className="min-h-8 h-8 rounded-lg px-2.5 text-[11.5px] font-mono"
                     >
                       {copiedKey === 'quick_nip' ? (
-                        <CheckIcon aria-hidden="true" className="size-3.5 text-[#0A6E61]" />
+                        <CheckIcon aria-hidden="true" className="size-3.5 text-[#0A58CA]" />
                       ) : (
                         <ClipboardDocumentIcon aria-hidden="true" className="size-3.5 text-[#6B6B6B]" />
                       )}
@@ -691,7 +658,7 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
                       className="min-h-8 h-8 rounded-lg px-2.5 text-[11.5px]"
                     >
                       {copiedKey === 'quick_email' ? (
-                        <CheckIcon aria-hidden="true" className="size-3.5 text-[#0A6E61]" />
+                        <CheckIcon aria-hidden="true" className="size-3.5 text-[#0A58CA]" />
                       ) : (
                         <EnvelopeIcon aria-hidden="true" className="size-3.5 text-[#6B6B6B]" />
                       )}

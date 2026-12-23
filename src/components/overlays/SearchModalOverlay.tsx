@@ -68,17 +68,17 @@ export function SearchModalOverlay({
   return (
     <DialogRoot open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogContent
-        className="top-20 translate-y-0 max-w-[680px] rounded-[24px] bg-white/82 backdrop-blur-2xl backdrop-saturate-150 border-0 ring-1 ring-white/85 p-0 shadow-[0_24px_60px_-12px_rgba(20,20,20,0.24),inset_0_1px_0_rgba(255,255,255,0.95)] overflow-hidden"
+        className="top-20 translate-y-0 max-w-[680px] rounded-[24px] bg-white/84 dark:bg-[#0D1628]/94 backdrop-blur-2xl backdrop-saturate-150 border-0 ring-1 ring-white/85 dark:ring-white/12 p-0 shadow-[0_24px_60px_-12px_rgba(15,23,42,0.24),inset_0_1px_0_rgba(255,255,255,0.95)] dark:shadow-[0_24px_60px_-12px_rgba(0,0,0,0.7),inset_0_1px_0_rgba(255,255,255,0.1)] overflow-hidden"
         data-node-id="1:258"
         data-name="Overlay / Pencarian SMOFBAR"
       >
         <DialogTitle className="sr-only">Pencarian SMOFBAR</DialogTitle>
         <div className="flex flex-col gap-3 p-4 sm:p-5 w-full">
           <div
-            className="bg-white/70 relative rounded-xl shrink-0 w-full flex items-center justify-between pl-3.5 pr-2 py-1.5 gap-2.5 ring-1 ring-black/8 focus-within:bg-white focus-within:ring-2 focus-within:ring-[#0A6E61] transition-colors"
+            className="bg-white/75 dark:bg-[#17233B] relative rounded-xl shrink-0 w-full flex items-center justify-between pl-3.5 pr-2 py-1.5 gap-2.5 ring-1 ring-black/8 dark:ring-white/10 focus-within:bg-white dark:focus-within:bg-[#1D2C49] focus-within:ring-2 focus-within:ring-[#0B63CE] dark:focus-within:ring-[#60A5FA] transition-colors"
             data-node-id="1:259"
           >
-            <Search className="size-4 text-[#0A6E61] shrink-0" aria-hidden="true" />
+            <Search className="size-4 text-[#0A58CA] shrink-0" aria-hidden="true" />
             <input
               ref={inputRef}
               type="search"
@@ -97,7 +97,7 @@ export function SearchModalOverlay({
               type="button"
               onClick={onClose}
               aria-label="Tutup pencarian"
-              className="bg-white hover:bg-[#DDF1EC] text-[#525252] hover:text-[#0A6E61] cursor-pointer rounded-lg px-2.5 h-8 shrink-0 flex items-center gap-1 ring-1 ring-black/8 transition-colors"
+              className="bg-white hover:bg-[#E8F3FF] text-[#526075] hover:text-[#0A58CA] cursor-pointer rounded-full px-2.5 h-8 shrink-0 flex items-center gap-1 ring-1 ring-black/8 transition-colors"
             >
               <span className="font-mono font-semibold text-[10.5px] whitespace-nowrap">
                 Esc
@@ -146,10 +146,10 @@ export function SearchModalOverlay({
                           }}
                           className={`${
                             isActive
-                              ? 'bg-[#DDF1EC] border-[#0A6E61] text-[#0A6E61] ring-1 ring-[#0A6E61]/25'
+                              ? 'bg-[#E8F3FF] border-[#0B63CE] text-[#0A58CA] ring-1 ring-[#0B63CE]/25 dark:bg-[#132945] dark:border-[#60A5FA] dark:text-[#7DD3FC] dark:ring-[#60A5FA]/30'
                               : item.isHighlightSage
-                              ? 'bg-[#F5FAF8]/80 border-[#86CDB9] text-[#1C1C1C] hover:bg-[#DDF1EC]/75'
-                              : 'bg-white/65 border-black/8 text-[#1C1C1C] hover:bg-white/95'
+                              ? 'bg-[#F0F6FE]/90 border-[#93C5FD] text-[#0F172A] hover:bg-[#E8F3FF]/85 dark:bg-[#122644]/85 dark:border-[#60A5FA]/35 dark:text-[#F0F6FC] dark:hover:bg-[#173257]'
+                              : 'bg-white/65 border-black/8 text-[#0F172A] hover:bg-white/95 dark:bg-[#17233B]/85 dark:border-white/10 dark:text-[#F0F6FC] dark:hover:bg-[#1D2C49]'
                           } group border rounded-xl w-full px-3 py-2.5 flex items-center justify-between text-left cursor-pointer transition-colors`}
                         >
                           <span className="font-medium text-[12.5px] truncate">
@@ -158,7 +158,7 @@ export function SearchModalOverlay({
                           <ArrowRight
                             className={`size-3.5 transition-opacity shrink-0 ${
                               isActive
-                                ? 'opacity-100 text-[#0A6E61]'
+                                ? 'opacity-100 text-[#0A58CA]'
                                 : 'opacity-0 group-hover:opacity-100 text-[#525252]'
                             }`}
                             aria-hidden="true"
