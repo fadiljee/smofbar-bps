@@ -285,6 +285,7 @@ export function DashboardOverviewPanel({
           'mod:hr': UserCog,
           'mod:evaluations': ClipboardCheck,
           'mod:produksi': Factory,
+          'mod:sektoral-monitoring': ClipboardCheck,
           'mod:sektoral': BookOpen,
           'mod:zi': ShieldCheck,
           'mod:partners': Users,

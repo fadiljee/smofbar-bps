@@ -252,6 +252,102 @@ export interface ApiSektoralResponse {
   bimtek_archives: ApiBimtekArchive[];
 }
 
+export interface ApiSektoralActivity {
+  id: number;
+  batch_year: number;
+  row_number: number | null;
+  kl_pemda: string;
+  kl_category: 'pemda' | 'vertikal';
+  producer_unit: string;
+  division: string | null;
+  title: string;
+  period: string | null;
+  last_activity_year: number | null;
+  collection_method: 1 | 2 | 3 | 4 | null;
+  main_indicator: string | null;
+  is_priority: boolean | null;
+  data_utilization: 1 | 2 | 3 | null;
+  active_2026: 'Ya' | 'Tidak' | 'Duplikat' | null;
+  latest_year: number | null;
+  planned_2027: boolean | null;
+  romantik_pengajuan: boolean;
+  romantik_rekomendasi: boolean;
+  romantik_komitmen: boolean;
+  romantik_progress: number;
+  metadata_input: boolean;
+  metadata_perinda: boolean;
+  metadata_sirusa: boolean;
+  metadata_progress: number;
+  metadata_url: string | null;
+  is_new_romantik: boolean;
+  notes: string | null;
+  sort_order: number;
+  updated_by_name: string | null;
+  updated_at: string | null;
+}
+
+export interface ApiSektoralActivitiesSummary {
+  total_activities: number;
+  effective_activities: number;
+  duplicate_count: number;
+  total_opd: number;
+  pemda_count: number;
+  vertikal_count: number;
+  priority_count: number;
+  priority_incomplete_count: number;
+  planned_2027_yes: number;
+  planned_2027_no: number;
+  planned_2027_unset: number;
+  romantik_done: number;
+  romantik_progress: number;
+  romantik_none: number;
+  romantik_steps_done: number;
+  romantik_steps_total: number;
+  romantik_percent: number;
+  metadata_done: number;
+  metadata_progress: number;
+  metadata_none: number;
+  metadata_steps_done: number;
+  metadata_steps_total: number;
+  metadata_percent: number;
+  metadata_with_link: number;
+}
+
+export interface ApiSektoralActivitiesResponse {
+  batch_year: number;
+  available_years: number[];
+  summary: ApiSektoralActivitiesSummary;
+  items: ApiSektoralActivity[];
+}
+
+export interface SektoralActivityPayload {
+  batch_year?: number;
+  row_number?: number | null;
+  kl_pemda: string;
+  kl_category?: 'pemda' | 'vertikal';
+  producer_unit: string;
+  division?: string | null;
+  title: string;
+  period?: string | null;
+  last_activity_year?: number | null;
+  collection_method?: 1 | 2 | 3 | 4 | null;
+  main_indicator?: string | null;
+  is_priority?: boolean | null;
+  data_utilization?: 1 | 2 | 3 | null;
+  active_2026?: 'Ya' | 'Tidak' | 'Duplikat' | null;
+  latest_year?: number | null;
+  planned_2027?: boolean | null;
+  romantik_pengajuan?: boolean;
+  romantik_rekomendasi?: boolean;
+  romantik_komitmen?: boolean;
+  metadata_input?: boolean;
+  metadata_perinda?: boolean;
+  metadata_sirusa?: boolean;
+  metadata_url?: string | null;
+  is_new_romantik?: boolean;
+  notes?: string | null;
+}
+
 export interface ApiZiEvidence {
   id: number;
   zi_pillar_id: number;

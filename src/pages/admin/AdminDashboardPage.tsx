@@ -33,6 +33,7 @@ import {
 import { BatchPreviewSkeleton } from '../../components/common/PageSkeletons';
 import { BpsLogoBadge } from '../../components/common/VisualAssets';
 import { ProfileModal } from '../../components/common/ProfileModal';
+import { SektoralMonitoringSection } from '../../components/sektoral/SektoralMonitoringSection';
 import { UserAvatarMenu } from '../../components/common/UserAvatarMenu';
 import { Badge, StatusBadge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
@@ -200,12 +201,20 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
         }
       }
       if (team.code === 'pss') {
-        items.push({
-          id: 'mod:sektoral',
-          label: 'Agenda & Modul PSS',
-          group: 'Konten Tim Kerja',
-          icon: <BookOpen className="size-4 shrink-0" />,
-        });
+        items.push(
+          {
+            id: 'mod:sektoral-monitoring',
+            label: 'Identifikasi & Monitoring PSS',
+            group: 'Konten Tim Kerja',
+            icon: <ClipboardCheck className="size-4 shrink-0" />,
+          },
+          {
+            id: 'mod:sektoral',
+            label: 'Agenda & Modul PSS',
+            group: 'Konten Tim Kerja',
+            icon: <BookOpen className="size-4 shrink-0" />,
+          }
+        );
       }
       if (team.code === 'rb') {
         items.push({
@@ -1154,6 +1163,21 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
           {isTeamAdmin('sosial') && activeTab === 'mod:news-sosial' && (
             <NerwilisNewsCrudCard
               variant="sosial"
+              onNotify={(msg) => {
+                setActionErr(null);
+                setFeedback(msg);
+              }}
+              onError={(msg) => {
+                setFeedback(null);
+                setActionErr(msg);
+              }}
+              onRequestConfirm={requestConfirm}
+            />
+          )}
+
+          {isTeamAdmin('pss') && activeTab === 'mod:sektoral-monitoring' && (
+            <SektoralMonitoringSection
+              mode="admin"
               onNotify={(msg) => {
                 setActionErr(null);
                 setFeedback(msg);
