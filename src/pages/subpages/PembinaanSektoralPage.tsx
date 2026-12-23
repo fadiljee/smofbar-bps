@@ -15,6 +15,7 @@ import {
   Video,
 } from 'lucide-react';
 import { ApiErrorCard, ApiLinkButton, CardGridSkeleton, DynamicTeamCardGrid, SubpageLayout } from '../../components';
+import { SektoralMonitoringSection } from '../../components/sektoral/SektoralMonitoringSection';
 import { useApiQuery } from '../../hooks';
 import { getCardMeta, resolvePageCards } from '../../lib/pageCards';
 import { ApiLink, ApiPageDetail, ApiSektoralResponse, PageNavigationProps } from '../../types';
@@ -256,6 +257,8 @@ export function PembinaanSektoralPage(props: PageNavigationProps) {
       }
       {...props}
     >
+      <SektoralMonitoringSection mode="subpage" />
+
       {(pageRes.loading || sektoralRes.loading) && (
         <CardGridSkeleton count={4} cols={2} pills={3} />
       )}
