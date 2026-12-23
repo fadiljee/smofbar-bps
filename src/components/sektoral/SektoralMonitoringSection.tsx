@@ -43,6 +43,7 @@ import { FloatingToast } from '../ui/toast';
 import { SektoralActivityDetailModal } from './SektoralActivityDetailModal';
 import { SektoralActivityFormModal } from './SektoralActivityFormModal';
 import { SektoralImportModal } from './SektoralImportModal';
+import { SektoralMonitoringCharts } from './SektoralMonitoringCharts';
 
 type SegmentKey = 'all' | 'pemda' | 'vertikal' | 'target2027' | 'priority' | 'urgent';
 type StepFilterKey = 'all' | 'done' | 'progress' | 'none' | 'missing_link';
@@ -199,6 +200,7 @@ export function SektoralMonitoringSection({
   // Filters & view state
   const [segment, setSegment] = useState<SegmentKey>('all');
   const [viewMode, setViewMode] = useState<ViewMode>('grouped');
+  const [showCharts, setShowCharts] = useState(true);
   const [search, setSearch] = useState('');
   const [opdFilter, setOpdFilter] = useState('');
   const [plannedFilter, setPlannedFilter] = useState<PlannedFilterKey>('all');
@@ -592,6 +594,21 @@ export function SektoralMonitoringSection({
           <button
             type="button"
             disabled={items.length === 0}
+            onClick={() => setShowCharts((v) => !v)}
+            aria-pressed={showCharts}
+            className={`min-h-9 h-9 px-3.5 rounded-full text-[12.5px] font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50 ${
+              showCharts
+                ? 'bg-[#E8F3FF] text-[#0A58CA] ring-1 ring-[#0B63CE]/30 dark:bg-[#13315C] dark:text-[#7DD3FC] dark:ring-[#60A5FA]/40'
+                : 'btn-white'
+            }`}
+          >
+            <BarChart3 aria-hidden="true" className="size-3.5" />
+            <span>Grafik</span>
+          </button>
+
+          <button
+            type="button"
+            disabled={items.length === 0}
             onClick={() => exportSektoralActivitiesToExcel(items, batchYear)}
             className="btn-white min-h-9 h-9 px-3.5 text-[12.5px] gap-1.5 cursor-pointer disabled:opacity-50"
           >
@@ -730,6 +747,27 @@ export function SektoralMonitoringSection({
           </div>
         </div>
       </div>
+
+      {/* Interactive Charts Panel */}
+      {showCharts && items.length > 0 && (
+        <SektoralMonitoringCharts
+          items={items}
+          batchYear={batchYear}
+          activeOpdFilter={opdFilter}
+          activeRomFilter={romFilter}
+          activeMetaFilter={metaFilter}
+          onSelectOpdFilter={(opd) => {
+            setOpdFilter((curr) => (curr === opd ? '' : opd));
+            setViewMode('grouped');
+          }}
+          onSelectRomFilter={(status) =>
+            setRomFilter((curr) => (curr === status ? 'all' : status))
+          }
+          onSelectMetaFilter={(status) =>
+            setMetaFilter((curr) => (curr === status ? 'all' : status))
+          }
+        />
+      )}
 
       {/* Legend Strip */}
       <div className="rounded-2xl bg-[#E8F3FF]/60 dark:bg-[#10233F]/75 ring-1 ring-[#93C5FD]/40 dark:ring-[#3B82F6]/30 px-4 py-2.5 flex flex-col lg:flex-row lg:items-center justify-between gap-2 text-[12px] text-[#0F172A] dark:text-[#E2ECF8]">
