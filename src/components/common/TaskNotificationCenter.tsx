@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   Bell,
   BellRing,
@@ -373,6 +373,7 @@ export function NavbarNotificationBell({
 }) {
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+  const prefersReducedMotion = useReducedMotion();
   const count = summary?.active_count ?? 0;
   const items = summary?.items ?? [];
 
@@ -402,15 +403,15 @@ export function NavbarNotificationBell({
         aria-expanded={open}
         aria-label={count > 0 ? `Notifikasi tugas (${count} aktif)` : 'Notifikasi tugas'}
         title={count > 0 ? `${count} penugasan aktif` : 'Notifikasi tugas'}
-        className={`relative size-11 sm:size-9 rounded-full flex items-center justify-center cursor-pointer transition-colors shrink-0 ${
+        className={`relative size-11 sm:size-9 rounded-full flex items-center justify-center cursor-pointer transition-[background-color,color,box-shadow] duration-150 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A58CA]/65 dark:focus-visible:ring-[#60A5FA]/70 ${
           open
-            ? 'bg-[#E8F3FF] text-[#0A58CA]'
-            : 'bg-[#F4F7FB] hover:bg-[#E8F3FF] text-[#334155] hover:text-[#0A58CA]'
+            ? 'nav-active-pill text-[#0A58CA] dark:text-[#7DD3FC]'
+            : 'bg-[#F4F7FB]/85 hover:bg-[#E8F3FF] text-[#334155] hover:text-[#0A58CA] ring-1 ring-black/6 dark:bg-[#17233B]/80 dark:hover:bg-[#132945] dark:text-[#C5D4E8] dark:hover:text-[#7DD3FC] dark:ring-white/10'
         }`}
       >
         <Bell aria-hidden="true" className="size-4 shrink-0" />
         {count > 0 && (
-          <span className="absolute -top-1 -right-1 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-gradient-to-b from-[#FF453A] to-[#FF2D20] text-white text-[10.5px] font-semibold tabular-nums leading-none ring-2 ring-white shadow-[0_2px_6px_rgba(255,59,48,0.45)]">
+          <span className="absolute -top-1 -right-1 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-gradient-to-b from-[#FF453A] to-[#FF2D20] text-white text-[10.5px] font-semibold tabular-nums leading-none ring-2 ring-white dark:ring-[#0D1628] shadow-[0_2px_6px_rgba(255,59,48,0.45)]">
             {count > 99 ? '99+' : count}
           </span>
         )}
@@ -419,34 +420,38 @@ export function NavbarNotificationBell({
       <AnimatePresence>
         {open && (
           <motion.div
-            initial={{ opacity: 0, y: 6, scale: 0.98 }}
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 6, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 4, scale: 0.98 }}
-            transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute right-0 mt-2.5 w-[340px] max-w-[calc(100vw-2rem)] rounded-[22px] bg-white/84 dark:bg-[#0D1628]/94 backdrop-blur-2xl backdrop-saturate-150 ring-1 ring-white/85 dark:ring-white/12 shadow-[0_24px_56px_-12px_rgba(15,23,42,0.22),inset_0_1px_0_rgba(255,255,255,0.95)] dark:shadow-[0_24px_56px_-12px_rgba(0,0,0,0.7),inset_0_1px_0_rgba(255,255,255,0.1)] overflow-hidden z-50"
+            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 4, scale: 0.97 }}
+            transition={
+              prefersReducedMotion
+                ? { duration: 0 }
+                : { duration: 0.16, ease: [0.22, 1, 0.36, 1] }
+            }
+            className="liquid-glass-popover absolute right-0 mt-2.5 w-[340px] max-w-[calc(100vw-2rem)] rounded-[24px] overflow-hidden z-50 origin-top-right"
           >
-            <div className="px-4 py-3 border-b border-black/6 flex items-center justify-between gap-2 bg-white/55">
+            <div className="px-4 py-3 border-b border-[#0B63CE]/12 dark:border-white/10 flex items-center justify-between gap-2 bg-white/25 dark:bg-white/[0.03]">
               <div className="flex items-center gap-2">
-                <ClipboardList className="size-4 text-[#0A58CA]" aria-hidden="true" />
-                <span className="text-[13px] font-semibold text-[#0F172A]">
+                <ClipboardList className="size-4 text-[#0A58CA] dark:text-[#7DD3FC]" aria-hidden="true" />
+                <span className="text-[13px] font-semibold text-[#0F172A] dark:text-[#F0F6FC]">
                   Notifikasi Tugas
                 </span>
               </div>
-              <span className="text-[11.5px] font-semibold text-[#0A58CA] tabular-nums">
+              <span className="rounded-full bg-[#E8F3FF]/90 dark:bg-[#132945]/90 ring-1 ring-[#0B63CE]/20 dark:ring-[#7DD3FC]/30 px-2.5 py-0.5 text-[11px] font-semibold text-[#0A58CA] dark:text-[#7DD3FC] tabular-nums">
                 {count} aktif
               </span>
             </div>
 
-            <div className="max-h-[320px] overflow-y-auto divide-y divide-[#F0F0F0]">
+            <div className="max-h-[320px] overflow-y-auto divide-y divide-[#0F172A]/8 dark:divide-white/8">
               {items.length === 0 ? (
-                <div className="py-8 px-4 flex flex-col items-center justify-center text-center gap-2">
-                  <span className="size-10 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                <div className="py-8 px-4 flex flex-col items-center justify-center text-center gap-2.5">
+                  <LiquidGlassIcon tone="brand" size="md">
                     <CheckCircle2 className="size-5" aria-hidden="true" />
-                  </span>
-                  <p className="text-[13px] font-semibold text-[#1C1C1C]">
+                  </LiquidGlassIcon>
+                  <p className="text-[13px] font-semibold text-[#0F172A] dark:text-[#F0F6FC]">
                     Tidak ada tugas tertunda
                   </p>
-                  <p className="text-[12px] text-[#6B6B6B]">
+                  <p className="text-[12px] text-[#526075] dark:text-[#8EA3C0]">
                     Semua penugasan untuk Anda sudah selesai.
                   </p>
                 </div>
@@ -459,19 +464,19 @@ export function NavbarNotificationBell({
                       setOpen(false);
                       onNavigate('15');
                     }}
-                    className="w-full px-4 py-3 text-left hover:bg-[#F0F6FE] transition-colors cursor-pointer flex flex-col gap-1.5"
+                    className="w-full px-4 py-3 text-left hover:bg-[#E8F3FF]/60 dark:hover:bg-[#132945]/70 transition-colors cursor-pointer flex flex-col gap-1.5"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <PriorityBadge priority={item.priority} />
-                      <span className="inline-flex items-center gap-1 text-[11px] text-[#6B6B6B] tabular-nums">
+                      <span className="inline-flex items-center gap-1 text-[11px] text-[#526075] dark:text-[#8EA3C0] tabular-nums">
                         <CalendarDays className="size-3" aria-hidden="true" />
                         {formatDueDate(item.due_date)}
                       </span>
                     </div>
-                    <p className="text-[13px] font-semibold text-[#1C1C1C] line-clamp-2 leading-snug">
+                    <p className="text-[13px] font-semibold text-[#0F172A] dark:text-[#F0F6FC] line-clamp-2 leading-snug">
                       {item.title}
                     </p>
-                    <p className="text-[11.5px] text-[#595959] truncate">
+                    <p className="text-[11.5px] text-[#526075] dark:text-[#8EA3C0] truncate">
                       {item.creator_name || 'Kepala BPS'}
                       {item.target_team_name ? ` · Tim ${item.target_team_name}` : ''}
                     </p>
@@ -480,7 +485,7 @@ export function NavbarNotificationBell({
               )}
             </div>
 
-            <div className="p-2.5 border-t border-black/6 bg-white/55">
+            <div className="p-3 border-t border-[#0B63CE]/12 dark:border-white/10 bg-white/20 dark:bg-white/[0.02]">
               <button
                 type="button"
                 onClick={() => {
