@@ -1,10 +1,5 @@
 import React, { useState } from 'react';
-import {
-  ArrowUp,
-  ArrowUpRight,
-  MapPin,
-  Layers,
-} from 'lucide-react';
+import { ArrowUp, ArrowUpRight, Layers, MapPin } from 'lucide-react';
 import { BpsLogoBadge, SocialIconBadge } from '../../components';
 import { PageId } from '../../types';
 
@@ -12,23 +7,20 @@ interface HomeFooterSectionProps {
   onNavigate: (page: PageId) => void;
 }
 
-const SOCIAL_LINKS: { type: 'ig' | 'yt' | 'fb'; label: string; handle: string; href: string }[] = [
+const SOCIAL_LINKS: { type: 'ig' | 'yt' | 'fb'; label: string; href: string }[] = [
   {
     type: 'ig',
     label: 'Instagram',
-    handle: '@bpskabbangkabarat',
     href: 'https://www.instagram.com/bpskabbangkabarat/',
   },
   {
     type: 'yt',
     label: 'YouTube',
-    handle: 'BPS Bangka Barat',
     href: 'https://www.youtube.com/channel/UCGAZVY1p74KlQbs1L1KhGtg',
   },
   {
     type: 'fb',
     label: 'Facebook',
-    handle: 'bpsbabar',
     href: 'https://www.facebook.com/bpsbabar/',
   },
 ];
@@ -54,19 +46,16 @@ export function HomeFooterSection({ onNavigate }: HomeFooterSectionProps) {
   return (
     <footer
       id="section-footer"
-      className="bg-[#F5F5F5] relative shrink-0 w-full mt-auto border-t border-[#E6E6E6]"
-      data-node-id="1:180"
-      data-name="Section 06 / Soft-Minimal Canvas Footer"
+      className="bg-[#F4F7FB] relative shrink-0 w-full mt-auto border-t border-[#DCE5F0] pb-[env(safe-area-inset-bottom,0px)]"
     >
-      <div className="container-smofbar py-12 sm:py-14 flex flex-col gap-10" data-node-id="1:181">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* Column 1: Identity & Map directly on footer canvas */}
-          <div className="lg:col-span-5 flex flex-col gap-4">
+      <div className="container-smofbar py-10 sm:py-12 flex flex-col gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
+          <div className="md:col-span-5 flex flex-col gap-4 min-w-0">
             <div className="flex flex-col gap-3">
               <div className="flex items-center gap-3">
                 <BpsLogoBadge className="h-10 w-auto shrink-0" />
                 <div className="flex flex-col min-w-0">
-                  <p className="font-semibold text-[#1C1C1C] text-[15px] leading-snug">
+                  <p className="font-semibold text-[#0F172A] text-[15px] leading-snug">
                     Badan Pusat Statistik Kabupaten Bangka Barat
                   </p>
                   <p className="text-[12px] font-medium text-[#0A58CA]">
@@ -75,22 +64,23 @@ export function HomeFooterSection({ onNavigate }: HomeFooterSectionProps) {
                 </div>
               </div>
 
-              <div className="flex items-start gap-2 text-[#3D3D3D]">
+              <div className="flex items-start gap-2 text-[#334155]">
                 <MapPin className="size-4 text-[#0A58CA] shrink-0 mt-0.5" aria-hidden="true" />
                 <p className="text-[13px] leading-relaxed">
                   Kompleks Perkantoran Pemerintah Kabupaten Bangka Barat, Kp. Daya Baru, Belo Laut,
-                  Muntok (Mentok), Kep. Bangka Belitung 33351
+                  Mentok, Kep. Bangka Belitung 33351
                 </p>
               </div>
             </div>
 
             <div className="flex flex-col gap-3">
-              <div className="relative rounded-[20px] overflow-hidden ring-1 ring-black/5 w-full">
-                
+              <div className="relative rounded-[16px] overflow-hidden border border-[#DCE5F0] w-full bg-white">
                 <iframe
                   key={mapLayer}
                   src={`https://maps.google.com/maps?q=${OFFICE_COORDINATES}&t=${mapLayer}&z=17&ie=UTF8&iwloc=&output=embed`}
                   title="Peta Lokasi Kantor BPS Kabupaten Bangka Barat"
+                  width={600}
+                  height={240}
                   loading="lazy"
                   referrerPolicy="no-referrer-when-downgrade"
                   className="w-full h-[220px] sm:h-[240px] border-0 block"
@@ -99,20 +89,20 @@ export function HomeFooterSection({ onNavigate }: HomeFooterSectionProps) {
 
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div
-                  className="inline-flex items-center gap-0.5 bg-white ring-1 ring-black/5 rounded-full p-1 shadow-xs"
+                  className="inline-flex items-center gap-1 bg-white border border-[#DCE5F0] rounded-xl p-1"
                   role="group"
                   aria-label="Pilih tampilan lapisan peta"
                 >
-                  <Layers className="size-3.5 text-[#6B6B6B] ml-2 mr-1" aria-hidden="true" />
+                  <Layers className="size-3.5 text-[#526075] ml-2 mr-1" aria-hidden="true" />
                   <button
                     type="button"
                     onClick={() => setMapLayer('h')}
                     aria-pressed={mapLayer === 'h'}
                     className={`${
                       mapLayer === 'h'
-                        ? 'bg-[#0B63CE] text-white font-semibold shadow-xs'
+                        ? 'bg-[#0B63CE] text-white font-semibold'
                         : 'text-[#334155] hover:text-[#0F172A] font-medium'
-                    } min-h-7 px-3 rounded-full text-[11.5px] cursor-pointer transition-colors`}
+                    } min-h-11 sm:min-h-8 px-3 rounded-lg text-[12px] transition-colors`}
                   >
                     Satelit
                   </button>
@@ -122,9 +112,9 @@ export function HomeFooterSection({ onNavigate }: HomeFooterSectionProps) {
                     aria-pressed={mapLayer === 'm'}
                     className={`${
                       mapLayer === 'm'
-                        ? 'bg-[#0B63CE] text-white font-semibold shadow-xs'
+                        ? 'bg-[#0B63CE] text-white font-semibold'
                         : 'text-[#334155] hover:text-[#0F172A] font-medium'
-                    } min-h-7 px-3 rounded-full text-[11.5px] cursor-pointer transition-colors`}
+                    } min-h-11 sm:min-h-8 px-3 rounded-lg text-[12px] transition-colors`}
                   >
                     Peta
                   </button>
@@ -134,7 +124,7 @@ export function HomeFooterSection({ onNavigate }: HomeFooterSectionProps) {
                   href={`https://www.google.com/maps?q=${OFFICE_COORDINATES}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="btn-white min-h-9 h-9 rounded-full px-3.5 py-1.5 text-[12px] text-[#0A58CA] gap-1.5"
+                  className="btn-white min-h-11 sm:min-h-9 rounded-xl px-3.5 text-[12px] text-[#0A58CA] gap-1.5"
                 >
                   <span>Buka Google Maps</span>
                   <ArrowUpRight className="size-3.5" aria-hidden="true" />
@@ -143,18 +133,17 @@ export function HomeFooterSection({ onNavigate }: HomeFooterSectionProps) {
             </div>
           </div>
 
-          {/* Column 2 & 3: Quick Portal Links */}
-          <div className="lg:col-span-7 flex flex-col gap-4 items-start w-full">
+          <div className="md:col-span-7 flex flex-col gap-4 items-start w-full min-w-0">
             <p className="label-kartu">Akses cepat portal</p>
 
             <a
               href="https://skd.bps.go.id/SKD2022/web/hasil/dashboard/index"
               target="_blank"
               rel="noopener noreferrer"
-              className="group w-full rounded-[20px] bg-white px-5 py-3.5 shadow-sm ring-1 ring-black/5 hover:shadow-card flex items-center justify-between gap-3 transition-shadow"
+              className="w-full min-h-12 rounded-[16px] bg-white px-4 py-3 border border-[#DCE5F0] hover:border-[#0B63CE] flex items-center justify-between gap-3 transition-colors"
             >
               <div className="flex items-center gap-2.5 min-w-0">
-                <span className="font-semibold text-[#1C1C1C] text-[14px] truncate">
+                <span className="font-semibold text-[#0F172A] text-[14px] truncate">
                   Dashboard Survei Kebutuhan Data (SKD)
                 </span>
                 <span className="hidden sm:inline chip shrink-0">skd.bps.go.id</span>
@@ -162,33 +151,29 @@ export function HomeFooterSection({ onNavigate }: HomeFooterSectionProps) {
               <ArrowUpRight className="size-4 text-[#0A58CA] shrink-0" aria-hidden="true" />
             </a>
 
-            <div className="rounded-[24px] bg-white p-3 shadow-sm ring-1 ring-black/5 grid grid-cols-1 sm:grid-cols-2 gap-1 w-full">
+            <div className="rounded-[16px] bg-white p-3 border border-[#DCE5F0] grid grid-cols-1 sm:grid-cols-2 gap-1 w-full">
               {QUICK_PORTAL_LINKS.map((item) => (
                 <a
                   key={item.href}
                   href={item.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group min-h-10 rounded-xl hover:bg-[#F5F5F5] px-3 py-2 flex items-center justify-between gap-2 transition-colors"
+                  className="min-h-11 sm:min-h-10 rounded-xl hover:bg-[#E8F3FF] px-3 py-2 flex items-center text-[13px] font-medium text-[#334155] hover:text-[#0A58CA] transition-colors truncate"
                 >
-                  <span className="text-[13px] font-medium text-[#3D3D3D] group-hover:text-[#1C1C1C] truncate">
-                    {item.label}
-                  </span>
-                  <ArrowUpRight className="size-3.5 text-[#526075] group-hover:text-[#0A58CA] shrink-0" aria-hidden="true" />
+                  <span className="truncate">{item.label}</span>
                 </a>
               ))}
             </div>
 
-            {/* Social Media Row in White Circles (§6.11) */}
-            <div className="w-full pt-2 flex flex-wrap items-center justify-between gap-4">
-              <div className="flex flex-wrap items-center gap-2.5">
+            <div className="w-full pt-1 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-2">
                 {SOCIAL_LINKS.map((social) => (
                   <a
                     key={social.type}
                     href={social.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-full bg-white pl-1.5 pr-3.5 py-1.5 shadow-sm ring-1 ring-black/5 hover:shadow-card text-[13px] font-medium text-[#1C1C1C] transition-shadow"
+                    className="inline-flex min-h-11 sm:min-h-10 items-center gap-2 rounded-xl bg-white pl-1.5 pr-3.5 py-1.5 border border-[#DCE5F0] hover:border-[#0B63CE] text-[13px] font-medium text-[#0F172A] transition-colors"
                   >
                     <SocialIconBadge type={social.type} />
                     <span>{social.label}</span>
@@ -199,41 +184,38 @@ export function HomeFooterSection({ onNavigate }: HomeFooterSectionProps) {
               <button
                 type="button"
                 onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-                className="btn-white rounded-full px-4"
+                className="btn-white rounded-xl px-4 min-h-11 sm:min-h-10"
               >
-                <span>Kembali ke Atas</span>
                 <ArrowUp className="size-4 text-[#0A58CA]" aria-hidden="true" />
+                <span>Ke Atas</span>
               </button>
             </div>
           </div>
         </div>
 
-        {/* Bottom Legal Row */}
-        <div className="border-t border-[#E6E6E6] pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 w-full text-[13px] text-[#6B6B6B]">
-          <p>
-            Copyright @ BPS Kabupaten Bangka Barat. Seluruh hak cipta dilindungi.
+        <div className="border-t border-[#DCE5F0] pt-5 flex flex-col sm:flex-row items-center justify-between gap-3 w-full text-[13px] text-[#526075]">
+          <p className="text-center sm:text-left">
+            BPS Kabupaten Bangka Barat · Portal Smart Office (SMOFBAR)
           </p>
-          <div className="flex items-center gap-3 font-medium">
+          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 font-medium">
             <button
               type="button"
               onClick={() => onNavigate('privacy')}
-              className="hover:text-[#1C1C1C] cursor-pointer py-1"
+              className="hover:text-[#0F172A] min-h-11 sm:min-h-9 inline-flex items-center"
             >
               Kebijakan Privasi
             </button>
-            <span aria-hidden="true">•</span>
             <button
               type="button"
               onClick={() => onNavigate('terms')}
-              className="hover:text-[#1C1C1C] cursor-pointer py-1"
+              className="hover:text-[#0F172A] min-h-11 sm:min-h-9 inline-flex items-center"
             >
               Syarat &amp; Ketentuan
             </button>
-            <span aria-hidden="true">•</span>
             <button
               type="button"
               onClick={() => onNavigate('data-deletion')}
-              className="hover:text-[#1C1C1C] cursor-pointer py-1"
+              className="hover:text-[#0F172A] min-h-11 sm:min-h-9 inline-flex items-center"
             >
               Hapus Data
             </button>

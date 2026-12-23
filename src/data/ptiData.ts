@@ -19,7 +19,7 @@ export interface PtiSpreadsheetSheet {
   title: string;
   pilar: string;
   description: string;
-  embedUrl?: string; // Isi dengan URL Google Sheets .../htmlembed atau .../pubhtml untuk live iframe
+  embedUrl?: string;
   columns: string[];
   rows: string[][];
   lastUpdated: string;
@@ -203,15 +203,9 @@ export const PTI_SPREADSHEETS: PtiSpreadsheetSheet[] = [
     description:
       'Pembagian piket petugas layanan konsultasi data, permintaan tabel dinamis, dan perpustakaan BPS Kab. Bangka Barat.',
     embedUrl: '',
-    columns: ['Hari', 'Sesi Pagi (08.00–12.00)', 'Sesi Siang (13.00–16.00)', 'Pendamping Teknis', 'Status'],
-    rows: [
-      ['Senin', 'Petugas PST Shift A', 'Petugas PST Shift B', 'Tim PTI / IPDS', 'Aktif'],
-      ['Selasa', 'Petugas PST Shift C', 'Petugas PST Shift A', 'Tim Nerwilis', 'Aktif'],
-      ['Rabu', 'Petugas PST Shift B', 'Petugas PST Shift D', 'Tim Statistik Sosial', 'Aktif'],
-      ['Kamis', 'Petugas PST Shift D', 'Petugas PST Shift C', 'Tim Statistik Produksi', 'Aktif'],
-      ['Jumat', 'Petugas PST Shift A', 'Petugas PST Shift B', 'Tim Statistik Distribusi', 'Aktif'],
-    ],
-    lastUpdated: 'Jadwal Mingguan • Ruang PST 1903',
+    columns: ['Hari', 'Sesi Pagi (08.00-12.00)', 'Sesi Siang (13.00-16.00)', 'Pendamping Teknis', 'Status'],
+    rows: [],
+    lastUpdated: 'Menunggu tautan jadwal PST resmi',
   },
   {
     id: 'jadwal-publikasi',

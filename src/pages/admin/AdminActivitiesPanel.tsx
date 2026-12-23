@@ -19,7 +19,9 @@ import {
   User as UserIcon,
   Users as UsersIcon,
 } from 'lucide-react';
+import { ApiErrorCard } from '../../components/common/ApiStateFeedback';
 import { api, extractErrorMessage } from '../../lib/api';
+import { formatDateTimeId, formatDuration, formatShortDateId } from '../../lib/format';
 import { useApiQuery } from '../../hooks/useApiQuery';
 import type {
   ActivityPriority,
@@ -70,38 +72,6 @@ const STATUS_META: Record<ActivityStatus, { label: string; kind: StatusBadgeKind
   in_progress: { label: 'Dikerjakan', kind: 'in_progress' },
   done: { label: 'Selesai', kind: 'completed' },
 };
-
-function formatDate(iso: string | null): string {
-  if (!iso) return '-';
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return iso;
-  return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
-}
-
-function formatDateTime(iso: string | null): string {
-  if (!iso) return '-';
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return iso;
-  return d.toLocaleString('id-ID', {
-    day: 'numeric',
-    month: 'short',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
-}
-
-function formatDuration(seconds: number | null): string {
-  if (seconds === null || seconds < 0) return '-';
-  if (seconds < 60) return `${seconds} dtk`;
-  const mins = Math.floor(seconds / 60);
-  if (mins < 60) return `${mins} mnt`;
-  const hours = Math.floor(mins / 60);
-  const remMins = mins % 60;
-  if (hours < 24) return remMins > 0 ? `${hours} jam ${remMins} mnt` : `${hours} jam`;
-  const days = Math.floor(hours / 24);
-  const remHours = hours % 24;
-  return remHours > 0 ? `${days} hr ${remHours} jam` : `${days} hari`;
-}
 
 export const AdminActivitiesPanel: React.FC<AdminActivitiesPanelProps> = ({
   onNotify,
@@ -449,7 +419,7 @@ export const AdminActivitiesPanel: React.FC<AdminActivitiesPanelProps> = ({
             <CardDescription>Total Penugasan</CardDescription>
             <CardTitle className="text-3xl font-bold tabular-nums">{counts.total}</CardTitle>
           </CardHeader>
-          <CardContent className="text-xs text-[#6B6B6B]">
+          <CardContent className="text-xs text-[#526075]">
             Seluruh arahan &amp; penugasan aktif maupun selesai
           </CardContent>
         </Card>
@@ -460,7 +430,7 @@ export const AdminActivitiesPanel: React.FC<AdminActivitiesPanelProps> = ({
               {counts.active}
             </CardTitle>
           </CardHeader>
-          <CardContent className="text-xs text-[#6B6B6B]">
+          <CardContent className="text-xs text-[#526075]">
             {counts.urgent > 0
               ? `${counts.urgent} berprioritas mendesak`
               : 'Tidak ada tugas mendesak yang tertunda'}
@@ -471,7 +441,7 @@ export const AdminActivitiesPanel: React.FC<AdminActivitiesPanelProps> = ({
             <CardDescription>Selesai / Ditutup</CardDescription>
             <CardTitle className="text-3xl font-bold tabular-nums">{counts.done}</CardTitle>
           </CardHeader>
-          <CardContent className="text-xs text-[#6B6B6B]">
+          <CardContent className="text-xs text-[#526075]">
             Tiap penyelesaian per penerima tercatat di Log Tugas
           </CardContent>
         </Card>
@@ -497,6 +467,7 @@ export const AdminActivitiesPanel: React.FC<AdminActivitiesPanelProps> = ({
             <div className="md:col-span-5">
               <Input
                 type="search"
+                aria-label="Cari penugasan"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Cari judul tugas, tim, atau pegawai..."
@@ -566,13 +537,17 @@ export const AdminActivitiesPanel: React.FC<AdminActivitiesPanelProps> = ({
                 </div>
               ))}
             </div>
+          ) : activitiesRes.error ? (
+            <div className="p-5">
+              <ApiErrorCard message={activitiesRes.error} onRetry={activitiesRes.refetch} />
+            </div>
           ) : filteredItems.length === 0 ? (
             <div className="py-12 px-6 text-center">
-              <ClipboardDocumentListIcon className="size-10 mx-auto text-[#A3A3A3]" />
+              <ClipboardDocumentListIcon aria-hidden="true" className="size-10 mx-auto text-[#7A8CA3]" />
               <p className="mt-3 text-sm font-semibold text-[#1C1C1C]">
                 Belum ada penugasan yang sesuai filter
               </p>
-              <p className="mt-1 text-xs text-[#6B6B6B]">
+              <p className="mt-1 text-xs text-[#526075]">
                 Klik tombol Buat Penugasan untuk mengirim arahan ke pegawai atau tim kerja.
               </p>
             </div>
@@ -632,29 +607,29 @@ export const AdminActivitiesPanel: React.FC<AdminActivitiesPanelProps> = ({
                           </div>
                           <div className="h-1.5 w-full rounded-full bg-[#ECECEC] overflow-hidden">
                             <div
-                              className="h-full rounded-full bg-[#0B63CE] transition-[background-color,border-color,color,box-shadow,transform,opacity] duration-300"
+                              className="h-full rounded-full bg-[#0B63CE] transition-[width] duration-300"
                               style={{ width: `${pct}%` }}
                             />
                           </div>
                         </div>
                       )}
 
-                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-[#6B6B6B]">
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-[#526075]">
                         <span>Dibuat oleh {item.creator_name}</span>
                         {item.due_date && (
                           <span
                             className={`inline-flex items-center gap-1 ${
-                              isOverdue ? 'text-red-700 font-semibold' : ''
+                              isOverdue ? 'text-[#B91C1C] font-semibold' : ''
                             }`}
                           >
                             <CalendarDaysIcon className="size-3.5" aria-hidden="true" />
-                            Tenggat {formatDate(item.due_date)}
+                            Tenggat {formatShortDateId(item.due_date)}
                             {isOverdue ? ' (Lewat)' : ''}
                           </span>
                         )}
                         <span className="inline-flex items-center gap-1">
                           <ClockIcon className="size-3.5" aria-hidden="true" />
-                          {formatDate(item.created_at)}
+                          {formatShortDateId(item.created_at)}
                         </span>
                       </div>
                     </div>
@@ -779,13 +754,13 @@ export const AdminActivitiesPanel: React.FC<AdminActivitiesPanelProps> = ({
                           }`}
                         >
                           <div className="text-[13px] leading-tight">{opt.label}</div>
-                          <div className="text-[11px] opacity-80 mt-0.5 font-normal">{opt.sub}</div>
+                          <div className="text-[12px] opacity-80 mt-0.5 font-normal">{opt.sub}</div>
                         </button>
                       ))}
                     </div>
 
                     {targetMode === 'all' && (
-                      <p className="text-[12px] text-[#6B6B6B]">
+                      <p className="text-[12px] text-[#526075]">
                         Dikirim ke seluruh pegawai aktif ({users.length} orang). Akun Kepala BPS dan Super Admin otomatis dikecualikan.
                       </p>
                     )}
@@ -796,7 +771,7 @@ export const AdminActivitiesPanel: React.FC<AdminActivitiesPanelProps> = ({
                           <button
                             type="button"
                             onClick={() => setAllTeamsSelected(true)}
-                            className={`rounded-lg px-3 py-1.5 text-[12px] font-medium cursor-pointer transition-colors ${
+                            className={`rounded-lg px-3 min-h-11 sm:min-h-8 text-[12px] font-medium cursor-pointer transition-colors ${
                               allTeamsSelected
                                 ? 'bg-[#0B63CE] text-white'
                                 : 'bg-white text-[#525252] ring-1 ring-[#E6E6E6]'
@@ -807,7 +782,7 @@ export const AdminActivitiesPanel: React.FC<AdminActivitiesPanelProps> = ({
                           <button
                             type="button"
                             onClick={() => setAllTeamsSelected(false)}
-                            className={`rounded-lg px-3 py-1.5 text-[12px] font-medium cursor-pointer transition-colors ${
+                            className={`rounded-lg px-3 min-h-11 sm:min-h-8 text-[12px] font-medium cursor-pointer transition-colors ${
                               !allTeamsSelected
                                 ? 'bg-[#0B63CE] text-white'
                                 : 'bg-white text-[#525252] ring-1 ring-[#E6E6E6]'
@@ -848,12 +823,13 @@ export const AdminActivitiesPanel: React.FC<AdminActivitiesPanelProps> = ({
                         <div className="flex items-center justify-between gap-2">
                           <Input
                             type="search"
+                            aria-label="Cari nama atau NIP pegawai"
                             value={userSearch}
                             onChange={(e) => setUserSearch(e.target.value)}
                             placeholder="Cari nama atau NIP pegawai..."
                             className="h-9 text-[12px] bg-white"
                           />
-                          <span className="text-[11px] font-semibold text-[#0A58CA] shrink-0">
+                          <span className="text-[12px] font-semibold text-[#0A58CA] shrink-0">
                             {selectedUserIds.length} dipilih
                           </span>
                         </div>
@@ -876,7 +852,7 @@ export const AdminActivitiesPanel: React.FC<AdminActivitiesPanelProps> = ({
                                 <div className="min-w-0 flex-1">
                                   <div className="truncate">{u.name}</div>
                                   {u.position && (
-                                    <div className="text-[11px] text-[#6B6B6B] truncate">
+                                    <div className="text-[12px] text-[#526075] truncate">
                                       {u.position}
                                     </div>
                                   )}
@@ -917,7 +893,7 @@ export const AdminActivitiesPanel: React.FC<AdminActivitiesPanelProps> = ({
                   />
                 </div>
               </div>
-            <div className="flex justify-end gap-2 pt-3 border-t border-[#E6E6E6]">
+            <div className="sticky bottom-0 -mx-6 -mb-5 mt-5 px-6 py-3.5 bg-white/95 border-t border-[#DCE5F0] flex justify-end gap-2">
               <Button type="button" variant="outline" onClick={() => setModal(null)}>
                 Batal
               </Button>
@@ -934,7 +910,7 @@ export const AdminActivitiesPanel: React.FC<AdminActivitiesPanelProps> = ({
         onClose={() => setProgressActivity(null)}
         title="Progres Penerima Tugas"
         description={progressActivity?.title || ''}
-        className="h-[580px] max-h-[86vh]"
+        className="h-[min(580px,86dvh)]"
         bodyClassName="overflow-hidden flex flex-col"
       >
         <div className="flex flex-col flex-1 min-h-0 gap-4">
@@ -953,7 +929,7 @@ export const AdminActivitiesPanel: React.FC<AdminActivitiesPanelProps> = ({
                     key={tab.key}
                     type="button"
                     onClick={() => setRecipientTab(tab.key)}
-                    className={`rounded-full px-3 py-1.5 text-[12px] font-medium cursor-pointer transition-colors ${
+                    className={`rounded-full px-3 min-h-11 sm:min-h-8 text-[12px] font-medium cursor-pointer transition-colors ${
                       recipientTab === tab.key
                         ? 'bg-[#0B63CE] text-white'
                         : 'bg-[#F5F5F5] text-[#525252] hover:bg-[#EBEBEB]'
@@ -966,7 +942,7 @@ export const AdminActivitiesPanel: React.FC<AdminActivitiesPanelProps> = ({
               <div className="relative w-full sm:w-[220px] shrink-0">
                 <MagnifyingGlassIcon
                   aria-hidden="true"
-                  className="size-3.5 text-[#6B6B6B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                  className="size-3.5 text-[#526075] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
                 />
                 <Input
                   type="search"
@@ -1002,7 +978,7 @@ export const AdminActivitiesPanel: React.FC<AdminActivitiesPanelProps> = ({
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -4 }}
                     transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-                    className="h-full flex items-center justify-center px-6 text-center text-[13px] text-[#6B6B6B]"
+                    className="h-full flex items-center justify-center px-6 text-center text-[13px] text-[#526075]"
                   >
                     Tidak ada penerima pada status ini.
                   </motion.div>
@@ -1032,7 +1008,7 @@ export const AdminActivitiesPanel: React.FC<AdminActivitiesPanelProps> = ({
                           <div className="flex flex-wrap items-center gap-2">
                             {doneRank && (
                               <span
-                                className={`inline-flex items-center justify-center rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums ${
+                                className={`inline-flex items-center justify-center rounded-full px-2 py-0.5 text-[12px] font-bold tabular-nums ${
                                   doneRank === 1
                                     ? 'bg-[#0B63CE] text-white'
                                     : 'bg-[#E8F3FF] text-[#0A58CA]'
@@ -1046,15 +1022,15 @@ export const AdminActivitiesPanel: React.FC<AdminActivitiesPanelProps> = ({
                             </span>
                             <StatusBadge status={sMeta.kind}>{sMeta.label}</StatusBadge>
                             {r.status === 'done' && r.duration_seconds !== null && (
-                              <span className="text-[11px] font-medium text-[#0A58CA] bg-[#E8F3FF]/65 px-2 py-0.5 rounded-full">
+                              <span className="text-[12px] font-medium text-[#0A58CA] bg-[#E8F3FF]/65 px-2 py-0.5 rounded-full">
                                 {formatDuration(r.duration_seconds)}
                               </span>
                             )}
                           </div>
-                          <div className="text-[11.5px] text-[#6B6B6B] mt-0.5">
+                          <div className="text-[12px] text-[#526075] mt-0.5">
                             {r.status === 'done' ? (
                               <>
-                                Diselesaikan {formatDateTime(r.completed_at)}
+                                Diselesaikan {formatDateTimeId(r.completed_at)}
                                 {r.recipient_type === 'team' && r.completed_by_name
                                   ? ` oleh ${r.completed_by_name}`
                                   : ''}
@@ -1112,7 +1088,10 @@ export const AdminActivitiesPanel: React.FC<AdminActivitiesPanelProps> = ({
                               <img
                                 src={r.evidence_image_url}
                                 alt={`Foto bukti ${r.label}`}
+                                width={32}
+                                height={32}
                                 loading="lazy"
+                                decoding="async"
                                 className="size-8 rounded-lg object-cover ring-1 ring-black/10"
                               />
                               <span className="inline-flex items-center gap-1">

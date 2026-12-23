@@ -11,6 +11,7 @@ import {
   UserPlus,
 } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '../../components/ui/alert';
+import { ApiErrorCard } from '../../components/common/ApiStateFeedback';
 import { TableSkeleton } from '../../components/common/PageSkeletons';
 import { Badge, StatusBadge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
@@ -33,6 +34,7 @@ import {
 import { useAuth } from '../../context/AuthContext';
 import { useApiQuery } from '../../hooks';
 import { API_BASE_URL, api, extractErrorMessage } from '../../lib/api';
+import { getInitials } from '../../lib/format';
 import { ApiAdminTeam, ApiAdminUser, PaginatedResponse } from '../../types';
 
 interface SuperAdminUsersPanelProps {
@@ -390,7 +392,7 @@ export function SuperAdminUsersPanel({
                 setTeamFilter(v);
                 setPage(1);
               }}
-              className="h-10 w-52 text-xs font-medium"
+              className="h-10 w-full sm:w-52 text-xs font-medium"
               options={[
                 { value: '', label: `Semua Tim (${teams.length})` },
                 ...teams.map((t) => ({ value: t.code, label: t.name })),
@@ -406,8 +408,44 @@ export function SuperAdminUsersPanel({
         <CardContent>
           {usersRes.loading ? (
             <TableSkeleton rows={6} cols={5} />
+          ) : usersRes.error ? (
+            <ApiErrorCard message={usersRes.error} onRetry={usersRes.refetch} />
           ) : (
-            <Table>
+            <>
+              <div className="md:hidden space-y-2.5">
+                {users.map((u) => {
+                  const displayName = u.name || u.employee?.name || u.email || `User #${u.id}`;
+                  const displayNip = u.nip || u.employee?.nip || '-';
+                  return (
+                    <div
+                      key={u.id}
+                      className="rounded-2xl border border-[#DCE5F0] bg-white p-4 space-y-2.5"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="font-semibold text-[14px] text-[#0F172A] truncate">
+                            {displayName}
+                          </p>
+                          <p className="font-mono text-[12px] text-[#526075]">{displayNip}</p>
+                        </div>
+                        <StatusBadge status={u.is_active ? 'completed' : 'error'}>
+                          {u.is_active ? 'Aktif' : 'Nonaktif'}
+                        </StatusBadge>
+                      </div>
+                      <div className="flex flex-wrap gap-1.5">
+                        {u.is_super_admin && <Badge>Admin Super</Badge>}
+                        {u.is_head && <Badge variant="success">Kepala BPS</Badge>}
+                        <Button size="sm" variant="outline" onClick={() => openEditDrawer(u)}>
+                          <Pencil className="size-3.5" aria-hidden="true" />
+                          <span>Edit</span>
+                        </Button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+              <div className="hidden md:block">
+                <Table>
               <TableHeader>
                 <TableRow>
                   <TableHead>Pegawai</TableHead>
@@ -424,12 +462,7 @@ export function SuperAdminUsersPanel({
                   const displayPos = u.position || u.employee?.position;
                   const userTeams = u.teams ?? [];
 
-                  const initials = displayName
-                    .split(/\s+/)
-                    .filter(Boolean)
-                    .slice(0, 2)
-                    .map((w) => w[0]?.toUpperCase() || '')
-                    .join('');
+                  const initials = getInitials(displayName);
 
                   return (
                     <TableRow key={u.id}>
@@ -580,6 +613,8 @@ export function SuperAdminUsersPanel({
                 })}
               </TableBody>
             </Table>
+              </div>
+            </>
           )}
 
           {!usersRes.loading && (

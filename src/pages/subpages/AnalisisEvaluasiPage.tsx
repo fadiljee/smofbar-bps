@@ -85,7 +85,7 @@ export function AnalisisEvaluasiPage(props: PageNavigationProps) {
       });
       clearApiQueryCache();
       periodsRes.refetch();
-      setSubmitMsg('Terima kasih! Jawaban angket evaluasi Anda telah tersimpan.');
+      setSubmitMsg('Terima kasih. Jawaban angket evaluasi Anda telah tersimpan.');
       setComment('');
     } catch (err) {
       setSubmitErr(extractErrorMessage(err, 'Gagal mengirim angket evaluasi.'));
@@ -187,13 +187,13 @@ export function AnalisisEvaluasiPage(props: PageNavigationProps) {
                                 <p className="text-[13.5px] font-semibold text-[#1C1C1C] truncate">
                                   {p.name}
                                 </p>
-                                <p className="text-[11.5px] text-[#6B6B6B] tabular-nums">
+                                <p className="text-[12px] text-[#526075] tabular-nums">
                                   Tahun Anggaran {p.year}
                                 </p>
                               </div>
                             </div>
                             <span
-                              className={`shrink-0 rounded-full px-2.5 py-0.5 text-[10.5px] font-semibold ${
+                              className={`shrink-0 rounded-full px-2.5 py-0.5 text-[12px] font-semibold ${
                                 p.has_submitted
                                   ? 'bg-white text-[#0A58CA] ring-1 ring-[#0B63CE]/25'
                                   : p.is_open === false
@@ -274,7 +274,7 @@ export function AnalisisEvaluasiPage(props: PageNavigationProps) {
                       <span className="text-[12px] font-semibold text-[#6B6B6B]">
                         Penilaian 5 Dimensi Layanan
                       </span>
-                      <span className="text-[11.5px] text-[#6B6B6B]">
+                      <span className="text-[12px] text-[#526075]">
                         Skala 1 (Sangat Kurang) hingga 5 (Sangat Baik)
                       </span>
                     </div>
@@ -291,7 +291,7 @@ export function AnalisisEvaluasiPage(props: PageNavigationProps) {
                             >
                               {dim.label}
                             </span>
-                            <span className="text-[11.5px] font-semibold text-[#0A58CA] tabular-nums">
+                            <span className="text-[12px] font-semibold text-[#0A58CA] tabular-nums">
                               {scores[dim.key]} / 5
                             </span>
                           </div>

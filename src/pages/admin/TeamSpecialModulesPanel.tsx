@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Archive, Newspaper, Pencil, Plus, Search, Trash2 } from 'lucide-react';
+import { ApiErrorCard } from '../../components/common/ApiStateFeedback';
 import { TableRowsSkeleton } from '../../components/common/PageSkeletons';
 import { NEWS_REGIONS, SOSIAL_NEWS_CATEGORIES } from '../../components/nerwilis/HarianEkonomiNeracaSection';
 import { Badge } from '../../components/ui/badge';
@@ -195,20 +196,21 @@ export function NerwilisNewsCrudCard({
         {viewMode === 'active' && (
           <form onSubmit={handleAdd} className="grid grid-cols-1 md:grid-cols-5 gap-3 items-end">
             <div className="space-y-1">
-              <Label>Judul Berita</Label>
-              <Input required value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Judul artikel" />
+              <Label htmlFor={`add-news-title-${variant}`}>Judul Berita</Label>
+              <Input id={`add-news-title-${variant}`} required value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Judul artikel" />
             </div>
             <div className="space-y-1">
-              <Label>URL Sumber</Label>
-              <Input required value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://..." />
+              <Label htmlFor={`add-news-url-${variant}`}>URL Sumber</Label>
+              <Input id={`add-news-url-${variant}`} type="url" required value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://..." />
             </div>
             <div className="space-y-1">
-              <Label>Portal Sumber</Label>
-              <Input required value={source} onChange={(e) => setSource(e.target.value)} placeholder="Bangkapos / ANTARA" />
+              <Label htmlFor={`add-news-source-${variant}`}>Portal Sumber</Label>
+              <Input id={`add-news-source-${variant}`} required value={source} onChange={(e) => setSource(e.target.value)} placeholder="Bangkapos / ANTARA" />
             </div>
             <div className="space-y-1">
-              <Label>Kategori</Label>
+              <Label htmlFor={`add-news-cat-${variant}`}>Kategori</Label>
               <SelectField
+                id={`add-news-cat-${variant}`}
                 aria-label="Kategori berita"
                 value={categorySlug}
                 onValueChange={setCategorySlug}
@@ -218,8 +220,9 @@ export function NerwilisNewsCrudCard({
             <div className="flex gap-2 items-end">
               {isSosial ? (
                 <div className="space-y-1 flex-1 min-w-0">
-                  <Label>Wilayah</Label>
+                  <Label htmlFor={`add-news-reg-${variant}`}>Wilayah</Label>
                   <SelectField
+                    id={`add-news-reg-${variant}`}
                     aria-label="Wilayah berita"
                     value={region}
                     onValueChange={setRegion}
@@ -227,10 +230,10 @@ export function NerwilisNewsCrudCard({
                   />
                 </div>
               ) : (
-                <Input value={region} onChange={(e) => setRegion(e.target.value)} placeholder="Wilayah" />
+                <Input aria-label="Wilayah berita" value={region} onChange={(e) => setRegion(e.target.value)} placeholder="Wilayah" />
               )}
               <Button type="submit">
-                <Plus className="size-4" />
+                <Plus className="size-4" aria-hidden="true" />
                 <span>Tambah</span>
               </Button>
             </div>
@@ -309,7 +312,7 @@ export function NerwilisNewsCrudCard({
             <div className="relative w-full sm:w-64">
               <Search
                 aria-hidden="true"
-                className="size-4 text-[#6B6B6B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                className="size-4 text-[#526075] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
               />
               <Input
                 type="search"
@@ -326,6 +329,9 @@ export function NerwilisNewsCrudCard({
           </div>
         </div>
 
+        {res.error && !res.loading ? (
+          <ApiErrorCard message={res.error} onRetry={res.refetch} />
+        ) : (
         <Table>
           <TableHeader>
             <TableRow>
@@ -341,7 +347,7 @@ export function NerwilisNewsCrudCard({
               <TableRowsSkeleton rows={5} cols={5} />
             ) : (res.data?.data ?? []).length === 0 ? (
               <TableRow>
-                <TableCell colSpan={5} className="text-center text-xs text-slate-500 py-8">
+                <TableCell colSpan={5} className="text-center text-xs text-[#526075] py-8">
                   {viewMode === 'archive'
                     ? 'Tidak ada berita arsip yang cocok dengan filter.'
                     : 'Tidak ada berita aktif yang cocok dengan filter.'}
@@ -353,10 +359,10 @@ export function NerwilisNewsCrudCard({
                 <TableCell>
                   <Badge variant="secondary">{n.category?.name ?? 'Umum'}</Badge>
                 </TableCell>
-                <TableCell className="text-xs text-slate-600 whitespace-nowrap">
+                <TableCell className="text-xs text-[#526075] whitespace-nowrap">
                   {n.region || 'Bangka Barat'}
                 </TableCell>
-                <TableCell className="text-xs text-slate-600">{n.source}</TableCell>
+                <TableCell className="text-xs text-[#526075]">{n.source}</TableCell>
                 <TableCell className="text-right whitespace-nowrap">
                   <Button
                     size="icon"
@@ -364,7 +370,7 @@ export function NerwilisNewsCrudCard({
                     aria-label={`Edit ${n.title}`}
                     onClick={() => handleOpenEdit(n)}
                   >
-                    <Pencil className="size-4 text-[#0A58CA]" />
+                    <Pencil className="size-4 text-[#0A58CA]" aria-hidden="true" />
                   </Button>
                   <Button
                     size="icon"
@@ -393,13 +399,14 @@ export function NerwilisNewsCrudCard({
                       })
                     }
                   >
-                    <Trash2 className="size-4 text-red-600" />
+                    <Trash2 className="size-4 text-[#B91C1C]" aria-hidden="true" />
                   </Button>
                 </TableCell>
               </TableRow>
             ))}
           </TableBody>
         </Table>
+        )}
         <PaginationBar currentPage={currentPage} lastPage={lastPage} total={total} onPageChange={setPage} />
       </CardContent>
 
@@ -447,6 +454,7 @@ export function NerwilisNewsCrudCard({
               <Label htmlFor="edit-news-region">Wilayah</Label>
               {isSosial ? (
                 <SelectField
+                  id="edit-news-region"
                   aria-label="Wilayah berita"
                   value={editRegion}
                   onValueChange={setEditRegion}
@@ -467,8 +475,9 @@ export function NerwilisNewsCrudCard({
             </div>
           </div>
           <div className="space-y-1.5">
-            <Label>Kategori</Label>
+            <Label htmlFor="edit-news-category">Kategori</Label>
             <SelectField
+              id="edit-news-category"
               aria-label="Kategori berita"
               value={editCategorySlug}
               onValueChange={setEditCategorySlug}
@@ -547,14 +556,17 @@ export function SektoralCrudCard({ onNotify, onError, onRequestConfirm }: Module
         </CardHeader>
         <CardContent className="space-y-4">
           <form onSubmit={addAgenda} className="grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
-            <Input type="number" min={1} value={series} onChange={(e) => setSeries(e.target.value)} placeholder="Series #" />
-            <Input required value={agendaTitle} onChange={(e) => setAgendaTitle(e.target.value)} placeholder="Judul Agenda" />
-            <Input value={zoomUrl} onChange={(e) => setZoomUrl(e.target.value)} placeholder="Link Zoom (opsional)" />
+            <Input aria-label="Nomor seri agenda" type="number" min={1} value={series} onChange={(e) => setSeries(e.target.value)} placeholder="Series #" />
+            <Input aria-label="Judul agenda" required value={agendaTitle} onChange={(e) => setAgendaTitle(e.target.value)} placeholder="Judul Agenda" />
+            <Input aria-label="Link Zoom agenda" value={zoomUrl} onChange={(e) => setZoomUrl(e.target.value)} placeholder="Link Zoom (opsional)" />
             <Button type="submit">
-              <Plus className="size-4" />
+              <Plus className="size-4" aria-hidden="true" />
               <span>Tambah Agenda</span>
             </Button>
           </form>
+          {res.error && !res.loading ? (
+            <ApiErrorCard message={res.error} onRetry={res.refetch} />
+          ) : (
           <Table>
             <TableHeader>
               <TableRow>
@@ -566,6 +578,12 @@ export function SektoralCrudCard({ onNotify, onError, onRequestConfirm }: Module
             <TableBody>
               {res.loading && !res.data ? (
                 <TableRowsSkeleton rows={4} cols={3} />
+              ) : (res.data?.agendas ?? []).length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={3} className="text-center text-xs text-[#526075] py-6">
+                    Belum ada agenda pembinaan sektoral.
+                  </TableCell>
+                </TableRow>
               ) : (res.data?.agendas ?? []).map((a) => (
                 <TableRow key={a.id}>
                   <TableCell className="font-mono text-xs">TA {a.year} • S{a.series}</TableCell>
@@ -574,6 +592,7 @@ export function SektoralCrudCard({ onNotify, onError, onRequestConfirm }: Module
                     <Button
                       size="icon"
                       variant="ghost"
+                      aria-label={`Hapus agenda ${a.title}`}
                       onClick={() =>
                         onRequestConfirm({
                           title: 'Hapus Agenda Sektoral?',
@@ -587,13 +606,14 @@ export function SektoralCrudCard({ onNotify, onError, onRequestConfirm }: Module
                         })
                       }
                     >
-                      <Trash2 className="size-4 text-red-600" />
+                      <Trash2 className="size-4 text-[#B91C1C]" aria-hidden="true" />
                     </Button>
                   </TableCell>
                 </TableRow>
               ))}
             </TableBody>
           </Table>
+          )}
         </CardContent>
       </Card>
 
@@ -603,13 +623,16 @@ export function SektoralCrudCard({ onNotify, onError, onRequestConfirm }: Module
         </CardHeader>
         <CardContent className="space-y-4">
           <form onSubmit={addModule} className="grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
-            <Input required value={modTitle} onChange={(e) => setModTitle(e.target.value)} placeholder="Judul Modul" />
-            <Input value={modUrl} onChange={(e) => setModUrl(e.target.value)} placeholder="URL Drive Modul" />
+            <Input aria-label="Judul modul PSS" required value={modTitle} onChange={(e) => setModTitle(e.target.value)} placeholder="Judul Modul" />
+            <Input aria-label="URL Drive modul" value={modUrl} onChange={(e) => setModUrl(e.target.value)} placeholder="URL Drive Modul" />
             <Button type="submit">
-              <Plus className="size-4" />
+              <Plus className="size-4" aria-hidden="true" />
               <span>Tambah Modul</span>
             </Button>
           </form>
+          {res.error && !res.loading ? (
+            <ApiErrorCard message={res.error} onRetry={res.refetch} />
+          ) : (
           <Table>
             <TableHeader>
               <TableRow>
@@ -620,6 +643,12 @@ export function SektoralCrudCard({ onNotify, onError, onRequestConfirm }: Module
             <TableBody>
               {res.loading && !res.data ? (
                 <TableRowsSkeleton rows={4} cols={2} />
+              ) : (res.data?.modules ?? []).length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={2} className="text-center text-xs text-[#526075] py-6">
+                    Belum ada modul pembinaan sektoral.
+                  </TableCell>
+                </TableRow>
               ) : (res.data?.modules ?? []).map((m) => (
                 <TableRow key={m.id}>
                   <TableCell className="font-medium">{m.title}</TableCell>
@@ -627,6 +656,7 @@ export function SektoralCrudCard({ onNotify, onError, onRequestConfirm }: Module
                     <Button
                       size="icon"
                       variant="ghost"
+                      aria-label={`Hapus modul ${m.title}`}
                       onClick={() =>
                         onRequestConfirm({
                           title: 'Hapus Modul PSS?',
@@ -640,13 +670,14 @@ export function SektoralCrudCard({ onNotify, onError, onRequestConfirm }: Module
                         })
                       }
                     >
-                      <Trash2 className="size-4 text-red-600" />
+                      <Trash2 className="size-4 text-[#B91C1C]" aria-hidden="true" />
                     </Button>
                   </TableCell>
                 </TableRow>
               ))}
             </TableBody>
           </Table>
+          )}
         </CardContent>
       </Card>
     </div>
@@ -702,15 +733,18 @@ export function ZiEvidencesCrudCard({ onNotify, onError, onRequestConfirm }: Mod
               label: `[${p.type.toUpperCase()}] ${p.name}`,
             }))}
           />
-          <Input type="number" value={year} onChange={(e) => setYear(e.target.value)} placeholder="Tahun" />
-          <Input required value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Judul Bukti Dukung" />
-          <Input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="URL Drive" />
+          <Input aria-label="Tahun bukti dukung ZI" type="number" value={year} onChange={(e) => setYear(e.target.value)} placeholder="Tahun" />
+          <Input aria-label="Judul bukti dukung ZI" required value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Judul Bukti Dukung" />
+          <Input aria-label="URL Drive bukti dukung ZI" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="URL Drive" />
           <Button type="submit">
-            <Plus className="size-4" />
+            <Plus className="size-4" aria-hidden="true" />
             <span>Tambah</span>
           </Button>
         </form>
 
+        {res.error && !res.loading ? (
+          <ApiErrorCard message={res.error} onRetry={res.refetch} />
+        ) : (
         <Table>
           <TableHeader>
             <TableRow>
@@ -723,6 +757,12 @@ export function ZiEvidencesCrudCard({ onNotify, onError, onRequestConfirm }: Mod
           <TableBody>
             {res.loading && !res.data ? (
               <TableRowsSkeleton rows={5} cols={4} />
+            ) : pillars.every((p) => p.evidences.length === 0) ? (
+              <TableRow>
+                <TableCell colSpan={4} className="text-center text-xs text-[#526075] py-6">
+                  Belum ada bukti dukung Zona Integritas.
+                </TableCell>
+              </TableRow>
             ) : pillars.flatMap((p) =>
               p.evidences.map((ev) => (
                 <TableRow key={ev.id}>
@@ -738,6 +778,7 @@ export function ZiEvidencesCrudCard({ onNotify, onError, onRequestConfirm }: Mod
                     <Button
                       size="icon"
                       variant="ghost"
+                      aria-label={`Hapus bukti dukung ${ev.title}`}
                       onClick={() =>
                         onRequestConfirm({
                           title: 'Hapus Bukti Dukung ZI?',
@@ -751,7 +792,7 @@ export function ZiEvidencesCrudCard({ onNotify, onError, onRequestConfirm }: Mod
                         })
                       }
                     >
-                      <Trash2 className="size-4 text-red-600" />
+                      <Trash2 className="size-4 text-[#B91C1C]" aria-hidden="true" />
                     </Button>
                   </TableCell>
                 </TableRow>
@@ -759,6 +800,7 @@ export function ZiEvidencesCrudCard({ onNotify, onError, onRequestConfirm }: Mod
             )}
           </TableBody>
         </Table>
+        )}
       </CardContent>
     </Card>
   );
@@ -814,15 +856,18 @@ export function ProductionSurveysCrudCard({ onNotify, onError, onRequestConfirm 
               label: p.name,
             }))}
           />
-          <Input value={code} onChange={(e) => setCode(e.target.value)} placeholder="Kode (KSA-PADI)" />
-          <Input required value={name} onChange={(e) => setName(e.target.value)} placeholder="Nama Survei" />
-          <Input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="URL Webentry" />
+          <Input aria-label="Kode survei produksi" value={code} onChange={(e) => setCode(e.target.value)} placeholder="Kode (KSA-PADI)" />
+          <Input aria-label="Nama survei produksi" required value={name} onChange={(e) => setName(e.target.value)} placeholder="Nama Survei" />
+          <Input aria-label="URL webentry survei" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="URL Webentry" />
           <Button type="submit">
-            <Plus className="size-4" />
+            <Plus className="size-4" aria-hidden="true" />
             <span>Tambah</span>
           </Button>
         </form>
 
+        {res.error && !res.loading ? (
+          <ApiErrorCard message={res.error} onRetry={res.refetch} />
+        ) : (
         <Table>
           <TableHeader>
             <TableRow>
@@ -835,16 +880,23 @@ export function ProductionSurveysCrudCard({ onNotify, onError, onRequestConfirm 
           <TableBody>
             {res.loading && !res.data ? (
               <TableRowsSkeleton rows={5} cols={4} />
+            ) : pillars.every((p) => p.surveys.length === 0) ? (
+              <TableRow>
+                <TableCell colSpan={4} className="text-center text-xs text-[#526075] py-6">
+                  Belum ada survei produksi.
+                </TableCell>
+              </TableRow>
             ) : pillars.flatMap((p) =>
               p.surveys.map((s) => (
                 <TableRow key={s.id}>
-                  <TableCell className="text-xs text-slate-600">{p.name}</TableCell>
+                  <TableCell className="text-xs text-[#526075]">{p.name}</TableCell>
                   <TableCell className="font-mono text-xs">{s.code || '-'}</TableCell>
                   <TableCell className="font-medium">{s.name}</TableCell>
                   <TableCell className="text-right">
                     <Button
                       size="icon"
                       variant="ghost"
+                      aria-label={`Hapus survei ${s.name}`}
                       onClick={() =>
                         onRequestConfirm({
                           title: 'Hapus Survei Produksi?',
@@ -858,7 +910,7 @@ export function ProductionSurveysCrudCard({ onNotify, onError, onRequestConfirm 
                         })
                       }
                     >
-                      <Trash2 className="size-4 text-red-600" />
+                      <Trash2 className="size-4 text-[#B91C1C]" aria-hidden="true" />
                     </Button>
                   </TableCell>
                 </TableRow>
@@ -866,6 +918,7 @@ export function ProductionSurveysCrudCard({ onNotify, onError, onRequestConfirm 
             )}
           </TableBody>
         </Table>
+        )}
       </CardContent>
     </Card>
   );
@@ -916,12 +969,12 @@ export function PartnersCrudCard({ onNotify, onError, onRequestConfirm }: Module
       </CardHeader>
       <CardContent className="space-y-4">
         <form onSubmit={handleAdd} className="grid grid-cols-1 md:grid-cols-5 gap-3 items-end">
-          <Input required value={sobatId} onChange={(e) => setSobatId(e.target.value)} placeholder="SOBAT ID" />
-          <Input required value={name} onChange={(e) => setName(e.target.value)} placeholder="Nama Mitra" />
-          <Input value={district} onChange={(e) => setDistrict(e.target.value)} placeholder="Kecamatan" />
-          <Input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="No. HP" />
+          <Input aria-label="SOBAT ID mitra" required value={sobatId} onChange={(e) => setSobatId(e.target.value)} placeholder="SOBAT ID" />
+          <Input aria-label="Nama mitra" required value={name} onChange={(e) => setName(e.target.value)} placeholder="Nama Mitra" />
+          <Input aria-label="Kecamatan mitra" value={district} onChange={(e) => setDistrict(e.target.value)} placeholder="Kecamatan" />
+          <Input aria-label="Nomor HP mitra" type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="No. HP" />
           <Button type="submit">
-            <Plus className="size-4" />
+            <Plus className="size-4" aria-hidden="true" />
             <span>Tambah</span>
           </Button>
         </form>
@@ -929,7 +982,7 @@ export function PartnersCrudCard({ onNotify, onError, onRequestConfirm }: Module
         <div className="relative max-w-xs">
           <Search
             aria-hidden="true"
-            className="size-4 text-[#6B6B6B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+            className="size-4 text-[#526075] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
           />
           <Input
             type="search"
@@ -944,6 +997,9 @@ export function PartnersCrudCard({ onNotify, onError, onRequestConfirm }: Module
           />
         </div>
 
+        {res.error && !res.loading ? (
+          <ApiErrorCard message={res.error} onRetry={res.refetch} />
+        ) : (
         <Table>
           <TableHeader>
             <TableRow>
@@ -956,6 +1012,12 @@ export function PartnersCrudCard({ onNotify, onError, onRequestConfirm }: Module
           <TableBody>
             {res.loading && !res.data ? (
               <TableRowsSkeleton rows={5} cols={4} />
+            ) : (res.data?.data ?? []).length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={4} className="text-center text-xs text-[#526075] py-6">
+                  Belum ada mitra lapangan yang cocok.
+                </TableCell>
+              </TableRow>
             ) : (res.data?.data ?? []).map((p) => (
               <TableRow key={p.id}>
                 <TableCell className="font-mono text-xs">{p.sobat_id}</TableCell>
@@ -965,6 +1027,7 @@ export function PartnersCrudCard({ onNotify, onError, onRequestConfirm }: Module
                   <Button
                     size="icon"
                     variant="ghost"
+                    aria-label={`Hapus mitra ${p.name}`}
                     onClick={() =>
                       onRequestConfirm({
                         title: 'Hapus Mitra Lapangan?',
@@ -978,13 +1041,14 @@ export function PartnersCrudCard({ onNotify, onError, onRequestConfirm }: Module
                       })
                     }
                   >
-                    <Trash2 className="size-4 text-red-600" />
+                    <Trash2 className="size-4 text-[#B91C1C]" aria-hidden="true" />
                   </Button>
                 </TableCell>
               </TableRow>
             ))}
           </TableBody>
         </Table>
+        )}
         <PaginationBar currentPage={currentPage} lastPage={lastPage} total={total} onPageChange={setPage} />
       </CardContent>
     </Card>

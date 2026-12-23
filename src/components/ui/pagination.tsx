@@ -30,7 +30,7 @@ export function PaginationBar({
 
   if (lastPage <= 1) {
     return total !== undefined ? (
-      <div className="pt-4 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500">
+      <div className="pt-4 border-t border-[#DCE5F0] flex flex-wrap items-center justify-between gap-2 text-[12px] text-[#526075] tabular-nums">
         <span>Total {total} data</span>
         <span>Halaman 1 dari 1</span>
       </div>
@@ -38,13 +38,13 @@ export function PaginationBar({
   }
 
   return (
-    <div className="pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
-      <p className="text-xs font-mono text-slate-500">
+    <div className="pt-4 border-t border-[#DCE5F0] flex flex-wrap items-center justify-between gap-3">
+      <p className="text-[12px] text-[#526075] tabular-nums">
         Halaman {currentPage} dari {lastPage}
         {total !== undefined ? ` (${total} data)` : ''}
       </p>
 
-      <div className="flex items-center gap-1.5">
+      <div className="flex flex-wrap items-center gap-2">
         <Button
           size="sm"
           variant="outline"
@@ -57,10 +57,15 @@ export function PaginationBar({
 
         {pageNumbers[0] > 1 && (
           <>
-            <Button size="sm" variant="outline" onClick={() => onPageChange(1)}>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => onPageChange(1)}
+              className="min-w-11 sm:min-w-9 tabular-nums"
+            >
               1
             </Button>
-            {pageNumbers[0] > 2 && <span className="px-1 text-xs text-slate-500">...</span>}
+            {pageNumbers[0] > 2 && <span className="px-1 text-[12px] text-[#526075]">...</span>}
           </>
         )}
 
@@ -70,7 +75,8 @@ export function PaginationBar({
             size="sm"
             variant={num === currentPage ? 'default' : 'outline'}
             onClick={() => onPageChange(num)}
-            className="min-w-[32px] font-mono"
+            aria-current={num === currentPage ? 'page' : undefined}
+            className="min-w-11 sm:min-w-9 tabular-nums"
           >
             {num}
           </Button>
@@ -79,9 +85,14 @@ export function PaginationBar({
         {pageNumbers[pageNumbers.length - 1] < lastPage && (
           <>
             {pageNumbers[pageNumbers.length - 1] < lastPage - 1 && (
-              <span className="px-1 text-xs text-slate-500">...</span>
+              <span className="px-1 text-[12px] text-[#526075]">...</span>
             )}
-            <Button size="sm" variant="outline" onClick={() => onPageChange(lastPage)}>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => onPageChange(lastPage)}
+              className="min-w-11 sm:min-w-9 tabular-nums"
+            >
               {lastPage}
             </Button>
           </>

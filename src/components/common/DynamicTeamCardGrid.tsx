@@ -47,20 +47,20 @@ export const TEAM_CARD_ICON_META: Record<
 };
 
 const SPAN_CLASS: Record<TeamCardSpan, string> = {
-  full: 'lg:col-span-6',
-  half: 'lg:col-span-3',
-  third: 'lg:col-span-2',
+  full: 'md:col-span-2 lg:col-span-6',
+  half: 'md:col-span-1 lg:col-span-3',
+  third: 'md:col-span-1 lg:col-span-2',
 };
 
 const VARIANT_CLASS: Record<TeamCardVariant, string> = {
   default:
-    'bg-white dark:bg-[#111B2E] text-[#0F172A] dark:text-[#F0F6FC] shadow-sm ring-1 ring-slate-900/5 dark:ring-white/10 hover:shadow-[0_12px_32px_-8px_rgba(15,23,42,0.10),0_2px_6px_rgba(15,23,42,0.04)] dark:hover:shadow-[0_12px_32px_-8px_rgba(0,0,0,0.45)]',
+    'bg-white text-[#0F172A] shadow-sm ring-1 ring-slate-900/6 hover:shadow-[0_12px_32px_-8px_rgba(15,23,42,0.10),0_2px_6px_rgba(15,23,42,0.04)]',
   mint:
-    'bg-gradient-to-br from-[#F0F7FF] via-[#E5F2FF] to-[#DCEEFF] dark:from-[#12284A] dark:via-[#0F213D] dark:to-[#0C1B33] text-[#0F172A] dark:text-[#F0F6FC] shadow-sm ring-1 ring-[#0B63CE]/20 dark:ring-[#60A5FA]/28 hover:shadow-[0_12px_32px_-8px_rgba(11,99,206,0.16),0_2px_6px_rgba(15,23,42,0.04)] dark:hover:shadow-[0_12px_32px_-8px_rgba(0,0,0,0.45)]',
+    'bg-[#EEF6FF] text-[#0F172A] shadow-sm ring-1 ring-[#0B63CE]/20 hover:shadow-[0_12px_32px_-8px_rgba(11,99,206,0.14),0_2px_6px_rgba(15,23,42,0.04)]',
   dark:
-    'bg-gradient-to-br from-[#10203A] via-[#0B1629] to-[#08101F] text-white shadow-md ring-1 ring-white/14 hover:shadow-[0_14px_34px_-10px_rgba(8,13,24,0.52)]',
+    'bg-[#0F1E36] text-white shadow-md ring-1 ring-white/12 hover:shadow-[0_14px_34px_-10px_rgba(8,13,24,0.48)]',
   outline:
-    'bg-transparent text-[#0F172A] dark:text-[#F0F6FC] border border-dashed border-[#0B63CE]/35 dark:border-[#60A5FA]/40 hover:border-[#0B63CE]/65 dark:hover:border-[#7DD3FC]/65 hover:bg-white/65 dark:hover:bg-white/[0.03]',
+    'bg-transparent text-[#0F172A] border border-dashed border-[#0B63CE]/40 hover:border-[#0B63CE]/70 hover:bg-white/70',
 };
 
 function renderLinkItem({
@@ -98,22 +98,22 @@ function renderLinkItem({
           title={link.description || link.title}
           tabIndex={preview ? -1 : undefined}
           onClick={handlePreviewClick}
-          className="group inline-flex items-center gap-2 rounded-full min-h-11 px-4 py-2 text-[13px] font-semibold bg-white/12 hover:bg-[#38BDF8] text-white hover:text-[#08101F] ring-1 ring-white/22 hover:ring-[#7DD3FC]/60 backdrop-blur-md transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#60A5FA] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B1629]"
+          className="group inline-flex items-center gap-2 rounded-full min-h-11 px-4 py-2 text-[13px] font-semibold bg-white/12 hover:bg-[#38BDF8] text-white hover:text-[#08101F] ring-1 ring-white/22 hover:ring-[#7DD3FC]/60 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7DD3FC] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0F1E36]"
         >
           <span className="flex flex-col text-left leading-snug min-w-0">
             <span>{link.title}</span>
             {link.description && (
-              <span className="text-[11.5px] font-normal mt-0.5 line-clamp-1 text-white/75 group-hover:text-[#08101F]/80">
+              <span className="text-[12px] font-normal mt-0.5 line-clamp-1 text-white/80 group-hover:text-[#08101F]/80">
                 {link.description}
               </span>
             )}
           </span>
           {link.badge && (
-            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/15 group-hover:bg-black/10 uppercase tabular-nums shrink-0">
+            <span className="text-[12px] font-semibold px-2 py-0.5 rounded-full bg-white/15 group-hover:bg-black/10 tabular-nums shrink-0">
               {link.badge}
             </span>
           )}
-          <ArrowUpRight aria-hidden="true" className="size-3.5 opacity-80 shrink-0" />
+          <ArrowUpRight aria-hidden="true" className="size-3.5 opacity-85 shrink-0" />
         </a>
       );
     }
@@ -145,10 +145,10 @@ function renderLinkItem({
         tabIndex={preview ? -1 : undefined}
         onClick={handlePreviewClick}
         className={cn(
-          'group rounded-2xl px-4 py-3.5 flex flex-col gap-2 min-h-[76px] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A58CA] dark:focus-visible:ring-[#60A5FA]',
+          'group rounded-2xl px-4 py-3.5 flex flex-col gap-2 min-h-[76px] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A58CA]',
           isDark
-            ? 'bg-white/[0.07] hover:bg-white/[0.13] ring-1 ring-white/14 text-white'
-            : 'bg-[#F4F7FB] dark:bg-white/[0.05] hover:bg-[#E8F3FF]/80 dark:hover:bg-[#132945]/80 ring-1 ring-slate-900/5 dark:ring-white/10 hover:ring-[#0B63CE]/25 dark:hover:ring-[#60A5FA]/35 text-[#0F172A] dark:text-[#F0F6FC]'
+            ? 'bg-white/[0.08] hover:bg-white/[0.14] ring-1 ring-white/14 text-white'
+            : 'bg-[#F4F7FB] hover:bg-[#E8F3FF] ring-1 ring-slate-900/5 hover:ring-[#0B63CE]/30 text-[#0F172A]'
         )}
       >
         <div className="flex items-start justify-between gap-2">
@@ -157,7 +157,7 @@ function renderLinkItem({
               'text-[13.5px] font-semibold leading-snug break-words',
               isDark
                 ? 'text-white group-hover:text-[#7DD3FC]'
-                : 'text-[#0F172A] dark:text-[#F0F6FC] group-hover:text-[#0A58CA] dark:group-hover:text-[#7DD3FC]'
+                : 'text-[#0F172A] group-hover:text-[#0A58CA]'
             )}
           >
             {link.title}
@@ -166,7 +166,7 @@ function renderLinkItem({
             aria-hidden="true"
             className={cn(
               'size-4 shrink-0 mt-0.5 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5',
-              isDark ? 'text-[#7DD3FC]' : 'text-[#0A58CA] dark:text-[#7DD3FC]'
+              isDark ? 'text-[#7DD3FC]' : 'text-[#0A58CA]'
             )}
           />
         </div>
@@ -175,10 +175,10 @@ function renderLinkItem({
             {link.badge && (
               <span
                 className={cn(
-                  'text-[10px] font-semibold px-2 py-0.5 rounded-full uppercase tabular-nums shrink-0',
+                  'text-[12px] font-semibold px-2 py-0.5 rounded-full tabular-nums shrink-0',
                   isDark
-                    ? 'bg-white/15 text-[#7DD3FC]'
-                    : 'bg-white dark:bg-[#0B1220] text-[#0A58CA] dark:text-[#7DD3FC] ring-1 ring-black/6 dark:ring-white/10'
+                    ? 'bg-white/15 text-[#BAE6FD]'
+                    : 'bg-white text-[#0A58CA] ring-1 ring-black/6'
                 )}
               >
                 {link.badge}
@@ -188,7 +188,7 @@ function renderLinkItem({
               <p
                 className={cn(
                   'text-[12px] leading-relaxed line-clamp-2',
-                  isDark ? 'text-white/75' : 'text-[#526075] dark:text-[#8EA3C0]'
+                  isDark ? 'text-white/80' : 'text-[#526075]'
                 )}
               >
                 {link.description}
@@ -210,10 +210,8 @@ function renderLinkItem({
         tabIndex={preview ? -1 : undefined}
         onClick={handlePreviewClick}
         className={cn(
-          'group px-2.5 py-2.5 rounded-xl flex items-center justify-between gap-3 min-h-[42px] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A58CA] dark:focus-visible:ring-[#60A5FA]',
-          isDark
-            ? 'hover:bg-white/[0.08] text-white'
-            : 'hover:bg-[#F4F7FB] dark:hover:bg-white/[0.06] text-[#0F172A] dark:text-[#F0F6FC]'
+          'group px-2.5 py-2.5 rounded-xl flex items-center justify-between gap-3 min-h-[44px] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A58CA]',
+          isDark ? 'hover:bg-white/[0.08] text-white' : 'hover:bg-[#F4F7FB] text-[#0F172A]'
         )}
       >
         <div className="min-w-0 flex items-center gap-2">
@@ -222,7 +220,7 @@ function renderLinkItem({
               'text-[13.5px] font-medium truncate',
               isDark
                 ? 'text-white group-hover:text-[#7DD3FC]'
-                : 'text-[#0F172A] dark:text-[#F0F6FC] group-hover:text-[#0A58CA] dark:group-hover:text-[#7DD3FC]'
+                : 'text-[#0F172A] group-hover:text-[#0A58CA]'
             )}
           >
             {link.title}
@@ -230,10 +228,8 @@ function renderLinkItem({
           {link.badge && (
             <span
               className={cn(
-                'text-[10px] font-semibold px-2 py-0.5 rounded-full uppercase tabular-nums shrink-0',
-                isDark
-                  ? 'bg-white/15 text-[#7DD3FC]'
-                  : 'bg-[#E8F3FF] dark:bg-[#132945] text-[#0A58CA] dark:text-[#7DD3FC]'
+                'text-[12px] font-semibold px-2 py-0.5 rounded-full tabular-nums shrink-0',
+                isDark ? 'bg-white/15 text-[#BAE6FD]' : 'bg-[#E8F3FF] text-[#0A58CA]'
               )}
             >
               {link.badge}
@@ -243,15 +239,14 @@ function renderLinkItem({
         <ArrowUpRight
           aria-hidden="true"
           className={cn(
-            'size-3.5 shrink-0 opacity-75 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5',
-            isDark ? 'text-[#7DD3FC]' : 'text-[#0A58CA] dark:text-[#7DD3FC]'
+            'size-3.5 shrink-0 opacity-80 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5',
+            isDark ? 'text-[#7DD3FC]' : 'text-[#0A58CA]'
           )}
         />
       </a>
     );
   }
 
-  // Default non-pill: 'list'
   return (
     <a
       key={link.id}
@@ -261,10 +256,10 @@ function renderLinkItem({
       tabIndex={preview ? -1 : undefined}
       onClick={handlePreviewClick}
       className={cn(
-        'group rounded-2xl px-4 py-3 flex items-center justify-between gap-3 min-h-[44px] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A58CA] dark:focus-visible:ring-[#60A5FA]',
+        'group rounded-2xl px-4 py-3 flex items-center justify-between gap-3 min-h-[44px] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A58CA]',
         isDark
-          ? 'bg-white/[0.07] hover:bg-white/[0.13] ring-1 ring-white/14 text-white'
-          : 'bg-[#F4F7FB] dark:bg-white/[0.05] hover:bg-[#E8F3FF]/80 dark:hover:bg-[#132945]/80 ring-1 ring-slate-900/5 dark:ring-white/10 hover:ring-[#0B63CE]/25 dark:hover:ring-[#60A5FA]/35 text-[#0F172A] dark:text-[#F0F6FC]'
+          ? 'bg-white/[0.08] hover:bg-white/[0.14] ring-1 ring-white/14 text-white'
+          : 'bg-[#F4F7FB] hover:bg-[#E8F3FF] ring-1 ring-slate-900/5 hover:ring-[#0B63CE]/30 text-[#0F172A]'
       )}
     >
       <div className="min-w-0 space-y-0.5">
@@ -274,7 +269,7 @@ function renderLinkItem({
               'text-[14px] font-semibold break-words',
               isDark
                 ? 'text-white group-hover:text-[#7DD3FC]'
-                : 'text-[#0F172A] dark:text-[#F0F6FC] group-hover:text-[#0A58CA] dark:group-hover:text-[#7DD3FC]'
+                : 'text-[#0F172A] group-hover:text-[#0A58CA]'
             )}
           >
             {link.title}
@@ -282,10 +277,10 @@ function renderLinkItem({
           {link.badge && (
             <span
               className={cn(
-                'text-[10px] font-semibold px-2 py-0.5 rounded-full uppercase tabular-nums shrink-0',
+                'text-[12px] font-semibold px-2 py-0.5 rounded-full tabular-nums shrink-0',
                 isDark
-                  ? 'bg-white/15 text-[#7DD3FC]'
-                  : 'bg-white dark:bg-[#0B1220] text-[#0A58CA] dark:text-[#7DD3FC] ring-1 ring-black/6 dark:ring-white/10'
+                  ? 'bg-white/15 text-[#BAE6FD]'
+                  : 'bg-white text-[#0A58CA] ring-1 ring-black/6'
               )}
             >
               {link.badge}
@@ -296,7 +291,7 @@ function renderLinkItem({
           <p
             className={cn(
               'text-[12.5px] leading-relaxed break-words',
-              isDark ? 'text-white/75' : 'text-[#526075] dark:text-[#8EA3C0]'
+              isDark ? 'text-white/80' : 'text-[#526075]'
             )}
           >
             {link.description}
@@ -307,7 +302,7 @@ function renderLinkItem({
         aria-hidden="true"
         className={cn(
           'size-4 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5',
-          isDark ? 'text-[#7DD3FC]' : 'text-[#0A58CA] dark:text-[#7DD3FC]'
+          isDark ? 'text-[#7DD3FC]' : 'text-[#0A58CA]'
         )}
       />
     </a>
@@ -339,7 +334,7 @@ export function DynamicTeamCardItem({
   const spanClass = preview
     ? 'w-full'
     : isLoneCard && !card.hasExplicitSpan
-      ? 'lg:col-span-6'
+      ? 'md:col-span-2 lg:col-span-6'
       : SPAN_CLASS[span];
 
   return (
@@ -360,9 +355,7 @@ export function DynamicTeamCardItem({
           <div className="min-w-0">
             <p
               className={cn(
-                isDark
-                  ? 'text-[11px] font-semibold uppercase tracking-[0.06em] text-[#7DD3FC]'
-                  : 'label-kartu'
+                isDark ? 'text-[12px] font-semibold text-[#BAE6FD]' : 'label-kartu'
               )}
             >
               {kicker}
@@ -374,10 +367,10 @@ export function DynamicTeamCardItem({
           {cfg.badge_text && (
             <span
               className={cn(
-                'rounded-full px-2.5 py-0.5 text-[10.5px] font-semibold uppercase tracking-wide shrink-0',
+                'rounded-full px-2.5 py-0.5 text-[12px] font-semibold shrink-0',
                 isDark
-                  ? 'bg-[#38BDF8]/20 text-[#7DD3FC] ring-1 ring-[#38BDF8]/35'
-                  : 'bg-[#E8F3FF] dark:bg-[#132945] text-[#0A58CA] dark:text-[#7DD3FC] ring-1 ring-[#0B63CE]/15 dark:ring-[#60A5FA]/35'
+                  ? 'bg-[#38BDF8]/20 text-[#BAE6FD] ring-1 ring-[#38BDF8]/35'
+                  : 'bg-[#E8F3FF] text-[#0A58CA] ring-1 ring-[#0B63CE]/20'
               )}
             >
               {cfg.badge_text}
@@ -387,7 +380,7 @@ export function DynamicTeamCardItem({
             <span
               className={cn(
                 isDark
-                  ? 'rounded-full px-2.5 py-1 text-[11.5px] font-semibold tabular-nums shrink-0 bg-white/10 text-[#F0F6FC] ring-1 ring-white/15'
+                  ? 'rounded-full px-2.5 py-1 text-[12px] font-semibold tabular-nums shrink-0 bg-white/10 text-white ring-1 ring-white/15'
                   : 'chip tabular-nums shrink-0'
               )}
             >
@@ -401,7 +394,7 @@ export function DynamicTeamCardItem({
         <h2
           className={cn(
             'text-[20px] font-semibold tracking-tight leading-snug',
-            isDark ? 'text-white' : 'text-[#0F172A] dark:text-[#F0F6FC]'
+            isDark ? 'text-white' : 'text-[#0F172A]'
           )}
         >
           {card.title}
@@ -410,7 +403,7 @@ export function DynamicTeamCardItem({
           <p
             className={cn(
               'text-[14px] leading-relaxed',
-              isDark ? 'text-white/75' : 'text-[#334155] dark:text-[#C5D4E8]'
+              isDark ? 'text-white/80' : 'text-[#334155]'
             )}
           >
             {card.description}
@@ -426,8 +419,8 @@ export function DynamicTeamCardItem({
           itemStyle === 'grid' && 'grid grid-cols-1 sm:grid-cols-2 gap-2.5',
           itemStyle === 'compact' &&
             (isDark
-              ? 'flex flex-col divide-y divide-white/10'
-              : 'flex flex-col divide-y divide-[#DCE5F0] dark:divide-white/10')
+              ? 'flex flex-col divide-y divide-white/12'
+              : 'flex flex-col divide-y divide-[#DCE5F0]')
         )}
       >
         {card.links.length > 0 ? (
@@ -445,7 +438,7 @@ export function DynamicTeamCardItem({
           <p
             className={cn(
               'text-[13px]',
-              isDark ? 'text-white/65' : 'text-[#526075] dark:text-[#8EA3C0]'
+              isDark ? 'text-white/75' : 'text-[#526075]'
             )}
           >
             Belum ada tautan pada kartu ini.
@@ -469,7 +462,7 @@ export function DynamicTeamCardGrid({
   const isLoneCard = cards.length === 1;
 
   return (
-    <div className={cn('grid grid-cols-1 lg:grid-cols-6 gap-6 w-full', className)}>
+    <div className={cn('grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-6 w-full', className)}>
       {cards.map((card) => (
         <DynamicTeamCardItem
           key={card.section}

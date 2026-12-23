@@ -10,6 +10,8 @@ import {
   Database,
   FileBarChart2 as FileSpreadsheet,
   Layers,
+  Pause,
+  Play,
   Wallet,
 } from 'lucide-react';
 import { ApiLinkButton, DynamicTeamCardGrid, SubpageLayout } from '../../components';
@@ -19,19 +21,20 @@ import { InflasiSlideArtwork } from '../../components/distribusi/InflasiSlideArt
 import { DOKUMENTASI_SLIDES, INFLASI_SLIDES } from '../../data/distribusiData';
 import { useApiQuery, useAutoSlide } from '../../hooks';
 import { getCardMeta, resolvePageCards } from '../../lib/pageCards';
+import { safeHref } from '../../lib/utils';
 import { ApiPageDetail, ApiSlide, PageNavigationProps } from '../../types';
 
 const HARGA_SURVEYS = [
   {
     code: 'SHPed',
     title: 'Survei Harga Pedesaan',
-    desc: 'Pemantauan harga produsen pertanian & konsumsi rumah tangga perdesaan.',
+    desc: 'Pemantauan harga produsen pertanian dan konsumsi rumah tangga perdesaan.',
     href: 'https://webentry.bps.go.id',
   },
   {
     code: 'SHPB',
     title: 'Perdagangan Pasar',
-    desc: 'Survei harga perdagangan besar & dinamika pasokan komoditas pasar daerah.',
+    desc: 'Survei harga perdagangan besar dan dinamika pasokan komoditas pasar daerah.',
     href: 'https://webentry.bps.go.id',
   },
   {
@@ -101,7 +104,7 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
     dokumentasiLinks[1];
 
   const resolveLinkUrl = (url: string | undefined, fallback: string) =>
-    url && /^https?:\/\//i.test(url) ? url : fallback;
+    safeHref(url && /^https?:\/\//i.test(url) ? url : fallback);
 
   const brsMeta = getCardMeta(pageRes.data, 'brs', 'Berita Rilis Statistik');
   const brsPrimary = brsLinks[0];
@@ -118,9 +121,9 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
       const codeMatch = l.title.match(/\(([^)]+)\)/);
       const fallback = HARGA_SURVEYS[idx];
       return {
-        code: l.badge || codeMatch?.[1] || fallback?.code || `SURVEI ${idx + 1}`,
+        code: l.badge || codeMatch?.[1] || fallback?.code || `Survei ${idx + 1}`,
         title: l.title,
-        desc: l.description || fallback?.desc || 'Portal monitoring & entri survei harga BPS.',
+        desc: l.description || fallback?.desc || 'Portal monitoring dan entri survei harga BPS.',
         href: resolveLinkUrl(l.url, fallback?.href || 'https://webentry.bps.go.id'),
       };
     });
@@ -159,7 +162,7 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
   return (
     <SubpageLayout
       pageId="06"
-      badgeText="BERANDA / MORE / STATISTIK DISTRIBUSI | BRS, 3 SUBFUNGSI, SAMPEL, ANGGARAN, DOKUMENTASI & INFLASI"
+      badgeText="Statistik Distribusi · BRS, Harga, Sampel & Inflasi"
       title={pageRes.data?.page.title || 'Statistik Distribusi'}
       subtitle={
         pageRes.data?.page.subtitle ||
@@ -167,23 +170,19 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
       }
       {...props}
     >
-      {/* SECTION 01: Berita Rilis Statistik (BRS) - Grounded Sage Strip */}
-      <div
-        className="bg-[#E8F3FF] border border-[#2294F2]/45 rounded-[28px] shadow-sm ring-1 ring-black/5 w-full p-5 sm:px-[28px] sm:py-[22px] flex flex-col lg:flex-row lg:items-center justify-between gap-5"
-        data-node-id="1:739-brs"
-      >
+      <div className="bg-[#E8F3FF] border border-[#2294F2]/45 rounded-[28px] shadow-sm ring-1 ring-black/5 w-full p-5 sm:px-[28px] sm:py-[22px] flex flex-col lg:flex-row lg:items-center justify-between gap-5">
         <div className="flex items-start gap-4">
           <LiquidGlassIcon tone="brand" size="lg" className="mt-0.5">
             <CalendarClock className="size-5" aria-hidden="true" />
           </LiquidGlassIcon>
           <div className="space-y-1">
-            <p className="font-fira font-bold text-[10.5px] text-[#1C1C1C] ">
-              BERITA RILIS STATISTIK (BRS)
+            <p className="font-fira font-semibold text-[12px] text-[#0F172A]">
+              Berita Rilis Statistik (BRS)
             </p>
-            <h2 className="font-jakarta font-semibold text-[21px] sm:text-[23px] text-[#1C1C1C] tracking-tight">
+            <h2 className="font-jakarta font-semibold text-[21px] sm:text-[23px] text-[#0F172A] tracking-tight">
               {brsMeta.title}
             </h2>
-            <p className="font-jakarta text-[13.5px] text-[#3D3D3D] max-w-2xl leading-relaxed">
+            <p className="font-jakarta text-[13.5px] text-[#334155] max-w-2xl leading-relaxed">
               {brsMeta.description ||
                 'Koordinasi jadwal piket petugas layanan rilis, pemantauan publikasi indikator strategis, dan kesiapan diseminasi Berita Resmi Statistik BPS Kabupaten Bangka Barat.'}
             </p>
@@ -196,12 +195,12 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
               href={brsUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="group btn-dark min-h-[46px] px-5 py-2.5 font-jakarta font-bold text-[13.5px] gap-2.5 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1C1C1C]"
+              className="group btn-dark min-h-[46px] px-5 py-2.5 font-jakarta font-bold text-[13.5px] gap-2.5 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#0F172A]"
             >
-              <FileSpreadsheet className="size-4 text-[#7DC4FF] shrink-0" aria-hidden="true" />
+              <FileSpreadsheet className="size-4 text-[#7DD3FC] shrink-0" aria-hidden="true" />
               <span>{brsPrimary?.title || 'Jadwal Piket Petugas'}</span>
               <ArrowUpRight
-                className="size-4 text-[#7DC4FF] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                className="size-4 text-[#7DD3FC] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                 aria-hidden="true"
               />
             </a>
@@ -212,41 +211,36 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
         </div>
       </div>
 
-      {/* SECTION 02: 3 Subfungsi Utama (Unified 12-Col Hairline-Divided Directory) */}
-      <div
-        className="bg-white border border-[#E6E6E6] rounded-[28px] shadow-sm ring-1 ring-black/5 w-full overflow-hidden"
-        data-node-id="1:739"
-      >
-        <div className="px-5 sm:px-7 py-4 border-b border-[#E6E6E6] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div className="bg-white border border-[#DCE5F0] rounded-[28px] shadow-sm ring-1 ring-black/5 w-full overflow-hidden">
+        <div className="px-5 sm:px-7 py-4 border-b border-[#DCE5F0] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div className="space-y-0.5">
-            <p className="font-fira font-bold text-[#0A58CA] text-[10.5px] ">
-              3 SUBFUNGSI STATISTIK DISTRIBUSI
+            <p className="font-fira font-semibold text-[#0A58CA] text-[12px]">
+              3 subfungsi statistik distribusi
             </p>
-            <h2 className="font-jakarta font-semibold text-[#1C1C1C] text-[20px]">
+            <h2 className="font-jakarta font-semibold text-[#0F172A] text-[20px]">
               Portal Aplikasi Entri &amp; Survei
             </h2>
           </div>
-          <span className="font-fira font-bold text-[11px] text-[#3D3D3D] tabular-nums">
+          <span className="font-fira font-semibold text-[12px] text-[#334155] tabular-nums">
             6 kanal aktif
           </span>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-[#E6E6E6]">
-          {/* Col 1: Statistik Distribusi */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-[#DCE5F0]">
           <div className="lg:col-span-3 flex flex-col">
-            <div className="p-5 border-b border-[#F0F0F0] space-y-2">
+            <div className="p-5 border-b border-[#E2E8F0] space-y-2">
               <div className="flex items-center justify-between">
-                <span className="font-fira font-bold text-[10px] text-[#0A58CA] uppercase">
-                  01 / DISTRIBUSI
+                <span className="font-fira font-semibold text-[12px] text-[#0A58CA]">
+                  01 / Distribusi
                 </span>
                 <LiquidGlassIcon tone="mint" size="sm">
                   <Database className="size-4" aria-hidden="true" />
                 </LiquidGlassIcon>
               </div>
-              <h3 className="font-jakarta font-semibold text-[17px] text-[#1C1C1C]">
+              <h3 className="font-jakarta font-semibold text-[17px] text-[#0F172A]">
                 Statistik Distribusi
               </h3>
-              <p className="font-jakarta text-[12.5px] text-[#3D3D3D] leading-relaxed">
+              <p className="font-jakarta text-[12.5px] text-[#334155] leading-relaxed">
                 Pengolahan data angkutan, logistik, dan arus distribusi perdagangan wilayah.
               </p>
             </div>
@@ -255,76 +249,75 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
               href={faxAlUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="group flex-1 p-5 bg-[#F5F5F5] hover:bg-[#0B63CE] flex flex-col justify-between gap-4 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#0D6EFD]"
+              className="group flex-1 p-5 bg-[#F4F7FB] hover:bg-[#0B63CE] flex flex-col justify-between gap-4 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#0B63CE]"
             >
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-fira font-bold text-[10.5px] text-[#0A58CA] group-hover:text-[#7DD3FC] transition-colors">
-                    {faxAlLink?.badge || 'FAX-AL / WEBENTRY BPS'}
+                  <span className="font-fira font-semibold text-[12px] text-[#0A58CA] group-hover:text-[#BAE6FD] transition-colors">
+                    {faxAlLink?.badge || 'FAX-AL / WebEntry BPS'}
                   </span>
                   <ArrowUpRight
-                    className="size-4 text-[#3D3D3D] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 group-hover:text-[#7DD3FC] transition-[background-color,border-color,color,box-shadow,transform,opacity] duration-150"
+                    className="size-4 text-[#526075] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 group-hover:text-[#BAE6FD] transition-opacity duration-150"
                     aria-hidden="true"
                   />
                 </div>
-                <p className="font-jakarta font-semibold text-[16px] text-[#1C1C1C] group-hover:text-white transition-colors">
+                <p className="font-jakarta font-semibold text-[16px] text-[#0F172A] group-hover:text-white transition-colors">
                   {faxAlLink?.title || 'Entri FAX-AL'}
                 </p>
-                <p className="font-jakarta text-[12.5px] text-[#3D3D3D] group-hover:text-[#E8F3FF] leading-relaxed transition-colors">
+                <p className="font-jakarta text-[12.5px] text-[#334155] group-hover:text-[#E8F3FF] leading-relaxed transition-colors">
                   {faxAlLink?.description ||
                     'Kompilasi data angkutan laut, aktivitas bongkar muat pelabuhan, dan arus distribusi barang antarwilayah.'}
                 </p>
               </div>
-              <span className="font-fira font-semibold text-[11px] text-[#0A58CA] group-hover:text-[#7DD3FC] transition-colors">
+              <span className="font-fira font-semibold text-[12px] text-[#0A58CA] group-hover:text-[#BAE6FD] transition-colors">
                 Angkutan &amp; Logistik • Rutin Bulanan
               </span>
             </a>
           </div>
 
-          {/* Col 2: Statistik Harga (4 Survei) */}
           <div className="lg:col-span-6 flex flex-col">
-            <div className="p-5 border-b border-[#F0F0F0] space-y-2">
+            <div className="p-5 border-b border-[#E2E8F0] space-y-2">
               <div className="flex items-center justify-between">
-                <span className="font-fira font-bold text-[10px] text-[#0A58CA] uppercase">
-                  02 / HARGA (4 SURVEI)
+                <span className="font-fira font-semibold text-[12px] text-[#0A58CA]">
+                  02 / Harga (4 Survei)
                 </span>
                 <LiquidGlassIcon tone="mint" size="sm">
                   <TrendingUp className="size-4" aria-hidden="true" />
                 </LiquidGlassIcon>
               </div>
-              <h3 className="font-jakarta font-semibold text-[17px] text-[#1C1C1C]">
+              <h3 className="font-jakarta font-semibold text-[17px] text-[#0F172A]">
                 Statistik Harga
               </h3>
-              <p className="font-jakarta text-[12.5px] text-[#3D3D3D] leading-relaxed">
+              <p className="font-jakarta text-[12.5px] text-[#334155] leading-relaxed">
                 Pemantauan berkala indeks harga perdesaan, pasar, konsumen, dan produsen.
               </p>
             </div>
 
-            <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-[#F0F0F0]">
+            <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-[#E2E8F0]">
               {hargaSurveyCards.map((srv, idx) => (
                 <a
                   key={`${srv.code}-${idx}`}
                   href={srv.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={`group p-5 hover:bg-[#0B63CE] flex flex-col justify-between gap-3 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#0D6EFD] ${
-                    idx < 2 ? 'sm:border-b sm:border-[#F0F0F0]' : ''
+                  className={`group p-5 hover:bg-[#0B63CE] flex flex-col justify-between gap-3 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#0B63CE] ${
+                    idx < 2 ? 'sm:border-b sm:border-[#E2E8F0]' : ''
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-fira font-bold text-[10.5px] text-[#0A58CA] group-hover:text-[#7DD3FC] transition-colors">
+                    <span className="font-fira font-semibold text-[12px] text-[#0A58CA] group-hover:text-[#BAE6FD] transition-colors">
                       {srv.code}
                     </span>
                     <ArrowUpRight
-                      className="size-4 text-[#3D3D3D] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 group-hover:text-[#7DD3FC] transition-[background-color,border-color,color,box-shadow,transform,opacity] duration-150"
+                      className="size-4 text-[#526075] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 group-hover:text-[#BAE6FD] transition-opacity duration-150"
                       aria-hidden="true"
                     />
                   </div>
                   <div className="space-y-1">
-                    <p className="font-jakarta font-bold text-[14.5px] text-[#1C1C1C] group-hover:text-white transition-colors">
+                    <p className="font-jakarta font-bold text-[14.5px] text-[#0F172A] group-hover:text-white transition-colors">
                       {srv.title}
                     </p>
-                    <p className="font-jakarta text-[12px] text-[#3D3D3D] group-hover:text-[#E8F3FF] leading-relaxed transition-colors">
+                    <p className="font-jakarta text-[12px] text-[#334155] group-hover:text-[#E8F3FF] leading-relaxed transition-colors">
                       {srv.desc}
                     </p>
                   </div>
@@ -333,22 +326,21 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
             </div>
           </div>
 
-          {/* Col 3: Statistik Keuangan, Teknologi Informasi dan Pariwisata */}
           <div className="lg:col-span-3 flex flex-col">
-            <div className="p-5 border-b border-[#F0F0F0] space-y-2">
+            <div className="p-5 border-b border-[#E2E8F0] space-y-2">
               <div className="flex items-center justify-between">
-                <span className="font-fira font-bold text-[10px] text-[#1C1C1C] uppercase">
+                <span className="font-fira font-semibold text-[12px] text-[#0F172A]">
                   03 / KTIP
                 </span>
                 <LiquidGlassIcon tone="dark" size="sm">
                   <Building2 className="size-4" aria-hidden="true" />
                 </LiquidGlassIcon>
               </div>
-              <h3 className="font-jakarta font-semibold text-[16px] text-[#1C1C1C] leading-snug">
+              <h3 className="font-jakarta font-semibold text-[16px] text-[#0F172A] leading-snug">
                 Statistik Keuangan, Teknologi Informasi dan Pariwisata
               </h3>
-              <p className="font-jakarta text-[12.5px] text-[#3D3D3D] leading-relaxed">
-                Pemantauan tingkat penghunian kamar hotel &amp; jasa akomodasi daerah.
+              <p className="font-jakarta text-[12.5px] text-[#334155] leading-relaxed">
+                Pemantauan tingkat penghunian kamar hotel dan jasa akomodasi daerah.
               </p>
             </div>
 
@@ -356,32 +348,32 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
               href={vhtsUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="group flex-1 p-5 bg-[#E8F3FF]/70 hover:bg-[#1C1C1C] flex flex-col justify-between gap-4 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#1C1C1C]"
+              className="group flex-1 p-5 bg-[#E8F3FF]/70 hover:bg-[#0F1E36] flex flex-col justify-between gap-4 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#0F1E36]"
             >
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-fira font-bold text-[10.5px] text-[#1C1C1C] group-hover:text-[#7DD3FC] transition-colors">
-                    {vhtsLink?.badge || 'VHTS / WEBENTRY BPS'}
+                  <span className="font-fira font-semibold text-[12px] text-[#0F172A] group-hover:text-[#BAE6FD] transition-colors">
+                    {vhtsLink?.badge || 'VHTS / WebEntry BPS'}
                   </span>
                   <ArrowUpRight
-                    className="size-4 text-[#1C1C1C] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 group-hover:text-[#7DD3FC] transition-[background-color,border-color,color,box-shadow,transform,opacity] duration-150"
+                    className="size-4 text-[#0F172A] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 group-hover:text-[#BAE6FD] transition-opacity duration-150"
                     aria-hidden="true"
                   />
                 </div>
-                <p className="font-jakarta font-semibold text-[15.5px] text-[#1C1C1C] group-hover:text-white leading-snug transition-colors">
+                <p className="font-jakarta font-semibold text-[15.5px] text-[#0F172A] group-hover:text-white leading-snug transition-colors">
                   {vhtsLink?.title || 'Survei Jasa Akomodasi Bulanan (VHTS)'}
                 </p>
-                <p className="font-jakarta text-[12.5px] text-[#3D3D3D] group-hover:text-[#E8F3FF] leading-relaxed transition-colors">
+                <p className="font-jakarta text-[12.5px] text-[#334155] group-hover:text-[#E8F3FF] leading-relaxed transition-colors">
                   {vhtsLink?.description ||
                     'Pendataan Tingkat Penghunian Kamar (TPK) hotel, jumlah tamu menginap, dan rata-rata lama menginap.'}
                 </p>
               </div>
-              <span className="font-fira font-semibold text-[11px] text-[#1C1C1C] group-hover:text-[#7DD3FC] transition-colors">
+              <span className="font-fira font-semibold text-[12px] text-[#0F172A] group-hover:text-[#BAE6FD] transition-colors">
                 TPK Hotel • Rutin Bulanan
               </span>
             </a>
             {pariwisataExtras.length > 0 && (
-              <div className="p-4 border-t border-[#E6E6E6] flex flex-wrap gap-2 bg-white">
+              <div className="p-4 border-t border-[#DCE5F0] flex flex-wrap gap-2 bg-white">
                 {pariwisataExtras.map((link) => (
                   <ApiLinkButton key={link.id} link={link} variant="sunken" />
                 ))}
@@ -391,87 +383,81 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
         </div>
       </div>
 
-      {/* SECTION 03: Kendali Operasional (Unified 2-Col Panel) */}
-      <div
-        className="bg-white border border-[#E6E6E6] rounded-[28px] shadow-sm ring-1 ring-black/5 w-full overflow-hidden grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-[#E6E6E6]"
-        data-node-id="1:770-ops"
-      >
-        {/* Alokasi Sampel */}
+      <div className="bg-white border border-[#DCE5F0] rounded-[28px] shadow-sm ring-1 ring-black/5 w-full overflow-hidden grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-[#DCE5F0]">
         <div className="p-6 flex flex-col justify-between gap-5">
           <div className="space-y-2.5">
             <div className="flex items-center justify-between">
-              <span className="font-fira font-bold text-[#0A58CA] text-[10.5px]">
-                OPERASIONAL 01 / MANAJEMEN SAMPEL
+              <span className="font-fira font-semibold text-[#0A58CA] text-[12px]">
+                Operasional 01 / Manajemen Sampel
               </span>
               <LiquidGlassIcon tone="mint" size="sm">
                 <Layers className="size-4" aria-hidden="true" />
               </LiquidGlassIcon>
             </div>
-            <h2 className="font-jakarta font-semibold text-[#1C1C1C] text-[20px]">
+            <h2 className="font-jakarta font-semibold text-[#0F172A] text-[20px]">
               Alokasi Sampel
             </h2>
-            <p className="font-jakarta font-normal text-[#3D3D3D] text-[13.5px] leading-relaxed">
+            <p className="font-jakarta font-normal text-[#334155] text-[13.5px] leading-relaxed">
               Distribusi beban tugas pencacahan, daftar direktori sampel responden pasar/perusahaan,
               dan cakupan wilayah tugas tim Statistik Distribusi.
             </p>
           </div>
 
-          {(sampelLink || !pageLoaded) ? (
+          {sampelLink || !pageLoaded ? (
             <a
               href={sampelUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="group btn-brand min-h-[44px] px-4 py-2.5 font-jakarta font-bold text-[13px] justify-between w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#0D6EFD]"
+              className="group btn-brand min-h-[44px] px-4 py-2.5 font-jakarta font-bold text-[13px] justify-between w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#0B63CE]"
             >
               <span>{sampelLink?.title || 'Buka Spreadsheet Alokasi Sampel'}</span>
               <ArrowUpRight
-                className="size-4 text-[#7DD3FC] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                className="size-4 text-[#BAE6FD] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                 aria-hidden="true"
               />
             </a>
           ) : (
-            <p className="text-[13px] text-[#6B6B6B]">Belum ada tautan alokasi sampel.</p>
+            <p className="text-[13px] text-[#526075]">Belum ada tautan alokasi sampel.</p>
           )}
         </div>
 
-        {/* Anggaran Distribusi */}
-        <div className="p-6 bg-[#F5F5F5] flex flex-col justify-between gap-5">
+        <div className="p-6 bg-[#F4F7FB] flex flex-col justify-between gap-5">
           <div className="space-y-2.5">
             <div className="flex items-center justify-between">
-              <span className="font-fira font-bold text-[#1C1C1C] text-[10.5px]">
-                OPERASIONAL 02 / ANGGARAN &amp; RPD
+              <span className="font-fira font-semibold text-[#0F172A] text-[12px]">
+                Operasional 02 / Anggaran &amp; RPD
               </span>
               <LiquidGlassIcon tone="dark" size="sm">
                 <Wallet className="size-4" aria-hidden="true" />
               </LiquidGlassIcon>
             </div>
-            <h2 className="font-jakarta font-semibold text-[#1C1C1C] text-[20px]">
+            <h2 className="font-jakarta font-semibold text-[#0F172A] text-[20px]">
               Anggaran Distribusi
             </h2>
-            <p className="font-jakarta font-normal text-[#3D3D3D] text-[13.5px] leading-relaxed">
+            <p className="font-jakarta font-normal text-[#334155] text-[13.5px] leading-relaxed">
               Monitoring realisasi anggaran fungsi distribusi, Rencana Penarikan Dana (RPD), serta
               alokasi belanja perjalanan dinas dan honorarium kegiatan.
             </p>
           </div>
 
-          {(anggaranLink || !pageLoaded) ? (
+          {anggaranLink || !pageLoaded ? (
             <a
               href={anggaranUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="group btn-dark min-h-[44px] px-4 py-2.5 font-jakarta font-bold text-[13px] justify-between w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1C1C1C]"
+              className="group btn-dark min-h-[44px] px-4 py-2.5 font-jakarta font-bold text-[13px] justify-between w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#0F172A]"
             >
               <span>{anggaranLink?.title || 'Buka Monitoring Anggaran Distribusi'}</span>
               <ArrowUpRight
-                className="size-4 text-[#7DD3FC] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                className="size-4 text-[#BAE6FD] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                 aria-hidden="true"
               />
             </a>
           ) : (
-            <p className="text-[13px] text-[#6B6B6B]">Belum ada tautan monitoring anggaran.</p>
+            <p className="text-[13px] text-[#526075]">Belum ada tautan monitoring anggaran.</p>
           )}
           {operasionalExtras.length > 0 && (
-            <div className="flex flex-wrap gap-2 pt-2 border-t border-[#E6E6E6]">
+            <div className="flex flex-wrap gap-2 pt-2 border-t border-[#DCE5F0]">
               {operasionalExtras.map((link) => (
                 <ApiLinkButton key={link.id} link={link} variant="sunken" />
               ))}
@@ -480,19 +466,16 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
         </div>
       </div>
 
-      {/* SECTION 03B: Card Kustom Tambahan dari Database (CRUD Ketua Tim Distribusi) */}
       {customCards.length > 0 && <DynamicTeamCardGrid cards={customCards} />}
 
-      {/* SECTION 04: 2 Auto-Sliding Showcases (Dokumentasi Lapangan & Inflasi Bangka Barat) */}
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-[20px] w-full" data-node-id="1:770-carousels">
-        {/* Carousel 1: Dokumentasi Kegiatan */}
-        <div className="bg-white border border-[#E6E6E6] rounded-[28px] shadow-sm ring-1 ring-black/5 p-5 sm:p-[22px] flex flex-col gap-4">
-          <div className="flex items-center justify-between gap-2">
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-[20px] w-full">
+        <div className="bg-white border border-[#DCE5F0] rounded-[28px] shadow-sm ring-1 ring-black/5 p-5 sm:p-[22px] flex flex-col gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <p className="font-fira font-bold text-[#0A58CA] text-[10.5px]">
-                DOKUMENTASI LAPANGAN
+              <p className="font-fira font-semibold text-[#0A58CA] text-[12px]">
+                Dokumentasi lapangan
               </p>
-              <h2 className="font-jakarta font-semibold text-[#1C1C1C] text-[20px]">
+              <h2 className="font-jakarta font-semibold text-[#0F172A] text-[20px]">
                 Dokumentasi Kegiatan Distribusi
               </h2>
             </div>
@@ -500,17 +483,14 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
               href={resolveLinkUrl(driveDocLink?.url, 'https://drive.google.com/')}
               target="_blank"
               rel="noopener noreferrer"
-              className="group btn-white min-h-[38px] px-3 py-1.5 font-jakarta font-bold text-[12px] gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D6EFD]"
+              className="group btn-white min-h-[40px] px-3 py-1.5 font-jakarta font-bold text-[12px] gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B63CE]"
             >
               <span>{driveDocLink?.title || 'Folder Drive'}</span>
-              <ArrowUpRight
-                className="size-3.5 text-[#0A58CA]"
-                aria-hidden="true"
-              />
+              <ArrowUpRight className="size-3.5 text-[#0A58CA]" aria-hidden="true" />
             </a>
           </div>
 
-          <div className="border border-[#E6E6E6] h-[290px] sm:h-[310px] rounded-[20px] w-full overflow-hidden relative bg-[#F5F5F5]">
+          <div className="border border-[#DCE5F0] h-[290px] sm:h-[310px] rounded-[20px] w-full overflow-hidden relative bg-[#F4F7FB]">
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={`dist-doc-${docSlider.index}-${currentApiDoc?.id ?? currentDoc?.id ?? 'empty'}`}
@@ -524,20 +504,23 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
                   <div className="relative w-full h-full">
                     <img
                       src={currentApiDoc.image_url}
+                      width={640}
+                      height={360}
+                      loading="lazy"
                       alt={currentApiDoc.title}
                       className="w-full h-full object-cover"
                     />
-                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/35 to-transparent p-4 text-white">
+                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-4 text-white">
                       <p className="text-sm font-bold leading-snug">{currentApiDoc.title}</p>
                       {currentApiDoc.caption && (
-                        <p className="mt-0.5 text-xs text-white/85 line-clamp-2">{currentApiDoc.caption}</p>
+                        <p className="mt-0.5 text-xs text-white/90 line-clamp-2">{currentApiDoc.caption}</p>
                       )}
                     </div>
                   </div>
                 ) : currentDoc ? (
                   <DokumentasiSlideArtwork slide={currentDoc} />
                 ) : (
-                  <div className="flex h-full w-full items-center justify-center bg-[#F5F5F5] p-6 text-center text-[13.5px] text-[#6B6B6B]">
+                  <div className="flex h-full w-full items-center justify-center bg-[#F4F7FB] p-6 text-center text-[13.5px] text-[#526075]">
                     Belum ada slide dokumentasi yang aktif.
                   </div>
                 )}
@@ -568,9 +551,9 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
                     onClick={() => docSlider.setIndex(idx)}
                     className={`${
                       active
-                        ? 'bg-[#1C1C1C] text-[#7DD3FC] font-bold'
-                        : 'bg-[#F0F0F0] hover:bg-[#E8F3FF] text-[#3D3D3D] font-medium'
-                    } min-h-[36px] min-w-[36px] rounded-xl font-fira text-[11px] tabular-nums flex items-center justify-center cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D6EFD]`}
+                        ? 'bg-[#0F1E36] text-[#7DD3FC] font-bold'
+                        : 'bg-[#EDF3FA] hover:bg-[#E8F3FF] text-[#1E293B] font-medium'
+                    } min-h-[40px] min-w-[40px] rounded-xl font-fira text-[12px] tabular-nums flex items-center justify-center cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B63CE]`}
                   >
                     {s.id}
                   </button>
@@ -579,22 +562,37 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
             </div>
 
             <div className="flex items-center gap-1.5">
+              {docCount > 1 && (
+                <button
+                  type="button"
+                  onClick={docSlider.togglePause}
+                  aria-pressed={docSlider.paused}
+                  aria-label={docSlider.paused ? 'Putar otomatis dokumentasi' : 'Jeda putar otomatis dokumentasi'}
+                  className="btn-white min-h-[40px] min-w-[40px] p-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B63CE]"
+                >
+                  {docSlider.paused ? (
+                    <Play className="size-4" aria-hidden="true" />
+                  ) : (
+                    <Pause className="size-4" aria-hidden="true" />
+                  )}
+                </button>
+              )}
               <button
                 type="button"
                 onClick={docSlider.prev}
-                aria-label="Foto Sebelumnya"
-                className="btn-white min-h-[40px] min-w-[40px] p-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D6EFD]"
+                aria-label="Foto sebelumnya"
+                className="btn-white min-h-[40px] min-w-[40px] p-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B63CE]"
               >
                 <ChevronLeft className="size-4" aria-hidden="true" />
               </button>
               <button
                 type="button"
                 onClick={docSlider.next}
-                className="group btn-brand min-h-[40px] px-3.5 font-jakarta font-bold text-[12px] gap-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#0D6EFD]"
+                className="group btn-brand min-h-[40px] px-3.5 font-jakarta font-bold text-[12px] gap-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#0B63CE]"
               >
                 <span>Berikutnya</span>
                 <ChevronRight
-                  className="size-3.5 text-[#7DD3FC] transition-transform duration-150 group-hover:translate-x-0.5"
+                  className="size-3.5 text-[#BAE6FD] transition-transform duration-150 group-hover:translate-x-0.5"
                   aria-hidden="true"
                 />
               </button>
@@ -602,14 +600,13 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
           </div>
         </div>
 
-        {/* Carousel 2: Inflasi Bangka Barat */}
         <div className="bg-[#E8F3FF] border border-[#2294F2]/45 rounded-[28px] shadow-sm ring-1 ring-black/5 p-5 sm:p-[22px] flex flex-col gap-4">
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <p className="font-fira font-bold text-[#1C1C1C] text-[10.5px]">
-                INDIKATOR HARGA DAERAH
+              <p className="font-fira font-semibold text-[#0F172A] text-[12px]">
+                Indikator harga daerah
               </p>
-              <h2 className="font-jakarta font-semibold text-[#1C1C1C] text-[20px]">
+              <h2 className="font-jakarta font-semibold text-[#0F172A] text-[20px]">
                 Inflasi &amp; Perkembangan Harga
               </h2>
             </div>
@@ -617,13 +614,10 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
               href={resolveLinkUrl(brsInflasiLink?.url, 'https://bangkabaratkab.bps.go.id')}
               target="_blank"
               rel="noopener noreferrer"
-              className="group btn-white min-h-[38px] px-3 py-1.5 font-jakarta font-bold text-[12px] gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C1C1C]"
+              className="group btn-white min-h-[40px] px-3 py-1.5 font-jakarta font-bold text-[12px] gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F172A]"
             >
               <span>{brsInflasiLink?.title || 'Data BRS Inflasi'}</span>
-              <ArrowUpRight
-                className="size-3.5 text-[#0A58CA]"
-                aria-hidden="true"
-              />
+              <ArrowUpRight className="size-3.5 text-[#0A58CA]" aria-hidden="true" />
             </a>
           </div>
 
@@ -641,20 +635,23 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
                   <div className="relative w-full h-full">
                     <img
                       src={currentApiInflasi.image_url}
+                      width={640}
+                      height={360}
+                      loading="lazy"
                       alt={currentApiInflasi.title}
                       className="w-full h-full object-cover"
                     />
-                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/35 to-transparent p-4 text-white">
+                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-4 text-white">
                       <p className="text-sm font-bold leading-snug">{currentApiInflasi.title}</p>
                       {currentApiInflasi.caption && (
-                        <p className="mt-0.5 text-xs text-white/85 line-clamp-2">{currentApiInflasi.caption}</p>
+                        <p className="mt-0.5 text-xs text-white/90 line-clamp-2">{currentApiInflasi.caption}</p>
                       )}
                     </div>
                   </div>
                 ) : currentInflasi ? (
                   <InflasiSlideArtwork slide={currentInflasi} />
                 ) : (
-                  <div className="flex h-full w-full items-center justify-center bg-white/70 p-6 text-center text-[13.5px] text-[#3D3D3D]">
+                  <div className="flex h-full w-full items-center justify-center bg-white/80 p-6 text-center text-[13.5px] text-[#334155]">
                     Belum ada slide inflasi yang aktif.
                   </div>
                 )}
@@ -685,9 +682,9 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
                     onClick={() => inflasiSlider.setIndex(idx)}
                     className={`${
                       active
-                        ? 'bg-[#1C1C1C] text-[#7DD3FC] font-bold'
-                        : 'bg-white/85 hover:bg-white text-[#3D3D3D] font-medium'
-                    } min-h-[36px] min-w-[36px] rounded-xl font-fira text-[11px] tabular-nums flex items-center justify-center cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C1C1C]`}
+                        ? 'bg-[#0F1E36] text-[#7DD3FC] font-bold'
+                        : 'bg-white hover:bg-[#F4F7FB] text-[#1E293B] font-medium'
+                    } min-h-[40px] min-w-[40px] rounded-xl font-fira text-[12px] tabular-nums flex items-center justify-center cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F172A]`}
                   >
                     {s.id}
                   </button>
@@ -696,22 +693,37 @@ export function StatistikDistribusiPage(props: PageNavigationProps) {
             </div>
 
             <div className="flex items-center gap-1.5">
+              {inflasiCount > 1 && (
+                <button
+                  type="button"
+                  onClick={inflasiSlider.togglePause}
+                  aria-pressed={inflasiSlider.paused}
+                  aria-label={inflasiSlider.paused ? 'Putar otomatis inflasi' : 'Jeda putar otomatis inflasi'}
+                  className="btn-white min-h-[40px] min-w-[40px] p-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F172A]"
+                >
+                  {inflasiSlider.paused ? (
+                    <Play className="size-4" aria-hidden="true" />
+                  ) : (
+                    <Pause className="size-4" aria-hidden="true" />
+                  )}
+                </button>
+              )}
               <button
                 type="button"
                 onClick={inflasiSlider.prev}
-                aria-label="Slide Inflasi Sebelumnya"
-                className="btn-white min-h-[40px] min-w-[40px] p-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C1C1C]"
+                aria-label="Slide inflasi sebelumnya"
+                className="btn-white min-h-[40px] min-w-[40px] p-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F172A]"
               >
                 <ChevronLeft className="size-4" aria-hidden="true" />
               </button>
               <button
                 type="button"
                 onClick={inflasiSlider.next}
-                className="group btn-dark min-h-[40px] px-3.5 font-jakarta font-bold text-[12px] gap-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1C1C1C]"
+                className="group btn-dark min-h-[40px] px-3.5 font-jakarta font-bold text-[12px] gap-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#0F172A]"
               >
                 <span>Berikutnya</span>
                 <ChevronRight
-                  className="size-3.5 text-[#7DD3FC] transition-transform duration-150 group-hover:translate-x-0.5"
+                  className="size-3.5 text-[#BAE6FD] transition-transform duration-150 group-hover:translate-x-0.5"
                   aria-hidden="true"
                 />
               </button>

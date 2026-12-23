@@ -4,6 +4,7 @@ import {
   UserMinus,
   UserPlus,
 } from 'lucide-react';
+import { ApiErrorCard } from '../../components/common/ApiStateFeedback';
 import { CardGridSkeleton, ListItemsSkeleton } from '../../components/common/PageSkeletons';
 import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
@@ -161,7 +162,10 @@ export function SuperAdminTeamsPanel({
         </CardHeader>
         <CardContent>
           {teamsRes.loading && <CardGridSkeleton count={6} cols={2} pills={2} />}
-          {!teamsRes.loading && (
+          {!teamsRes.loading && teamsRes.error && (
+            <ApiErrorCard message={teamsRes.error} onRetry={teamsRes.refetch} />
+          )}
+          {!teamsRes.loading && !teamsRes.error && (
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
               {teams.map((tm) => (
                 <div
@@ -173,14 +177,14 @@ export function SuperAdminTeamsPanel({
                       <Badge variant="default" className="font-mono uppercase">
                         {tm.code}
                       </Badge>
-                      <span className="text-[11px] font-mono text-[#6B6B6B]">
+                      <span className="text-[12px] font-mono text-[#526075]">
                         Urutan #{tm.sort_order ?? 0}
                       </span>
                     </div>
                     <h3 className="font-semibold text-[16px] text-[#1C1C1C] leading-snug">
                       {tm.name}
                     </h3>
-                    <div className="flex items-center gap-3 text-[12px] text-[#6B6B6B]">
+                    <div className="flex items-center gap-3 text-[12px] text-[#526075]">
                       <span className="tabular-nums">
                         <strong className="text-[#1C1C1C]">{tm.admins_count ?? 0}</strong> Ketua Tim
                       </span>
@@ -199,7 +203,7 @@ export function SuperAdminTeamsPanel({
                       onClick={() => setMemberTeam(tm)}
                       className="w-full"
                     >
-                      <UserGroup className="size-3.5" />
+                      <UserGroup className="size-3.5" aria-hidden="true" />
                       <span>Kelola Anggota</span>
                     </Button>
                   </div>
@@ -223,7 +227,7 @@ export function SuperAdminTeamsPanel({
             className="rounded-2xl bg-[#F5F5F5] p-4 ring-1 ring-black/5 space-y-3"
           >
             <p className="text-xs font-semibold text-[#1C1C1C] flex items-center gap-1.5">
-              <UserPlus className="size-4 text-[#0A58CA]" />
+              <UserPlus className="size-4 text-[#0A58CA]" aria-hidden="true" />
               <span>Tambah / Ubah Anggota</span>
             </p>
             <div className="space-y-2">
@@ -246,7 +250,7 @@ export function SuperAdminTeamsPanel({
                   aria-label="Pilih peran"
                   value={selectedRole}
                   onValueChange={(v) => setSelectedRole(v as 'admin' | 'member')}
-                  className="h-10 w-52 text-xs font-medium"
+                  className="h-10 w-full sm:w-52 text-xs font-medium"
                   options={[
                     { value: 'member', label: 'Anggota Tim (member)' },
                     { value: 'admin', label: 'Ketua Tim (admin)' },
@@ -267,8 +271,10 @@ export function SuperAdminTeamsPanel({
 
           {membersRes.loading ? (
             <ListItemsSkeleton count={4} />
+          ) : membersRes.error ? (
+            <ApiErrorCard message={membersRes.error} onRetry={membersRes.refetch} />
           ) : members.length === 0 ? (
-            <p className="text-xs text-[#6B6B6B] text-center py-6">
+            <p className="text-xs text-[#526075] text-center py-6">
               Belum ada anggota pada tim ini.
             </p>
           ) : (
@@ -288,7 +294,7 @@ export function SuperAdminTeamsPanel({
                         <p className="text-xs font-semibold text-[#1C1C1C]">
                           {m.name || m.email}
                         </p>
-                        <p className="text-[11px] font-mono text-[#6B6B6B]">{m.nip || m.email}</p>
+                        <p className="text-[12px] font-mono text-[#526075]">{m.nip || m.email}</p>
                       </TableCell>
                       <TableCell>
                         <Badge variant={m.role === 'admin' ? 'default' : 'secondary'}>
@@ -310,9 +316,9 @@ export function SuperAdminTeamsPanel({
                             title="Keluarkan dari tim"
                             aria-label={`Keluarkan ${m.name || m.email}`}
                             onClick={() => handleRemoveMember(m)}
-                            className="text-red-600 hover:bg-red-50"
+                            className="text-[#B91C1C] hover:bg-red-50"
                           >
-                            <UserMinus className="size-3.5" />
+                            <UserMinus className="size-3.5" aria-hidden="true" />
                           </Button>
                         </div>
                       </TableCell>

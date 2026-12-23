@@ -1,5 +1,6 @@
 import type { WorkBook } from 'xlsx';
 import type { ApiSocialSurveyDetailResponse } from '../types';
+import { getLocalIsoDate } from './format';
 
 export interface ParsedSocialAssignmentRow {
   kecamatan: string;
@@ -287,7 +288,7 @@ export async function exportSocialSurveyToExcel(detail: ApiSocialSurveyDetailRes
   XLSX.utils.book_append_sheet(wb, ws2, 'Rekap Kecamatan');
 
   const safeSlug = survey.code.replace(/[^a-z0-9-_]/gi, '_') || 'survei_sosial';
-  const dateTag = new Date().toISOString().slice(0, 10);
+  const dateTag = getLocalIsoDate();
   XLSX.writeFile(wb, `progres_${safeSlug}_${dateTag}.xlsx`);
 }
 

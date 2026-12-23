@@ -9,6 +9,7 @@ import {
   ShieldCheck,
   User,
 } from 'lucide-react';
+import { getInitials } from '../../lib/format';
 import { AuthUser, PageId } from '../../types';
 
 export interface UserAvatarMenuProps {
@@ -27,22 +28,11 @@ function getRoleLabel(user: AuthUser): string {
   return 'Pegawai';
 }
 
-function getInitials(name: string): string {
-  return (
-    name
-      .trim()
-      .split(/\s+/)
-      .slice(0, 2)
-      .map((part) => part[0]?.toUpperCase() ?? '')
-      .join('') || 'U'
-  );
-}
-
 const ITEM_BASE_CLASS =
-  'group/item w-full h-10 px-3 rounded-[12px] flex items-center justify-between gap-2.5 text-[13.5px] font-medium text-[#0F172A] dark:text-[#F0F6FC] hover:bg-[#E8F3FF]/85 hover:text-[#0A58CA] focus-visible:bg-[#E8F3FF]/85 focus-visible:text-[#0A58CA] dark:hover:bg-[#132945]/90 dark:hover:text-[#7DD3FC] dark:focus-visible:bg-[#132945]/90 dark:focus-visible:text-[#7DD3FC] focus-visible:outline-none transition-colors duration-150 cursor-pointer';
+  'group/item w-full min-h-11 sm:min-h-10 px-3 rounded-xl flex items-center justify-between gap-2.5 text-[13.5px] font-medium text-[#0F172A] hover:bg-[#E8F3FF] hover:text-[#0A58CA] focus-visible:outline-2 focus-visible:outline-[#0A58CA] focus-visible:outline-offset-[-2px] focus-visible:bg-[#E8F3FF] focus-visible:text-[#0A58CA] transition-colors duration-150';
 
 const ITEM_ICON_CLASS =
-  'size-4 shrink-0 text-[#526075] group-hover/item:text-[#0A58CA] group-focus-visible/item:text-[#0A58CA] dark:text-[#8EA3C0] dark:group-hover/item:text-[#7DD3FC] dark:group-focus-visible/item:text-[#7DD3FC] transition-colors duration-150';
+  'size-4 shrink-0 text-[#526075] group-hover/item:text-[#0A58CA] group-focus-visible/item:text-[#0A58CA] transition-colors duration-150';
 
 export function UserAvatarMenu({
   user,
@@ -138,20 +128,19 @@ export function UserAvatarMenu({
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
         aria-label={`Menu akun (${user.name})`}
-        title={user.name}
-        className={`avatar-trigger-ring relative rounded-full flex items-center justify-center cursor-pointer transition-[transform,box-shadow] duration-150 hover:scale-[1.04] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A58CA] focus-visible:ring-offset-2 dark:focus-visible:ring-[#60A5FA] dark:focus-visible:ring-offset-[#0D1628] ${
-          variant === 'navbar' ? 'size-11 sm:size-9' : 'size-9'
-        }`}
+        className="avatar-trigger-ring relative size-11 sm:size-9 rounded-full flex items-center justify-center transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A58CA] focus-visible:ring-offset-2"
       >
-        <span className="size-full rounded-full overflow-hidden bg-white dark:bg-[#0D1628] p-[1.5px] flex items-center justify-center">
+        <span className="size-full rounded-full overflow-hidden bg-white p-[1.5px] flex items-center justify-center">
           {user.avatar_url ? (
             <img
               src={user.avatar_url}
               alt={user.name}
+              width={36}
+              height={36}
               className="size-full rounded-full object-cover"
             />
           ) : (
-            <span className="size-full rounded-full bg-gradient-to-br from-[#38BDF8] via-[#0D6EFD] to-[#084FB0] text-white font-semibold text-[11.5px] leading-none flex items-center justify-center">
+            <span className="size-full rounded-full bg-[#0B63CE] text-white font-semibold text-[12px] leading-none flex items-center justify-center">
               {initials}
             </span>
           )}
@@ -165,22 +154,24 @@ export function UserAvatarMenu({
             id={menuId}
             role="menu"
             aria-label="Menu akun pengguna"
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 6, scale: 0.97 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 4, scale: 0.97 }}
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 4 }}
             transition={
               prefersReducedMotion
                 ? { duration: 0 }
                 : { duration: 0.16, ease: [0.22, 1, 0.36, 1] }
             }
-            className="avatar-menu-popover absolute right-0 mt-2.5 w-[264px] max-w-[calc(100vw-2rem)] rounded-[22px] overflow-hidden z-50 origin-top-right"
+            className="avatar-menu-popover fixed inset-x-4 top-[76px] sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2.5 sm:w-[272px] rounded-[20px] overflow-hidden z-50 origin-top-right"
           >
             <div className="px-3.5 py-3 flex items-center gap-2.5">
-              <span className="size-9 rounded-full overflow-hidden bg-gradient-to-br from-[#38BDF8] via-[#0D6EFD] to-[#084FB0] text-white font-semibold text-[12px] flex items-center justify-center shrink-0 ring-1 ring-white/80 dark:ring-white/15">
+              <span className="size-9 rounded-full overflow-hidden bg-[#0B63CE] text-white font-semibold text-[12px] flex items-center justify-center shrink-0">
                 {user.avatar_url ? (
                   <img
                     src={user.avatar_url}
                     alt={user.name}
+                    width={36}
+                    height={36}
                     className="size-full object-cover"
                   />
                 ) : (
@@ -188,23 +179,23 @@ export function UserAvatarMenu({
                 )}
               </span>
               <div className="min-w-0 flex-1">
-                <p className="text-[13px] font-semibold text-[#0F172A] dark:text-[#F0F6FC] truncate leading-tight">
+                <p className="text-[13px] font-semibold text-[#0F172A] truncate leading-tight">
                   {user.name}
                 </p>
-                <p className="text-[11px] font-mono text-[#526075] dark:text-[#8EA3C0] truncate mt-0.5">
+                <p className="text-[12px] text-[#526075] truncate mt-0.5 tabular-nums">
                   {subtitle}
                 </p>
               </div>
               {variant === 'admin' && (
-                <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-gradient-to-b from-[#E8F3FF] to-[#D6EBFF] text-[#0A58CA] ring-1 ring-[#0B63CE]/20 dark:from-[#1D4ED8]/40 dark:to-[#0E74F4]/25 dark:text-[#BAE6FD] dark:ring-[#7DD3FC]/30 shrink-0 whitespace-nowrap">
+                <span className="text-[12px] font-semibold px-2 py-0.5 rounded-full bg-[#E8F3FF] text-[#0A58CA] shrink-0 whitespace-nowrap">
                   {roleLabel}
                 </span>
               )}
             </div>
 
-            <div role="separator" className="h-px bg-[#0F172A]/8 dark:bg-white/10" />
+            <div role="separator" className="h-px bg-[#DCE5F0]" />
 
-            <div className="p-1.5 flex flex-col gap-0.5">
+            <div className="p-2 flex flex-col gap-1">
               <button
                 type="button"
                 role="menuitem"
@@ -240,7 +231,7 @@ export function UserAvatarMenu({
                     <LayoutDashboard aria-hidden="true" className={ITEM_ICON_CLASS} />
                     <span className="truncate">Dashboard</span>
                   </span>
-                  <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-gradient-to-b from-[#E8F3FF] to-[#D6EBFF] text-[#0A58CA] ring-1 ring-[#0B63CE]/20 dark:from-[#1D4ED8]/40 dark:to-[#0E74F4]/25 dark:text-[#BAE6FD] dark:ring-[#7DD3FC]/30 shrink-0 whitespace-nowrap">
+                  <span className="inline-flex items-center gap-1 text-[12px] font-semibold px-2 py-0.5 rounded-full bg-[#E8F3FF] text-[#0A58CA] shrink-0 whitespace-nowrap">
                     <ShieldCheck aria-hidden="true" className="size-3 shrink-0" />
                     <span>{roleLabel}</span>
                   </span>
@@ -273,7 +264,7 @@ export function UserAvatarMenu({
                     <span className="truncate">Penugasan Saya</span>
                   </span>
                   {activeAssignmentCount > 0 && (
-                    <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-gradient-to-b from-[#FF453A] to-[#FF2D20] text-white text-[10.5px] font-semibold tabular-nums leading-none shrink-0">
+                    <span className="inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-[#C81E1E] text-white text-[12px] font-semibold tabular-nums leading-none shrink-0">
                       {activeAssignmentCount > 99 ? '99+' : activeAssignmentCount}
                     </span>
                   )}
@@ -281,18 +272,18 @@ export function UserAvatarMenu({
               )}
             </div>
 
-            <div role="separator" className="h-px bg-[#0F172A]/8 dark:bg-white/10" />
+            <div role="separator" className="h-px bg-[#DCE5F0]" />
 
-            <div className="p-1.5 flex flex-col gap-0.5">
+            <div className="p-2 flex flex-col gap-1">
               <button
                 type="button"
                 role="menuitem"
                 onClick={() => handleAction(onRequestLogout)}
-                className="group/logout w-full h-10 px-3 rounded-[12px] flex items-center gap-2.5 text-[13.5px] font-medium text-[#0F172A] dark:text-[#F0F6FC] hover:bg-[#FEF2F2] hover:text-[#B91C1C] focus-visible:bg-[#FEF2F2] focus-visible:text-[#B91C1C] dark:hover:bg-[#451A23]/80 dark:hover:text-[#FCA5A5] dark:focus-visible:bg-[#451A23]/80 dark:focus-visible:text-[#FCA5A5] focus-visible:outline-none transition-colors duration-150 cursor-pointer"
+                className="group/logout w-full min-h-11 sm:min-h-10 px-3 rounded-xl flex items-center gap-2.5 text-[13.5px] font-medium text-[#0F172A] hover:bg-[#FDE8E8] hover:text-[#B91C1C] focus-visible:outline-2 focus-visible:outline-[#B91C1C] focus-visible:outline-offset-[-2px] focus-visible:bg-[#FDE8E8] focus-visible:text-[#B91C1C] transition-colors duration-150"
               >
                 <LogOut
                   aria-hidden="true"
-                  className="size-4 shrink-0 text-[#526075] group-hover/logout:text-[#B91C1C] group-focus-visible/logout:text-[#B91C1C] dark:text-[#8EA3C0] dark:group-hover/logout:text-[#FCA5A5] dark:group-focus-visible/logout:text-[#FCA5A5] transition-colors duration-150"
+                  className="size-4 shrink-0 text-[#526075] group-hover/logout:text-[#B91C1C] group-focus-visible/logout:text-[#B91C1C] transition-colors duration-150"
                 />
                 <span className="truncate">Keluar</span>
               </button>

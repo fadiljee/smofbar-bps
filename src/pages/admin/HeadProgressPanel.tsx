@@ -6,7 +6,9 @@ import {
   Image as PhotoIcon,
   Trophy as TrophyIcon,
 } from 'lucide-react';
+import { ApiErrorCard } from '../../components/common/ApiStateFeedback';
 import { useApiQuery } from '../../hooks/useApiQuery';
+import { formatDateTimeId, formatDuration, getInitials } from '../../lib/format';
 import type { ApiActivity, ApiFastestCompletion } from '../../types/api';
 import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
@@ -49,46 +51,10 @@ function avatarFallbackColor(name: string): string {
   return AVATAR_PALETTE[Math.abs(hash) % AVATAR_PALETTE.length];
 }
 
-function getInitials(name: string): string {
-  return (
-    name
-      .trim()
-      .split(/\s+/)
-      .slice(0, 2)
-      .map((part) => part[0]?.toUpperCase() ?? '')
-      .join('') || 'P'
-  );
-}
-
-function formatDuration(seconds: number): string {
-  if (seconds < 60) return `${Math.max(1, seconds)} dtk`;
-  const mins = Math.floor(seconds / 60);
-  if (mins < 60) return `${mins} mnt`;
-  const hours = Math.floor(mins / 60);
-  const remMins = mins % 60;
-  if (hours < 24) return remMins > 0 ? `${hours}j ${remMins}m` : `${hours} jam`;
-  const days = Math.floor(hours / 24);
-  const remHours = hours % 24;
-  return remHours > 0 ? `${days}h ${remHours}j` : `${days} hari`;
-}
-
 function formatDeltaFromFirst(seconds: number, firstSeconds: number): string | null {
   const diff = seconds - firstSeconds;
   if (diff <= 0) return null;
   return `+${formatDuration(diff)} dari #1`;
-}
-
-function formatDateTime(iso: string | null): string {
-  if (!iso) return '-';
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return iso;
-  return d.toLocaleString('id-ID', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
 }
 
 function CrownSvg({ className = 'size-5' }: { className?: string }) {
@@ -170,7 +136,7 @@ export const HeadProgressPanel: React.FC = () => {
         pedestalCls:
           'h-14 bg-[#0B63CE] text-white',
         cardCls:
-          'bg-gradient-to-b from-[#E8F3FF]/65 via-white to-white dark:from-[#132945]/75 dark:via-[#111B2E] dark:to-[#111B2E] border-[#0B63CE]/30 pt-5 pb-4',
+          'bg-[#EEF6FF] border-[#0B63CE]/30 pt-5 pb-4',
         avatarRing: 'ring-4 ring-[#0B63CE]/25 size-16 sm:size-20',
         avatarBg: 'bg-[#0B63CE] text-white',
         scoreCls: 'text-[#0A58CA]',
@@ -180,7 +146,7 @@ export const HeadProgressPanel: React.FC = () => {
         pedestalLabel: '2nd',
         pedestalCls: 'h-10 bg-[#1C1C1C] text-white',
         cardCls:
-          'bg-gradient-to-b from-[#F4F7FB] to-white dark:from-[#17233B] dark:to-[#111B2E] border-[#E6E6E6] pt-5 pb-4',
+          'bg-[#F4F7FB] border-[#DCE5F0] pt-5 pb-4',
         avatarRing: 'ring-4 ring-[#E8F3FF] size-14 sm:size-16',
         avatarBg: 'bg-[#1C1C1C] text-white',
         scoreCls: 'text-[#1C1C1C]',
@@ -190,7 +156,7 @@ export const HeadProgressPanel: React.FC = () => {
         pedestalLabel: '3rd',
         pedestalCls: 'h-8 bg-[#E6E6E6] text-[#1C1C1C]',
         cardCls:
-          'bg-gradient-to-b from-[#FAFAFA] to-white dark:from-[#17233B] dark:to-[#111B2E] border-[#E6E6E6] pt-5 pb-4',
+          'bg-[#F8FAFC] border-[#DCE5F0] pt-5 pb-4',
         avatarRing: 'ring-4 ring-[#EFEFEF] size-14 sm:size-16',
         avatarBg: 'bg-[#E8F3FF] text-[#0A58CA]',
         scoreCls: 'text-[#3D3D3D]',
@@ -236,6 +202,8 @@ export const HeadProgressPanel: React.FC = () => {
               {item.completed_by_avatar_url ? (
                 <img
                   src={item.completed_by_avatar_url}
+                  width={80}
+                  height={80}
                   alt={item.completed_by_name}
                   className="size-full object-cover"
                 />
@@ -401,6 +369,14 @@ export const HeadProgressPanel: React.FC = () => {
                 ))}
               </div>
             </div>
+          ) : activitiesRes.error || res.error ? (
+            <ApiErrorCard
+              message={activitiesRes.error || res.error || 'Gagal memuat papan peringkat.'}
+              onRetry={() => {
+                activitiesRes.refetch();
+                res.refetch();
+              }}
+            />
           ) : !selectedActivity ? (
             <div className="py-12 text-center">
               <TrophyIcon className="size-10 mx-auto text-[#A3A3A3]" />
@@ -464,6 +440,8 @@ export const HeadProgressPanel: React.FC = () => {
                             {item.completed_by_avatar_url ? (
                               <img
                                 src={item.completed_by_avatar_url}
+                                width={40}
+                                height={40}
                                 alt={item.completed_by_name}
                                 className="size-full object-cover"
                               />
@@ -487,7 +465,7 @@ export const HeadProgressPanel: React.FC = () => {
                             <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11.5px] text-[#6B6B6B]">
                               <span className="inline-flex items-center gap-1">
                                 <CheckCircleIcon className="size-3.5 text-[#0A58CA]" aria-hidden="true" />
-                                {formatDateTime(item.completed_at)}
+                                {formatDateTimeId(item.completed_at)}
                               </span>
                               {item.evidence_url && (
                                 <a
@@ -541,7 +519,7 @@ export const HeadProgressPanel: React.FC = () => {
         title={lightbox ? `Foto Bukti: ${lightbox.name}` : 'Foto Bukti'}
         description={
           lightbox
-            ? `${lightbox.title} · Selesai ${formatDateTime(lightbox.completedAt)}`
+            ? `${lightbox.title} · Selesai ${formatDateTimeId(lightbox.completedAt)}`
             : ''
         }
       >

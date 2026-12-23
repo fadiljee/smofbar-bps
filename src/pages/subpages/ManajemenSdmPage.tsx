@@ -34,6 +34,7 @@ import { Sheet } from '../../components/ui/sheet';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../components/ui/tabs';
 import { useAuth } from '../../context/AuthContext';
 import { useApiQuery } from '../../hooks';
+import { getInitials } from '../../lib/format';
 import { resolvePageCards } from '../../lib/pageCards';
 import {
   ApiAward,
@@ -63,13 +64,6 @@ const SECTION_LABELS: Record<string, { kicker: string; title: string }> = {
     title: 'Pegawai Teladan Triwulanan',
   },
 };
-
-function getInitials(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return 'P';
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
-}
 
 function getStatusBadgeVariant(status: ApiEmployee['status']): BadgeProps['variant'] {
   switch (status) {
@@ -132,7 +126,7 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
       const div = emp.division?.trim();
       if (div) unique.add(div);
     }
-    return Array.from(unique).sort((a, b) => a.localeCompare(b, 'id'));
+    return Array.from(unique).toSorted((a, b) => a.localeCompare(b, 'id'));
   }, [employees]);
 
   const filteredEmployees = useMemo(() => {
@@ -162,11 +156,12 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
     emp: ApiEmployee,
     size: 'sm' | 'md' | 'lg' = 'md'
   ) => {
+    const dim = size === 'lg' ? 56 : size === 'sm' ? 28 : 36;
     const sizeClasses =
       size === 'lg'
         ? 'size-14 text-[16px] ring-2 ring-white shadow-sm'
         : size === 'sm'
-          ? 'size-7 text-[11px] ring-1 ring-black/6'
+          ? 'size-7 text-[12px] ring-1 ring-black/6'
           : 'size-9 text-[12px] ring-1 ring-black/6';
 
     return (
@@ -177,6 +172,8 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
           <img
             src={emp.avatar_url}
             alt={emp.name}
+            width={dim}
+            height={dim}
             loading="lazy"
             className="size-full object-cover"
           />
@@ -198,18 +195,18 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
     return (
       <div
         key={key}
-        className={`rounded-xl bg-[#FAFAFA] ring-1 ring-[#EAEAEA] px-3.5 py-2.5 flex items-center justify-between gap-2.5 ${
+        className={`rounded-xl bg-[#F4F7FB] ring-1 ring-[#DCE5F0] px-3.5 py-2.5 flex items-center justify-between gap-2.5 ${
           options?.fullWidth ? 'sm:col-span-2' : ''
         }`}
       >
         <div className="min-w-0">
-          <p className="text-[11px] font-medium text-[#6B6B6B]">
+          <p className="text-[12px] font-medium text-[#526075]">
             {label}
           </p>
           <p
-            className={`mt-0.5 text-[13px] font-semibold text-[#1C1C1C] break-all ${
+            className={`mt-0.5 text-[13px] font-semibold break-all ${
               options?.mono ? 'font-mono text-[12.5px] tabular-nums' : ''
-            } ${!clean ? 'text-[#9A9A9A] font-normal' : ''}`}
+            } ${!clean ? 'text-[#526075] font-normal' : 'text-[#0F172A]'}`}
           >
             {clean || 'Belum diisi'}
           </p>
@@ -221,12 +218,12 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
             onClick={() => handleCopy(key, clean)}
             title={isCopied ? 'Tersalin' : `Salin ${label}`}
             aria-label={`Salin ${label}`}
-            className="size-8 rounded-lg shrink-0"
+            className="size-10 sm:size-8 rounded-lg shrink-0"
           >
             {isCopied ? (
-              <CheckIcon aria-hidden="true" className="size-3.5" />
+              <CheckIcon aria-hidden="true" className="size-4" />
             ) : (
-              <ClipboardDocumentIcon aria-hidden="true" className="size-3.5" />
+              <ClipboardDocumentIcon aria-hidden="true" className="size-4" />
             )}
           </Button>
         )}
@@ -252,12 +249,11 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
         <DynamicTeamCardGrid cards={cards} />
       )}
 
-      {/* Pegawai Teladan */}
       <article className="card flex flex-col gap-5">
         <div className="flex items-center justify-between gap-3">
           <div>
             <p className="label-kartu">Pegawai teladan triwulanan</p>
-            <h2 className="text-[20px] font-semibold text-[#1C1C1C] mt-1">
+            <h2 className="text-[20px] font-semibold text-[#0F172A] mt-1">
               Apresiasi Kinerja Pegawai
             </h2>
           </div>
@@ -266,8 +262,10 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
 
         {awardsRes.loading ? (
           <AwardCardsSkeleton count={3} />
+        ) : awardsRes.error ? (
+          <ApiErrorCard message={awardsRes.error} onRetry={awardsRes.refetch} />
         ) : awards.length === 0 ? (
-          <p className="text-[14px] text-[#3D3D3D]">
+          <p className="text-[14px] text-[#334155]">
             Belum ada data pegawai teladan tercatat di database.
           </p>
         ) : (
@@ -275,17 +273,17 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
             {awards.map((award) => (
               <div
                 key={award.id}
-                className="rounded-[20px] bg-[#F5F5F5] p-5 ring-1 ring-black/5 flex flex-col gap-1.5"
+                className="rounded-[20px] bg-[#F4F7FB] p-5 ring-1 ring-black/5 flex flex-col gap-1.5"
               >
                 <span className="text-[12px] font-semibold text-[#0A58CA] tabular-nums">
                   TA {award.year} · Triwulan {award.quarter}
                   {award.rank ? ` · #${award.rank}` : ''}
                 </span>
-                <p className="font-semibold text-[15px] text-[#1C1C1C]">
+                <p className="font-semibold text-[15px] text-[#0F172A]">
                   {award.employee?.name || `Pegawai #${award.employee_id}`}
                 </p>
                 {award.score !== null && (
-                  <p className="text-[13px] text-[#3D3D3D] tabular-nums">Skor: {award.score}</p>
+                  <p className="text-[13px] text-[#334155] tabular-nums">Skor: {award.score}</p>
                 )}
               </div>
             ))}
@@ -293,9 +291,8 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
         )}
       </article>
 
-      {/* Direktori Pegawai */}
       <article id="panel-database-pegawai" className="card flex flex-col gap-5">
-        <div className="flex flex-col gap-4 border-b border-[#E6E6E6] pb-4">
+        <div className="flex flex-col gap-4 border-b border-[#DCE5F0] pb-4">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <div>
               <p className="label-kartu">
@@ -305,7 +302,7 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
                   : employees.length}
                 )
               </p>
-              <h3 className="text-[20px] font-semibold text-[#1C1C1C] mt-1">Database Pegawai</h3>
+              <h3 className="text-[20px] font-semibold text-[#0F172A] mt-1">Database Pegawai</h3>
             </div>
 
             <div className="flex flex-wrap items-center gap-2.5">
@@ -336,26 +333,27 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
               <div className="relative w-full sm:w-[260px]">
                 <Search
                   aria-hidden="true"
-                  className="size-4 text-[#6B6B6B] absolute left-3.5 top-1/2 -translate-y-1/2"
+                  className="size-4 text-[#526075] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
                 />
                 <input
                   type="text"
+                  aria-label="Cari nama, NIP, atau jabatan pegawai"
                   value={empQuery}
                   onChange={(e) => {
                     setEmpQuery(e.target.value);
                     setEmpPage(1);
                   }}
                   placeholder="Cari nama, NIP, jabatan..."
-                  className="w-full h-11 bg-[#F5F5F5] ring-1 ring-[#E6E6E6] focus:ring-2 focus:ring-[#0B63CE] focus:bg-white focus:outline-none rounded-[12px] pl-10 pr-9 text-[13.5px] text-[#1C1C1C] placeholder:text-[#6B6B6B] transition"
+                  className="w-full h-11 bg-[#F4F7FB] ring-1 ring-[#7A8CA3]/60 focus:ring-2 focus:ring-[#0B63CE] focus:bg-white focus:outline-none rounded-[12px] pl-10 pr-10 text-[16px] sm:text-[13.5px] text-[#0F172A] placeholder:text-[#526075] transition"
                 />
                 {empQuery && (
                   <button
                     type="button"
                     onClick={() => setEmpQuery('')}
                     aria-label="Hapus pencarian"
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 size-6 rounded-full flex items-center justify-center text-[#6B6B6B] hover:bg-[#E6E6E6] hover:text-[#1C1C1C] cursor-pointer"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 size-8 rounded-full flex items-center justify-center text-[#526075] hover:bg-[#E2E8F0] hover:text-[#0F172A] cursor-pointer"
                   >
-                    <XMarkIcon aria-hidden="true" className="size-3.5" />
+                    <XMarkIcon aria-hidden="true" className="size-4" />
                   </button>
                 )}
               </div>
@@ -364,7 +362,7 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
                 variant={showAllColumns ? 'default' : 'outline'}
                 onClick={() => setShowAllColumns((prev) => !prev)}
                 aria-pressed={showAllColumns}
-                className="h-11 rounded-[12px] px-3.5"
+                className="hidden md:inline-flex h-11 rounded-[12px] px-3.5"
               >
                 <TableCellsIcon aria-hidden="true" className="size-4 shrink-0" />
                 <span>{showAllColumns ? 'Mode Ringkas' : 'Semua Kolom (19)'}</span>
@@ -372,10 +370,10 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
             </div>
           </div>
 
-          <p className="text-[12.5px] text-[#595959]">
+          <p className="text-[12.5px] text-[#526075]">
             {showAllColumns
-              ? 'Mode spreadsheet menampilkan seluruh 19 kolom database. Klik baris pegawai untuk melihat ringkasan & salin data.'
-              : 'Klik baris pegawai untuk membuka detail lengkap (19 field: kepegawaian, bank & pajak, kendaraan dinas, kontak) + salin 1-klik.'}
+              ? 'Mode spreadsheet menampilkan seluruh 19 kolom database. Klik nama pegawai untuk melihat ringkasan dan salin data.'
+              : 'Klik nama pegawai untuk membuka detail lengkap (kepegawaian, bank & pajak, kendaraan dinas, kontak) beserta tombol salin.'}
           </p>
         </div>
 
@@ -390,6 +388,15 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
             >
               <TableSkeleton rows={5} cols={showAllColumns ? 8 : 6} />
             </motion.div>
+          ) : employeesRes.error ? (
+            <motion.div
+              key="emp-error"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+            >
+              <ApiErrorCard message={employeesRes.error} onRetry={employeesRes.refetch} />
+            </motion.div>
           ) : filteredEmployees.length === 0 ? (
             <motion.p
               key="emp-empty"
@@ -397,199 +404,248 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -4 }}
               transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-              className="text-[14px] text-[#3D3D3D]"
+              className="text-[14px] text-[#334155]"
             >
               {employees.length === 0
                 ? 'Belum ada data pegawai. Super Admin dapat mengimpor data pegawai melalui menu Admin (CSV).'
                 : 'Tidak ada pegawai yang cocok dengan filter atau pencarian saat ini.'}
             </motion.p>
-          ) : !showAllColumns ? (
-            <motion.div
-              key="emp-compact"
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -4 }}
-              transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-              className="overflow-x-auto min-h-[360px] bg-white rounded-[20px] ring-1 ring-[#E6E6E6]"
-            >
-              <table className="w-full text-left border-collapse text-[13px]">
-                <thead className="border-b border-[#E6E6E6] bg-[#FAFAFA] text-[#525252] font-semibold text-[11.5px] ">
-                  <tr>
-                    <th className="px-4 py-3.5">Pegawai</th>
-                    <th className="px-4 py-3.5">Fungsi / Subbag</th>
-                    <th className="px-4 py-3.5">NIP / NIP BPS</th>
-                    <th className="px-4 py-3.5">Pangkat / Gol</th>
-                    <th className="px-4 py-3.5">Kontak</th>
-                    <th className="px-4 py-3.5 text-right">Status</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#EFEFEF] bg-white">
-                  {pagedEmployees.map((emp) => {
-                    const rankGrade =
-                      emp.rank_grade ||
-                      [emp.rank, emp.grade].filter(Boolean).join(' / ') ||
-                      '-';
-                    const primaryEmail = emp.email || emp.personal_email || null;
-                    return (
-                      <tr
-                        key={emp.id}
-                        onClick={() => openEmployeeDetail(emp)}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter' || e.key === ' ') {
-                            e.preventDefault();
-                            openEmployeeDetail(emp);
-                          }
-                        }}
-                        tabIndex={0}
-                        role="button"
-                        aria-label={`Lihat detail ${emp.name}`}
-                        className="group cursor-pointer hover:bg-[#F0F6FE] focus-visible:outline-none focus-visible:bg-[#E8F3FF]/55 transition-colors"
-                      >
-                        <td className="px-4 py-3.5">
-                          <div className="flex items-center gap-3 min-w-[210px]">
-                            {renderAvatar(emp, 'md')}
-                            <div className="min-w-0">
-                              <p className="font-semibold text-[#1C1C1C] group-hover:text-[#0A58CA] transition-colors truncate">
-                                {emp.name}
-                              </p>
-                              <p className="text-[12px] text-[#595959] truncate">
-                                {emp.position || 'Jabatan belum diisi'}
-                              </p>
-                            </div>
-                          </div>
-                        </td>
-                        <td className="px-4 py-3.5 text-[#3D3D3D] max-w-[200px]">
-                          <span className="line-clamp-2">{emp.division || '-'}</span>
-                        </td>
-                        <td className="px-4 py-3.5 whitespace-nowrap">
-                          <p className="font-mono text-[12.5px] text-[#1C1C1C] tabular-nums">
-                            {emp.nip || '-'}
-                          </p>
-                          {emp.nip_bps && (
-                            <p className="font-mono text-[11.5px] text-[#595959] tabular-nums mt-0.5">
-                              BPS: {emp.nip_bps}
-                            </p>
-                          )}
-                        </td>
-                        <td className="px-4 py-3.5 whitespace-nowrap">
-                          <p className="text-[#1C1C1C] font-medium">{rankGrade}</p>
-                          {emp.tmt_bps_babar && (
-                            <p className="text-[11.5px] text-[#595959] tabular-nums mt-0.5">
-                              TMT: {emp.tmt_bps_babar}
-                            </p>
-                          )}
-                        </td>
-                        <td className="px-4 py-3.5 max-w-[220px]">
-                          <p className="text-[#1C1C1C] truncate">{primaryEmail || '-'}</p>
-                          {emp.phone && (
-                            <p className="font-mono text-[11.5px] text-[#595959] tabular-nums mt-0.5">
-                              {emp.phone}
-                            </p>
-                          )}
-                        </td>
-                        <td className="px-4 py-3.5 whitespace-nowrap text-right">
-                          <div className="inline-flex items-center gap-2 justify-end">
-                            <Badge variant={getStatusBadgeVariant(emp.status)}>
-                              {formatStatusLabel(emp.status)}
-                            </Badge>
-                            <ChevronRightIcon
-                              aria-hidden="true"
-                              className="size-4 text-[#8C8C8C] group-hover:text-[#0A58CA] group-hover:translate-x-0.5 transition-[background-color,border-color,color,box-shadow,transform,opacity]"
-                            />
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </motion.div>
           ) : (
             <motion.div
-              key="emp-full"
+              key={showAllColumns ? 'emp-full' : 'emp-compact'}
               initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -4 }}
               transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-              className="overflow-auto min-h-[360px] max-h-[560px] bg-white rounded-[20px] ring-1 ring-[#E6E6E6]"
+              className="space-y-3"
             >
-              <table className="w-full min-w-[1650px] text-left border-collapse text-[13px]">
-                <thead className="sticky top-0 z-20 border-b border-[#E6E6E6] bg-[#FAFAFA] text-[#525252] font-semibold text-[11.5px] ">
-                  <tr>
-                    <th className="sticky left-0 z-30 bg-[#FAFAFA] px-4 py-3.5 whitespace-nowrap shadow-[1px_0_0_#E6E6E6]">
-                      Nama
-                    </th>
-                    <th className="px-4 py-3.5 whitespace-nowrap">Jabatan</th>
-                    <th className="px-4 py-3.5 whitespace-nowrap">Fungsi/Subbag</th>
-                    <th className="px-4 py-3.5 whitespace-nowrap">NIP</th>
-                    <th className="px-4 py-3.5 whitespace-nowrap">NIP BPS</th>
-                    <th className="px-4 py-3.5 whitespace-nowrap">Golongan</th>
-                    <th className="px-4 py-3.5 whitespace-nowrap">Pangkat</th>
-                    <th className="px-4 py-3.5 whitespace-nowrap">Pangkat/Gol Ruang</th>
-                    <th className="px-4 py-3.5 whitespace-nowrap">Nama Bank</th>
-                    <th className="px-4 py-3.5 whitespace-nowrap">Nomor Rekening</th>
-                    <th className="px-4 py-3.5 whitespace-nowrap">Kendaraan Dinas</th>
-                    <th className="px-4 py-3.5 whitespace-nowrap">Nomor Plat</th>
-                    <th className="px-4 py-3.5 whitespace-nowrap">NPWP</th>
-                    <th className="px-4 py-3.5 whitespace-nowrap">Email BPS</th>
-                    <th className="px-4 py-3.5 whitespace-nowrap">Gmail</th>
-                    <th className="px-4 py-3.5 whitespace-nowrap">NIK</th>
-                    <th className="px-4 py-3.5 whitespace-nowrap">TMT BPS Babar</th>
-                    <th className="px-4 py-3.5 whitespace-nowrap">No. HP</th>
-                    <th className="px-4 py-3.5 whitespace-nowrap">Status</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#EFEFEF] bg-white">
-                  {pagedEmployees.map((emp) => {
-                    const rankGrade =
-                      emp.rank_grade ||
-                      [emp.rank, emp.grade].filter(Boolean).join(' / ') ||
-                      '-';
-                    return (
-                      <tr
-                        key={emp.id}
-                        onClick={() => openEmployeeDetail(emp)}
-                        className="group cursor-pointer hover:bg-[#F0F6FE] transition-colors"
-                      >
-                        <td className="sticky left-0 z-10 bg-white group-hover:bg-[#F0F6FE] px-4 py-3 font-semibold text-[#1C1C1C] whitespace-nowrap shadow-[1px_0_0_#E6E6E6]">
-                          <div className="flex items-center gap-2.5">
-                            {renderAvatar(emp, 'sm')}
-                            <span className="group-hover:text-[#0A58CA] transition-colors">
+              <div className="md:hidden space-y-2.5">
+                {pagedEmployees.map((emp) => {
+                  const rankGrade =
+                    emp.rank_grade ||
+                    [emp.rank, emp.grade].filter(Boolean).join(' / ') ||
+                    '-';
+                  return (
+                    <button
+                      key={emp.id}
+                      type="button"
+                      onClick={() => openEmployeeDetail(emp)}
+                      className="w-full text-left rounded-2xl bg-white p-4 ring-1 ring-[#DCE5F0] hover:bg-[#F0F6FE] transition-colors flex flex-col gap-2.5 cursor-pointer"
+                    >
+                      <div className="flex items-start justify-between gap-2.5">
+                        <div className="flex items-center gap-3 min-w-0">
+                          {renderAvatar(emp, 'md')}
+                          <div className="min-w-0">
+                            <p className="font-semibold text-[14px] text-[#0F172A] truncate">
                               {emp.name}
-                            </span>
+                            </p>
+                            <p className="text-[12px] text-[#526075] truncate">
+                              {emp.position || 'Jabatan belum diisi'}
+                            </p>
                           </div>
-                        </td>
-                        <td className="px-4 py-3 text-[#3D3D3D] whitespace-nowrap">{emp.position || '-'}</td>
-                        <td className="px-4 py-3 text-[#3D3D3D] whitespace-nowrap">{emp.division || '-'}</td>
-                        <td className="px-4 py-3 font-mono text-[12.5px] tabular-nums whitespace-nowrap">{emp.nip || '-'}</td>
-                        <td className="px-4 py-3 font-mono text-[12.5px] tabular-nums whitespace-nowrap">{emp.nip_bps || '-'}</td>
-                        <td className="px-4 py-3 tabular-nums whitespace-nowrap">{emp.grade || '-'}</td>
-                        <td className="px-4 py-3 whitespace-nowrap">{emp.rank || '-'}</td>
-                        <td className="px-4 py-3 whitespace-nowrap">{rankGrade}</td>
-                        <td className="px-4 py-3 whitespace-nowrap">{emp.bank_name || '-'}</td>
-                        <td className="px-4 py-3 font-mono text-[12.5px] tabular-nums whitespace-nowrap">{emp.bank_account_number || '-'}</td>
-                        <td className="px-4 py-3 whitespace-nowrap">{emp.official_vehicle || '-'}</td>
-                        <td className="px-4 py-3 font-mono text-[12.5px] whitespace-nowrap">{emp.vehicle_plate || '-'}</td>
-                        <td className="px-4 py-3 font-mono text-[12.5px] tabular-nums whitespace-nowrap">{emp.npwp || '-'}</td>
-                        <td className="px-4 py-3 whitespace-nowrap">{emp.email || '-'}</td>
-                        <td className="px-4 py-3 whitespace-nowrap">{emp.personal_email || '-'}</td>
-                        <td className="px-4 py-3 font-mono text-[12.5px] tabular-nums whitespace-nowrap">{emp.nik || '-'}</td>
-                        <td className="px-4 py-3 tabular-nums whitespace-nowrap">{emp.tmt_bps_babar || '-'}</td>
-                        <td className="px-4 py-3 font-mono text-[12.5px] tabular-nums whitespace-nowrap">{emp.phone || '-'}</td>
-                        <td className="px-4 py-3 whitespace-nowrap">
-                          <Badge variant={getStatusBadgeVariant(emp.status)}>
-                            {formatStatusLabel(emp.status)}
-                          </Badge>
-                        </td>
+                        </div>
+                        <Badge variant={getStatusBadgeVariant(emp.status)}>
+                          {formatStatusLabel(emp.status)}
+                        </Badge>
+                      </div>
+                      <div className="flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-[#334155]">
+                        <span>{emp.division || '-'}</span>
+                        {rankGrade !== '-' && <span>{rankGrade}</span>}
+                        {emp.nip && <span className="font-mono tabular-nums">{emp.nip}</span>}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {!showAllColumns ? (
+                <div
+                  tabIndex={0}
+                  role="region"
+                  aria-label="Tabel direktori pegawai ringkas"
+                  className="hidden md:block overflow-x-auto bg-white rounded-[20px] ring-1 ring-[#DCE5F0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B63CE]"
+                >
+                  <table className="w-full text-left border-collapse text-[13px]">
+                    <thead className="border-b border-[#DCE5F0] bg-[#F4F7FB] text-[#334155] font-semibold text-[12px]">
+                      <tr>
+                        <th scope="col" className="px-4 py-3.5">Pegawai</th>
+                        <th scope="col" className="px-4 py-3.5">Fungsi / Subbag</th>
+                        <th scope="col" className="px-4 py-3.5">NIP / NIP BPS</th>
+                        <th scope="col" className="px-4 py-3.5">Pangkat / Gol</th>
+                        <th scope="col" className="px-4 py-3.5">Kontak</th>
+                        <th scope="col" className="px-4 py-3.5 text-right">Status</th>
                       </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
+                    </thead>
+                    <tbody className="divide-y divide-[#E2E8F0] bg-white">
+                      {pagedEmployees.map((emp) => {
+                        const rankGrade =
+                          emp.rank_grade ||
+                          [emp.rank, emp.grade].filter(Boolean).join(' / ') ||
+                          '-';
+                        const primaryEmail = emp.email || emp.personal_email || null;
+                        return (
+                          <tr
+                            key={emp.id}
+                            className="group hover:bg-[#F0F6FE] transition-colors"
+                          >
+                            <td className="px-4 py-3.5">
+                              <button
+                                type="button"
+                                onClick={() => openEmployeeDetail(emp)}
+                                className="flex items-center gap-3 min-w-[210px] text-left cursor-pointer focus-visible:outline-none focus-visible:underline"
+                              >
+                                {renderAvatar(emp, 'md')}
+                                <div className="min-w-0">
+                                  <p className="font-semibold text-[#0F172A] group-hover:text-[#0A58CA] transition-colors truncate">
+                                    {emp.name}
+                                  </p>
+                                  <p className="text-[12px] text-[#526075] truncate">
+                                    {emp.position || 'Jabatan belum diisi'}
+                                  </p>
+                                </div>
+                              </button>
+                            </td>
+                            <td className="px-4 py-3.5 text-[#334155] max-w-[200px]">
+                              <span className="line-clamp-2">{emp.division || '-'}</span>
+                            </td>
+                            <td className="px-4 py-3.5 whitespace-nowrap">
+                              <p className="font-mono text-[12.5px] text-[#0F172A] tabular-nums">
+                                {emp.nip || '-'}
+                              </p>
+                              {emp.nip_bps && (
+                                <p className="font-mono text-[12px] text-[#526075] tabular-nums mt-0.5">
+                                  BPS: {emp.nip_bps}
+                                </p>
+                              )}
+                            </td>
+                            <td className="px-4 py-3.5 whitespace-nowrap">
+                              <p className="text-[#0F172A] font-medium">{rankGrade}</p>
+                              {emp.tmt_bps_babar && (
+                                <p className="text-[12px] text-[#526075] tabular-nums mt-0.5">
+                                  TMT: {emp.tmt_bps_babar}
+                                </p>
+                              )}
+                            </td>
+                            <td className="px-4 py-3.5 max-w-[220px]">
+                              <p className="text-[#0F172A] truncate">{primaryEmail || '-'}</p>
+                              {emp.phone && (
+                                <p className="font-mono text-[12px] text-[#526075] tabular-nums mt-0.5">
+                                  {emp.phone}
+                                </p>
+                              )}
+                            </td>
+                            <td className="px-4 py-3.5 whitespace-nowrap text-right">
+                              <button
+                                type="button"
+                                onClick={() => openEmployeeDetail(emp)}
+                                aria-label={`Lihat detail ${emp.name}`}
+                                className="inline-flex items-center gap-2 justify-end cursor-pointer"
+                              >
+                                <Badge variant={getStatusBadgeVariant(emp.status)}>
+                                  {formatStatusLabel(emp.status)}
+                                </Badge>
+                                <ChevronRightIcon
+                                  aria-hidden="true"
+                                  className="size-4 text-[#526075] group-hover:text-[#0A58CA] group-hover:translate-x-0.5 transition-transform"
+                                />
+                              </button>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              ) : (
+                <div
+                  tabIndex={0}
+                  role="region"
+                  aria-label="Tabel direktori pegawai lengkap 19 kolom"
+                  className="hidden md:block overflow-auto max-h-[560px] bg-white rounded-[20px] ring-1 ring-[#DCE5F0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B63CE]"
+                >
+                  <table className="w-full min-w-[1650px] text-left border-collapse text-[13px]">
+                    <thead className="sticky top-0 z-20 border-b border-[#DCE5F0] bg-[#F4F7FB] text-[#334155] font-semibold text-[12px]">
+                      <tr>
+                        <th scope="col" className="sticky left-0 z-30 bg-[#F4F7FB] px-4 py-3.5 whitespace-nowrap shadow-[1px_0_0_#DCE5F0]">
+                          Nama
+                        </th>
+                        <th scope="col" className="px-4 py-3.5 whitespace-nowrap">Jabatan</th>
+                        <th scope="col" className="px-4 py-3.5 whitespace-nowrap">Fungsi/Subbag</th>
+                        <th scope="col" className="px-4 py-3.5 whitespace-nowrap">NIP</th>
+                        <th scope="col" className="px-4 py-3.5 whitespace-nowrap">NIP BPS</th>
+                        <th scope="col" className="px-4 py-3.5 whitespace-nowrap">Golongan</th>
+                        <th scope="col" className="px-4 py-3.5 whitespace-nowrap">Pangkat</th>
+                        <th scope="col" className="px-4 py-3.5 whitespace-nowrap">Pangkat/Gol Ruang</th>
+                        <th scope="col" className="px-4 py-3.5 whitespace-nowrap">Nama Bank</th>
+                        <th scope="col" className="px-4 py-3.5 whitespace-nowrap">Nomor Rekening</th>
+                        <th scope="col" className="px-4 py-3.5 whitespace-nowrap">Kendaraan Dinas</th>
+                        <th scope="col" className="px-4 py-3.5 whitespace-nowrap">Nomor Plat</th>
+                        <th scope="col" className="px-4 py-3.5 whitespace-nowrap">NPWP</th>
+                        <th scope="col" className="px-4 py-3.5 whitespace-nowrap">Email BPS</th>
+                        <th scope="col" className="px-4 py-3.5 whitespace-nowrap">Gmail</th>
+                        <th scope="col" className="px-4 py-3.5 whitespace-nowrap">NIK</th>
+                        <th scope="col" className="px-4 py-3.5 whitespace-nowrap">TMT BPS Babar</th>
+                        <th scope="col" className="px-4 py-3.5 whitespace-nowrap">No. HP</th>
+                        <th scope="col" className="px-4 py-3.5 whitespace-nowrap">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#E2E8F0] bg-white">
+                      {pagedEmployees.map((emp) => {
+                        const rankGrade =
+                          emp.rank_grade ||
+                          [emp.rank, emp.grade].filter(Boolean).join(' / ') ||
+                          '-';
+                        return (
+                          <tr
+                            key={emp.id}
+                            className="group hover:bg-[#F0F6FE] transition-colors"
+                          >
+                            <td className="sticky left-0 z-10 bg-white group-hover:bg-[#F0F6FE] px-4 py-3 font-semibold text-[#0F172A] whitespace-nowrap shadow-[1px_0_0_#DCE5F0]">
+                              <button
+                                type="button"
+                                onClick={() => openEmployeeDetail(emp)}
+                                className="flex items-center gap-2.5 cursor-pointer focus-visible:outline-none focus-visible:underline"
+                              >
+                                {renderAvatar(emp, 'sm')}
+                                <span className="group-hover:text-[#0A58CA] transition-colors">
+                                  {emp.name}
+                                </span>
+                              </button>
+                            </td>
+                            <td className="px-4 py-3 text-[#334155] whitespace-nowrap">{emp.position || '-'}</td>
+                            <td className="px-4 py-3 text-[#334155] whitespace-nowrap">{emp.division || '-'}</td>
+                            <td className="px-4 py-3 font-mono text-[12.5px] tabular-nums whitespace-nowrap">{emp.nip || '-'}</td>
+                            <td className="px-4 py-3 font-mono text-[12.5px] tabular-nums whitespace-nowrap">{emp.nip_bps || '-'}</td>
+                            <td className="px-4 py-3 tabular-nums whitespace-nowrap">{emp.grade || '-'}</td>
+                            <td className="px-4 py-3 whitespace-nowrap">{emp.rank || '-'}</td>
+                            <td className="px-4 py-3 whitespace-nowrap">{rankGrade}</td>
+                            <td className="px-4 py-3 whitespace-nowrap">{emp.bank_name || '-'}</td>
+                            <td className="px-4 py-3 font-mono text-[12.5px] tabular-nums whitespace-nowrap">{emp.bank_account_number || '-'}</td>
+                            <td className="px-4 py-3 whitespace-nowrap">{emp.official_vehicle || '-'}</td>
+                            <td className="px-4 py-3 font-mono text-[12.5px] whitespace-nowrap">{emp.vehicle_plate || '-'}</td>
+                            <td className="px-4 py-3 font-mono text-[12.5px] tabular-nums whitespace-nowrap">{emp.npwp || '-'}</td>
+                            <td className="px-4 py-3 whitespace-nowrap">{emp.email || '-'}</td>
+                            <td className="px-4 py-3 whitespace-nowrap">{emp.personal_email || '-'}</td>
+                            <td className="px-4 py-3 font-mono text-[12.5px] tabular-nums whitespace-nowrap">{emp.nik || '-'}</td>
+                            <td className="px-4 py-3 tabular-nums whitespace-nowrap">{emp.tmt_bps_babar || '-'}</td>
+                            <td className="px-4 py-3 font-mono text-[12.5px] tabular-nums whitespace-nowrap">{emp.phone || '-'}</td>
+                            <td className="px-4 py-3 whitespace-nowrap">
+                              <Badge variant={getStatusBadgeVariant(emp.status)}>
+                                {formatStatusLabel(emp.status)}
+                              </Badge>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              )}
             </motion.div>
           )}
         </AnimatePresence>
-        {!employeesRes.loading && filteredEmployees.length > 0 && (
+
+        {!employeesRes.loading && !employeesRes.error && filteredEmployees.length > 0 && (
           <PaginationBar
             currentPage={safeEmpPage}
             lastPage={empLastPage}
@@ -599,34 +655,33 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
         )}
       </article>
 
-      {/* Sheet Detail Pegawai (19 Field + 1-Klik Copy) */}
       <Sheet
         open={Boolean(selectedEmployee)}
         onClose={() => setSelectedEmployee(null)}
         title="Detail Pegawai"
         description="Informasi lengkap direktori kepegawaian BPS Kabupaten Bangka Barat."
-        className="max-w-[580px] h-[640px] max-h-[88vh]"
+        className="max-w-[580px] max-h-[88dvh]"
         bodyClassName="overflow-hidden flex flex-col"
       >
         {selectedEmployee && (
           <div className="flex flex-col flex-1 min-h-0 gap-4">
-            <div className="rounded-2xl bg-gradient-to-br from-[#F0F6FE] to-white dark:from-[#132945] dark:to-[#111B2E] p-4 ring-1 ring-[#0B63CE]/15">
+            <div className="rounded-2xl bg-[#F0F6FE] p-4 ring-1 ring-[#0B63CE]/15">
               <div className="flex items-center gap-4">
                 {renderAvatar(selectedEmployee, 'lg')}
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h4 className="font-semibold text-[16px] text-[#1C1C1C] leading-snug">
+                    <h4 className="font-semibold text-[16px] text-[#0F172A] leading-snug">
                       {selectedEmployee.name}
                     </h4>
                     <Badge variant={getStatusBadgeVariant(selectedEmployee.status)}>
                       {formatStatusLabel(selectedEmployee.status)}
                     </Badge>
                   </div>
-                  <p className="text-[13px] text-[#4B5563] mt-0.5">
+                  <p className="text-[13px] text-[#334155] mt-0.5">
                     {selectedEmployee.position || 'Jabatan belum diisi'}
                   </p>
                   {selectedEmployee.division && (
-                    <span className="mt-1.5 inline-flex items-center rounded-full bg-[#E8F3FF]/80 px-2.5 py-0.5 text-[11.5px] font-medium text-[#0A58CA]">
+                    <span className="mt-1.5 inline-flex items-center rounded-full bg-white px-2.5 py-0.5 text-[12px] font-medium text-[#0A58CA]">
                       {selectedEmployee.division}
                     </span>
                   )}
@@ -634,18 +689,18 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
               </div>
 
               {(selectedEmployee.nip || selectedEmployee.email) && (
-                <div className="mt-3.5 pt-3 border-t border-[#0B63CE]/10 flex flex-wrap gap-2">
+                <div className="mt-3.5 pt-3 border-t border-[#0B63CE]/15 flex flex-wrap gap-2">
                   {selectedEmployee.nip && (
                     <Button
                       variant="outline"
                       size="sm"
                       onClick={() => handleCopy('quick_nip', selectedEmployee.nip)}
-                      className="min-h-8 h-8 rounded-lg px-2.5 text-[11.5px] font-mono"
+                      className="min-h-10 sm:min-h-8 rounded-lg px-2.5 text-[12px] font-mono"
                     >
                       {copiedKey === 'quick_nip' ? (
                         <CheckIcon aria-hidden="true" className="size-3.5 text-[#0A58CA]" />
                       ) : (
-                        <ClipboardDocumentIcon aria-hidden="true" className="size-3.5 text-[#6B6B6B]" />
+                        <ClipboardDocumentIcon aria-hidden="true" className="size-3.5 text-[#526075]" />
                       )}
                       <span>NIP: {selectedEmployee.nip}</span>
                     </Button>
@@ -655,12 +710,12 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
                       variant="outline"
                       size="sm"
                       onClick={() => handleCopy('quick_email', selectedEmployee.email)}
-                      className="min-h-8 h-8 rounded-lg px-2.5 text-[11.5px]"
+                      className="min-h-10 sm:min-h-8 rounded-lg px-2.5 text-[12px]"
                     >
                       {copiedKey === 'quick_email' ? (
                         <CheckIcon aria-hidden="true" className="size-3.5 text-[#0A58CA]" />
                       ) : (
-                        <EnvelopeIcon aria-hidden="true" className="size-3.5 text-[#6B6B6B]" />
+                        <EnvelopeIcon aria-hidden="true" className="size-3.5 text-[#526075]" />
                       )}
                       <span className="truncate max-w-[220px]">{selectedEmployee.email}</span>
                     </Button>
@@ -674,18 +729,18 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
               onValueChange={(v) => setDetailTab(v as 'kepegawaian' | 'bank' | 'kontak')}
               className="w-full flex-1 min-h-0 flex flex-col gap-3"
             >
-              <TabsList className="grid w-full grid-cols-3">
+              <TabsList className="grid w-full grid-cols-1 sm:grid-cols-3 h-auto">
                 <TabsTrigger value="kepegawaian">
                   <IdentificationIcon aria-hidden="true" className="size-4 shrink-0" />
                   <span>Kepegawaian</span>
                 </TabsTrigger>
                 <TabsTrigger value="bank">
                   <BanknotesIcon aria-hidden="true" className="size-4 shrink-0" />
-                  <span>Bank & Pajak</span>
+                  <span>Bank &amp; Pajak</span>
                 </TabsTrigger>
                 <TabsTrigger value="kontak">
                   <TruckIcon aria-hidden="true" className="size-4 shrink-0" />
-                  <span>Aset & Kontak</span>
+                  <span>Aset &amp; Kontak</span>
                 </TabsTrigger>
               </TabsList>
 
@@ -785,19 +840,23 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
               <p className="label-kartu">Khusus Admin SDM · Disiplin KJK</p>
               <span className="chip tabular-nums">{disciplineRes.data?.data.length ?? 0}</span>
             </div>
-            {(disciplineRes.data?.data ?? []).length === 0 ? (
-              <p className="text-[14px] text-[#3D3D3D]">Belum ada catatan KJK.</p>
+            {disciplineRes.loading ? (
+              <TableSkeleton rows={3} cols={2} />
+            ) : disciplineRes.error ? (
+              <ApiErrorCard message={disciplineRes.error} onRetry={disciplineRes.refetch} />
+            ) : (disciplineRes.data?.data ?? []).length === 0 ? (
+              <p className="text-[14px] text-[#334155]">Belum ada catatan KJK.</p>
             ) : (
               <div className="space-y-2.5 max-h-[420px] overflow-y-auto pr-1">
                 {(disciplineRes.data?.data ?? []).map((rec) => (
                   <div
                     key={rec.id}
-                    className="rounded-[16px] bg-[#F5F5F5] px-4 py-3 text-[13px] ring-1 ring-black/5"
+                    className="rounded-[16px] bg-[#F4F7FB] px-4 py-3 text-[13px] ring-1 ring-black/5"
                   >
-                    <p className="font-semibold text-[#1C1C1C]">
+                    <p className="font-semibold text-[#0F172A]">
                       {rec.employee?.name || `Pegawai #${rec.employee_id}`} · {rec.type} ({rec.minutes} mnt)
                     </p>
-                    <p className="text-[12px] text-[#3D3D3D] mt-0.5">
+                    <p className="text-[12px] text-[#526075] mt-0.5">
                       Periode: {rec.period} {rec.notes ? `| ${rec.notes}` : ''}
                     </p>
                   </div>
@@ -811,19 +870,23 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
               <p className="label-kartu">Khusus Admin SDM · Evaluasi PPNPN</p>
               <span className="chip tabular-nums">{ppnpnRes.data?.data.length ?? 0}</span>
             </div>
-            {(ppnpnRes.data?.data ?? []).length === 0 ? (
-              <p className="text-[14px] text-[#3D3D3D]">Belum ada catatan evaluasi PPNPN.</p>
+            {ppnpnRes.loading ? (
+              <TableSkeleton rows={3} cols={2} />
+            ) : ppnpnRes.error ? (
+              <ApiErrorCard message={ppnpnRes.error} onRetry={ppnpnRes.refetch} />
+            ) : (ppnpnRes.data?.data ?? []).length === 0 ? (
+              <p className="text-[14px] text-[#334155]">Belum ada catatan evaluasi PPNPN.</p>
             ) : (
               <div className="space-y-2.5 max-h-[420px] overflow-y-auto pr-1">
                 {(ppnpnRes.data?.data ?? []).map((ev) => (
                   <div
                     key={ev.id}
-                    className="rounded-[16px] bg-[#F5F5F5] px-4 py-3 text-[13px] ring-1 ring-black/5"
+                    className="rounded-[16px] bg-[#F4F7FB] px-4 py-3 text-[13px] ring-1 ring-black/5"
                   >
-                    <p className="font-semibold text-[#1C1C1C]">
+                    <p className="font-semibold text-[#0F172A]">
                       {ev.employee?.name || `Pegawai #${ev.employee_id}`} · TA {ev.year} Sem {ev.semester}
                     </p>
-                    <p className="text-[12px] text-[#3D3D3D] mt-0.5 tabular-nums">
+                    <p className="text-[12px] text-[#526075] mt-0.5 tabular-nums">
                       Nilai Akhir: {ev.final_score ?? '-'}
                       {ev.scores && Object.keys(ev.scores).length > 0
                         ? ` (${Object.entries(ev.scores)

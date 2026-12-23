@@ -36,29 +36,29 @@ export function ConfirmDialog({
       }}
     >
       <AlertDialogPrimitive.Portal>
-        <AlertDialogPrimitive.Overlay className="dialog-overlay-anim fixed inset-0 z-[60] bg-black/40 backdrop-blur-[2px]" />
+        <AlertDialogPrimitive.Overlay className="dialog-overlay-anim fixed inset-0 z-[60] bg-[#0F172A]/45" />
         <AlertDialogPrimitive.Content
           onEscapeKeyDown={(e) => {
             if (loading) e.preventDefault();
           }}
-          className="dialog-content-anim fixed left-1/2 top-1/2 z-[60] -translate-x-1/2 -translate-y-1/2 w-[calc(100%-2rem)] max-w-[400px] rounded-2xl border border-[#DCE5F0] bg-white dark:border-[#233350] dark:bg-[#111B2E] px-6 py-7 sm:px-7 shadow-[0_24px_60px_-12px_rgba(15,23,42,0.22)] dark:shadow-[0_24px_60px_-12px_rgba(0,0,0,0.65)] overflow-hidden focus:outline-none"
+          className="dialog-content-anim fixed left-1/2 top-1/2 z-[60] -translate-x-1/2 -translate-y-1/2 w-[calc(100%-2rem)] max-w-[400px] rounded-[20px] border border-[#DCE5F0] bg-white px-5 py-6 sm:px-7 shadow-[0_24px_60px_-12px_rgba(15,23,42,0.22)] overflow-hidden focus:outline-none"
         >
           <div className="flex flex-col items-center text-center">
             <div
               className={`size-14 rounded-full flex items-center justify-center shrink-0 ${
                 isDestructive
-                  ? 'bg-rose-100 text-rose-600 dark:bg-rose-500/20 dark:text-rose-300'
-                  : 'bg-[#E8F3FF] text-[#0A58CA] dark:bg-[#132945] dark:text-[#7DD3FC]'
+                  ? 'bg-[#FDE8E8] text-[#B91C1C]'
+                  : 'bg-[#E8F3FF] text-[#0A58CA]'
               }`}
             >
               <OctagonAlert aria-hidden="true" className="size-7 stroke-[1.9]" />
             </div>
 
-            <AlertDialogPrimitive.Title className="mt-4 text-[18px] font-semibold text-[#1C1C1C] leading-snug">
+            <AlertDialogPrimitive.Title className="mt-4 text-[18px] font-semibold text-[#0F172A] leading-snug">
               {title}
             </AlertDialogPrimitive.Title>
 
-            <AlertDialogPrimitive.Description className="mt-2 max-w-[320px] text-[13.5px] text-[#595959] leading-relaxed">
+            <AlertDialogPrimitive.Description className="mt-2 max-w-[320px] text-[13.5px] text-[#526075] leading-relaxed">
               {description}
             </AlertDialogPrimitive.Description>
 

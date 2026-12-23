@@ -1,5 +1,4 @@
 import React from 'react';
-import { ArrowRight } from 'lucide-react';
 import { SubpageLayout } from '../../components';
 import { PageNavigationProps } from '../../types';
 
@@ -7,20 +6,20 @@ export function PrivacyPolicyPage(props: PageNavigationProps) {
   return (
     <SubpageLayout
       pageId="privacy"
-      badgeText="KEPATUHAN HUKUM & PRIVASI | UU PDP NO. 27 TAHUN 2022"
+      badgeText="Kepatuhan hukum dan privasi"
       title="Kebijakan Privasi (Privacy Policy)"
-      subtitle="Komitmen Badan Pusat Statistik Kabupaten Bangka Barat dalam melindungi data pribadi pegawai organik, PPNPN, mitra statistik, dan pengguna layanan SMOFBAR."
+      subtitle="Komitmen BPS Kabupaten Bangka Barat dalam melindungi data pribadi pegawai organik, PPNPN, mitra statistik, dan pengguna SMOFBAR"
       {...props}
     >
-      <div className="bg-white border border-[#CBDDF5] rounded-[14px] p-[29px] space-y-5 font-jakarta text-[#334155] text-[14px] leading-relaxed">
+      <div className="bg-white border border-[#DCE5F0] rounded-[20px] p-5 sm:p-7 space-y-6 text-[#334155] text-[14px] leading-relaxed">
         <div>
-          <p className="font-fira font-bold text-[#0A58CA] text-[11px] mb-1">
-            01 / RUANG LINGKUP PELINDUNGAN DATA
+          <p className="text-[12px] font-semibold text-[#0A58CA] mb-1">
+            01 · Ruang lingkup pelindungan data
           </p>
-          <h2 className="font-jakarta font-bold text-[#0B1D3A] text-[18px]">
+          <h2 className="font-display font-semibold text-[#0F172A] text-[18px]">
             Pengumpulan &amp; Penggunaan Informasi Internal
           </h2>
-          <p className="mt-1">
+          <p className="mt-1.5">
             Portal Smart Office (SMOFBAR) BPS Kabupaten Bangka Barat mengelola tautan direktori
             kinerja, matriks beban kerja, presensi KJK, serta database pegawai dan mitra statistik
             (KEPKA) semata-mata untuk penyelenggaraan tugas kedinasan dan pelayanan statistik resmi
@@ -30,35 +29,35 @@ export function PrivacyPolicyPage(props: PageNavigationProps) {
         </div>
 
         <div>
-          <p className="font-fira font-bold text-[#0A58CA] text-[11px] mb-1">
-            02 / KEAMANAN &amp; HAK AKSES DOKUMEN
+          <p className="text-[12px] font-semibold text-[#0A58CA] mb-1">
+            02 · Keamanan dan hak akses dokumen
           </p>
-          <h2 className="font-jakarta font-bold text-[#0B1D3A] text-[18px]">
+          <h2 className="font-display font-semibold text-[#0F172A] text-[18px]">
             Kontrol Akses Berbasis Akun Resmi
           </h2>
-          <p className="mt-1">
+          <p className="mt-1.5">
             Seluruh dokumen spreadsheet, folder Google Drive, aplikasi SRIKANDI, SAKTI, SPAN, dan
             Webmonitoring BPS yang ditautkan melalui SMOFBAR dilindungi oleh otentikasi akun
-            masing-masing layanan (`@bps.go.id` / SSO BPS / Kemenkeu). SMOFBAR tidak menyimpan kata
+            masing-masing layanan (@bps.go.id / SSO BPS / Kemenkeu). SMOFBAR tidak menyimpan kata
             sandi pengguna di peramban.
           </p>
         </div>
 
-        <div className="bg-[#E8F3FF] border border-[#93C5FD] rounded-[10px] p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+        <div className="bg-[#E8F3FF] border border-[#93C5FD] rounded-[16px] p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <div>
-            <p className="font-jakarta font-bold text-[#0B1D3A] text-[14px]">
-              Butuh Pemutakhiran atau Penghapusan Data Pribadi?
+            <p className="font-semibold text-[#0F172A] text-[14px]">
+              Butuh pemutakhiran atau penghapusan data pribadi?
             </p>
-            <p className="font-jakarta text-[13px] text-[#334155]">
-              Gunakan halaman permohonan Hapus &amp; Koreksi Data Pengguna SMOFBAR.
+            <p className="text-[13px] text-[#334155] mt-0.5">
+              Buka halaman permohonan Hapus &amp; Koreksi Data SMOFBAR
             </p>
           </div>
           <button
+            type="button"
             onClick={() => props.onNavigate('data-deletion')}
-            className="group btn-brand px-4 py-2.5 font-jakarta font-bold text-[12px] cursor-pointer shrink-0 gap-1.5"
+            className="btn-brand px-4 min-h-11 sm:min-h-10 text-[13px] shrink-0"
           >
-            <span>Buka Halaman Hapus Data</span>
-            <ArrowRight className="size-3.5 text-white transition-transform duration-150 group-hover:translate-x-0.5" />
+            Buka Halaman Hapus Data
           </button>
         </div>
       </div>

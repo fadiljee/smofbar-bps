@@ -171,6 +171,7 @@ export const PAGES_META: Record<string, PageMeta> = {
 
 export const ORDERED_PAGE_IDS: PageId[] = [
   '01',
+  '15',
   '02',
   '03',
   '04',
@@ -188,23 +189,24 @@ export const ORDERED_PAGE_IDS: PageId[] = [
 
 export const SEARCH_ENTRIES_20: SearchEntryItem[] = [
   { id: 1, label: '01. Home - SMOFBAR', pageId: '01', keywords: 'home beranda smofbar utama' },
+  { id: 19, label: '15. Aktivitas & Penugasan Monitoring', pageId: '15', keywords: 'aktivitas penugasan tugas monitoring kepala bps tindak lanjut bukti dukung' },
   { id: 2, label: '02. Subbagian Umum', pageId: '02', keywords: 'umum srikandi simorat sk kpa ckp materi umum administrasi pedoman template spj pok e-monev sakti e-calk gaji pegawai simponi apel' },
-  { id: 3, label: '03. Manajemen SDM', pageId: '03', keywords: 'sdm kepegawaian kjk disiplin pegawai teladan struktur tim 2025 database pegawai database mitra evaluasi ppnpn tenaga ahli daya laporan harian perjanjian kinerja' },
+  { id: 3, label: '03. Manajemen SDM', pageId: '03', keywords: 'sdm kepegawaian kjk disiplin pegawai teladan struktur tim database pegawai database mitra evaluasi ppnpn tenaga ahli daya laporan harian perjanjian kinerja' },
   { id: 4, label: '04. Statistik Sosial', pageId: '04', keywords: 'sosial sakernas susenas podes sp2020 sensus penduduk' },
   { id: 5, label: '05. Statistik Produksi', pageId: '05', keywords: 'produksi sumber daya hayati mineral konstruksi industri ksa ubinan horti stpim ibs imk dpa' },
   { id: 6, label: '06. Statistik Distribusi', pageId: '06', keywords: 'distribusi brs jadwal piket rax-al shp shped shk shpb vhts inflasi pariwisata sampel anggaran' },
-  { id: 7, label: '07. Nerwilis', pageId: '07', keywords: 'nerwilis neraca wilayah pdrb target realisasi snapshot perekonomian mitra cak nun sksppi lnprt pmtb smak' },
+  { id: 7, label: '07. Nerwilis', pageId: '07', keywords: 'nerwilis neraca wilayah pdrb target realisasi snapshot perekonomian mitra sksppi lnprt pmtb smak' },
   { id: 8, label: '08. PTI (Pengolahan & TI)', pageId: '08', keywords: 'pti ipds sis pengolahan teknologi informasi mania sso vpn pst pestara dda kcda simdasi ppid pekppp fasih ipd frs gs peta' },
-  { id: 9, label: '09. Manajemen Lapangan dan Mitra', pageId: '09', keywords: 'mitra lapangan mitbar 2026 kepka penilaian kinerja' },
-  { id: 10, label: '10. Pembinaan Statistik Sektoral', pageId: '10', keywords: 'sektoral pss epss pembinaan modul agenda 2026 bimtek 2025 series zoom daftar hadir sertifikat romantik satu data' },
-  { id: 11, label: '11. Reformasi Birokrasi & Monitoring ZI', pageId: '11', keywords: 'rb reformasi birokrasi zi zona integritas monitoring 2027 lke pemenuhan reform 6 pilar presizi ziapp wbk wbbm' },
+  { id: 9, label: '09. Manajemen Lapangan dan Mitra', pageId: '09', keywords: 'mitra lapangan mitbar kepka penilaian kinerja' },
+  { id: 10, label: '10. Pembinaan Statistik Sektoral', pageId: '10', keywords: 'sektoral pss epss pembinaan modul agenda bimtek series zoom daftar hadir sertifikat romantik satu data' },
+  { id: 11, label: '11. Reformasi Birokrasi & Monitoring ZI', pageId: '11', keywords: 'rb reformasi birokrasi zi zona integritas monitoring lke pemenuhan reform 6 pilar presizi ziapp wbk wbbm' },
   { id: 12, label: '12. Humas', pageId: '12', keywords: 'humas sipalink media sosial publikasi dokumentasi instagram youtube facebook' },
   { id: 13, label: '13. Inovasi', pageId: '13', keywords: 'inovasi istimewa all in 1 pst sopacak smofbar simorat vhts early check shpb online mobile simodda sigap-nr' },
   { id: 14, label: '14. Analisis Evaluasi SMOFBAR', pageId: '14', keywords: 'evaluasi angket kepuasan 5 dimensi akses tampilan kemudahan editing fitur' },
-  { id: 15, label: '15. # Struktur Tim Kerja Bangka Barat', pageId: '01', sectionAnchor: 'section-struktur', isHighlightSage: true, keywords: 'struktur tim kerja bagan organisasi ta 2024' },
-  { id: 16, label: '16. # Matriks Kegiatan, Beban Kerja & To Do', pageId: '01', sectionAnchor: 'section-matriks', isHighlightSage: true, keywords: 'matriks kegiatan beban kerja honor list to do spreadsheet' },
-  { id: 17, label: '17. # Potret Statistik Bangka Barat (8 Slide)', pageId: '01', sectionAnchor: 'section-potret', isHighlightSage: true, keywords: 'potret statistik bangka barat ipm penduduk kemiskinan pertanian st2023' },
-  { id: 18, label: '18. # Media Sosial (IG, YouTube, Facebook)', pageId: '01', sectionAnchor: 'section-footer', isHighlightSage: true, keywords: 'media sosial instagram youtube facebook skd' },
+  { id: 15, label: 'Bagian Beranda: Struktur Tim Kerja Bangka Barat', pageId: '01', sectionAnchor: 'section-struktur', isHighlightSage: true, keywords: 'struktur tim kerja bagan organisasi' },
+  { id: 16, label: 'Bagian Beranda: Matriks Kegiatan, Beban Kerja & To Do', pageId: '01', sectionAnchor: 'section-matriks', isHighlightSage: true, keywords: 'matriks kegiatan beban kerja honor list to do spreadsheet' },
+  { id: 17, label: 'Bagian Beranda: Potret Statistik Bangka Barat (8 Slide)', pageId: '01', sectionAnchor: 'section-potret', isHighlightSage: true, keywords: 'potret statistik bangka barat ipm penduduk kemiskinan pertanian st2023' },
+  { id: 18, label: 'Bagian Beranda: Media Sosial (IG, YouTube, Facebook)', pageId: '01', sectionAnchor: 'section-footer', isHighlightSage: true, keywords: 'media sosial instagram youtube facebook skd' },
 ];
 
 export const POTRET_SLIDES: PotretSlideItem[] = [

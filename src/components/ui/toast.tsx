@@ -34,26 +34,26 @@ export function FloatingToast({
     <div
       role={isError ? 'alert' : 'status'}
       aria-live={isError ? 'assertive' : 'polite'}
-      className={`toast-enter fixed bottom-5 right-5 z-50 w-[calc(100%-2.5rem)] max-w-sm rounded-2xl px-4 py-3.5 shadow-[0_18px_40px_-10px_rgba(20,20,20,0.22)] ring-1 flex items-start gap-3 ${
+      className={`toast-enter fixed bottom-[max(1.25rem,env(safe-area-inset-bottom,0px))] left-4 right-4 sm:left-auto sm:right-5 sm:max-w-sm z-50 rounded-2xl px-4 py-3.5 shadow-[0_18px_40px_-10px_rgba(15,23,42,0.22)] ring-1 flex items-start gap-3 ${
         isError
-          ? 'bg-[#FEF2F2] text-[#991B1B] ring-[#FECACA] dark:bg-[#2B1519] dark:text-rose-200 dark:ring-rose-500/35'
-          : 'bg-[#0F172A] text-white ring-white/12 dark:bg-[#17233B] dark:ring-white/15'
+          ? 'bg-[#FDE8E8] text-[#B91C1C] ring-[#B91C1C]/25'
+          : 'bg-[#0F172A] text-white ring-white/12'
       }`}
     >
       {isError ? (
-        <ExclamationCircleIcon className="size-5 shrink-0 text-[#DC2626] dark:text-rose-400 mt-0.5" aria-hidden="true" />
+        <ExclamationCircleIcon className="size-5 shrink-0 text-[#B91C1C] mt-0.5" aria-hidden="true" />
       ) : (
-        <CheckCircleIcon className="size-5 shrink-0 text-[#60A5FA] mt-0.5" aria-hidden="true" />
+        <CheckCircleIcon className="size-5 shrink-0 text-[#7DD3FC] mt-0.5" aria-hidden="true" />
       )}
       <p className="text-[13px] font-medium leading-snug flex-1">{message}</p>
       <button
         type="button"
         onClick={onClose}
         aria-label="Tutup notifikasi"
-        className={`rounded-lg p-1 -m-1 transition-colors shrink-0 ${
+        className={`rounded-lg size-11 sm:size-8 -my-1.5 -mr-2 inline-flex items-center justify-center transition-colors shrink-0 ${
           isError
-            ? 'text-[#991B1B]/70 hover:bg-[#FEE2E2] hover:text-[#991B1B] dark:text-rose-300/80 dark:hover:bg-rose-500/20 dark:hover:text-rose-100'
-            : 'text-white/60 hover:bg-white/10 hover:text-white'
+            ? 'text-[#B91C1C] hover:bg-[#FECACA]'
+            : 'text-white/80 hover:bg-white/15 hover:text-white'
         }`}
       >
         <XMarkIcon className="size-4" aria-hidden="true" />

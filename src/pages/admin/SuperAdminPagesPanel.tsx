@@ -4,6 +4,7 @@ import {
   Plus,
   Trash2,
 } from 'lucide-react';
+import { ApiErrorCard } from '../../components/common/ApiStateFeedback';
 import { TableSkeleton } from '../../components/common/PageSkeletons';
 import { Badge, StatusBadge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
@@ -162,13 +163,15 @@ export function SuperAdminPagesPanel({
           </CardDescription>
         </div>
         <Button onClick={openCreate}>
-          <Plus className="size-4" />
+          <Plus className="size-4" aria-hidden="true" />
           <span>Tambah Halaman</span>
         </Button>
       </CardHeader>
       <CardContent>
         {pagesRes.loading ? (
           <TableSkeleton rows={6} cols={5} />
+        ) : pagesRes.error ? (
+          <ApiErrorCard message={pagesRes.error} onRetry={pagesRes.refetch} />
         ) : (
           <div className="rounded-2xl border border-[#E6E6E6] overflow-hidden">
             <Table>
@@ -189,17 +192,17 @@ export function SuperAdminPagesPanel({
                     <TableCell>
                       <p className="font-semibold text-sm text-[#1C1C1C]">{p.title}</p>
                       {p.subtitle && (
-                        <p className="text-xs text-[#6B6B6B] line-clamp-1">{p.subtitle}</p>
+                        <p className="text-xs text-[#526075] line-clamp-1">{p.subtitle}</p>
                       )}
                     </TableCell>
                     <TableCell className="font-mono text-xs text-[#3D3D3D]">/{p.slug}</TableCell>
                     <TableCell>
                       {p.team ? (
-                        <Badge variant="outline" className="font-mono uppercase text-[11px]">
+                        <Badge variant="outline" className="font-mono uppercase text-[12px]">
                           {p.team.code}
                         </Badge>
                       ) : (
-                        <span className="text-xs text-[#6B6B6B]">-</span>
+                        <span className="text-xs text-[#526075]">-</span>
                       )}
                     </TableCell>
                     <TableCell>
@@ -218,16 +221,16 @@ export function SuperAdminPagesPanel({
                           aria-label={`Edit ${p.title}`}
                           onClick={() => openEdit(p)}
                         >
-                          <Pencil className="size-3.5" />
+                          <Pencil className="size-3.5" aria-hidden="true" />
                         </Button>
                         <Button
                           size="sm"
                           variant="ghost"
                           aria-label={`Hapus ${p.title}`}
                           onClick={() => handleDelete(p)}
-                          className="text-red-600 hover:bg-red-50"
+                          className="text-[#B91C1C] hover:bg-red-50"
                         >
-                          <Trash2 className="size-3.5" />
+                          <Trash2 className="size-3.5" aria-hidden="true" />
                         </Button>
                       </div>
                     </TableCell>
@@ -246,7 +249,7 @@ export function SuperAdminPagesPanel({
         description="Perubahan judul dan subjudul langsung tampil di header halaman portal."
       >
         <form onSubmit={handleSave} className="space-y-4">
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="space-y-1.5">
               <label htmlFor="pg-code" className="text-xs font-semibold text-[#1C1C1C]">
                 Kode (2 karakter)

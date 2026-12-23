@@ -18,8 +18,6 @@ export function BerandaPage({ onNavigate }: PageNavigationProps) {
   return (
     <div
       className="flex flex-col items-start relative w-full text-[#3D3D3D]"
-      data-node-id="1:2"
-      data-name="01 / Beranda - SMOFBAR"
     >
       <HomeStoryRail onScrollToSection={scrollToSection} />
       <main id="main-content" className="w-full flex flex-col">

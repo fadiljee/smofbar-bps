@@ -7,6 +7,7 @@ import {
   Bookmark as HighlightIcon,
   Trash2,
 } from 'lucide-react';
+import { ApiErrorCard } from '../../components/common/ApiStateFeedback';
 import { CardGridSkeleton } from '../../components/common/PageSkeletons';
 import { Badge, StatusBadge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
@@ -46,7 +47,7 @@ export function SuperAdminHomeMatriksPanel({
     () =>
       (linksRes.data?.data ?? [])
         .filter((l) => l.section === 'home_matriks')
-        .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0)),
+        .toSorted((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0)),
     [linksRes.data]
   );
 
@@ -192,12 +193,14 @@ export function SuperAdminHomeMatriksPanel({
       <CardContent>
         {linksRes.loading ? (
           <CardGridSkeleton count={2} cols={2} pills={1} />
+        ) : linksRes.error ? (
+          <ApiErrorCard message={linksRes.error} onRetry={linksRes.refetch} />
         ) : items.length === 0 ? (
           <div className="rounded-2xl bg-[#F5F5F5] py-10 px-5 text-center space-y-3">
             <p className="text-sm font-semibold text-[#1C1C1C]">
               Belum ada data Matriks di database (Beranda sedang memakai 2 kartu bawaan).
             </p>
-            <p className="text-xs text-[#6B6B6B] max-w-md mx-auto">
+            <p className="text-xs text-[#526075] max-w-md mx-auto">
               Klik tombol di bawah untuk menyalin 2 kartu bawaan ke database agar bisa langsung diedit, atau tambah kartu baru.
             </p>
             <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
@@ -206,7 +209,7 @@ export function SuperAdminHomeMatriksPanel({
                 <span>{seeding ? 'Memuat...' : 'Muat 2 Kartu Bawaan'}</span>
               </Button>
               <Button size="sm" onClick={openCreate}>
-                <Plus className="size-3.5" />
+                <Plus className="size-3.5" aria-hidden="true" />
                 <span>Tambah Kartu Baru</span>
               </Button>
             </div>
@@ -216,17 +219,17 @@ export function SuperAdminHomeMatriksPanel({
             {items.map((item) => (
               <div
                 key={item.id}
-                className="rounded-[20px] bg-[#F5F5F5]/75 hover:bg-white p-5 ring-1 ring-black/6 hover:shadow-sm transition-[background-color,border-color,color,box-shadow,transform,opacity] flex flex-col gap-3"
+                className="rounded-[20px] bg-[#F5F5F5]/75 hover:bg-white p-5 ring-1 ring-black/6 hover:shadow-sm transition-colors flex flex-col gap-3"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-semibold text-[#0A58CA] truncate">
+                  <span className="text-[12px] font-semibold text-[#0A58CA] truncate">
                     {item.badge || 'Dokumen Matriks'}
                   </span>
                   <div className="flex items-center gap-1.5 shrink-0">
-                    <Badge variant="outline" className="tabular-nums text-[10.5px]">
+                    <Badge variant="outline" className="tabular-nums text-[12px]">
                       #{item.sort_order ?? 0}
                     </Badge>
-                    <StatusBadge status={item.is_active !== false ? 'completed' : 'draft'} className="text-[11px]">
+                    <StatusBadge status={item.is_active !== false ? 'completed' : 'draft'} className="text-[12px]">
                       {item.is_active !== false ? 'Aktif' : 'Nonaktif'}
                     </StatusBadge>
                   </div>
@@ -237,16 +240,16 @@ export function SuperAdminHomeMatriksPanel({
                     {item.title}
                   </h3>
                   {item.description && (
-                    <p className="text-xs text-[#6B6B6B] line-clamp-2">{item.description}</p>
+                    <p className="text-xs text-[#526075] line-clamp-2">{item.description}</p>
                   )}
                   <a
                     href={safeHref(item.url)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 font-mono text-[11.5px] text-[#0A58CA] hover:underline truncate max-w-full pt-1"
+                    className="inline-flex items-center gap-1 font-mono text-[12px] text-[#0A58CA] hover:underline truncate max-w-full pt-1"
                   >
                     <span className="truncate">{item.url}</span>
-                    <ExternalLink className="size-3 shrink-0" />
+                    <ExternalLink className="size-3 shrink-0" aria-hidden="true" />
                   </a>
                 </div>
 
@@ -257,7 +260,7 @@ export function SuperAdminHomeMatriksPanel({
                     onClick={() => openEdit(item)}
                     className="h-8 px-2.5 text-xs gap-1"
                   >
-                    <Pencil className="size-3.5" />
+                    <Pencil className="size-3.5" aria-hidden="true" />
                     <span>Edit</span>
                   </Button>
                   <Button
@@ -265,9 +268,9 @@ export function SuperAdminHomeMatriksPanel({
                     variant="ghost"
                     aria-label={`Hapus ${item.title}`}
                     onClick={() => handleDelete(item)}
-                    className="size-8 text-red-600 hover:bg-red-50"
+                    className="size-8 text-[#B91C1C] hover:bg-red-50"
                   >
-                    <Trash2 className="size-3.5" />
+                    <Trash2 className="size-3.5" aria-hidden="true" />
                   </Button>
                 </div>
               </div>
@@ -339,7 +342,7 @@ export function SuperAdminHomeMatriksPanel({
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-3 items-center">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
             <div className="space-y-1.5">
               <label htmlFor="hm-sort" className="text-xs font-semibold text-[#1C1C1C]">
                 Urutan
@@ -361,7 +364,7 @@ export function SuperAdminHomeMatriksPanel({
             </div>
           </div>
 
-          <div className="flex justify-end gap-2 pt-3 border-t border-[#E6E6E6]">
+          <div className="sticky bottom-0 -mx-6 -mb-5 mt-5 px-6 py-3.5 bg-white/95 border-t border-[#DCE5F0] flex justify-end gap-2">
             <Button type="button" variant="outline" onClick={() => setModal(null)}>
               Batal
             </Button>

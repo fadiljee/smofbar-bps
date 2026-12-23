@@ -6,6 +6,7 @@ import {
   Newspaper,
   X,
 } from 'lucide-react';
+import { ApiErrorCard } from '../../components/common/ApiStateFeedback';
 import { TableRowsSkeleton } from '../../components/common/PageSkeletons';
 import { Badge, StatusBadge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
@@ -23,6 +24,7 @@ import {
 } from '../../components/ui/table';
 import { useApiQuery } from '../../hooks';
 import { api, extractErrorMessage } from '../../lib/api';
+import { formatDateTimeId } from '../../lib/format';
 import { PaginatedResponse } from '../../types';
 import { NewsSourcesCard } from './NewsSourcesCard';
 
@@ -152,7 +154,7 @@ export function SuperAdminNewsSyncPanel({ onNotify, onError, onRequestConfirm }:
               <span>{summary?.active_news_count ?? 0}</span>
             </CardTitle>
           </CardHeader>
-          <CardContent className="text-xs text-[#6B6B6B]">
+          <CardContent className="text-xs text-[#526075]">
             Tampil pada tab Berita Terbaru (Halaman Nerwilis)
           </CardContent>
         </Card>
@@ -165,7 +167,7 @@ export function SuperAdminNewsSyncPanel({ onNotify, onError, onRequestConfirm }:
               <span>{summary?.archived_news_count ?? 0}</span>
             </CardTitle>
           </CardHeader>
-          <CardContent className="text-xs text-[#6B6B6B]">
+          <CardContent className="text-xs text-[#526075]">
             Otomatis terarsip setiap hari pukul 02.00 WIB
           </CardContent>
         </Card>
@@ -175,16 +177,11 @@ export function SuperAdminNewsSyncPanel({ onNotify, onError, onRequestConfirm }:
             <CardDescription>Sync Terakhir</CardDescription>
             <CardTitle className="text-lg font-bold">
               {summary?.last_sync?.started_at
-                ? new Date(summary.last_sync.started_at).toLocaleString('id-ID', {
-                    day: '2-digit',
-                    month: 'short',
-                    hour: '2-digit',
-                    minute: '2-digit',
-                  })
+                ? formatDateTimeId(summary.last_sync.started_at)
                 : 'Belum pernah'}
             </CardTitle>
           </CardHeader>
-          <CardContent className="text-xs text-[#6B6B6B]">
+          <CardContent className="text-xs text-[#526075]">
             {summary?.last_sync ? (
               <span>
                 Status:{' '}
@@ -210,17 +207,20 @@ export function SuperAdminNewsSyncPanel({ onNotify, onError, onRequestConfirm }:
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <Button variant="outline" disabled={archiving || syncing} onClick={handleRunArchive}>
-              <ArchiveBox className="size-4" />
+              <ArchiveBox className="size-4" aria-hidden="true" />
               <span>{archiving ? 'Mengarsipkan...' : 'Arsipkan > 7 Hari'}</span>
             </Button>
             <Button disabled={syncing || archiving} onClick={handleRunSync}>
-              <RefreshCw className={`size-4 ${syncing ? 'animate-spin' : ''}`} />
+              <RefreshCw className={`size-4 ${syncing ? 'animate-spin' : ''}`} aria-hidden="true" />
               <span>{syncing ? 'Menyinkronkan...' : 'Sync Berita Sekarang'}</span>
             </Button>
           </div>
         </CardHeader>
 
         <CardContent className="space-y-4">
+          {res.error && !res.loading && (
+            <ApiErrorCard message={res.error} onRetry={res.refetch} />
+          )}
           {/* Search & Filter Toolbar */}
           <form
             onSubmit={handleApplySearch}
@@ -229,7 +229,7 @@ export function SuperAdminNewsSyncPanel({ onNotify, onError, onRequestConfirm }:
             <div className="relative md:col-span-4">
               <Search
                 aria-hidden="true"
-                className="size-4 text-[#6B6B6B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                className="size-4 text-[#526075] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
               />
               <Input
                 value={searchInput}
@@ -310,7 +310,7 @@ export function SuperAdminNewsSyncPanel({ onNotify, onError, onRequestConfirm }:
                   onClick={handleResetFilters}
                   className="shrink-0"
                 >
-                  <X className="size-4" />
+                  <X className="size-4" aria-hidden="true" />
                 </Button>
               )}
             </div>
@@ -332,7 +332,7 @@ export function SuperAdminNewsSyncPanel({ onNotify, onError, onRequestConfirm }:
                   <TableRowsSkeleton rows={5} cols={5} />
                 ) : logs.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={5} className="text-center text-xs text-[#6B6B6B] py-6">
+                    <TableCell colSpan={5} className="text-center text-xs text-[#526075] py-6">
                       Belum ada riwayat sync berita.
                     </TableCell>
                   </TableRow>
@@ -340,16 +340,10 @@ export function SuperAdminNewsSyncPanel({ onNotify, onError, onRequestConfirm }:
                   logs.map((row) => (
                     <TableRow key={row.id}>
                       <TableCell className="font-mono text-xs whitespace-nowrap">
-                        {new Date(row.started_at).toLocaleString('id-ID', {
-                          day: '2-digit',
-                          month: 'short',
-                          year: 'numeric',
-                          hour: '2-digit',
-                          minute: '2-digit',
-                        })}
+                        {formatDateTimeId(row.started_at)}
                       </TableCell>
                       <TableCell>
-                        <Badge variant="outline" className="font-mono text-[11px]">
+                        <Badge variant="outline" className="font-mono text-[12px]">
                           {row.trigger}
                         </Badge>
                       </TableCell>
@@ -369,7 +363,7 @@ export function SuperAdminNewsSyncPanel({ onNotify, onError, onRequestConfirm }:
                       <TableCell className="font-mono text-xs">
                         {row.fetched} fetch · +{row.inserted} baru · {row.skipped} skip
                       </TableCell>
-                      <TableCell className="text-xs text-[#6B6B6B] max-w-[260px] truncate">
+                      <TableCell className="text-xs text-[#526075] max-w-[260px] truncate">
                         {row.error || '-'}
                       </TableCell>
                     </TableRow>

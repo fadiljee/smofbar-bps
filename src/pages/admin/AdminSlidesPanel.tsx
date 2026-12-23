@@ -8,6 +8,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
+import { ApiErrorCard } from '../../components/common/ApiStateFeedback';
 import { SlideGridSkeleton } from '../../components/common/PageSkeletons';
 import { Badge, StatusBadge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
@@ -19,6 +20,7 @@ import { Switch } from '../../components/ui/switch';
 import { Sheet } from '../../components/ui/sheet';
 import { clearApiQueryCache, useApiQuery } from '../../hooks';
 import { api, extractErrorMessage } from '../../lib/api';
+import { formatFileSize } from '../../lib/format';
 
 type SlideContext =
   | 'potret'
@@ -114,12 +116,6 @@ const SLIDE_SIZE_GUIDE: Record<
 };
 
 const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
-
-function formatFileSize(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
-}
 
 interface AdminSlidesPanelProps {
   allowedContexts?: SlideContext[];
@@ -369,8 +365,10 @@ export function AdminSlidesPanel({
 
         {slidesRes.loading ? (
           <SlideGridSkeleton count={3} />
+        ) : slidesRes.error ? (
+          <ApiErrorCard message={slidesRes.error} onRetry={slidesRes.refetch} />
         ) : slides.length === 0 ? (
-          <div className="rounded-2xl bg-[#F5F5F5] p-8 text-center text-sm text-[#6B6B6B]">
+          <div className="rounded-2xl bg-[#F5F5F5] p-8 text-center text-sm text-[#526075]">
             Belum ada slide untuk konteks ini.
           </div>
         ) : (
@@ -400,19 +398,19 @@ export function AdminSlidesPanel({
                 </div>
                 <div className="p-4 flex flex-col gap-2.5 flex-1">
                   <div className="space-y-1 flex-1">
-                    <p className="text-[11px] font-semibold r text-[#0A58CA]">
+                    <p className="text-[12px] font-semibold text-[#0A58CA]">
                       {CONTEXT_LABELS[s.context] || s.context}
                     </p>
                     <h3 className="font-semibold text-[15px] text-[#1C1C1C] leading-snug">
                       {s.title}
                     </h3>
                     {s.caption && (
-                      <p className="text-xs text-[#6B6B6B] line-clamp-2">{s.caption}</p>
+                      <p className="text-xs text-[#526075] line-clamp-2">{s.caption}</p>
                     )}
                   </div>
                   <div className="flex items-center justify-end gap-1.5 pt-2 border-t border-[#E6E6E6]">
                     <Button size="sm" variant="outline" onClick={() => openEdit(s)}>
-                      <Pencil className="size-3.5" />
+                      <Pencil className="size-3.5" aria-hidden="true" />
                       <span>Edit</span>
                     </Button>
                     <Button
@@ -420,9 +418,9 @@ export function AdminSlidesPanel({
                       variant="ghost"
                       aria-label={`Hapus ${s.title}`}
                       onClick={() => handleDelete(s)}
-                      className="text-red-600 hover:bg-red-50"
+                      className="text-[#B91C1C] hover:bg-red-50"
                     >
-                      <Trash2 className="size-3.5" />
+                      <Trash2 className="size-3.5" aria-hidden="true" />
                     </Button>
                   </div>
                 </div>
@@ -485,10 +483,10 @@ export function AdminSlidesPanel({
                     setImageSource('upload');
                     setFileError(null);
                   }}
-                  className={`inline-flex items-center gap-1.5 h-7 px-2.5 rounded-lg text-[11.5px] font-semibold transition-colors ${
+                  className={`inline-flex items-center gap-1.5 h-7 px-2.5 rounded-lg text-[12px] font-semibold transition-colors ${
                     imageSource === 'upload'
                       ? 'bg-white text-[#0A58CA] shadow-xs'
-                      : 'text-[#6B6B6B] hover:text-[#1C1C1C]'
+                      : 'text-[#526075] hover:text-[#1C1C1C]'
                   }`}
                 >
                   <Upload className="size-3.5" aria-hidden="true" />
@@ -500,10 +498,10 @@ export function AdminSlidesPanel({
                     setImageSource('url');
                     setFileError(null);
                   }}
-                  className={`inline-flex items-center gap-1.5 h-7 px-2.5 rounded-lg text-[11.5px] font-semibold transition-colors ${
+                  className={`inline-flex items-center gap-1.5 h-7 px-2.5 rounded-lg text-[12px] font-semibold transition-colors ${
                     imageSource === 'url'
                       ? 'bg-white text-[#0A58CA] shadow-xs'
-                      : 'text-[#6B6B6B] hover:text-[#1C1C1C]'
+                      : 'text-[#526075] hover:text-[#1C1C1C]'
                   }`}
                 >
                   <LinkIcon className="size-3.5" aria-hidden="true" />
@@ -513,7 +511,7 @@ export function AdminSlidesPanel({
             </div>
 
             {/* Panduan Ukuran & Resolusi */}
-            <div className="rounded-xl bg-[#E8F3FF]/65 border border-[#93C5FD]/60 px-3.5 py-2.5 text-[11.5px] text-[#0A58CA] space-y-0.5">
+            <div className="rounded-xl bg-[#E8F3FF]/65 border border-[#93C5FD]/60 px-3.5 py-2.5 text-[12px] text-[#0A58CA] space-y-0.5">
               <p className="font-semibold">
                 Panduan Ukuran ({CONTEXT_LABELS[context]}):
               </p>
@@ -531,6 +529,7 @@ export function AdminSlidesPanel({
                   ref={fileInputRef}
                   id="sl-file"
                   type="file"
+                  aria-label="Unggah gambar slide"
                   accept="image/jpeg,image/png,image/webp"
                   onChange={(e) => handleFileChange(e.target.files?.[0] ?? null)}
                   className="sr-only"
@@ -548,7 +547,7 @@ export function AdminSlidesPanel({
                   <p className="text-xs font-semibold text-[#1C1C1C]">
                     {imageFile ? imageFile.name : 'Klik untuk pilih foto atau seret file ke sini'}
                   </p>
-                  <p className="text-[11px] text-[#6B6B6B]">
+                  <p className="text-[12px] text-[#526075]">
                     {imageFile
                       ? `${formatFileSize(imageFile.size)}${
                           imageDims ? ` · ${imageDims.width} × ${imageDims.height} px` : ''
@@ -558,7 +557,7 @@ export function AdminSlidesPanel({
                 </label>
 
                 {imageFile && (
-                  <div className="flex items-center justify-between gap-2 text-[11.5px]">
+                  <div className="flex items-center justify-between gap-2 text-[12px]">
                     {imageDims &&
                     (imageDims.width < SLIDE_SIZE_GUIDE[context].minWidth ||
                       imageDims.height > imageDims.width) ? (
@@ -575,7 +574,7 @@ export function AdminSlidesPanel({
                     <button
                       type="button"
                       onClick={resetFileSelection}
-                      className="inline-flex items-center gap-1 text-[#6B6B6B] hover:text-red-600 font-semibold shrink-0"
+                      className="inline-flex items-center gap-1 text-[#526075] hover:text-[#B91C1C] font-semibold shrink-0"
                     >
                       <X className="size-3.5" aria-hidden="true" />
                       <span>Hapus file</span>
@@ -584,7 +583,7 @@ export function AdminSlidesPanel({
                 )}
 
                 {fileError && (
-                  <p role="alert" className="text-xs font-medium text-red-600">
+                  <p role="alert" className="text-xs font-medium text-[#B91C1C]">
                     {fileError}
                   </p>
                 )}
@@ -618,7 +617,7 @@ export function AdminSlidesPanel({
               onChange={(e) => setCaption(e.target.value)}
             />
           </div>
-          <div className="grid grid-cols-2 gap-3 items-center">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
             <div className="space-y-1.5">
               <label htmlFor="sl-sort" className="text-xs font-semibold text-[#1C1C1C]">
                 Urutan
@@ -644,12 +643,14 @@ export function AdminSlidesPanel({
               <img
                 src={imageSource === 'upload' && filePreviewUrl ? filePreviewUrl : imageUrl}
                 alt="Pratinjau slide"
+                width={640}
+                height={360}
                 className="size-full object-cover"
                 onError={(e) => {
                   (e.currentTarget as HTMLImageElement).style.display = 'none';
                 }}
               />
-              <PhotoIcon className="size-6 text-[#6B6B6B] hidden" aria-hidden="true" />
+              <PhotoIcon className="size-6 text-[#526075] hidden" aria-hidden="true" />
             </div>
           )}
           <div className="flex justify-end gap-2 pt-3 border-t border-[#E6E6E6]">

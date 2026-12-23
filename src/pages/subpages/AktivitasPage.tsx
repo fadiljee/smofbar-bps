@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ExternalLink as ArrowTopRightOnSquareIcon,
   CalendarDays as CalendarDaysIcon,
@@ -25,9 +25,10 @@ import { FloatingToast } from '../../components/ui/toast';
 import { useAuth } from '../../context/AuthContext';
 import { useApiQuery } from '../../hooks';
 import { api, extractErrorMessage } from '../../lib/api';
+import { formatShortDateId } from '../../lib/format';
 import { compressImageFile, formatFileSize } from '../../lib/imageCompress';
+import { safeHref } from '../../lib/utils';
 import {
-  ActivityPriority,
   ActivityStatus,
   ApiActivity,
   PageNavigationProps,
@@ -47,17 +48,6 @@ const STATUS_STYLE: Record<ActivityStatus, { label: string; kind: StatusBadgeKin
   done: { label: 'Selesai', kind: 'completed' },
 };
 
-function formatShortDate(iso: string | null): string {
-  if (!iso) return 'Tanpa tenggat';
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return iso;
-  return new Intl.DateTimeFormat('id-ID', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  }).format(d);
-}
-
 export function AktivitasPage(props: PageNavigationProps) {
   const { isHead, isSuperAdmin } = useAuth();
   const isHeadOnly = isHead && !isSuperAdmin;
@@ -74,7 +64,7 @@ export function AktivitasPage(props: PageNavigationProps) {
   const [statusModal, setStatusModal] = useState<ApiActivity | null>(null);
   const [quickBusyId, setQuickBusyId] = useState<number | null>(null);
 
-  // Progress update modal state
+  const evidenceBlobUrlRef = useRef<string | null>(null);
   const [nextStatus, setNextStatus] = useState<ActivityStatus>('in_progress');
   const [progressNote, setProgressNote] = useState('');
   const [evidenceUrl, setEvidenceUrl] = useState('');
@@ -84,6 +74,19 @@ export function AktivitasPage(props: PageNavigationProps) {
   const [removeExistingImage, setRemoveExistingImage] = useState(false);
   const [compressingImage, setCompressingImage] = useState(false);
   const [updatingStatus, setUpdatingStatus] = useState(false);
+
+  const revokeEvidenceBlob = () => {
+    if (evidenceBlobUrlRef.current) {
+      URL.revokeObjectURL(evidenceBlobUrlRef.current);
+      evidenceBlobUrlRef.current = null;
+    }
+  };
+
+  useEffect(() => {
+    return () => {
+      revokeEvidenceBlob();
+    };
+  }, []);
 
   const allItems = activitiesRes.data?.data ?? [];
   const myActiveCount = activitiesRes.data?.meta?.my_active_count ?? 0;
@@ -109,9 +112,15 @@ export function AktivitasPage(props: PageNavigationProps) {
     });
   }, [allItems, statusFilter, search]);
 
+  const closeStatusModal = () => {
+    revokeEvidenceBlob();
+    setStatusModal(null);
+  };
+
   const openStatusModal = (item: ApiActivity, preferred?: ActivityStatus) => {
     const current = getEffectiveStatus(item);
     if (current === 'done') return;
+    revokeEvidenceBlob();
     setStatusModal(item);
     setNextStatus(preferred ?? (current === 'open' ? 'in_progress' : current));
     setProgressNote(item.my_recipient?.progress_note ?? item.progress_note ?? '');
@@ -133,11 +142,14 @@ export function AktivitasPage(props: PageNavigationProps) {
     setCompressingImage(true);
     try {
       const result = await compressImageFile(rawFile, 1280, 0.78);
+      revokeEvidenceBlob();
+      const nextUrl = URL.createObjectURL(result.file);
+      evidenceBlobUrlRef.current = nextUrl;
       setEvidenceFile(result.file);
       setRemoveExistingImage(false);
-      setEvidencePreviewUrl(URL.createObjectURL(result.file));
+      setEvidencePreviewUrl(nextUrl);
       setEvidenceCompressInfo(
-        `Dioptimasi otomatis: ${formatFileSize(result.originalBytes)} → ${formatFileSize(result.compressedBytes)} (${result.width}x${result.height}px)`
+        `Dioptimasi otomatis: ${formatFileSize(result.originalBytes)} ke ${formatFileSize(result.compressedBytes)} (${result.width}x${result.height}px)`
       );
     } catch (err) {
       setToast({ kind: 'error', message: extractErrorMessage(err, 'Gagal memproses foto bukti.') });
@@ -207,8 +219,8 @@ export function AktivitasPage(props: PageNavigationProps) {
         method: 'POST',
         body: formData,
       });
-      setToast({ kind: 'success', message: 'Status & bukti tindak lanjut berhasil diperbarui.' });
-      setStatusModal(null);
+      setToast({ kind: 'success', message: 'Status dan bukti tindak lanjut berhasil diperbarui.' });
+      closeStatusModal();
       activitiesRes.refetch();
     } catch (err) {
       setToast({ kind: 'error', message: extractErrorMessage(err, 'Gagal memperbarui status.') });
@@ -221,7 +233,7 @@ export function AktivitasPage(props: PageNavigationProps) {
     if (item.target_type === 'all') {
       return (
         <Badge variant="outline">
-          <UsersIcon aria-hidden="true" className="size-3.5 text-zinc-500" />
+          <UsersIcon aria-hidden="true" className="size-3.5 text-[#526075]" />
           Seluruh Pegawai
         </Badge>
       );
@@ -229,7 +241,7 @@ export function AktivitasPage(props: PageNavigationProps) {
     if (item.target_type === 'all_teams') {
       return (
         <Badge variant="outline">
-          <UserGroupIcon aria-hidden="true" className="size-3.5 text-zinc-500" />
+          <UserGroupIcon aria-hidden="true" className="size-3.5 text-[#526075]" />
           Seluruh Tim Kerja
         </Badge>
       );
@@ -240,7 +252,7 @@ export function AktivitasPage(props: PageNavigationProps) {
         : `${item.recipients_total ?? 1} Tim Kerja`;
       return (
         <Badge variant="outline">
-          <UserGroupIcon aria-hidden="true" className="size-3.5 text-zinc-500" />
+          <UserGroupIcon aria-hidden="true" className="size-3.5 text-[#526075]" />
           {label}
         </Badge>
       );
@@ -248,7 +260,7 @@ export function AktivitasPage(props: PageNavigationProps) {
     const label = item.target_user?.name ?? `${item.recipients_total ?? 1} Pegawai`;
     return (
       <Badge variant="outline">
-        <UserIcon aria-hidden="true" className="size-3.5 text-zinc-500" />
+        <UserIcon aria-hidden="true" className="size-3.5 text-[#526075]" />
         {label}
       </Badge>
     );
@@ -270,7 +282,6 @@ export function AktivitasPage(props: PageNavigationProps) {
         />
       )}
 
-      {/* Alert Penugasan Aktif untuk Pegawai / Tim Kerja */}
       {myActiveCount > 0 && !alertDismissed && (
         <TaskAlertBanner
           tone={
@@ -297,10 +308,9 @@ export function AktivitasPage(props: PageNavigationProps) {
         />
       )}
 
-      {/* Filter & Toolbar */}
       <section
         aria-label="Filter aktivitas dan penugasan"
-        className="rounded-[24px] bg-white p-4 shadow-xs ring-1 ring-black/5 flex flex-col lg:flex-row lg:items-center justify-between gap-3 w-full"
+        className="rounded-[24px] bg-white p-4 shadow-xs ring-1 ring-black/6 flex flex-col lg:flex-row lg:items-center justify-between gap-3 w-full"
       >
         <div className="flex flex-wrap items-center gap-2">
           {isHeadOnly && (
@@ -309,7 +319,7 @@ export function AktivitasPage(props: PageNavigationProps) {
                 <TabsTrigger value="mine">
                   <span>Penugasan Saya</span>
                   {myActiveCount > 0 && (
-                    <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-gradient-to-b from-[#FF453A] to-[#FF2D20] text-white text-[10.5px] font-semibold tabular-nums leading-none ring-2 ring-white shadow-[0_2px_6px_rgba(255,59,48,0.45)]">
+                    <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-[#C81E1E] text-white text-[12px] font-semibold tabular-nums leading-none">
                       {myActiveCount}
                     </span>
                   )}
@@ -331,11 +341,12 @@ export function AktivitasPage(props: PageNavigationProps) {
               <button
                 key={val}
                 type="button"
+                aria-pressed={statusFilter === val}
                 onClick={() => setStatusFilter(val)}
-                className={`min-h-10 px-3 rounded-xl text-[12.5px] font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B63CE] ${
+                className={`min-h-11 sm:min-h-10 px-3 rounded-xl text-[12.5px] font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B63CE] ${
                   statusFilter === val
                     ? 'bg-[#E8F3FF] text-[#0A58CA] ring-1 ring-[#0B63CE]/30'
-                    : 'bg-[#F5F5F5] text-[#3D3D3D] hover:bg-[#EBEBEB]'
+                    : 'bg-[#F4F7FB] text-[#334155] hover:bg-[#E2E8F0]'
                 }`}
               >
                 {label}
@@ -351,12 +362,10 @@ export function AktivitasPage(props: PageNavigationProps) {
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Cari judul, tim, atau pegawai..."
             aria-label="Cari aktivitas"
-            className="h-11"
           />
         </div>
       </section>
 
-      {/* Content */}
       {activitiesRes.loading && <CardGridSkeleton count={4} cols={2} pills={3} />}
       {activitiesRes.error && (
         <ApiErrorCard message={activitiesRes.error} onRetry={activitiesRes.refetch} />
@@ -364,12 +373,12 @@ export function AktivitasPage(props: PageNavigationProps) {
 
       {!activitiesRes.loading && !activitiesRes.error && filteredItems.length === 0 && (
         <article className="card py-12 text-center space-y-3 w-full">
-          <p className="text-[15px] font-semibold text-[#1C1C1C]">
+          <p className="text-[15px] font-semibold text-[#0F172A]">
             {scopeTab === 'mine'
               ? 'Belum ada penugasan untuk Anda atau tim Anda.'
               : 'Belum ada aktivitas monitoring yang tercatat.'}
           </p>
-          <p className="text-[13px] text-[#6B6B6B] max-w-md mx-auto">
+          <p className="text-[13px] text-[#526075] max-w-md mx-auto">
             Penugasan dari Kepala BPS akan langsung muncul di halaman ini.
           </p>
         </article>
@@ -381,13 +390,13 @@ export function AktivitasPage(props: PageNavigationProps) {
           className="space-y-3 w-full min-h-[220px]"
         >
           <div className="px-1 flex items-center justify-between gap-2">
-            <p className="text-[13px] font-semibold text-[#1C1C1C]">
+            <p className="text-[13px] font-semibold text-[#0F172A]">
               Daftar Penugasan{' '}
-              <span className="font-medium text-[#6B6B6B] tabular-nums">
+              <span className="font-medium text-[#526075] tabular-nums">
                 ({filteredItems.length})
               </span>
             </p>
-            <span className="text-[12.5px] font-medium text-[#6B6B6B] tabular-nums">
+            <span className="text-[12.5px] font-medium text-[#526075] tabular-nums">
               {filteredItems.filter((i) => getEffectiveStatus(i) !== 'done').length} aktif ·{' '}
               {filteredItems.filter((i) => getEffectiveStatus(i) === 'done').length} selesai
             </span>
@@ -403,8 +412,10 @@ export function AktivitasPage(props: PageNavigationProps) {
               const totalRec = item.recipients_total ?? 0;
               const doneRec = item.recipients_done ?? 0;
               const displayNote = myRec?.progress_note ?? item.progress_note;
-              const displayEvidence = myRec?.evidence_url ?? item.evidence_url;
-              const displayEvidenceImage = myRec?.evidence_image_url ?? item.evidence_image_url;
+              const rawEvidence = myRec?.evidence_url ?? item.evidence_url;
+              const rawEvidenceImage = myRec?.evidence_image_url ?? item.evidence_image_url;
+              const safeEvidence = rawEvidence ? safeHref(rawEvidence) : '#';
+              const safeEvidenceImage = rawEvidenceImage ? safeHref(rawEvidenceImage) : '#';
               const isBusy = quickBusyId === item.id;
 
               return (
@@ -416,7 +427,6 @@ export function AktivitasPage(props: PageNavigationProps) {
                       : 'ring-black/6 hover:ring-black/12'
                   }`}
                 >
-                  {/* Baris Atas: Status, Prioritas, Penerima di kiri · Tenggat di kanan */}
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-1.5">
                       <StatusBadge status={sBadge.kind}>{sBadge.label}</StatusBadge>
@@ -432,33 +442,32 @@ export function AktivitasPage(props: PageNavigationProps) {
                       )}
                     </div>
 
-                    <span className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[#595959] tabular-nums shrink-0">
-                      <CalendarDaysIcon aria-hidden="true" className="size-3.5 text-[#6B6B6B] shrink-0" />
-                      {formatShortDate(item.due_date)}
+                    <span className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[#526075] tabular-nums shrink-0">
+                      <CalendarDaysIcon aria-hidden="true" className="size-3.5 shrink-0" />
+                      {formatShortDateId(item.due_date, 'Tanpa tenggat')}
                     </span>
                   </div>
 
-                  {/* Isi Utama: Judul & Deskripsi */}
                   <div className="mt-3 space-y-1">
                     <h2
                       className={`text-[16px] font-semibold leading-snug break-words ${
                         effectiveStatus === 'done'
-                          ? 'text-[#6B6B6B] line-through decoration-[#9B9B9B]'
-                          : 'text-[#1C1C1C]'
+                          ? 'text-[#526075] line-through decoration-[#94A3B8]'
+                          : 'text-[#0F172A]'
                       }`}
                     >
                       {item.title}
                     </h2>
                     {item.description && (
-                      <p className="text-[13.5px] text-[#4A4A4A] leading-relaxed line-clamp-2 break-words">
+                      <p className="text-[13.5px] text-[#334155] leading-relaxed line-clamp-2 break-words">
                         {item.description}
                       </p>
                     )}
                   </div>
 
                   {myRec?.revision_note && (
-                    <div className="mt-3 rounded-xl bg-amber-50 px-3.5 py-2.5 text-[12.5px] text-amber-900 ring-1 ring-amber-200 flex items-start gap-2">
-                      <ExclamationTriangleIcon className="size-4 shrink-0 mt-0.5 text-amber-700" aria-hidden="true" />
+                    <div className="mt-3 rounded-xl bg-[#FEF5D2] px-3.5 py-2.5 text-[12.5px] text-[#92400E] ring-1 ring-[#F59E0B]/40 flex items-start gap-2">
+                      <ExclamationTriangleIcon className="size-4 shrink-0 mt-0.5 text-[#B45309]" aria-hidden="true" />
                       <span>
                         <strong className="font-semibold">Perlu Revisi Pimpinan:</strong>{' '}
                         {myRec.revision_note}
@@ -466,14 +475,13 @@ export function AktivitasPage(props: PageNavigationProps) {
                     </div>
                   )}
 
-                  {/* Footer Kartu: Metadata Pemberi/Bukti di kiri · Tombol Aksi di kanan */}
-                  <div className="mt-4 pt-3.5 border-t border-[#F0F0F0] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[12.5px] text-[#6B6B6B] min-w-0">
+                  <div className="mt-4 pt-3.5 border-t border-[#E2E8F0] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[12.5px] text-[#526075] min-w-0">
                       <span className="inline-flex items-center gap-1.5">
                         <ClockIcon aria-hidden="true" className="size-3.5 shrink-0" />
                         <span>
                           Pemberi:{' '}
-                          <strong className="font-medium text-[#1C1C1C]">{item.creator_name}</strong>
+                          <strong className="font-medium text-[#0F172A]">{item.creator_name}</strong>
                         </span>
                       </span>
 
@@ -482,20 +490,20 @@ export function AktivitasPage(props: PageNavigationProps) {
                           <CheckCircleIcon aria-hidden="true" className="size-3.5 shrink-0" />
                           Diselesaikan oleh {myRec?.completed_by_name ?? item.completed_by_name}
                           {(myRec?.completed_at ?? item.completed_at)
-                            ? ` (${formatShortDate(myRec?.completed_at ?? item.completed_at)})`
+                            ? ` (${formatShortDateId(myRec?.completed_at ?? item.completed_at)})`
                             : ''}
                         </span>
                       )}
 
                       {displayNote && (
-                        <span className="text-[#3D3D3D] truncate max-w-md" title={displayNote}>
-                          Catatan: <span className="text-[#1C1C1C]">{displayNote}</span>
+                        <span className="text-[#334155] truncate max-w-md" title={displayNote}>
+                          Catatan: <span className="text-[#0F172A]">{displayNote}</span>
                         </span>
                       )}
 
-                      {displayEvidence && (
+                      {safeEvidence !== '#' && (
                         <a
-                          href={displayEvidence}
+                          href={safeEvidence}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="inline-flex items-center gap-1 font-semibold text-[#0A58CA] hover:underline"
@@ -505,9 +513,9 @@ export function AktivitasPage(props: PageNavigationProps) {
                         </a>
                       )}
 
-                      {displayEvidenceImage && (
+                      {safeEvidenceImage !== '#' && (
                         <a
-                          href={displayEvidenceImage}
+                          href={safeEvidenceImage}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="inline-flex items-center gap-1 font-semibold text-[#0A58CA] hover:underline"
@@ -525,7 +533,7 @@ export function AktivitasPage(props: PageNavigationProps) {
                             type="button"
                             disabled={isBusy}
                             onClick={() => handleQuickStatus(item, 'in_progress')}
-                            className="btn-white h-9 min-h-9 px-3.5 text-[12.5px] cursor-pointer disabled:opacity-60"
+                            className="btn-white min-h-11 sm:min-h-9 px-3.5 text-[12.5px] cursor-pointer disabled:opacity-60"
                           >
                             Dikerjakan
                           </button>
@@ -533,7 +541,7 @@ export function AktivitasPage(props: PageNavigationProps) {
                         <button
                           type="button"
                           onClick={() => openStatusModal(item, 'done')}
-                          className="btn-brand h-9 min-h-9 px-3.5 gap-1.5 text-[12.5px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B63CE] focus-visible:ring-offset-2"
+                          className="btn-brand min-h-11 sm:min-h-9 px-3.5 gap-1.5 text-[12.5px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B63CE] focus-visible:ring-offset-2"
                         >
                           <CheckCircleIcon aria-hidden="true" className="size-4" />
                           <span>Tandai Selesai</span>
@@ -548,14 +556,31 @@ export function AktivitasPage(props: PageNavigationProps) {
         </section>
       )}
 
-      {/* Dialog Update Status, Catatan & Tautan Bukti */}
       <Dialog
         open={statusModal !== null}
-        onClose={() => setStatusModal(null)}
+        onClose={closeStatusModal}
         title="Perbarui Progres & Bukti Tindak Lanjut"
         description={statusModal?.title || ''}
+        footer={
+          <>
+            <Button type="button" variant="outline" onClick={closeStatusModal}>
+              Batal
+            </Button>
+            <Button
+              type="submit"
+              form="activity-status-form"
+              disabled={updatingStatus || compressingImage || missingRequiredEvidence}
+            >
+              {updatingStatus
+                ? 'Menyimpan...'
+                : nextStatus === 'done'
+                  ? 'Simpan & Tandai Selesai'
+                  : 'Simpan Progres'}
+            </Button>
+          </>
+        }
       >
-        <form onSubmit={handleUpdateStatus} className="space-y-4">
+        <form id="activity-status-form" onSubmit={handleUpdateStatus} className="space-y-4">
           <div className="space-y-1.5">
             <Label htmlFor="act-status">Status Pengerjaan</Label>
             <SelectField
@@ -577,7 +602,7 @@ export function AktivitasPage(props: PageNavigationProps) {
               rows={3}
               value={progressNote}
               onChange={(e) => setProgressNote(e.target.value)}
-              placeholder="Contoh: Survei sudah diisi / dokumen sudah diunggah ke folder Drive ZI 2026..."
+              placeholder="Contoh: Survei sudah diisi atau dokumen sudah diunggah ke Drive ZI 2026"
             />
           </div>
 
@@ -586,8 +611,8 @@ export function AktivitasPage(props: PageNavigationProps) {
               <div
                 className={`w-full rounded-xl px-3 py-2 text-[12px] ring-1 ${
                   hasEvidence
-                    ? 'bg-[#E8F3FF]/65 text-[#0A58CA] ring-[#0B63CE]/25'
-                    : 'bg-amber-50 text-amber-900 ring-amber-200'
+                    ? 'bg-[#E8F3FF] text-[#0A58CA] ring-[#0B63CE]/25'
+                    : 'bg-[#FEF5D2] text-[#92400E] ring-[#F59E0B]/40'
                 }`}
               >
                 {hasEvidence
@@ -595,7 +620,7 @@ export function AktivitasPage(props: PageNavigationProps) {
                   : 'Wajib melampirkan minimal salah satu (Tautan Bukti atau Foto Bukti) sebelum menandai tugas selesai.'}
               </div>
             ) : (
-              <p className="text-[12px] text-[#6B6B6B]">
+              <p className="text-[12px] text-[#526075]">
                 Bukti tautan atau foto bersifat opsional selama status belum Selesai.
               </p>
             )}
@@ -611,7 +636,6 @@ export function AktivitasPage(props: PageNavigationProps) {
               value={evidenceUrl}
               onChange={(e) => setEvidenceUrl(e.target.value)}
               placeholder="https://drive.google.com/..."
-              className="h-11"
             />
           </div>
 
@@ -620,29 +644,31 @@ export function AktivitasPage(props: PageNavigationProps) {
               Foto Bukti {nextStatus === 'done' ? '(Wajib isi foto atau link, otomatis dikompresi)' : '(Opsional, otomatis dikompresi)'}
             </Label>
             {evidencePreviewUrl ? (
-              <div className="relative rounded-xl border border-[#E6E6E6] bg-[#FAFAFA] p-2.5 flex items-center gap-3">
+              <div className="relative rounded-xl border border-[#DCE5F0] bg-[#F4F7FB] p-2.5 flex items-center gap-3">
                 <a
-                  href={evidencePreviewUrl}
+                  href={evidencePreviewUrl.startsWith('blob:') ? evidencePreviewUrl : safeHref(evidencePreviewUrl)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="block size-16 rounded-lg overflow-hidden ring-1 ring-black/10 shrink-0"
                 >
                   <img
                     src={evidencePreviewUrl}
+                    width={64}
+                    height={64}
                     alt="Pratinjau foto bukti"
                     className="size-full object-cover"
                   />
                 </a>
                 <div className="min-w-0 flex-1 space-y-1">
-                  <p className="text-[12.5px] font-semibold text-[#1C1C1C] truncate">
+                  <p className="text-[12.5px] font-semibold text-[#0F172A] truncate">
                     {evidenceFile ? evidenceFile.name : 'Foto bukti terlampir'}
                   </p>
                   {evidenceCompressInfo ? (
-                    <p className="text-[11.5px] text-[#0A58CA] font-medium">
+                    <p className="text-[12px] text-[#0A58CA] font-medium">
                       {evidenceCompressInfo}
                     </p>
                   ) : (
-                    <p className="text-[11.5px] text-[#6B6B6B]">
+                    <p className="text-[12px] text-[#526075]">
                       Format terkompresi ringan (maks 1280px WebP)
                     </p>
                   )}
@@ -650,13 +676,14 @@ export function AktivitasPage(props: PageNavigationProps) {
                 <button
                   type="button"
                   onClick={() => {
+                    revokeEvidenceBlob();
                     setEvidenceFile(null);
                     setEvidencePreviewUrl(null);
                     setEvidenceCompressInfo(null);
                     setRemoveExistingImage(true);
                   }}
                   aria-label="Hapus foto bukti"
-                  className="size-9 rounded-lg hover:bg-red-50 text-red-700 flex items-center justify-center shrink-0 cursor-pointer"
+                  className="size-10 rounded-lg hover:bg-[#FEF2F2] text-[#B91C1C] flex items-center justify-center shrink-0 cursor-pointer"
                 >
                   <XMarkIcon className="size-4" aria-hidden="true" />
                 </button>
@@ -664,18 +691,19 @@ export function AktivitasPage(props: PageNavigationProps) {
             ) : (
               <label
                 htmlFor="act-evidence-photo"
-                className="flex flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-[#CCCCCC] bg-[#FAFAFA] hover:bg-[#F0F6FE] hover:border-[#0B63CE] px-4 py-4 text-center cursor-pointer transition-colors"
+                className="flex flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-[#7A8CA3] bg-[#F4F7FB] hover:bg-[#E8F3FF] hover:border-[#0B63CE] px-4 py-4 text-center cursor-pointer transition-colors"
               >
                 <PhotoIcon className="size-6 text-[#0A58CA]" aria-hidden="true" />
-                <span className="text-[13px] font-semibold text-[#1C1C1C]">
+                <span className="text-[13px] font-semibold text-[#0F172A]">
                   {compressingImage ? 'Mengompresi foto...' : 'Pilih Foto Bukti (JPG / PNG / WebP)'}
                 </span>
-                <span className="text-[11.5px] text-[#6B6B6B]">
-                  Foto otomatis diperkecil &amp; dikompresi WebP agar hemat ruang server
+                <span className="text-[12px] text-[#526075]">
+                  Foto otomatis diperkecil dan dikompresi WebP agar hemat ruang server
                 </span>
                 <input
                   id="act-evidence-photo"
                   type="file"
+                  aria-label="Upload foto bukti"
                   accept="image/jpeg,image/png,image/webp"
                   onChange={handleSelectEvidencePhoto}
                   disabled={compressingImage}
@@ -683,19 +711,6 @@ export function AktivitasPage(props: PageNavigationProps) {
                 />
               </label>
             )}
-          </div>
-
-          <div className="flex justify-end gap-2 pt-3 border-t border-[#E6E6E6]">
-            <Button type="button" variant="outline" onClick={() => setStatusModal(null)}>
-              Batal
-            </Button>
-            <Button type="submit" disabled={updatingStatus || compressingImage || missingRequiredEvidence}>
-              {updatingStatus
-                ? 'Menyimpan...'
-                : nextStatus === 'done'
-                  ? 'Simpan & Tandai Selesai'
-                  : 'Simpan Progres'}
-            </Button>
           </div>
         </form>
       </Dialog>

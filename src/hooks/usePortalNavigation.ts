@@ -1,5 +1,13 @@
-import { useCallback, useEffect, useState } from 'react';
-import { pageIdToPath, pathToPageId, pushUrl } from '../lib/routes';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  CHANGE_PASSWORD_PATH,
+  LOGIN_PATH,
+  normalizePathname,
+  pageIdToPath,
+  pageIdToTitle,
+  pathToPageId,
+  pushUrl,
+} from '../lib/routes';
 import { PageId } from '../types';
 
 const PAGE_STORAGE_KEY = 'smofbar:current_page';
@@ -11,19 +19,51 @@ function readInitialPage(fallback: PageId): PageId {
   }
   try {
     const saved = localStorage.getItem(PAGE_STORAGE_KEY) as PageId | null;
-    return saved || fallback;
+    if (saved && pageIdToPath(saved)) return saved;
   } catch {
     return fallback;
   }
+  return fallback;
+}
+
+function isUnknownInitialPath(): boolean {
+  if (typeof window === 'undefined') return false;
+  const clean = normalizePathname(window.location.pathname);
+  if (clean === '/' || clean === LOGIN_PATH || clean === CHANGE_PASSWORD_PATH) return false;
+  return pathToPageId(clean) === null;
+}
+
+function scrollToAnchorWhenReady(anchor: string): () => void {
+  let cancelled = false;
+  let attempts = 0;
+  const maxAttempts = 40;
+  const tryScroll = () => {
+    if (cancelled) return;
+    const el = document.getElementById(anchor);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth' });
+      return;
+    }
+    attempts += 1;
+    if (attempts < maxAttempts) {
+      window.requestAnimationFrame(tryScroll);
+    }
+  };
+  window.requestAnimationFrame(tryScroll);
+  return () => {
+    cancelled = true;
+  };
 }
 
 export function usePortalNavigation(initialPage: PageId = '01') {
   const [currentPage, setCurrentPage] = useState<PageId>(() =>
     initialPage !== '01' ? initialPage : readInitialPage(initialPage)
   );
+  const [isUnknownPath, setIsUnknownPath] = useState<boolean>(() => isUnknownInitialPath());
   const [isMoreOpen, setIsMoreOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const cancelAnchorScrollRef = useRef<(() => void) | null>(null);
 
   const closeAllOverlays = useCallback(() => {
     setIsMoreOpen(false);
@@ -33,13 +73,17 @@ export function usePortalNavigation(initialPage: PageId = '01') {
 
   const handleNavigate = useCallback(
     (page: PageId, anchor?: string) => {
+      cancelAnchorScrollRef.current?.();
+      cancelAnchorScrollRef.current = null;
+      setIsUnknownPath(false);
+
+      const targetPath = anchor ? `${pageIdToPath(page)}#${anchor}` : pageIdToPath(page);
+
       if (page === currentPage) {
         closeAllOverlays();
+        pushUrl(targetPath, true);
         if (anchor) {
-          requestAnimationFrame(() => {
-            const el = document.getElementById(anchor);
-            if (el) el.scrollIntoView({ behavior: 'smooth' });
-          });
+          cancelAnchorScrollRef.current = scrollToAnchorWhenReady(anchor);
         } else {
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }
@@ -51,41 +95,54 @@ export function usePortalNavigation(initialPage: PageId = '01') {
       try {
         localStorage.setItem(PAGE_STORAGE_KEY, page);
       } catch {
-        // abaikan jika storage tidak tersedia
+        // Storage unavailable in restricted browser contexts.
       }
-      pushUrl(pageIdToPath(page));
+      pushUrl(targetPath);
 
       if (anchor) {
-        window.setTimeout(() => {
-          const el = document.getElementById(anchor);
-          if (el) el.scrollIntoView({ behavior: 'smooth' });
-        }, 220);
+        cancelAnchorScrollRef.current = scrollToAnchorWhenReady(anchor);
       }
     },
     [currentPage, closeAllOverlays]
   );
 
-  // Sinkronkan tombol Back / Forward browser dengan state halaman
+  useEffect(() => {
+    if (currentPage !== 'admin') {
+      document.title = pageIdToTitle(currentPage);
+    }
+  }, [currentPage]);
+
   useEffect(() => {
     const onPopState = () => {
       const fromUrl = pathToPageId(window.location.pathname);
       if (fromUrl) {
+        setIsUnknownPath(false);
         setCurrentPage(fromUrl);
         closeAllOverlays();
         try {
           localStorage.setItem(PAGE_STORAGE_KEY, fromUrl);
         } catch {
-          // abaikan
+          // Storage unavailable.
         }
+        const hash = window.location.hash.replace(/^#/, '');
+        if (hash) {
+          cancelAnchorScrollRef.current?.();
+          cancelAnchorScrollRef.current = scrollToAnchorWhenReady(hash);
+        }
+      } else {
+        setIsUnknownPath(true);
       }
     };
     window.addEventListener('popstate', onPopState);
-    return () => window.removeEventListener('popstate', onPopState);
+    return () => {
+      window.removeEventListener('popstate', onPopState);
+      cancelAnchorScrollRef.current?.();
+    };
   }, [closeAllOverlays]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (currentPage === '01' && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      if (currentPage !== 'admin' && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         setIsMoreOpen(false);
         setIsMobileMenuOpen(false);
@@ -100,6 +157,8 @@ export function usePortalNavigation(initialPage: PageId = '01') {
 
   return {
     currentPage,
+    isUnknownPath,
+    dismissUnknownPath: () => setIsUnknownPath(false),
     isMoreOpen,
     isSearchOpen,
     isMobileMenuOpen,

@@ -1,9 +1,7 @@
 import React, { useState } from 'react';
-import {
-  LogOut,
-  KeyRound,
-} from 'lucide-react';
+import { Eye, EyeOff, KeyRound, LogOut } from 'lucide-react';
 import { BpsLogoBadge } from '../../components/common/VisualAssets';
+import { Alert, AlertDescription } from '../../components/ui/alert';
 import { useAuth } from '../../context/AuthContext';
 import { extractErrorMessage } from '../../lib/api';
 
@@ -12,12 +10,29 @@ export function ChangePasswordPage() {
   const [currentPassword, setCurrentPassword] = useState('');
   const [password, setPassword] = useState('');
   const [confirmation, setConfirmation] = useState('');
+  const [showCurrent, setShowCurrent] = useState(false);
+  const [showNew, setShowNew] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+
+    if (password.length < 10) {
+      setError('Kata sandi baru minimal 10 karakter.');
+      return;
+    }
+    if (!/[A-Za-z]/.test(password) || !/\d/.test(password)) {
+      setError('Kata sandi baru wajib mengandung kombinasi huruf dan angka.');
+      return;
+    }
+    if (password !== confirmation) {
+      setError('Konfirmasi kata sandi baru tidak cocok.');
+      return;
+    }
+
     setSubmitting(true);
     try {
       await changePassword(currentPassword, password, confirmation);
@@ -29,102 +44,134 @@ export function ChangePasswordPage() {
   };
 
   return (
-    <div className="relative min-h-screen w-full bg-[#F5F5F5] flex flex-col justify-between overflow-hidden">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 h-[420px] w-[720px] rounded-full bg-[#DCEEFF]/85 dark:bg-[#0D6EFD]/22 blur-3xl"
-      />
-
-      <header className="relative z-10 w-full max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-12 pt-5 sm:pt-7 flex items-center justify-between gap-4">
+    <div className="min-h-[100dvh] w-full bg-[#F4F7FB] flex flex-col justify-between">
+      <header className="w-full max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-10 pt-[max(1.25rem,env(safe-area-inset-top,0px))] flex items-center justify-between gap-4">
         <div className="flex items-center gap-2.5">
-          <BpsLogoBadge className="h-8 sm:h-9 w-auto shrink-0" />
-          <span className="font-display font-bold text-[15px] text-[#1C1C1C]">SMOFBAR</span>
+          <BpsLogoBadge className="h-8 w-auto shrink-0" />
+          <span className="font-display font-semibold text-[15px] text-[#0F172A]">SMOFBAR</span>
         </div>
         <button
           type="button"
           onClick={logout}
-          className="btn-white rounded-full px-4 min-h-9 text-[12.5px]"
+          className="btn-white px-4 min-h-11 sm:min-h-9 text-[13px]"
         >
-          <LogOut aria-hidden="true" className="size-3.5" />
+          <LogOut aria-hidden="true" className="size-4" />
           <span>Keluar</span>
         </button>
       </header>
 
-      <main className="relative z-10 flex-1 flex items-center justify-center px-4 py-8 sm:py-12">
-        <div className="w-full max-w-[460px] rounded-[32px] bg-white p-7 sm:p-9 shadow-[0_20px_50px_-12px_rgba(20,20,20,0.10),0_2px_8px_rgba(20,20,20,0.04)] ring-4 ring-white/80 border border-[#E6E6E6]/80 flex flex-col gap-5">
+      <main className="flex-1 flex items-center justify-center px-4 py-8 sm:py-12">
+        <div className="w-full max-w-[460px] rounded-[24px] bg-white p-5 sm:p-8 shadow-sm border border-[#DCE5F0] flex flex-col gap-5">
           <div>
-            <span className="chip">Keamanan Akun Wajib</span>
-            <h1 className="font-display font-bold text-[25px] text-[#1C1C1C] mt-3 leading-tight">
-              Ganti Kata Sandi Baru
+            <span className="chip">Keamanan akun wajib</span>
+            <h1 className="font-display font-semibold text-[24px] text-[#0F172A] mt-3 leading-tight">
+              Perbarui Kata Sandi
             </h1>
-            <p className="text-[14px] text-[#3D3D3D] leading-relaxed mt-2">
-              Halo <span className="font-semibold text-[#1C1C1C]">{user?.name}</span>, demi keamanan
-              akun Anda wajib mengganti kata sandi sementara sebelum mengakses portal. Minimal 10
-              karakter kombinasi huruf dan angka.
+            <p className="text-[14px] text-[#526075] leading-relaxed mt-2">
+              Akun <span className="font-semibold text-[#0F172A]">{user?.name}</span> wajib mengganti
+              kata sandi sementara sebelum masuk ke portal. Minimal 10 karakter kombinasi huruf dan
+              angka.
             </p>
           </div>
 
           {error && (
-            <div
-              role="alert"
-              className="bg-[#FDE8E8] ring-1 ring-[#E5484D]/20 text-[#E5484D] rounded-2xl px-4 py-3 text-[13px] font-medium"
-            >
-              {error}
-            </div>
+            <Alert variant="destructive" id="change-password-error">
+              <AlertDescription>{error}</AlertDescription>
+            </Alert>
           )}
 
           <form onSubmit={handleSubmit} className="flex flex-col gap-4">
             <div className="flex flex-col gap-1.5">
-              <label htmlFor="cur-pwd" className="text-[13px] font-semibold text-[#1C1C1C]">
-                Kata Sandi Saat Ini
+              <label htmlFor="cur-pwd" className="text-[13px] font-semibold text-[#0F172A]">
+                Kata sandi saat ini
               </label>
-              <input
-                id="cur-pwd"
-                type="password"
-                autoComplete="current-password"
-                required
-                value={currentPassword}
-                onChange={(e) => setCurrentPassword(e.target.value)}
-                className="w-full h-12 rounded-2xl bg-[#F4F7FB] px-4 text-[14px] text-[#0F172A] border border-[#DCE5F0] focus-visible:border-[#0B63CE] focus-visible:ring-4 focus-visible:ring-[#E8F3FF] focus-visible:bg-white focus-visible:outline-none transition"
-              />
+              <div className="relative">
+                <input
+                  id="cur-pwd"
+                  name="current_password"
+                  type={showCurrent ? 'text' : 'password'}
+                  autoComplete="current-password"
+                  required
+                  value={currentPassword}
+                  onChange={(e) => setCurrentPassword(e.target.value)}
+                  className="w-full min-h-12 rounded-xl bg-[#F4F7FB] pl-4 pr-12 text-[16px] sm:text-[14px] text-[#0F172A] border border-[#7A8CA3] focus-visible:border-[#0B63CE] focus-visible:ring-4 focus-visible:ring-[#E8F3FF] focus-visible:bg-white focus-visible:outline-none transition-[background-color,border-color,box-shadow]"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowCurrent((p) => !p)}
+                  aria-pressed={showCurrent}
+                  aria-label={showCurrent ? 'Sembunyikan kata sandi saat ini' : 'Tampilkan kata sandi saat ini'}
+                  className="absolute right-0.5 top-1/2 -translate-y-1/2 size-11 sm:size-9 rounded-xl text-[#526075] hover:bg-[#DCE5F0]/60 flex items-center justify-center"
+                >
+                  {showCurrent ? <EyeOff className="size-4" aria-hidden="true" /> : <Eye className="size-4" aria-hidden="true" />}
+                </button>
+              </div>
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <label htmlFor="new-pwd" className="text-[13px] font-semibold text-[#1C1C1C]">
-                Kata Sandi Baru (min. 10 karakter, huruf &amp; angka)
+              <label htmlFor="new-pwd" className="text-[13px] font-semibold text-[#0F172A]">
+                Kata sandi baru
               </label>
-              <input
-                id="new-pwd"
-                type="password"
-                autoComplete="new-password"
-                required
-                minLength={10}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="w-full h-12 rounded-2xl bg-[#F4F7FB] px-4 text-[14px] text-[#0F172A] border border-[#DCE5F0] focus-visible:border-[#0B63CE] focus-visible:ring-4 focus-visible:ring-[#E8F3FF] focus-visible:bg-white focus-visible:outline-none transition"
-              />
+              <p id="new-pwd-hint" className="text-[12px] text-[#526075]">
+                Minimal 10 karakter dengan huruf dan angka
+              </p>
+              <div className="relative">
+                <input
+                  id="new-pwd"
+                  name="password"
+                  type={showNew ? 'text' : 'password'}
+                  autoComplete="new-password"
+                  aria-describedby="new-pwd-hint"
+                  required
+                  minLength={10}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="w-full min-h-12 rounded-xl bg-[#F4F7FB] pl-4 pr-12 text-[16px] sm:text-[14px] text-[#0F172A] border border-[#7A8CA3] focus-visible:border-[#0B63CE] focus-visible:ring-4 focus-visible:ring-[#E8F3FF] focus-visible:bg-white focus-visible:outline-none transition-[background-color,border-color,box-shadow]"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowNew((p) => !p)}
+                  aria-pressed={showNew}
+                  aria-label={showNew ? 'Sembunyikan kata sandi baru' : 'Tampilkan kata sandi baru'}
+                  className="absolute right-0.5 top-1/2 -translate-y-1/2 size-11 sm:size-9 rounded-xl text-[#526075] hover:bg-[#DCE5F0]/60 flex items-center justify-center"
+                >
+                  {showNew ? <EyeOff className="size-4" aria-hidden="true" /> : <Eye className="size-4" aria-hidden="true" />}
+                </button>
+              </div>
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <label htmlFor="conf-pwd" className="text-[13px] font-semibold text-[#1C1C1C]">
-                Konfirmasi Kata Sandi Baru
+              <label htmlFor="conf-pwd" className="text-[13px] font-semibold text-[#0F172A]">
+                Konfirmasi kata sandi baru
               </label>
-              <input
-                id="conf-pwd"
-                type="password"
-                autoComplete="new-password"
-                required
-                minLength={10}
-                value={confirmation}
-                onChange={(e) => setConfirmation(e.target.value)}
-                className="w-full h-12 rounded-2xl bg-[#F4F7FB] px-4 text-[14px] text-[#0F172A] border border-[#DCE5F0] focus-visible:border-[#0B63CE] focus-visible:ring-4 focus-visible:ring-[#E8F3FF] focus-visible:bg-white focus-visible:outline-none transition"
-              />
+              <div className="relative">
+                <input
+                  id="conf-pwd"
+                  name="password_confirmation"
+                  type={showConfirm ? 'text' : 'password'}
+                  autoComplete="new-password"
+                  required
+                  minLength={10}
+                  value={confirmation}
+                  onChange={(e) => setConfirmation(e.target.value)}
+                  className="w-full min-h-12 rounded-xl bg-[#F4F7FB] pl-4 pr-12 text-[16px] sm:text-[14px] text-[#0F172A] border border-[#7A8CA3] focus-visible:border-[#0B63CE] focus-visible:ring-4 focus-visible:ring-[#E8F3FF] focus-visible:bg-white focus-visible:outline-none transition-[background-color,border-color,box-shadow]"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowConfirm((p) => !p)}
+                  aria-pressed={showConfirm}
+                  aria-label={showConfirm ? 'Sembunyikan konfirmasi kata sandi' : 'Tampilkan konfirmasi kata sandi'}
+                  className="absolute right-0.5 top-1/2 -translate-y-1/2 size-11 sm:size-9 rounded-xl text-[#526075] hover:bg-[#DCE5F0]/60 flex items-center justify-center"
+                >
+                  {showConfirm ? <EyeOff className="size-4" aria-hidden="true" /> : <Eye className="size-4" aria-hidden="true" />}
+                </button>
+              </div>
             </div>
 
             <button
               type="submit"
               disabled={submitting}
-              className="btn-brand w-full h-12 mt-2 disabled:opacity-60 text-[14px] cursor-pointer"
+              className="btn-brand w-full min-h-12 mt-2 text-[14px]"
             >
               <KeyRound aria-hidden="true" className="size-4" />
               <span>{submitting ? 'Menyimpan...' : 'Simpan Kata Sandi Baru'}</span>
@@ -133,8 +180,8 @@ export function ChangePasswordPage() {
         </div>
       </main>
 
-      <footer className="relative z-10 py-5 text-center text-[12px] text-[#6B6B6B]">
-        BPS Kabupaten Bangka Barat · Smart Office (SMOFBAR)
+      <footer className="py-4 px-4 pb-[max(1rem,env(safe-area-inset-bottom,0px))] text-center text-[12px] text-[#526075]">
+        BPS Kabupaten Bangka Barat · SMOFBAR
       </footer>
     </div>
   );

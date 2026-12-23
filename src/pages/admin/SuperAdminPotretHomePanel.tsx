@@ -8,6 +8,7 @@ import {
   Plus,
   Trash2,
 } from 'lucide-react';
+import { ApiErrorCard } from '../../components/common/ApiStateFeedback';
 import { CardGridSkeleton } from '../../components/common/PageSkeletons';
 import { Badge, StatusBadge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
@@ -196,7 +197,7 @@ export function SuperAdminPotretHomePanel({
               </CardDescription>
             </div>
             <Button onClick={openCreate} size="sm" className="gap-1.5 shrink-0">
-              <Plus className="size-4" />
+              <Plus className="size-4" aria-hidden="true" />
               <span>Tambah Indikator</span>
             </Button>
           </CardHeader>
@@ -205,19 +206,17 @@ export function SuperAdminPotretHomePanel({
             {indicatorsRes.loading ? (
               <CardGridSkeleton count={4} cols={2} pills={1} />
             ) : indicatorsRes.error ? (
-              <p className="text-center text-sm text-red-700 py-8">
-                Gagal memuat indikator makro: {indicatorsRes.error}
-              </p>
+              <ApiErrorCard message={indicatorsRes.error} onRetry={indicatorsRes.refetch} />
             ) : indicators.length === 0 ? (
               <div className="rounded-2xl bg-[#F5F5F5] py-10 px-5 text-center space-y-3">
                 <p className="text-sm font-semibold text-[#1C1C1C]">
                   Belum ada indikator makro di database.
                 </p>
-                <p className="text-xs text-[#6B6B6B] max-w-md mx-auto">
+                <p className="text-xs text-[#526075] max-w-md mx-auto">
                   Beranda menampilkan 4 indikator bawaan hingga Anda menambahkan data di sini.
                 </p>
                 <Button size="sm" onClick={openCreate}>
-                  <Plus className="size-3.5" />
+                  <Plus className="size-3.5" aria-hidden="true" />
                   <span>Tambah Indikator Pertama</span>
                 </Button>
               </div>
@@ -226,15 +225,15 @@ export function SuperAdminPotretHomePanel({
                 {indicators.map((item) => (
                   <div
                     key={item.id}
-                    className="rounded-[24px] bg-[#F5F5F5]/80 hover:bg-white p-5 ring-1 ring-black/6 hover:shadow-sm transition-[background-color,border-color,color,box-shadow,transform,opacity] flex flex-col justify-between gap-3"
+                    className="rounded-[24px] bg-[#F5F5F5]/80 hover:bg-white p-5 ring-1 ring-black/6 hover:shadow-sm transition-colors flex flex-col justify-between gap-3"
                   >
                     <div className="space-y-3">
                       <div className="flex items-center justify-between gap-2">
-                        <p className="text-xs font-medium text-[#6B6B6B] truncate">
+                        <p className="text-xs font-medium text-[#526075] truncate">
                           {item.note}
                           {item.period ? ` · ${item.period}` : ''}
                         </p>
-                        <span className="rounded-full bg-white px-2 py-0.5 text-[11px] font-semibold text-[#3D3D3D] ring-1 ring-black/5 tabular-nums shrink-0">
+                        <span className="rounded-full bg-white px-2 py-0.5 text-[12px] font-semibold text-[#3D3D3D] ring-1 ring-black/5 tabular-nums shrink-0">
                           {item.code}
                         </span>
                       </div>
@@ -244,9 +243,9 @@ export function SuperAdminPotretHomePanel({
                       </p>
 
                       <span
-                        className={`inline-flex rounded-full px-2.5 py-0.5 text-[11.5px] font-medium ${
+                        className={`inline-flex rounded-full px-2.5 py-0.5 text-[12px] font-medium ${
                           item.tone === 'success'
-                            ? 'bg-[#D6F5DC] text-[#2E9E4F]'
+                            ? 'bg-[#D6F5DC] text-[#166534]'
                             : 'bg-[#E8F3FF] text-[#0A58CA]'
                         }`}
                       >
@@ -258,22 +257,22 @@ export function SuperAdminPotretHomePanel({
                           href={safeHref(item.source_url)}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 font-mono text-[11px] text-[#0A58CA] hover:underline truncate max-w-full"
+                          className="inline-flex items-center gap-1 font-mono text-[12px] text-[#0A58CA] hover:underline truncate max-w-full"
                         >
                           <span className="truncate">{item.source_url}</span>
-                          <ExternalLink className="size-3 shrink-0" />
+                          <ExternalLink className="size-3 shrink-0" aria-hidden="true" />
                         </a>
                       )}
                     </div>
 
                     <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-[#E6E6E6]">
                       <div className="flex items-center gap-1.5">
-                        <Badge variant="outline" className="tabular-nums text-[10.5px]">
+                        <Badge variant="outline" className="tabular-nums text-[12px]">
                           #{item.sort_order ?? 0}
                         </Badge>
                         <StatusBadge
                           status={item.is_active !== false ? 'completed' : 'draft'}
-                          className="text-[11px]"
+                          className="text-[12px]"
                         >
                           {item.is_active !== false ? 'Aktif' : 'Nonaktif'}
                         </StatusBadge>
@@ -285,7 +284,7 @@ export function SuperAdminPotretHomePanel({
                           onClick={() => openEdit(item)}
                           className="h-8 px-2 text-xs gap-1"
                         >
-                          <Pencil className="size-3.5" />
+                          <Pencil className="size-3.5" aria-hidden="true" />
                           <span>Edit</span>
                         </Button>
                         <Button
@@ -293,9 +292,9 @@ export function SuperAdminPotretHomePanel({
                           variant="ghost"
                           aria-label={`Hapus ${item.code}`}
                           onClick={() => handleDelete(item)}
-                          className="size-8 text-red-600 hover:bg-red-50"
+                          className="size-8 text-[#B91C1C] hover:bg-red-50"
                         >
-                          <Trash2 className="size-3.5" />
+                          <Trash2 className="size-3.5" aria-hidden="true" />
                         </Button>
                       </div>
                     </div>
@@ -312,7 +311,7 @@ export function SuperAdminPotretHomePanel({
             description="Perubahan angka, periode, atau tautan BRS akan langsung diperbarui di Beranda."
           >
             <form onSubmit={handleSave} className="space-y-4">
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1.5">
                   <label htmlFor="mi-code" className="text-xs font-semibold text-[#1C1C1C]">
                     Kode Singkat
@@ -433,7 +432,7 @@ export function SuperAdminPotretHomePanel({
                 </div>
               </div>
 
-              <div className="flex justify-end gap-2 pt-3 border-t border-[#E6E6E6]">
+              <div className="sticky bottom-0 -mx-6 -mb-5 mt-5 px-6 py-3.5 bg-white/95 border-t border-[#DCE5F0] flex justify-end gap-2">
                 <Button type="button" variant="outline" onClick={() => setModal(null)}>
                   Batal
                 </Button>

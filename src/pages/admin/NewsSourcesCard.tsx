@@ -5,6 +5,7 @@ import {
   Plus,
   Trash2,
 } from 'lucide-react';
+import { ApiErrorCard } from '../../components/common/ApiStateFeedback';
 import { TableRowsSkeleton } from '../../components/common/PageSkeletons';
 import { Badge, StatusBadge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
@@ -23,6 +24,7 @@ import {
 } from '../../components/ui/table';
 import { useApiQuery } from '../../hooks';
 import { api, extractErrorMessage } from '../../lib/api';
+import { formatDateTimeId } from '../../lib/format';
 
 type SourceType = 'rss' | 'portal' | 'social';
 
@@ -159,7 +161,7 @@ export function NewsSourcesCard({
       <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3">
         <div>
           <CardTitle className="flex items-center gap-2">
-            <Globe className="size-4 text-[#0A58CA]" />
+            <Globe className="size-4 text-[#0A58CA]" aria-hidden="true" />
             Sumber Link Scraping Berita
           </CardTitle>
           <CardDescription>
@@ -167,12 +169,15 @@ export function NewsSourcesCard({
           </CardDescription>
         </div>
         <Button size="sm" onClick={openCreate} className="gap-1.5">
-          <Plus className="size-4" />
+          <Plus className="size-4" aria-hidden="true" />
           Tambah Link Sumber
         </Button>
       </CardHeader>
 
       <CardContent>
+        {sourcesRes.error && !sourcesRes.loading ? (
+          <ApiErrorCard message={sourcesRes.error} onRetry={sourcesRes.refetch} />
+        ) : (
         <div className="overflow-x-auto">
           <Table>
             <TableHeader>
@@ -189,10 +194,10 @@ export function NewsSourcesCard({
                 <TableRow key={item.id}>
                   <TableCell>
                     <div className="font-medium text-[#1C1C1C]">{item.name}</div>
-                    <div className="text-xs text-[#6B6B6B] truncate max-w-md">{item.url}</div>
+                    <div className="text-xs text-[#526075] truncate max-w-md">{item.url}</div>
                   </TableCell>
                   <TableCell>
-                    <Badge variant="outline" className="uppercase text-[10px]">
+                    <Badge variant="outline" className="uppercase text-[12px]">
                       {item.type}
                     </Badge>
                   </TableCell>
@@ -211,18 +216,13 @@ export function NewsSourcesCard({
                           {item.last_status} ({item.last_items_count})
                         </Badge>
                         {item.last_fetched_at && (
-                          <span className="text-[11px] text-[#6B6B6B] tabular-nums">
-                            {new Date(item.last_fetched_at).toLocaleString('id-ID', {
-                              day: '2-digit',
-                              month: 'short',
-                              hour: '2-digit',
-                              minute: '2-digit',
-                            })}
+                          <span className="text-[12px] text-[#526075] tabular-nums">
+                            {formatDateTimeId(item.last_fetched_at)}
                           </span>
                         )}
                       </div>
                     ) : (
-                      <span className="text-xs text-[#6B6B6B]">Belum pernah sync</span>
+                      <span className="text-xs text-[#526075]">Belum pernah sync</span>
                     )}
                   </TableCell>
                   <TableCell>
@@ -230,6 +230,7 @@ export function NewsSourcesCard({
                       type="button"
                       onClick={() => void handleToggleActive(item)}
                       className="cursor-pointer"
+                      aria-label={`Ubah status aktif ${item.name}`}
                     >
                       <StatusBadge status={item.is_active ? 'completed' : 'draft'}>
                         {item.is_active ? 'Aktif' : 'Nonaktif'}
@@ -238,27 +239,30 @@ export function NewsSourcesCard({
                   </TableCell>
                   <TableCell className="text-right">
                     <div className="inline-flex items-center gap-1.5">
-                      <Button variant="outline" size="sm" onClick={() => openEdit(item)}>
-                        <Pencil className="size-3.5" />
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        aria-label={`Edit sumber ${item.name}`}
+                        onClick={() => openEdit(item)}
+                      >
+                        <Pencil className="size-3.5" aria-hidden="true" />
                       </Button>
-                      <Button variant="outline" size="sm" onClick={() => void handleDelete(item)}>
-                        <Trash2 className="size-3.5 text-red-600" />
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        aria-label={`Hapus sumber ${item.name}`}
+                        onClick={() => void handleDelete(item)}
+                      >
+                        <Trash2 className="size-3.5 text-[#B91C1C]" aria-hidden="true" />
                       </Button>
                     </div>
                   </TableCell>
                 </TableRow>
               ))}
               {sourcesRes.loading && <TableRowsSkeleton rows={4} cols={5} />}
-              {!sourcesRes.loading && sourcesRes.error && (
-                <TableRow>
-                  <TableCell colSpan={5} className="text-center text-sm text-red-700 py-6">
-                    Gagal memuat sumber: {sourcesRes.error}
-                  </TableCell>
-                </TableRow>
-              )}
               {!sourcesRes.loading && !sourcesRes.error && rows.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={5} className="text-center text-sm text-[#6B6B6B] py-6">
+                  <TableCell colSpan={5} className="text-center text-sm text-[#526075] py-6">
                     Belum ada link sumber scraping.
                   </TableCell>
                 </TableRow>
@@ -266,6 +270,7 @@ export function NewsSourcesCard({
             </TableBody>
           </Table>
         </div>
+        )}
       </CardContent>
 
       <Dialog
@@ -276,8 +281,9 @@ export function NewsSourcesCard({
       >
         <form onSubmit={handleSave} className="space-y-4">
           <div>
-            <label className="block text-xs font-medium mb-1">Nama Sumber</label>
+            <label htmlFor="ns-name" className="block text-xs font-medium mb-1">Nama Sumber</label>
             <Input
+              id="ns-name"
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
@@ -286,8 +292,9 @@ export function NewsSourcesCard({
           </div>
 
           <div>
-            <label className="block text-xs font-medium mb-1">URL Portal / RSS / Sosmed</label>
+            <label htmlFor="ns-url" className="block text-xs font-medium mb-1">URL Portal / RSS / Sosmed</label>
             <Input
+              id="ns-url"
               required
               type="url"
               value={url}
@@ -296,10 +303,11 @@ export function NewsSourcesCard({
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium mb-1">Jenis Sumber</label>
+              <label htmlFor="ns-type" className="block text-xs font-medium mb-1">Jenis Sumber</label>
               <SelectField
+                id="ns-type"
                 aria-label="Jenis sumber berita"
                 value={type}
                 onValueChange={(v) => setType(v as SourceType)}
@@ -320,7 +328,7 @@ export function NewsSourcesCard({
             </div>
           </div>
 
-          <div className="flex justify-end gap-2 pt-2">
+          <div className="sticky bottom-0 -mx-6 -mb-5 mt-5 px-6 py-3.5 bg-white/95 border-t border-[#DCE5F0] flex justify-end gap-2">
             <Button type="button" variant="outline" onClick={() => setModal(null)}>
               Batal
             </Button>

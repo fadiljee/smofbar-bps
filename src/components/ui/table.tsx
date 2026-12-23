@@ -1,9 +1,18 @@
 import * as React from 'react';
 import { cn } from '../../lib/utils';
 
-export function Table({ className, ...props }: React.HTMLAttributes<HTMLTableElement>) {
+export function Table({
+  className,
+  ariaLabel = 'Tabel data',
+  ...props
+}: React.HTMLAttributes<HTMLTableElement> & { ariaLabel?: string }) {
   return (
-    <div className="relative w-full overflow-x-auto min-h-[360px] bg-white dark:bg-[#111B2E]">
+    <div
+      tabIndex={0}
+      role="region"
+      aria-label={ariaLabel}
+      className="relative w-full overflow-x-auto bg-white focus-visible:outline-2 focus-visible:outline-[#0A58CA]"
+    >
       <table className={cn('w-full caption-bottom text-[14px]', className)} {...props} />
     </div>
   );
@@ -13,7 +22,7 @@ export function TableHeader({ className, ...props }: React.HTMLAttributes<HTMLTa
   return (
     <thead
       className={cn(
-        'sticky top-0 z-10 [&_tr]:border-b border-[#DCE5F0] dark:border-[#233350] bg-[#F4F7FB]/95 dark:bg-[#0E1626]/95 backdrop-blur-xs [&_tr]:hover:bg-transparent',
+        'sticky top-0 z-10 [&_tr]:border-b border-[#DCE5F0] bg-[#F4F7FB] [&_tr]:hover:bg-transparent',
         className
       )}
       {...props}
@@ -28,17 +37,22 @@ export function TableBody({ className, ...props }: React.HTMLAttributes<HTMLTabl
 export function TableRow({ className, ...props }: React.HTMLAttributes<HTMLTableRowElement>) {
   return (
     <tr
-      className={cn('border-b border-[#DCE5F0] dark:border-[#233350] transition-colors hover:bg-[#F0F6FE] dark:hover:bg-[#1A2842]', className)}
+      className={cn('border-b border-[#DCE5F0] transition-colors hover:bg-[#F0F6FE]', className)}
       {...props}
     />
   );
 }
 
-export function TableHead({ className, ...props }: React.ThHTMLAttributes<HTMLTableCellElement>) {
+export function TableHead({
+  className,
+  scope = 'col',
+  ...props
+}: React.ThHTMLAttributes<HTMLTableCellElement>) {
   return (
     <th
+      scope={scope}
       className={cn(
-        'h-11 px-4 text-left align-middle font-semibold text-[#526075] dark:text-[#8EA3C0] text-[12px] ',
+        'h-11 px-4 text-left align-middle font-semibold text-[#526075] text-[12px]',
         className
       )}
       {...props}
@@ -47,5 +61,5 @@ export function TableHead({ className, ...props }: React.ThHTMLAttributes<HTMLTa
 }
 
 export function TableCell({ className, ...props }: React.TdHTMLAttributes<HTMLTableCellElement>) {
-  return <td className={cn('px-4 py-3.5 align-middle text-[#0F172A] dark:text-[#F0F6FC]', className)} {...props} />;
+  return <td className={cn('px-4 py-3 align-middle text-[#0F172A]', className)} {...props} />;
 }

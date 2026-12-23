@@ -133,7 +133,7 @@ export function TimHumasPage(props: PageNavigationProps) {
                 type="button"
                 onClick={handleCopyUrl}
                 aria-label="Salin tautan Portal Humas"
-                className="btn-white min-h-9 px-3.5 text-[12px] shrink-0"
+                className="btn-white min-h-11 sm:min-h-9 px-3.5 text-[12px] shrink-0"
               >
                 {copied ? (
                   <>
@@ -142,7 +142,7 @@ export function TimHumasPage(props: PageNavigationProps) {
                   </>
                 ) : (
                   <>
-                    <Copy className="size-3.5 text-[#6B6B6B]" aria-hidden="true" />
+                    <Copy className="size-3.5 text-[#526075]" aria-hidden="true" />
                     <span>Salin</span>
                   </>
                 )}
@@ -199,11 +199,11 @@ export function TimHumasPage(props: PageNavigationProps) {
                     <p className="font-semibold text-[14px] text-[#1C1C1C] group-hover:text-[#0A58CA] transition-colors">
                       {channel.platform}
                     </p>
-                    <p className="text-[12px] text-[#6B6B6B] truncate">{channel.handle}</p>
+                    <p className="text-[12px] text-[#526075] truncate">{channel.handle}</p>
                   </div>
                 </div>
                 <ArrowUpRight
-                  className="size-4 text-[#6B6B6B] group-hover:text-[#0A58CA] shrink-0 transition-colors"
+                  className="size-4 text-[#526075] group-hover:text-[#0A58CA] shrink-0 transition-colors"
                   aria-hidden="true"
                 />
               </a>

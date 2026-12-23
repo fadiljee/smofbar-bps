@@ -106,7 +106,7 @@ function ArchiveSlotRow({ slot, matched }: { slot: ZiArchiveSlot; matched: ApiLi
           <p className="text-[12px] text-[#6B6B6B] truncate">{slot.subtitle}</p>
         </div>
       </div>
-      <span className="shrink-0 rounded-full bg-[#E6E6E6] px-2.5 py-0.5 text-[11px] font-semibold text-[#3D3D3D]">
+      <span className="shrink-0 rounded-full bg-[#E2E8F0] px-2.5 py-0.5 text-[12px] font-semibold text-[#334155]">
         Segera
       </span>
     </div>
@@ -251,7 +251,7 @@ export function ReformasiBirokrasiPage(props: PageNavigationProps) {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {/* Tahun 2024 */}
             <div className="rounded-[20px] bg-[#F5F5F5] p-4 ring-1 ring-black/5 flex flex-col gap-2.5">
-              <p className="text-[11px] font-semibold r text-[#0A58CA] px-1">
+              <p className="text-[12px] font-semibold text-[#0A58CA] px-1">
                 Arsip Tahun 2024
               </p>
               {arsip2024Matches.map(({ slot, matched }) => (
@@ -265,7 +265,7 @@ export function ReformasiBirokrasiPage(props: PageNavigationProps) {
 
             {/* Tahun 2025 */}
             <div className="rounded-[20px] bg-[#F5F5F5] p-4 ring-1 ring-black/5 flex flex-col gap-2.5">
-              <p className="text-[11px] font-semibold r text-[#0A58CA] px-1">
+              <p className="text-[12px] font-semibold text-[#0A58CA] px-1">
                 Arsip Tahun 2025
               </p>
               {arsip2025Matches.map(({ slot, matched }) => (
@@ -349,7 +349,7 @@ export function ReformasiBirokrasiPage(props: PageNavigationProps) {
                         >
                           <span className="truncate">{ev.title}</span>
                           <span className="flex items-center gap-2 shrink-0">
-                            <span className="chip text-[11px] py-0.5">{ev.status}</span>
+                            <span className="chip text-[12px] py-0.5">{ev.status}</span>
                             <ArrowUpRight aria-hidden="true" className="size-3.5 text-[#0A58CA]" />
                           </span>
                         </a>

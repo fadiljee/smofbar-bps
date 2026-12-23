@@ -4,18 +4,18 @@ import { SignalHigh, SignalLow, SignalMedium } from 'lucide-react';
 import { cn } from '../../lib/utils';
 
 const badgeVariants = cva(
-  'inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11.5px] font-semibold whitespace-nowrap transition-colors',
+  'inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[12px] font-semibold whitespace-nowrap transition-colors',
   {
     variants: {
       variant: {
-        default: 'border-transparent bg-zinc-900 text-zinc-50 dark:bg-zinc-100 dark:text-zinc-900',
-        secondary: 'border-zinc-200/80 bg-zinc-100 text-zinc-800 dark:border-white/10 dark:bg-[#17233B] dark:text-[#C5D4E8]',
-        destructive: 'border-transparent bg-red-600 text-white',
-        outline: 'border-zinc-200 bg-white text-zinc-800 dark:border-white/15 dark:bg-[#111B2E] dark:text-[#C5D4E8]',
-        success: 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300',
-        warning: 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-300',
-        info: 'border-sky-200 bg-sky-50 text-sky-700 dark:border-sky-500/30 dark:bg-sky-500/15 dark:text-sky-300',
-        purple: 'border-violet-200 bg-violet-50 text-violet-700 dark:border-violet-500/30 dark:bg-violet-500/15 dark:text-violet-300',
+        default: 'border-transparent bg-[#0F172A] text-white',
+        secondary: 'border-[#DCE5F0] bg-[#EDF3FA] text-[#334155]',
+        destructive: 'border-transparent bg-[#B91C1C] text-white',
+        outline: 'border-[#C5D1E0] bg-white text-[#334155]',
+        success: 'border-[#166534]/25 bg-[#D6F5DC] text-[#166534]',
+        warning: 'border-[#92400E]/25 bg-[#FEF5D2] text-[#92400E]',
+        info: 'border-[#93C5FD] bg-[#E8F3FF] text-[#0A58CA]',
+        purple: 'border-[#C5D1E0] bg-[#EDF3FA] text-[#334155]',
       },
     },
     defaultVariants: {
@@ -36,24 +36,24 @@ export type StatusBadgeKind = 'draft' | 'in_progress' | 'in_review' | 'completed
 
 const STATUS_BADGE_STYLES: Record<StatusBadgeKind, { pill: string; icon: string }> = {
   draft: {
-    pill: 'bg-slate-100 text-slate-700 dark:bg-white/10 dark:text-[#C5D4E8]',
-    icon: 'text-slate-600 dark:text-[#8EA3C0]',
+    pill: 'bg-[#EDF3FA] text-[#334155]',
+    icon: 'text-[#526075]',
   },
   in_progress: {
-    pill: 'bg-amber-100/80 text-amber-700 dark:bg-amber-500/18 dark:text-amber-300',
-    icon: 'text-amber-600 dark:text-amber-400',
+    pill: 'bg-[#FEF5D2] text-[#92400E]',
+    icon: 'text-[#92400E]',
   },
   in_review: {
-    pill: 'bg-blue-50 text-blue-700 dark:bg-sky-500/18 dark:text-sky-300',
-    icon: 'text-blue-600 dark:text-sky-400',
+    pill: 'bg-[#E8F3FF] text-[#0A58CA]',
+    icon: 'text-[#0A58CA]',
   },
   completed: {
-    pill: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/18 dark:text-emerald-300',
-    icon: 'text-emerald-600 dark:text-emerald-400',
+    pill: 'bg-[#D6F5DC] text-[#166534]',
+    icon: 'text-[#166534]',
   },
   error: {
-    pill: 'bg-red-50 text-red-700 dark:bg-rose-500/20 dark:text-rose-300',
-    icon: 'text-red-600 dark:text-rose-400',
+    pill: 'bg-[#FDE8E8] text-[#B91C1C]',
+    icon: 'text-[#B91C1C]',
   },
 };
 
@@ -156,20 +156,20 @@ const PRIORITY_BADGE_META: Record<
 > = {
   normal: {
     label: 'Normal',
-    pill: 'bg-slate-100 text-slate-700',
-    iconClass: 'text-slate-500',
+    pill: 'bg-[#EDF3FA] text-[#334155]',
+    iconClass: 'text-[#526075]',
     Icon: SignalLow,
   },
   tinggi: {
     label: 'Tinggi',
-    pill: 'bg-amber-100/80 text-amber-700',
-    iconClass: 'text-amber-600',
+    pill: 'bg-[#FEF5D2] text-[#92400E]',
+    iconClass: 'text-[#92400E]',
     Icon: SignalMedium,
   },
   mendesak: {
     label: 'Mendesak',
-    pill: 'bg-red-50 text-red-700',
-    iconClass: 'text-red-600',
+    pill: 'bg-[#FDE8E8] text-[#B91C1C]',
+    iconClass: 'text-[#B91C1C]',
     Icon: SignalHigh,
   },
 };
