@@ -124,7 +124,7 @@ export function HomeFooterSection({ onNavigate }: HomeFooterSectionProps) {
                   href={`https://www.google.com/maps?q=${OFFICE_COORDINATES}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="btn-white min-h-11 sm:min-h-9 rounded-xl px-3.5 text-[12px] text-[#0A58CA] gap-1.5"
+                  className="btn-white min-h-11 sm:min-h-9 px-3.5 text-[12px] text-[#0A58CA] gap-1.5"
                 >
                   <span>Buka Google Maps</span>
                   <ArrowUpRight className="size-3.5" aria-hidden="true" />
@@ -184,7 +184,7 @@ export function HomeFooterSection({ onNavigate }: HomeFooterSectionProps) {
               <button
                 type="button"
                 onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-                className="btn-white rounded-xl px-4 min-h-11 sm:min-h-10"
+                className="btn-white px-4 min-h-11 sm:min-h-10"
               >
                 <ArrowUp className="size-4 text-[#0A58CA]" aria-hidden="true" />
                 <span>Ke Atas</span>

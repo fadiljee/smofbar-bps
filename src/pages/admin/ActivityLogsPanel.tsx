@@ -232,7 +232,7 @@ export function ActivityLogsPanel() {
                   ...(dateFrom ? { date_from: dateFrom } : {}),
                   ...(dateTo ? { date_to: dateTo } : {}),
                 }).toString()}`}
-                className="btn-white min-h-9 h-9 px-3 rounded-lg text-xs gap-1.5"
+                className="btn-white min-h-9 h-9 px-3 text-xs gap-1.5"
               >
                 <Download className="size-3.5" aria-hidden="true" />
                 <span>Ekspor CSV</span>

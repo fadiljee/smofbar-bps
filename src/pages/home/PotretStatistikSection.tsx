@@ -278,7 +278,7 @@ export function PotretStatistikSection() {
                     onClick={togglePause}
                     aria-pressed={paused}
                     aria-label={paused ? 'Putar slide otomatis' : 'Jeda slide otomatis'}
-                    className="btn-white size-11 sm:size-9 px-0 rounded-xl"
+                    className="btn-white size-11 sm:size-9 px-0"
                   >
                     {paused ? (
                       <Play className="size-4" aria-hidden="true" />
@@ -291,14 +291,14 @@ export function PotretStatistikSection() {
                   type="button"
                   onClick={prev}
                   aria-label="Slide sebelumnya"
-                  className="btn-white size-11 sm:size-9 px-0 rounded-xl"
+                  className="btn-white size-11 sm:size-9 px-0"
                 >
                   <ChevronLeft className="size-4" aria-hidden="true" />
                 </button>
                 <button
                   type="button"
                   onClick={next}
-                  className="btn-brand min-h-11 sm:min-h-9 px-4 rounded-xl"
+                  className="btn-brand min-h-11 sm:min-h-9 px-4"
                 >
                   <span>Berikutnya</span>
                   <ChevronRight className="size-4" aria-hidden="true" />

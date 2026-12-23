@@ -243,7 +243,7 @@ export function SocialSurveyMonitoringSection() {
                   const prevIdx = (activeIdx - 1 + surveys.length) % surveys.length;
                   handleSelectSurvey(surveys[prevIdx].id);
                 }}
-                className="btn-white size-11 sm:size-9 p-0 rounded-xl"
+                className="btn-white size-11 sm:size-9 p-0"
               >
                 <ChevronLeft aria-hidden="true" className="size-4" />
               </button>
@@ -257,7 +257,7 @@ export function SocialSurveyMonitoringSection() {
                   const nextIdx = (activeIdx + 1) % surveys.length;
                   handleSelectSurvey(surveys[nextIdx].id);
                 }}
-                className="btn-white size-11 sm:size-9 p-0 rounded-xl"
+                className="btn-white size-11 sm:size-9 p-0"
               >
                 <ChevronRight aria-hidden="true" className="size-4" />
               </button>

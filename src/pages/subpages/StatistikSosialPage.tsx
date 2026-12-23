@@ -167,7 +167,7 @@ export function StatistikSosialPage(props: PageNavigationProps) {
                   onClick={togglePause}
                   aria-pressed={paused}
                   aria-label={paused ? 'Putar slide otomatis' : 'Jeda slide otomatis'}
-                  className="btn-white size-11 sm:size-9 p-0 rounded-xl"
+                  className="btn-white size-11 sm:size-9 p-0"
                 >
                   {paused ? (
                     <Play aria-hidden="true" className="size-4" />
@@ -179,14 +179,14 @@ export function StatistikSosialPage(props: PageNavigationProps) {
                   type="button"
                   onClick={prev}
                   aria-label="Slide sebelumnya"
-                  className="btn-white size-11 sm:size-9 p-0 rounded-xl"
+                  className="btn-white size-11 sm:size-9 p-0"
                 >
                   <ChevronLeft aria-hidden="true" className="size-4" />
                 </button>
                 <button
                   type="button"
                   onClick={next}
-                  className="btn-brand min-h-11 sm:min-h-9 px-4 rounded-xl gap-1.5"
+                  className="btn-brand min-h-11 sm:min-h-9 px-4 gap-1.5"
                 >
                   <span>Berikutnya</span>
                   <ChevronRight aria-hidden="true" className="size-4" />
