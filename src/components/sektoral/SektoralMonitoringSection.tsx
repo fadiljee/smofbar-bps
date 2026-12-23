@@ -3,6 +3,10 @@ import {
   AlertCircle,
   BarChart3,
   Check,
+  ChevronDown,
+  ChevronRight,
+  ChevronsDownUp,
+  ChevronsUpDown,
   ClipboardCheck,
   Copy,
   Download,
@@ -38,6 +42,7 @@ import { Button } from '../ui/button';
 import { ConfirmDialog } from '../ui/confirm-dialog';
 import { Input } from '../ui/input';
 import { LiquidGlassIcon } from '../ui/liquid-glass-icon';
+import { PaginationBar } from '../ui/pagination';
 import { SelectField } from '../ui/select';
 import { FloatingToast } from '../ui/toast';
 import { SektoralActivityDetailModal } from './SektoralActivityDetailModal';
@@ -206,6 +211,9 @@ export function SektoralMonitoringSection({
   const [plannedFilter, setPlannedFilter] = useState<PlannedFilterKey>('all');
   const [romFilter, setRomFilter] = useState<StepFilterKey>('all');
   const [metaFilter, setMetaFilter] = useState<StepFilterKey>('all');
+  const [opdPerPage, setOpdPerPage] = useState<'5' | '10' | '20' | 'all'>('5');
+  const [currentPage, setCurrentPage] = useState(1);
+  const [collapsedOpds, setCollapsedOpds] = useState<Record<string, boolean>>({});
 
   // Interactive states
   const [savingIds, setSavingIds] = useState<Record<number, boolean>>({});
@@ -384,6 +392,41 @@ export function SektoralMonitoringSection({
       };
     });
   }, [filteredItems]);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [segment, search, opdFilter, plannedFilter, romFilter, metaFilter, batchYear, opdPerPage]);
+
+  const pageSize =
+    opdPerPage === 'all' ? Math.max(1, groupedByOpd.length) : Number(opdPerPage);
+  const totalPages = Math.max(1, Math.ceil(groupedByOpd.length / pageSize));
+  const safePage = Math.min(currentPage, totalPages);
+  const paginatedGroups = useMemo(() => {
+    if (opdPerPage === 'all') return groupedByOpd;
+    const start = (safePage - 1) * pageSize;
+    return groupedByOpd.slice(start, start + pageSize);
+  }, [groupedByOpd, opdPerPage, safePage, pageSize]);
+
+  const startOpdIndex = groupedByOpd.length === 0 ? 0 : (safePage - 1) * pageSize + 1;
+  const endOpdIndex = Math.min(groupedByOpd.length, startOpdIndex + paginatedGroups.length - 1);
+  const visibleActivityCount = paginatedGroups.reduce((acc, g) => acc + g.rows.length, 0);
+  const allVisibleCollapsed =
+    paginatedGroups.length > 0 && paginatedGroups.every((g) => Boolean(collapsedOpds[g.opd]));
+
+  const toggleCollapseOpd = (opd: string) => {
+    setCollapsedOpds((curr) => ({ ...curr, [opd]: !curr[opd] }));
+  };
+
+  const toggleAllVisibleOpds = () => {
+    setCollapsedOpds((curr) => {
+      const next = { ...curr };
+      const shouldCollapse = !allVisibleCollapsed;
+      for (const g of paginatedGroups) {
+        next[g.opd] = shouldCollapse;
+      }
+      return next;
+    });
+  };
 
   const patchActivityOptimistic = async (
     item: ApiSektoralActivity,
@@ -926,6 +969,55 @@ export function SektoralMonitoringSection({
       </div>
 
       {/* Loading / Error / Empty */}
+      {groupedByOpd.length > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-2.5 pt-1">
+          <p className="text-[12px] text-[#526075] dark:text-[#8EA3C0] tabular-nums">
+            Menampilkan OPD{' '}
+            <span className="font-semibold text-[#0F172A] dark:text-[#F0F6FC]">
+              {startOpdIndex}-{endOpdIndex}
+            </span>{' '}
+            dari {groupedByOpd.length} OPD ({visibleActivityCount} dari {filteredItems.length} kegiatan)
+          </p>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {viewMode === 'grouped' && (
+              <button
+                type="button"
+                onClick={toggleAllVisibleOpds}
+                className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full text-[12px] font-semibold bg-[#EDF3FA] hover:bg-[#E8F3FF] text-[#334155] hover:text-[#0A58CA] dark:bg-[#17233B] dark:hover:bg-[#132945] dark:text-[#C5D4E8] dark:hover:text-[#7DD3FC] cursor-pointer transition-colors whitespace-nowrap"
+              >
+                {allVisibleCollapsed ? (
+                  <>
+                    <ChevronsUpDown aria-hidden="true" className="size-3.5" />
+                    <span>Buka Semua</span>
+                  </>
+                ) : (
+                  <>
+                    <ChevronsDownUp aria-hidden="true" className="size-3.5" />
+                    <span>Lipat Semua</span>
+                  </>
+                )}
+              </button>
+            )}
+
+            <div className="w-[126px]">
+              <SelectField
+                aria-label="Jumlah OPD per halaman"
+                value={opdPerPage}
+                onValueChange={(v) => setOpdPerPage(v as '5' | '10' | '20' | 'all')}
+                className="h-8 text-[12px] font-medium"
+                options={[
+                  { value: '5', label: '5 OPD / hal' },
+                  { value: '10', label: '10 OPD / hal' },
+                  { value: '20', label: '20 OPD / hal' },
+                  { value: 'all', label: 'Semua OPD' },
+                ]}
+              />
+            </div>
+          </div>
+        </div>
+      )}
+
       {res.loading && items.length === 0 ? (
         <TableRowsSkeleton rows={6} cols={5} />
       ) : res.error && items.length === 0 ? (
@@ -968,7 +1060,7 @@ export function SektoralMonitoringSection({
               </tr>
             </thead>
             <tbody className="divide-y divide-black/6 dark:divide-white/8 text-[13px]">
-              {groupedByOpd.map((group) => (
+              {paginatedGroups.map((group) => (
                 <tr
                   key={group.opd}
                   className="hover:bg-[#E8F3FF]/35 dark:hover:bg-[#132945]/45 transition-colors"
@@ -1073,8 +1165,95 @@ export function SektoralMonitoringSection({
                 </tr>
               </thead>
 
-              {groupedByOpd.map((group) => {
+              {paginatedGroups.map((group) => {
+                const isCollapsed = Boolean(collapsedOpds[group.opd]);
                 const spanCount = group.rows.length + (canManage ? 1 : 0);
+
+                if (isCollapsed) {
+                  return (
+                    <tbody
+                      key={group.opd}
+                      className="border-b-2 border-[#DCE5F0] dark:border-[#233350] last:border-b-0"
+                    >
+                      <tr className="bg-[#F8FAFC]/80 dark:bg-[#111B2E]/85 hover:bg-[#E8F3FF]/45 dark:hover:bg-[#132945]/50 transition-colors">
+                        <td className="px-4 py-3 border-r border-black/6 dark:border-white/8">
+                          <div className="flex items-start gap-2">
+                            <span className="mt-0.5 inline-flex items-center justify-center size-6 rounded-full bg-[#0B63CE] text-white dark:bg-[#60A5FA] dark:text-[#080D18] text-[11.5px] font-bold tabular-nums shrink-0">
+                              {group.opdNumber}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => toggleCollapseOpd(group.opd)}
+                              aria-expanded={false}
+                              className="min-w-0 flex-1 text-left group/exp cursor-pointer"
+                            >
+                              <p className="text-[13px] font-semibold text-[#0F172A] dark:text-[#F0F6FC] group-hover/exp:text-[#0A58CA] dark:group-hover/exp:text-[#7DD3FC] leading-snug inline-flex items-center gap-1">
+                                <span>{group.opd}</span>
+                                <ChevronRight aria-hidden="true" className="size-3.5 shrink-0" />
+                              </p>
+                              <p className="text-[11px] text-[#526075] dark:text-[#8EA3C0] mt-0.5">
+                                {group.klPemda}
+                              </p>
+                            </button>
+                          </div>
+                        </td>
+                        <td className="px-4 py-3 border-r border-black/5 dark:border-white/5">
+                          <button
+                            type="button"
+                            onClick={() => toggleCollapseOpd(group.opd)}
+                            className="inline-flex items-center gap-1.5 rounded-full bg-[#E8F3FF] hover:bg-[#D6EBFF] text-[#0A58CA] dark:bg-[#132945] dark:hover:bg-[#1B3A63] dark:text-[#7DD3FC] px-3 py-1 text-[12px] font-semibold cursor-pointer tabular-nums"
+                          >
+                            <ChevronRight aria-hidden="true" className="size-3.5" />
+                            <span>
+                              Lihat {group.rows.length} kegiatan
+                              {group.priorityCount > 0 ? ` (${group.priorityCount} prioritas)` : ''}
+                            </span>
+                          </button>
+                        </td>
+                        <td className="px-3 py-3 text-center border-r border-black/5 dark:border-white/5 tabular-nums text-[12px] font-semibold text-[#0A58CA] dark:text-[#7DD3FC]">
+                          ✓ {group.target2027}/{group.effectiveCount}
+                        </td>
+                        <td className="px-3 py-3 border-r border-black/5 dark:border-white/5">
+                          <div className="space-y-1">
+                            <div className="flex items-center justify-between text-[11.5px] tabular-nums">
+                              <span className="font-semibold text-[#0F172A] dark:text-[#F0F6FC]">
+                                {group.romDone}/{group.effectiveCount} selesai
+                              </span>
+                              <span className="text-[#526075] dark:text-[#8EA3C0]">
+                                {group.romPct}%
+                              </span>
+                            </div>
+                            <div className="h-1.5 rounded-full bg-[#EDF3FA] dark:bg-[#17233B] overflow-hidden">
+                              <div
+                                className={`h-full rounded-full ${barToneClass(group.romPct)}`}
+                                style={{ width: `${group.romPct}%` }}
+                              />
+                            </div>
+                          </div>
+                        </td>
+                        <td className="px-3 py-3">
+                          <div className="space-y-1">
+                            <div className="flex items-center justify-between text-[11.5px] tabular-nums">
+                              <span className="font-semibold text-[#0F172A] dark:text-[#F0F6FC]">
+                                {group.metaDone}/{group.effectiveCount} terbit
+                              </span>
+                              <span className="text-[#526075] dark:text-[#8EA3C0]">
+                                {group.metaPct}% · {group.linkCount} Link
+                              </span>
+                            </div>
+                            <div className="h-1.5 rounded-full bg-[#EDF3FA] dark:bg-[#17233B] overflow-hidden">
+                              <div
+                                className={`h-full rounded-full ${barToneClass(group.metaPct)}`}
+                                style={{ width: `${group.metaPct}%` }}
+                              />
+                            </div>
+                          </div>
+                        </td>
+                      </tr>
+                    </tbody>
+                  );
+                }
+
                 return (
                   <tbody
                     key={group.opd}
@@ -1124,18 +1303,29 @@ export function SektoralMonitoringSection({
                                   </span>
                                 </div>
 
-                                <button
-                                  type="button"
-                                  onClick={() => handleCopyWa(group.opd, group.rows)}
-                                  className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold bg-white hover:bg-[#E8F3FF] text-[#334155] hover:text-[#0A58CA] ring-1 ring-black/8 dark:bg-[#17233B] dark:hover:bg-[#132945] dark:text-[#C5D4E8] dark:hover:text-[#7DD3FC] dark:ring-white/10 cursor-pointer transition-colors"
-                                >
-                                  {copiedOpd === group.opd ? (
-                                    <Check aria-hidden="true" className="size-3" />
-                                  ) : (
-                                    <Copy aria-hidden="true" className="size-3" />
-                                  )}
-                                  <span>{copiedOpd === group.opd ? 'Tersalin' : 'Salin Rekap WA'}</span>
-                                </button>
+                                <div className="flex flex-wrap items-center gap-1.5">
+                                  <button
+                                    type="button"
+                                    onClick={() => toggleCollapseOpd(group.opd)}
+                                    aria-expanded={true}
+                                    className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold bg-white hover:bg-[#E8F3FF] text-[#334155] hover:text-[#0A58CA] ring-1 ring-black/8 dark:bg-[#17233B] dark:hover:bg-[#132945] dark:text-[#C5D4E8] dark:hover:text-[#7DD3FC] dark:ring-white/10 cursor-pointer transition-colors"
+                                  >
+                                    <ChevronDown aria-hidden="true" className="size-3" />
+                                    <span>Lipat</span>
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleCopyWa(group.opd, group.rows)}
+                                    className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold bg-white hover:bg-[#E8F3FF] text-[#334155] hover:text-[#0A58CA] ring-1 ring-black/8 dark:bg-[#17233B] dark:hover:bg-[#132945] dark:text-[#C5D4E8] dark:hover:text-[#7DD3FC] dark:ring-white/10 cursor-pointer transition-colors"
+                                  >
+                                    {copiedOpd === group.opd ? (
+                                      <Check aria-hidden="true" className="size-3" />
+                                    ) : (
+                                      <Copy aria-hidden="true" className="size-3" />
+                                    )}
+                                    <span>{copiedOpd === group.opd ? 'Tersalin' : 'Salin WA'}</span>
+                                  </button>
+                                </div>
                               </div>
                             </td>
                           )}
@@ -1435,25 +1625,37 @@ export function SektoralMonitoringSection({
 
           {/* Mobile / Tablet Responsive Cards */}
           <div className="lg:hidden space-y-4">
-            {groupedByOpd.map((group) => (
+            {paginatedGroups.map((group) => {
+              const isCollapsed = Boolean(collapsedOpds[group.opd]);
+              return (
               <div
                 key={group.opd}
                 className="rounded-2xl ring-1 ring-black/8 dark:ring-white/10 overflow-hidden bg-white dark:bg-[#0E1626]"
               >
                 <div className="px-4 py-3 bg-[#EDF3FA] dark:bg-[#17233B] flex items-start justify-between gap-2">
-                  <div className="flex items-start gap-2.5 min-w-0">
+                  <button
+                    type="button"
+                    onClick={() => toggleCollapseOpd(group.opd)}
+                    aria-expanded={!isCollapsed}
+                    className="flex items-start gap-2.5 min-w-0 flex-1 text-left cursor-pointer"
+                  >
                     <span className="mt-0.5 size-6 rounded-full bg-[#0B63CE] text-white dark:bg-[#60A5FA] dark:text-[#080D18] text-[11.5px] font-bold tabular-nums flex items-center justify-center shrink-0">
                       {group.opdNumber}
                     </span>
                     <div className="min-w-0">
-                      <p className="text-[13.5px] font-semibold text-[#0F172A] dark:text-[#F0F6FC] leading-snug">
-                        {group.opd}
+                      <p className="text-[13.5px] font-semibold text-[#0F172A] dark:text-[#F0F6FC] leading-snug inline-flex items-center gap-1">
+                        <span>{group.opd}</span>
+                        {isCollapsed ? (
+                          <ChevronRight aria-hidden="true" className="size-4 shrink-0" />
+                        ) : (
+                          <ChevronDown aria-hidden="true" className="size-4 shrink-0" />
+                        )}
                       </p>
                       <p className="text-[11px] text-[#526075] dark:text-[#8EA3C0] tabular-nums mt-0.5">
                         {group.effectiveCount} kegiatan · Romantik {group.romDone}/{group.effectiveCount} · Metadata {group.metaDone}/{group.effectiveCount}
                       </p>
                     </div>
-                  </div>
+                  </button>
                   <button
                     type="button"
                     onClick={() => handleCopyWa(group.opd, group.rows)}
@@ -1468,6 +1670,7 @@ export function SektoralMonitoringSection({
                   </button>
                 </div>
 
+                {!isCollapsed && (
                 <div className="divide-y divide-black/6 dark:divide-white/8">
                   {group.rows.map((item, rowIdx) => {
                     const isSaving = Boolean(savingIds[item.id]);
@@ -1578,8 +1781,9 @@ export function SektoralMonitoringSection({
                     );
                   })}
                 </div>
+                )}
 
-                {canManage && (
+                {!isCollapsed && canManage && (
                   <div className="px-4 py-2.5 bg-[#F8FAFC] dark:bg-[#0D1628]/70 border-t border-black/6 dark:border-white/8">
                     <button
                       type="button"
@@ -1596,16 +1800,20 @@ export function SektoralMonitoringSection({
                   </div>
                 )}
               </div>
-            ))}
+              );
+            })}
           </div>
         </>
       )}
 
-      {/* Footer count */}
-      {items.length > 0 && (
-        <p className="text-[12px] text-[#526075] dark:text-[#8EA3C0] tabular-nums">
-          Menampilkan <span className="font-semibold text-[#0F172A] dark:text-[#F0F6FC]">{filteredItems.length}</span> dari {items.length} kegiatan ({groupedByOpd.length} OPD).
-        </p>
+      {/* Pagination & Footer */}
+      {groupedByOpd.length > 0 && (
+        <PaginationBar
+          currentPage={safePage}
+          lastPage={totalPages}
+          total={groupedByOpd.length}
+          onPageChange={(page) => setCurrentPage(page)}
+        />
       )}
 
       {/* Modals */}
