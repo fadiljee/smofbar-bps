@@ -20,9 +20,6 @@ const MobileBerandaPage = lazy(() =>
 const MobileSubbagianUmumPage = lazy(() =>
   import('./preview/MobileSubbagianUmumPage').then((m) => ({ default: m.MobileSubbagianUmumPage }))
 );
-const PetaSitusPage = lazy(() =>
-  import('./preview/PetaSitusPage').then((m) => ({ default: m.PetaSitusPage }))
-);
 const AktivitasPage = lazy(() =>
   import('./subpages/AktivitasPage').then((m) => ({ default: m.AktivitasPage }))
 );
@@ -67,7 +64,6 @@ const TimHumasPage = lazy(() =>
 );
 
 export const PAGE_REGISTRY: Record<PageId, React.ComponentType<PageNavigationProps>> = {
-  '00': PetaSitusPage,
   '01': BerandaPage,
   '02': SubbagianUmumPage,
   '03': ManajemenSdmPage,

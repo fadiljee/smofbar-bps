@@ -5,7 +5,6 @@ export const CHANGE_PASSWORD_PATH = '/ganti-password';
 export const DASHBOARD_BASE_PATH = '/dashboard';
 
 export const PAGE_TO_PATH: Record<PageId, string> = {
-  '00': '/peta-situs',
   '01': '/',
   '02': '/subbagian-umum',
   '03': '/manajemen-sdm',
