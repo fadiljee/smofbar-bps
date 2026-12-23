@@ -1,11 +1,9 @@
 import React, { useMemo, useState } from 'react';
 import { motion } from 'motion/react';
 import {
-  LogOut,
   Menu,
   ChevronDown,
   Search,
-  LayoutDashboard as DashboardIcon,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { usePortalPages } from '../../context/PortalContext';
@@ -15,6 +13,7 @@ import { ApiActivityMySummary, NavItem, PageId } from '../../types';
 import { BpsLogoBadge } from '../common/VisualAssets';
 import { ProfileModal } from '../common/ProfileModal';
 import { NavbarNotificationBell } from '../common/TaskNotificationCenter';
+import { UserAvatarMenu } from '../common/UserAvatarMenu';
 import { ConfirmDialog } from '../ui/confirm-dialog';
 import { ModeToggle } from '../ui/mode-toggle';
 
@@ -38,14 +37,9 @@ export function Navbar({
   const { user, logout } = useAuth();
   const { pages: portalPages } = usePortalPages();
   const [profileOpen, setProfileOpen] = useState(false);
+  const [profileTab, setProfileTab] = useState<'profile' | 'password'>('profile');
   const [confirmLogoutOpen, setConfirmLogoutOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
-  const userInitials = (user?.name || 'U')
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((p) => p[0]?.toUpperCase() ?? '')
-    .join('');
   const activitySummaryRes = useApiQuery<ApiActivityMySummary>(
     user ? '/api/activities/my-summary' : null
   );
@@ -223,57 +217,18 @@ export function Navbar({
             />
           )}
 
-          {user?.can_access_admin && (
-            <button
-              type="button"
-              onClick={() => onNavigate('admin')}
-              className={`min-h-11 sm:min-h-9 rounded-full px-3.5 text-[13px] font-semibold flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-[filter,color,transform,box-shadow] duration-150 ${
-                currentPage === 'admin'
-                  ? 'btn-mint rounded-full min-h-11 sm:min-h-9 px-3.5'
-                  : 'btn-brand rounded-full min-h-11 sm:min-h-9 px-3.5'
-              }`}
-              title="Buka Dashboard Panel"
-            >
-              <DashboardIcon aria-hidden="true" className="size-4 shrink-0" />
-              <span className="hidden sm:inline">Dashboard</span>
-            </button>
-          )}
-
           {user && (
-            <>
-              <button
-                type="button"
-                onClick={() => setProfileOpen(true)}
-                title={`Profil (${user.name})`}
-                aria-label="Buka profil akun"
-                className="flex items-center gap-2 rounded-full bg-[#F4F7FB] hover:bg-[#E8F3FF] text-[#0F172A] hover:text-[#0A58CA] pl-1 pr-1 sm:pr-3 min-h-11 sm:min-h-9 cursor-pointer transition-colors shrink-0 ring-1 ring-black/6"
-              >
-                <span className="size-8 sm:size-7 rounded-full overflow-hidden bg-[#E8F3FF] text-[#0A58CA] font-bold text-[11px] flex items-center justify-center shrink-0">
-                  {user.avatar_url ? (
-                    <img
-                      src={user.avatar_url}
-                      alt={user.name}
-                      className="size-full object-cover"
-                    />
-                  ) : (
-                    userInitials
-                  )}
-                </span>
-                <span className="hidden md:inline text-[12.5px] font-semibold max-w-[110px] truncate">
-                  Profil
-                </span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setConfirmLogoutOpen(true)}
-                title={`Keluar (${user.name})`}
-                aria-label="Keluar dari SMOFBAR"
-                className="bg-[#F5F5F5] hover:bg-[#FDE8E8] size-11 sm:size-9 rounded-full text-[#3D3D3D] hover:text-[#B91C1C] flex items-center justify-center cursor-pointer transition-colors shrink-0"
-              >
-                <LogOut aria-hidden="true" className="size-4" />
-              </button>
-            </>
+            <UserAvatarMenu
+              user={user}
+              variant="navbar"
+              activeAssignmentCount={activeAssignmentCount}
+              onNavigate={onNavigate}
+              onOpenProfile={(tab) => {
+                setProfileTab(tab);
+                setProfileOpen(true);
+              }}
+              onRequestLogout={() => setConfirmLogoutOpen(true)}
+            />
           )}
 
           <button
@@ -287,7 +242,11 @@ export function Navbar({
         </div>
       </div>
 
-      <ProfileModal open={profileOpen} onClose={() => setProfileOpen(false)} />
+      <ProfileModal
+        open={profileOpen}
+        initialTab={profileTab}
+        onClose={() => setProfileOpen(false)}
+      />
 
       <ConfirmDialog
         open={confirmLogoutOpen}
