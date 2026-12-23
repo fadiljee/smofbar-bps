@@ -2,7 +2,6 @@ import React, { useEffect, useId, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   ClipboardList,
-  Compass,
   Home,
   KeyRound,
   LayoutDashboard,
@@ -285,18 +284,6 @@ export function UserAvatarMenu({
             <div role="separator" className="h-px bg-[#0F172A]/8 dark:bg-white/10" />
 
             <div className="p-1.5 flex flex-col gap-0.5">
-              <button
-                type="button"
-                role="menuitem"
-                onClick={() => handleAction(() => onNavigate('00'))}
-                className={ITEM_BASE_CLASS}
-              >
-                <span className="flex items-center gap-2.5 min-w-0">
-                  <Compass aria-hidden="true" className={ITEM_ICON_CLASS} />
-                  <span className="truncate">Peta Situs</span>
-                </span>
-              </button>
-
               <button
                 type="button"
                 role="menuitem"

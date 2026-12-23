@@ -26,10 +26,10 @@ export function MobileBerandaPage({
       topLabel="ALUR 05 | RESPONSIF MOBILE (390px): M1 BERANDA"
       topAction={
         <button
-          onClick={() => onNavigate('00')}
+          onClick={() => onNavigate('01')}
           className="btn-brand min-h-8 h-8 font-fira text-[11px] px-3 py-1 rounded-lg cursor-pointer"
         >
-          Kembali ke Peta Situs (00)
+          Kembali ke Beranda
         </button>
       }
       nodeId="1:1556"
@@ -142,10 +142,10 @@ export function MobileBerandaPage({
           copyright @ BPS Kabupaten Bangka Barat
         </p>
         <button
-          onClick={() => onNavigate('00')}
+          onClick={() => onNavigate('01')}
           className="btn-brand min-h-9 py-2 font-jakarta font-bold text-[12px] cursor-pointer gap-1.5 w-full"
         >
-          <span>Kembali ke Peta Situs Desktop (00)</span>
+          <span>Kembali ke Beranda Desktop</span>
           <ArrowRight className="size-3.5 text-white" />
         </button>
       </div>
