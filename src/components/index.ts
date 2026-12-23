@@ -1,5 +1,5 @@
 export { BackToTopButton } from './common/BackToTopButton';
-export { ApiErrorCard, ApiLinkButton, ApiLoadingCard } from './common/ApiStateFeedback';
+export { ApiErrorCard, ApiLinkButton } from './common/ApiStateFeedback';
 export { DynamicTeamCardGrid, DynamicTeamCardItem } from './common/DynamicTeamCardGrid';
 export {
   AppShellSkeleton,
@@ -16,11 +16,9 @@ export {
 export { LazyRevealSection } from './common/LazyRevealSection';
 export {
   BpsLogoBadge,
-  HeroVisualArtwork,
   MatrixCardArtwork,
   PotretSlideVisual,
   SocialIconBadge,
-  StrukturTimKerjaDiagram,
 } from './common/VisualAssets';
 export { Navbar } from './layout/Navbar';
 export { SubpageLayout } from './layout/SubpageLayout';

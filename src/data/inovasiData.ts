@@ -172,7 +172,7 @@ export const INOVASI_ITEMS: InovasiItem[] = [
       'Memudahkan petugas lapangan mencatat hasil pemantauan harga perdagangan besar langsung dari lokasi responden menggunakan ponsel.',
     functions: [
       'Menyediakan formulir pencatatan harga komoditas perdagangan besar ramah seluler.',
-      'Memantau progres keterisian responden SHPB secara berkala dan real-time.',
+      'Memantau progres keterisian responden SHPB secara berkala.',
       'Mempercepat pengiriman data harga lapangan ke tim pengolah statistik harga.',
     ],
     audience: 'Petugas pencacah lapangan dan pengawas Survei Harga Perdagangan Besar',

@@ -1,8 +1,9 @@
-import React from 'react';
-import { ArrowRight, X } from 'lucide-react';
-import { MORE_MENU_ITEMS } from '../../data/portalData';
-import { useAnimatedOverlay } from '../../hooks';
-import { PageId } from '../../types';
+import React, { useMemo } from 'react';
+import * as DialogPrimitive from '@radix-ui/react-dialog';
+import { X } from 'lucide-react';
+import { usePortalPages } from '../../context/PortalContext';
+import { MORE_MENU_ITEMS, PAGES_META } from '../../data/portalData';
+import { NavItem, PageId } from '../../types';
 
 interface MoreMenuOverlayProps {
   isOpen: boolean;
@@ -11,15 +12,40 @@ interface MoreMenuOverlayProps {
   onNavigate: (page: PageId) => void;
 }
 
+const SLUG_TO_PAGE_ID: Record<string, PageId> = {
+  'statistik-distribusi': '06',
+  nerwilis: '07',
+  pti: '08',
+  'manajemen-lapangan-dan-mitra': '09',
+  'pembinaan-sektoral': '10',
+  'reformasi-birokrasi': '11',
+  humas: '12',
+  inovasi: '13',
+  'analisis-evaluasi': '14',
+};
+
 export function MoreMenuOverlay({
   isOpen,
   currentPage,
   onClose,
   onNavigate,
 }: MoreMenuOverlayProps) {
-  const { shouldRender, animateIn } = useAnimatedOverlay(isOpen, { closeDelayMs: 240 });
+  const { pages: portalPages } = usePortalPages();
 
-  if (!shouldRender) return null;
+  const items = useMemo<NavItem[]>(() => {
+    if (portalPages.length === 0) return MORE_MENU_ITEMS;
+    const dynamic = portalPages
+      .filter((p) => p.in_more_menu && p.slug !== 'analisis-evaluasi' && Boolean(SLUG_TO_PAGE_ID[p.slug]))
+      .toSorted((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))
+      .map((p) => {
+        const id = SLUG_TO_PAGE_ID[p.slug];
+        return { id, label: p.title || PAGES_META[id]?.shortTitle || p.slug, code: id };
+      });
+    if (!dynamic.some((i) => i.id === '13')) {
+      dynamic.push({ id: '13', label: 'Inovasi', code: '13' });
+    }
+    return dynamic.length > 0 ? dynamic : MORE_MENU_ITEMS;
+  }, [portalPages]);
 
   const handleSelect = (page: PageId) => {
     onNavigate(page);
@@ -27,84 +53,74 @@ export function MoreMenuOverlay({
   };
 
   return (
-    <div
-      className={`fixed inset-0 z-50 flex items-start justify-end pt-20 pr-4 sm:pr-8 lg:pr-[72px] transition-opacity duration-200 ease-out ${
-        animateIn ? 'bg-black/30 opacity-100' : 'bg-black/0 opacity-0'
-      }`}
-      onClick={onClose}
-    >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label="Menu Lainnya"
-        className={`liquid-glass-popover flex flex-col gap-1.5 items-start overflow-clip p-4 relative rounded-[24px] w-[350px] max-w-[calc(100vw-2rem)] origin-top-right transition-[transform,opacity] duration-200 ease-out ${
-          animateIn
-            ? 'opacity-100 translate-y-0 scale-100'
-            : 'opacity-0 -translate-y-2 scale-95 pointer-events-none'
-        }`}
-        data-node-id="1:217"
-        data-name="Overlay / Menu More"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="border-b border-[#0B63CE]/12 dark:border-white/10 relative shrink-0 w-full pb-[10px] mb-1 px-[4px] flex items-center justify-between">
-          <p className="font-fira font-semibold text-[#334155] dark:text-[#C5D4E8] text-[10.5px] tracking-wide">
-            MENU LAINNYA • {MORE_MENU_ITEMS.length} KANAL
-          </p>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Tutup menu lainnya"
-            className="bg-white/55 hover:bg-[#E8F3FF] border border-[#0B63CE]/15 dark:bg-white/[0.08] dark:hover:bg-[#132945] dark:border-white/15 cursor-pointer rounded-full px-[10px] py-[4px] flex items-center gap-1 transition-colors"
-          >
-            <span className="font-fira font-semibold text-[#0F172A] dark:text-[#F0F6FC] text-[10px]">ESC</span>
-            <X className="size-3 text-[#334155] dark:text-[#C5D4E8]" aria-hidden="true" />
-          </button>
-        </div>
-
-        {MORE_MENU_ITEMS.map((item) => {
-          const active = currentPage === item.id;
-          return (
-            <button
-              key={item.id}
+    <DialogPrimitive.Root open={isOpen} onOpenChange={(next) => !next && onClose()}>
+      <DialogPrimitive.Portal>
+        <DialogPrimitive.Overlay className="dialog-overlay-anim fixed inset-0 z-50 bg-[#0F172A]/30" />
+        <DialogPrimitive.Content
+          aria-label="Menu lainnya"
+          className="liquid-glass-popover dialog-content-anim fixed right-4 top-20 z-50 sm:right-8 lg:right-[72px] w-[min(360px,calc(100vw-2rem))] max-h-[82dvh] overflow-y-auto rounded-[20px] p-4 flex flex-col gap-2 focus:outline-none"
+        >
+          <div className="border-b border-[#DCE5F0] w-full pb-3 mb-1 flex items-center justify-between gap-2">
+            <DialogPrimitive.Title className="font-semibold text-[#0F172A] text-[13px]">
+              Menu lainnya ({items.length + 1} kanal)
+            </DialogPrimitive.Title>
+            <DialogPrimitive.Close
               type="button"
-              onClick={() => handleSelect(item.id)}
-              className={`${
-                active
-                  ? 'bg-[#0B63CE] text-white dark:bg-[#0D6EFD]/36 dark:text-[#7DD3FC] dark:ring-1 dark:ring-[#60A5FA]/40'
-                  : 'bg-white/45 hover:bg-[#E8F3FF]/80 text-[#0F172A] dark:bg-white/[0.05] dark:hover:bg-[#132945]/85 dark:text-[#F0F6FC]'
-              } group cursor-pointer rounded-[12px] w-full px-[12px] py-[9.5px] flex items-center justify-between text-left transition-colors`}
+              aria-label="Tutup menu lainnya"
+              className="bg-[#EDF3FA] hover:bg-[#DCE5F0] text-[#0F172A] rounded-xl min-h-11 sm:min-h-8 px-3 inline-flex items-center gap-1.5 text-[12px] font-medium transition-colors"
             >
-              <span className="font-jakarta font-medium text-[13px]">{item.label}</span>
-              <span
-                className={`font-fira text-[10px] flex items-center gap-1.5 ${
-                  active ? 'text-white/85 dark:text-[#BAE6FD]' : 'text-[#526075] dark:text-[#8EA3C0] group-hover:text-[#0A58CA] dark:group-hover:text-[#7DD3FC]'
-                }`}
-              >
-                <span>{item.code}</span>
-                <ArrowRight className="size-3" aria-hidden="true" />
+              <span>Tutup</span>
+              <X className="size-3.5" aria-hidden="true" />
+            </DialogPrimitive.Close>
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            {items.map((item) => {
+              const active = currentPage === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  aria-current={active ? 'page' : undefined}
+                  onClick={() => handleSelect(item.id)}
+                  className={`${
+                    active
+                      ? 'bg-[#0B63CE] text-white'
+                      : 'bg-white hover:bg-[#E8F3FF] text-[#0F172A] border border-[#DCE5F0]'
+                  } rounded-xl w-full min-h-11 sm:min-h-10 px-3 py-2 flex items-center justify-between text-left transition-colors`}
+                >
+                  <span className="font-medium text-[13px] truncate">{item.label}</span>
+                  <span
+                    className={`text-[12px] tabular-nums shrink-0 ml-2 ${
+                      active ? 'text-white' : 'text-[#526075]'
+                    }`}
+                  >
+                    {item.code}
+                  </span>
+                </button>
+              );
+            })}
+
+            <button
+              type="button"
+              aria-current={currentPage === '14' ? 'page' : undefined}
+              onClick={() => handleSelect('14')}
+              className={`${
+                currentPage === '14'
+                  ? 'bg-[#0B63CE] text-white'
+                  : 'bg-[#E8F3FF] hover:bg-[#D6E9FF] text-[#0A58CA] border border-[#93C5FD]'
+              } rounded-xl w-full min-h-11 sm:min-h-10 px-3 py-2 mt-1 flex items-center justify-between text-left transition-colors`}
+            >
+              <span className="font-semibold text-[13px]">
+                Analisis Evaluasi SMOFBAR
+              </span>
+              <span className="text-[12px] font-semibold tabular-nums shrink-0 ml-2">
+                14
               </span>
             </button>
-          );
-        })}
-
-        <button
-          type="button"
-          onClick={() => handleSelect('14')}
-          className={`${
-            currentPage === '14'
-              ? 'bg-[#0B63CE] text-white dark:bg-[#0D6EFD]/36 dark:text-[#7DD3FC] dark:ring-1 dark:ring-[#60A5FA]/40'
-              : 'bg-[#E8F3FF]/75 hover:bg-[#0B63CE] text-[#0A58CA] hover:text-white dark:bg-[#0E74F4]/20 dark:hover:bg-[#132945] dark:text-[#BAE6FD]'
-          } cursor-pointer rounded-[12px] w-full px-3 py-2.5 mt-1 flex items-center justify-between text-left transition-colors`}
-        >
-          <span className="font-jakarta font-semibold text-[13px]">
-            Analisis Angket Evaluasi SMOFBAR
-          </span>
-          <span className="font-fira font-bold text-[10px] flex items-center gap-1">
-            <span>14</span>
-            <ArrowRight className="size-3" aria-hidden="true" />
-          </span>
-        </button>
-      </div>
-    </div>
+          </div>
+        </DialogPrimitive.Content>
+      </DialogPrimitive.Portal>
+    </DialogPrimitive.Root>
   );
 }

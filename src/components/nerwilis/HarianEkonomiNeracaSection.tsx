@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { useApiQuery } from '../../hooks';
 import { api } from '../../lib/api';
+import { formatShortDateId } from '../../lib/format';
 import { ApiNewsItem, PaginatedResponse } from '../../types';
 import { ApiErrorCard } from '../common/ApiStateFeedback';
 import { Badge, StatusBadge } from '../ui/badge';
@@ -140,16 +141,6 @@ function isCrimeNews(item: ApiNewsItem): boolean {
   return CRIME_KEYWORDS.some((kw) => haystack.includes(kw));
 }
 
-function formatDateId(iso: string): string {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return iso;
-  return new Intl.DateTimeFormat('id-ID', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  }).format(d);
-}
-
 interface HarianEkonomiNeracaSectionProps {
   compact?: boolean;
   variant?: 'nerwilis' | 'sosial';
@@ -191,7 +182,7 @@ export function HarianEkonomiNeracaSection({
     if (dateTo) params.set('date_to', dateTo);
     const endpoint = viewMode === 'archive' ? '/api/news/archive' : '/api/news';
     return `${endpoint}?${params.toString()}`;
-  }, [viewMode, perPage, category, isSosial, region, query, timePreset, dateFrom, dateTo, page]);
+  }, [viewMode, perPage, category, region, query, timePreset, dateFrom, dateTo, page]);
 
   const { data, loading, error, refetch } = useApiQuery<PaginatedResponse<ApiNewsItem>>(apiPath);
 
@@ -284,7 +275,7 @@ export function HarianEkonomiNeracaSection({
                 onChange={(e) => setSearchInput(e.target.value)}
                 aria-label="Cari judul berita Bangka Barat"
                 placeholder="Cari judul berita Bangka Barat..."
-                className="w-full h-11 bg-[#F5F5F5] ring-1 ring-[#E6E6E6] focus-visible:ring-2 focus-visible:ring-[#0B63CE] focus-visible:bg-white focus-visible:outline-none rounded-xl pl-9 pr-3 text-[13.5px] text-[#1C1C1C] placeholder:text-[#6B6B6B] transition"
+                className="w-full h-11 bg-[#F4F7FB] ring-1 ring-[#7A8CA3]/60 focus-visible:ring-2 focus-visible:ring-[#0B63CE] focus-visible:bg-white focus-visible:outline-none rounded-xl pl-9 pr-3 text-[16px] sm:text-[13.5px] text-[#0F172A] placeholder:text-[#526075] transition"
               />
             </div>
             <button type="submit" className="btn-brand h-11 px-5 shrink-0">
@@ -529,13 +520,13 @@ export function HarianEkonomiNeracaSection({
                           <StatusBadge status={viewMode === 'archive' ? 'draft' : 'completed'}>
                             {viewMode === 'archive' ? 'Arsip' : 'Terbaru'}
                           </StatusBadge>
-                          <Badge variant="secondary" className="text-[11px]">
+                          <Badge variant="secondary" className="text-[12px]">
                             {item.category?.name || 'Umum'}
                           </Badge>
                         </div>
-                        <span className="text-[11px] text-[#6B6B6B] font-mono inline-flex items-center gap-1 tabular-nums shrink-0">
-                          <Clock aria-hidden="true" className="size-3" />
-                          {formatDateId(item.published_at)}
+                        <span className="text-[12px] text-[#526075] font-mono inline-flex items-center gap-1 tabular-nums shrink-0">
+                          <Clock aria-hidden="true" className="size-3.5" />
+                          {formatShortDateId(item.published_at)}
                         </span>
                       </div>
 
@@ -603,8 +594,8 @@ export function HarianEkonomiNeracaSection({
                   <Badge variant="secondary">
                     {selectedNews.category?.name || 'Umum'}
                   </Badge>
-                  <span className="text-[11.5px] font-mono text-[#6B6B6B] tabular-nums ml-0.5">
-                    {formatDateId(selectedNews.published_at)}
+                  <span className="text-[12px] font-mono text-[#526075] tabular-nums ml-0.5">
+                    {formatShortDateId(selectedNews.published_at)}
                   </span>
                 </div>
                 <button

@@ -9,6 +9,7 @@ import {
   Trash2,
   Upload,
 } from 'lucide-react';
+import { ApiErrorCard } from '../../components/common/ApiStateFeedback';
 import { TableRowsSkeleton } from '../../components/common/PageSkeletons';
 import { Badge, StatusBadge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
@@ -126,7 +127,7 @@ export function AdminSocialSurveyPanel({
     return [
       { value: '', label: 'Semua Kecamatan' },
       ...Array.from(set)
-        .sort()
+        .toSorted()
         .map((k) => ({ value: k, label: k })),
     ];
   }, [assignments]);
@@ -396,6 +397,7 @@ export function AdminSocialSurveyPanel({
                     <input
                       ref={fileInputRef}
                       type="file"
+                      aria-label="Pilih file Excel progres mitra sosial"
                       accept=".xlsx,.xls,.csv"
                       onChange={handlePickFile}
                       className="hidden"
@@ -539,8 +541,83 @@ export function AdminSocialSurveyPanel({
                 )}
               </div>
 
-              {/* Inline Editable Progress Table */}
-              <div className="overflow-x-auto">
+              <div className="md:hidden space-y-2.5">
+                {detailRes.error ? (
+                  <ApiErrorCard message={detailRes.error} onRetry={detailRes.refetch} />
+                ) : filteredAssignments.length === 0 ? (
+                  <p className="py-6 text-center text-xs text-[#526075]">
+                    {assignments.length === 0
+                      ? 'Belum ada data mitra. Klik Impor Excel untuk mengunggah file progres awal.'
+                      : 'Tidak ada baris yang cocok dengan filter pencarian.'}
+                  </p>
+                ) : (
+                  filteredAssignments.map((a) => {
+                    const vals = getRowValues(a);
+                    const pct =
+                      vals.target > 0
+                        ? Math.min(100, Math.round((vals.realisasi / vals.target) * 1000) / 10)
+                        : 0;
+                    return (
+                      <div
+                        key={a.id}
+                        className={`rounded-2xl border border-[#DCE5F0] p-3.5 space-y-2.5 ${
+                          drafts[a.id] ? 'bg-[#E8F3FF]/45' : 'bg-white'
+                        }`}
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <p className="text-[13px] font-semibold text-[#0F172A] truncate">
+                              {a.ppl_name}
+                            </p>
+                            <p className="text-[12px] text-[#526075] truncate">
+                              {a.kecamatan} {a.desa ? `· ${a.desa}` : ''}
+                            </p>
+                          </div>
+                          <StatusBadge
+                            status={
+                              pct >= 100 ? 'completed' : pct > 0 ? 'in_progress' : 'draft'
+                            }
+                          >
+                            {pct.toFixed(0)}%
+                          </StatusBadge>
+                        </div>
+                        <div className="grid grid-cols-2 gap-2">
+                          <div className="space-y-1">
+                            <label htmlFor={`mob-target-${a.id}`} className="text-[12px] font-medium text-[#526075]">
+                              Target
+                            </label>
+                            <Input
+                              id={`mob-target-${a.id}`}
+                              type="number"
+                              min={0}
+                              value={vals.target}
+                              onChange={(e) =>
+                                patchDraft(a, { target: Math.max(0, Number(e.target.value) || 0) })
+                              }
+                            />
+                          </div>
+                          <div className="space-y-1">
+                            <label htmlFor={`mob-real-${a.id}`} className="text-[12px] font-medium text-[#526075]">
+                              Realisasi
+                            </label>
+                            <Input
+                              id={`mob-real-${a.id}`}
+                              type="number"
+                              min={0}
+                              value={vals.realisasi}
+                              onChange={(e) =>
+                                patchDraft(a, { realisasi: Math.max(0, Number(e.target.value) || 0) })
+                              }
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+
+              <div className="hidden md:block overflow-x-auto">
                 <Table>
                   <TableHeader>
                     <TableRow>
@@ -556,6 +633,12 @@ export function AdminSocialSurveyPanel({
                   <TableBody>
                     {detailRes.loading && !detail ? (
                       <TableRowsSkeleton rows={5} cols={isFasih ? 7 : 6} />
+                    ) : detailRes.error ? (
+                      <TableRow>
+                        <TableCell colSpan={isFasih ? 7 : 6} className="p-4">
+                          <ApiErrorCard message={detailRes.error} onRetry={detailRes.refetch} />
+                        </TableCell>
+                      </TableRow>
                     ) : filteredAssignments.length === 0 ? (
                       <TableRow>
                         <TableCell
@@ -903,36 +986,36 @@ export function AdminSocialSurveyPanel({
         <form onSubmit={handleAddSingleRow} className="space-y-3">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="space-y-1">
-              <Label>Kecamatan</Label>
-              <Input required value={rowKec} onChange={(e) => setRowKec(e.target.value)} />
+              <Label htmlFor="row-kec">Kecamatan</Label>
+              <Input id="row-kec" required value={rowKec} onChange={(e) => setRowKec(e.target.value)} />
             </div>
             <div className="space-y-1">
-              <Label>Desa / Kelurahan</Label>
-              <Input value={rowDesa} onChange={(e) => setRowDesa(e.target.value)} />
+              <Label htmlFor="row-desa">Desa / Kelurahan</Label>
+              <Input id="row-desa" value={rowDesa} onChange={(e) => setRowDesa(e.target.value)} />
             </div>
             <div className="space-y-1">
-              <Label>Nama / Kode SLS</Label>
-              <Input value={rowSls} onChange={(e) => setRowSls(e.target.value)} placeholder="RT 01 Dusun..." />
+              <Label htmlFor="row-sls">Nama / Kode SLS</Label>
+              <Input id="row-sls" value={rowSls} onChange={(e) => setRowSls(e.target.value)} placeholder="RT 01 Dusun..." />
             </div>
             <div className="space-y-1">
-              <Label>NKS (opsional)</Label>
-              <Input value={rowNks} onChange={(e) => setRowNks(e.target.value)} />
+              <Label htmlFor="row-nks">NKS (opsional)</Label>
+              <Input id="row-nks" value={rowNks} onChange={(e) => setRowNks(e.target.value)} />
             </div>
             <div className="space-y-1">
-              <Label>Nama Mitra (PPL / PCL)</Label>
-              <Input required value={rowPpl} onChange={(e) => setRowPpl(e.target.value)} />
+              <Label htmlFor="row-ppl">Nama Mitra (PPL / PCL)</Label>
+              <Input id="row-ppl" required value={rowPpl} onChange={(e) => setRowPpl(e.target.value)} />
             </div>
             <div className="space-y-1">
-              <Label>Nama Pengawas (PML)</Label>
-              <Input value={rowPml} onChange={(e) => setRowPml(e.target.value)} />
+              <Label htmlFor="row-pml">Nama Pengawas (PML)</Label>
+              <Input id="row-pml" value={rowPml} onChange={(e) => setRowPml(e.target.value)} />
             </div>
             <div className="space-y-1">
-              <Label>Target</Label>
-              <Input type="number" min={0} required value={rowTarget} onChange={(e) => setRowTarget(e.target.value)} />
+              <Label htmlFor="row-target">Target</Label>
+              <Input id="row-target" type="number" min={0} required value={rowTarget} onChange={(e) => setRowTarget(e.target.value)} />
             </div>
             <div className="space-y-1">
-              <Label>Realisasi Awal</Label>
-              <Input type="number" min={0} value={rowRealisasi} onChange={(e) => setRowRealisasi(e.target.value)} />
+              <Label htmlFor="row-realisasi">Realisasi Awal</Label>
+              <Input id="row-realisasi" type="number" min={0} value={rowRealisasi} onChange={(e) => setRowRealisasi(e.target.value)} />
             </div>
           </div>
           <div className="flex justify-end gap-2 pt-2 border-t border-[#E6E6E6]">

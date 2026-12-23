@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { LiquidGlassIcon } from '../../components/ui/liquid-glass-icon';
 import { AnimatePresence, motion } from 'motion/react';
 import {
@@ -30,6 +30,7 @@ import {
   Trophy,
   Users,
 } from 'lucide-react';
+import { ApiErrorCard } from '../../components/common/ApiStateFeedback';
 import { BatchPreviewSkeleton } from '../../components/common/PageSkeletons';
 import { BpsLogoBadge } from '../../components/common/VisualAssets';
 import { ProfileModal } from '../../components/common/ProfileModal';
@@ -54,6 +55,7 @@ import {
 import { useAuth } from '../../context/AuthContext';
 import { useApiQuery } from '../../hooks';
 import { API_BASE_URL, api, extractErrorMessage } from '../../lib/api';
+import { getInitials } from '../../lib/format';
 import { adminTabToPath, pathToAdminTab, pushUrl } from '../../lib/routes';
 import { groupBy } from '../../lib/utils';
 import {
@@ -284,20 +286,37 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
     return defaultTab;
   });
 
-  // Pastikan URL /dashboard/... selalu selaras dengan tab aktif & tombol Back/Forward
+  const isPopStateRef = useRef(false);
+
   useEffect(() => {
     const validTab = navItems.some((n) => n.id === activeTab) ? activeTab : defaultTab;
     if (validTab !== activeTab) {
       setActiveTab(validTab);
+      return;
     }
-    pushUrl(adminTabToPath(validTab), true);
+    const label = navItems.find((n) => n.id === validTab)?.label || 'Dashboard';
+    document.title = `${label} · Admin SMOFBAR BPS Bangka Barat`;
+    if (isPopStateRef.current) {
+      isPopStateRef.current = false;
+      return;
+    }
+    const targetPath = adminTabToPath(validTab);
+    if (window.location.pathname !== targetPath) {
+      pushUrl(targetPath, true);
+    }
   }, [activeTab, defaultTab, navItems]);
 
   useEffect(() => {
     const onPopState = () => {
       const fromUrl = pathToAdminTab(window.location.pathname);
       if (fromUrl && navItems.some((n) => n.id === fromUrl)) {
+        isPopStateRef.current = true;
         setActiveTab(fromUrl);
+        try {
+          localStorage.setItem('smofbar:admin_tab', fromUrl);
+        } catch {
+          // abaikan
+        }
       }
     };
     window.addEventListener('popstate', onPopState);
@@ -424,15 +443,8 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
     [navItems]
   );
 
-  const userInitials = (user?.name || 'AD')
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((p) => p[0]?.toUpperCase() ?? '')
-    .join('');
-
+  const userInitials = getInitials(user?.name || 'AD');
   const totalTeamsCount = Math.max(teamsRes.data?.data?.length ?? 0, adminTeams.length, 1);
-  const activeModulesRatio = Math.min(1, Math.max(0.25, navItems.length / 18));
-  const filledDots = Math.round(activeModulesRatio * 18);
 
   const renderSidebarInner = (collapsed: boolean) => (
     <div className="flex flex-col justify-between h-full">
@@ -447,7 +459,7 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
           {groupedNav.map(([groupLabel, items]) => (
             <div key={groupLabel} className="space-y-0.5">
               {!collapsed && groupLabel !== 'Utama' && (
-                <p className="px-2.5 pb-1 text-[11px] font-medium text-[var(--adm-muted)]">
+                <p className="px-2.5 pb-1 text-[12px] font-medium text-[#526075]">
                   {groupLabel}
                 </p>
               )}
@@ -460,18 +472,20 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
                   <button
                     key={item.id}
                     type="button"
+                    aria-current={active ? 'page' : undefined}
+                    aria-label={collapsed ? item.label : undefined}
                     title={collapsed ? item.label : undefined}
                     onClick={() => handleSelectTab(item.id)}
-                    className={`w-full flex items-center gap-2.5 rounded-[12px] px-3 py-2 text-[13px] transition-colors ${
+                    className={`w-full min-h-11 sm:min-h-9 flex items-center gap-2.5 rounded-[12px] px-3 py-2 text-[13px] transition-colors cursor-pointer ${
                       collapsed ? 'justify-center' : 'justify-between text-left'
                     } ${
                       active
                         ? 'bg-[#E8F3FF] text-[#0A58CA] font-semibold'
-                        : 'text-[#3D3D3D] font-medium hover:bg-[#EBEBEB] hover:text-[#1C1C1C]'
+                        : 'text-[#334155] font-medium hover:bg-[#E2E8F0] hover:text-[#0F172A]'
                     }`}
                   >
                     <span className="flex items-center gap-2.5 min-w-0">
-                      <span className={active ? 'text-[#0A58CA]' : 'text-[#6B6B6B]'}>
+                      <span className={active ? 'text-[#0A58CA]' : 'text-[#526075]'}>
                         {item.icon}
                       </span>
                       {!collapsed && (
@@ -481,7 +495,7 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
                       )}
                     </span>
                     {!collapsed && teamCode && (
-                      <span className="font-mono text-[10px] tracking-wider text-[var(--adm-muted)] shrink-0">
+                      <span className="font-mono text-[12px] text-[#526075] shrink-0">
                         {teamCode}
                       </span>
                     )}
@@ -496,27 +510,15 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
       {/* Sidebar Footer (Portal Status Card + User Profile) */}
       <div className="p-3 border-t border-[var(--adm-border)] space-y-2.5">
         {!collapsed && (
-          <div className="rounded-[14px] bg-white border border-[#E6E6E6] px-3.5 py-3 shadow-xs space-y-2.5">
+          <div className="rounded-[14px] bg-white border border-[#DCE5F0] px-3.5 py-2.5 shadow-xs space-y-1">
             <div className="flex items-center justify-between text-[12px]">
-              <span className="font-semibold text-[#1C1C1C]">SMOFBAR 1903</span>
-              <span className="text-[#6B6B6B] tabular-nums">
+              <span className="font-semibold text-[#0F172A]">SMOFBAR 1903</span>
+              <span className="text-[#526075] tabular-nums">
                 {totalTeamsCount} tim
               </span>
             </div>
-            <div className="flex items-center justify-between" aria-hidden="true">
-              {Array.from({ length: 18 }).map((_, i) => (
-                <span
-                  key={i}
-                  className={`size-1.5 rounded-full ${
-                    i < filledDots
-                      ? 'bg-[var(--adm-accent)]'
-                      : 'bg-[var(--adm-border-strong)]'
-                  }`}
-                />
-              ))}
-            </div>
-            <p className="text-[11px] text-[var(--adm-muted)] tabular-nums">
-              {navItems.length} modul aktif · {isSuperAdmin ? 'Admin Super' : isHead ? 'Kepala BPS' : 'Ketua Tim'}
+            <p className="text-[12px] text-[#526075] tabular-nums">
+              {navItems.length} modul · {isSuperAdmin ? 'Admin Super' : isHead ? 'Kepala BPS' : 'Ketua Tim'}
             </p>
           </div>
         )}
@@ -529,12 +531,14 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
               setProfileOpen(true);
             }}
             title="Edit Profil & Kata Sandi"
-            className="flex items-center gap-2.5 min-w-0 text-left rounded-xl p-1 -m-1 hover:bg-[var(--adm-hover)] transition-colors cursor-pointer"
+            className="flex items-center gap-2.5 min-w-0 text-left rounded-xl p-1 -m-1 hover:bg-[#E2E8F0] transition-colors cursor-pointer"
           >
-            <div className="size-8 rounded-full overflow-hidden bg-[var(--adm-accent-soft)] text-[var(--adm-accent-ink)] font-semibold text-xs flex items-center justify-center shrink-0">
+            <div className="size-8 rounded-full overflow-hidden bg-[#E8F3FF] text-[#0A58CA] font-semibold text-xs flex items-center justify-center shrink-0">
               {user?.avatar_url ? (
                 <img
                   src={user.avatar_url}
+                  width={32}
+                  height={32}
                   alt={user.name}
                   className="size-full object-cover"
                 />
@@ -544,8 +548,8 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
             </div>
             {!collapsed && (
               <div className="min-w-0">
-                <p className="text-xs font-semibold text-[var(--adm-ink)] truncate">{user?.name}</p>
-                <p className="text-[11px] text-[var(--adm-muted)] truncate font-mono">
+                <p className="text-xs font-semibold text-[#0F172A] truncate">{user?.name}</p>
+                <p className="text-[12px] text-[#526075] truncate font-mono">
                   {user?.nip || 'Admin'}
                 </p>
               </div>
@@ -588,34 +592,40 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
   );
 
   return (
-    <div className="admin-shell min-h-screen bg-[#F5F5F5] flex text-[#1C1C1C]">
-      {/* Desktop Collapsible Sidebar */}
+    <div className="admin-shell min-h-[100dvh] bg-[#F4F7FB] flex text-[#0F172A]">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-xl focus:bg-[#0B63CE] focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-white focus:shadow-lg"
+      >
+        Lewati ke konten utama
+      </a>
+
       <aside
-        className={`hidden lg:flex flex-col shrink-0 sticky top-0 h-screen transition-[width] duration-200 ${
+        className={`hidden lg:flex flex-col shrink-0 sticky top-0 h-[100dvh] ${
           sidebarCollapsed ? 'w-[68px]' : 'w-[252px]'
         }`}
       >
         {renderSidebarInner(sidebarCollapsed)}
       </aside>
 
-      {/* Mobile Sidebar Drawer Sheet */}
       <Sheet
         open={mobileNavOpen}
         onClose={() => setMobileNavOpen(false)}
         side="left"
-        className="p-0 bg-[#F5F5F5]"
+        title="Navigasi Admin"
+        bodyClassName="p-0"
+        className="bg-[#F4F7FB]"
       >
         {renderSidebarInner(false)}
       </Sheet>
 
-      {/* Main Full-Page Workspace Canvas (edge-to-edge, no top gap) */}
-      <div className="flex-1 min-w-0 flex flex-col bg-white border-l border-[#E6E6E6] min-h-screen overflow-x-clip">
-          {/* Integrated Workspace Topbar */}
-          <header className="sticky top-0 z-30 h-14 border-b border-[#E6E6E6] bg-white/95 backdrop-blur-sm px-5 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+      <div className="flex-1 min-w-0 flex flex-col bg-white border-l border-[#DCE5F0] min-h-[100dvh] overflow-x-clip">
+          <header className="sticky top-0 z-30 h-14 border-b border-[#DCE5F0] bg-white px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
             <div className="flex items-center gap-2.5 min-w-0">
               <button
                 type="button"
-                aria-label="Toggle sidebar"
+                aria-label="Buka atau tutup menu navigasi"
+                aria-expanded={mobileNavOpen}
                 onClick={() => {
                   if (window.innerWidth < 1024) {
                     setMobileNavOpen(true);
@@ -623,18 +633,19 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
                     setSidebarCollapsed((v) => !v);
                   }
                 }}
-                className="size-9 rounded-full text-[#6B6B6B] hover:text-[#1C1C1C] hover:bg-[#F5F5F5] flex items-center justify-center transition-colors shrink-0"
+                className="min-h-11 lg:min-h-9 min-w-11 lg:min-w-9 px-2.5 lg:px-0 rounded-full text-[#334155] hover:text-[#0F172A] hover:bg-[#F4F7FB] flex items-center justify-center gap-1.5 transition-colors shrink-0 cursor-pointer"
               >
-                <PanelLeft className="size-4" />
+                <PanelLeft className="size-4" aria-hidden="true" />
+                <span className="text-[12.5px] font-semibold lg:hidden">Menu</span>
               </button>
               <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[13px] min-w-0">
-                <span className="font-semibold text-[#1C1C1C] truncate">
+                <span className="font-semibold text-[#0F172A] truncate">
                   {activeNavMeta?.label || 'Dashboard'}
                 </span>
                 {activeNavMeta?.group && activeNavMeta.group !== 'Utama' && (
                   <>
-                    <ChevronRight className="size-3.5 text-[#6B6B6B] hidden sm:inline shrink-0" />
-                    <span className="text-[#6B6B6B] hidden sm:inline truncate">
+                    <ChevronRight className="size-3.5 text-[#526075] hidden sm:inline shrink-0" aria-hidden="true" />
+                    <span className="text-[#526075] hidden sm:inline truncate">
                       {activeNavMeta.group}
                     </span>
                   </>
@@ -648,17 +659,18 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
                 onClick={() => onNavigate('01')}
                 className="hidden sm:inline-flex btn-white min-h-9 h-9 px-3.5 rounded-full text-[12.5px] gap-1.5 cursor-pointer"
               >
-                <ArrowLeft className="size-3.5" />
+                <ArrowLeft className="size-3.5" aria-hidden="true" />
                 <span>Home Page</span>
               </button>
 
               {isSuperAdmin && (
                 <button
                   type="button"
+                  aria-label="Kelola pengguna"
                   onClick={() => handleSelectTab('users')}
-                  className="btn-brand min-h-9 h-9 px-4 rounded-full text-[12.5px]"
+                  className="btn-brand min-h-11 sm:min-h-9 h-11 sm:h-9 px-3.5 sm:px-4 rounded-full text-[12.5px]"
                 >
-                  <Plus className="size-3.5" />
+                  <Plus className="size-3.5" aria-hidden="true" />
                   <span className="hidden sm:inline">Pengguna</span>
                 </button>
               )}
@@ -689,6 +701,7 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
 
           <AnimatePresence mode="wait">
             <motion.main
+              id="main-content"
               key={activeTab}
               initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
@@ -696,6 +709,13 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
               transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
               className="p-5 sm:p-6 lg:p-8 w-full space-y-6"
             >
+            {activeTab !== 'overview' && (
+              <div className="space-y-0.5">
+                <h1 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-[#0F172A]">
+                  {activeNavMeta?.label || 'Panel Admin'}
+                </h1>
+              </div>
+            )}
             {myActiveAssignments > 0 && (
               <div
                 role="status"
@@ -741,7 +761,6 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
               />
             )}
 
-          {/* SUPER ADMIN: PENGGUNA & PERAN 12 TIM KERJA (FULL CRUD) */}
           {isSuperAdmin && activeTab === 'users' && (
             <SuperAdminUsersPanel
               teams={teamsRes.data?.data ?? []}
@@ -758,7 +777,6 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
             />
           )}
 
-          {/* SUPER ADMIN: IMPOR CSV */}
           {isSuperAdmin && activeTab === 'imports' && (
             <div className="space-y-4">
               <Card>
@@ -799,7 +817,20 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {(importsRes.data?.data ?? []).map((b) => (
+                      {importsRes.error ? (
+                        <TableRow>
+                          <TableCell colSpan={4} className="p-4">
+                            <ApiErrorCard message={importsRes.error} onRetry={importsRes.refetch} />
+                          </TableCell>
+                        </TableRow>
+                      ) : (importsRes.data?.data ?? []).length === 0 ? (
+                        <TableRow>
+                          <TableCell colSpan={4} className="py-8 text-center text-xs text-[#526075]">
+                            Belum ada riwayat batch impor CSV.
+                          </TableCell>
+                        </TableRow>
+                      ) : (
+                        (importsRes.data?.data ?? []).map((b) => (
                         <TableRow key={b.id}>
                           <TableCell className="font-medium">{b.filename}</TableCell>
                           <TableCell>
@@ -845,7 +876,8 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
                             </div>
                           </TableCell>
                         </TableRow>
-                      ))}
+                      ))
+                      )}
                     </TableBody>
                   </Table>
                   <PaginationBar
@@ -857,7 +889,6 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
             </div>
           )}
 
-          {/* SUPER ADMIN: TIM KERJA & ANGGOTA */}
           {isSuperAdmin && activeTab === 'teams' && (
             <SuperAdminTeamsPanel
               onNotify={(msg) => {
@@ -873,7 +904,6 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
             />
           )}
 
-          {/* SUPER ADMIN: MANAJEMEN HALAMAN PORTAL */}
           {isSuperAdmin && activeTab === 'pages' && (
             <SuperAdminPagesPanel
               teams={teamsRes.data?.data ?? []}
@@ -889,7 +919,6 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
             />
           )}
 
-          {/* SUPER ADMIN: MANAJEMEN INOVASI DIGITAL */}
           {isSuperAdmin && activeTab === 'innovations' && (
             <SuperAdminInnovationsPanel
               onNotify={(msg) => {
@@ -904,7 +933,6 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
             />
           )}
 
-          {/* SUPER ADMIN: MATRIKS KEGIATAN & BEBAN KERJA (HOME) */}
           {isSuperAdmin && activeTab === 'home-matriks' && (
             <SuperAdminHomeMatriksPanel
               teams={teamsRes.data?.data ?? []}
@@ -920,7 +948,6 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
             />
           )}
 
-          {/* SUPER ADMIN: STRUKTUR TIM KERJA (HOME - GAMBAR) */}
           {isSuperAdmin && activeTab === 'home-struktur' && (
             <AdminSlidesPanel
               key="slides-home-struktur"
@@ -939,7 +966,6 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
             />
           )}
 
-          {/* SUPER ADMIN: POTRET STATISTIK (HOME - INDIKATOR & SLIDE) */}
           {isSuperAdmin && activeTab === 'slides' && (
             <SuperAdminPotretHomePanel
               onNotify={(msg) => {
@@ -954,7 +980,6 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
             />
           )}
 
-          {/* KEPALA BPS & SUPER ADMIN: AKTIVITAS & PENUGASAN (DI DALAM PANEL ADMIN) */}
           {(isHead || isSuperAdmin) && activeTab === 'activities' && (
             <AdminActivitiesPanel
               onNotify={(msg) => {
@@ -969,7 +994,6 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
             />
           )}
 
-          {/* SUPER ADMIN & KEPALA BPS: EVALUASI SMOFBAR */}
           {(isSuperAdmin || isHead) && activeTab === 'evaluations' && (
             <AdminEvaluationsPanel
               readOnly={isHead && !isSuperAdmin}
@@ -985,11 +1009,9 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
             />
           )}
 
-          {/* SUPER ADMIN & KEPALA BPS: LOG AKTIVITAS */}
           {isSuperAdmin && activeTab === 'logs' && <ActivityLogsPanel />}
           {(isHead || isSuperAdmin) && activeTab === 'progress' && <HeadProgressPanel />}
 
-          {/* KETUA TIM NERWILIS & SOSIAL: KONTROL BERITA & SYNC */}
           {(isTeamAdmin('nerwilis') || isTeamAdmin('sosial')) && activeTab === 'mod:news-sync' && (
             <SuperAdminNewsSyncPanel
               onNotify={(msg) => {
@@ -1004,7 +1026,6 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
             />
           )}
 
-          {/* MODUL SDM (DISIPLIN, PENGHARGAAN, PPNPN) — KHUSUS KETUA TIM SDM */}
           {isTeamAdmin('sdm') && activeTab === 'mod:hr' && (
             <AdminHrPanel
               onNotify={(msg) => {
@@ -1019,7 +1040,6 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
             />
           )}
 
-          {/* MODUL EVALUASI SMOFBAR (PERIODE & RESPONDEN) — KHUSUS KETUA TIM EVALUASI */}
           {isTeamAdmin('evaluasi') && activeTab === 'mod:evaluations' && (
             <AdminEvaluationsPanel
               onNotify={(msg) => {
@@ -1034,7 +1054,6 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
             />
           )}
 
-          {/* KETUA TIM PRODUKSI: GALERI FOTO KEGIATAN & PILAR */}
           {isTeamAdmin('produksi') && activeTab === 'mod:slides-produksi' && (
             <AdminSlidesPanel
               key="slides-produksi"
@@ -1053,7 +1072,6 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
             />
           )}
 
-          {/* KETUA TIM DISTRIBUSI: SLIDE DOKUMENTASI & INFLASI */}
           {isTeamAdmin('distribusi') && activeTab === 'mod:slides-distribusi' && (
             <AdminSlidesPanel
               key="slides-distribusi"
@@ -1072,7 +1090,6 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
             />
           )}
 
-          {/* KETUA TIM SOSIAL: MONITORING SURVEI & PROGRES MITRA */}
           {isTeamAdmin('sosial') && activeTab === 'mod:sosial-monitoring' && (
             <AdminSocialSurveyPanel
               onNotify={(msg) => {
@@ -1087,7 +1104,6 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
             />
           )}
 
-          {/* KETUA TIM SOSIAL: GALERI FOTO DOKUMENTASI */}
           {isTeamAdmin('sosial') && activeTab === 'mod:slides-sosial' && (
             <AdminSlidesPanel
               key="slides-sosial"
@@ -1106,7 +1122,6 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
             />
           )}
 
-          {/* KETUA TIM HUMAS: SLIDE POTRET STATISTIK */}
           {isTeamAdmin('humas') && activeTab === 'mod:slides-potret' && (
             <AdminSlidesPanel
               key="slides-potret"
@@ -1125,7 +1140,6 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
             />
           )}
 
-          {/* KETUA TIM: CRUD PER CARD HALAMAN TIM */}
           {activeTeamForCards && (
             <TeamCardsCrudPanel
               key={activeTeamForCards.code}
@@ -1142,7 +1156,6 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
             />
           )}
 
-          {/* KETUA TIM: MODUL KHUSUS */}
           {isTeamAdmin('nerwilis') && activeTab === 'mod:news' && (
             <NerwilisNewsCrudCard
               onNotify={(msg) => {
@@ -1254,6 +1267,8 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
       >
         {previewBatchRes.loading ? (
           <BatchPreviewSkeleton />
+        ) : previewBatchRes.error ? (
+          <ApiErrorCard message={previewBatchRes.error} onRetry={previewBatchRes.refetch} />
         ) : previewBatchRes.data?.data ? (
           <div className="space-y-4">
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">

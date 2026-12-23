@@ -23,13 +23,13 @@ export function groupBy<T, K extends string>(
 }
 
 /**
- * Sanitasi URL dinamis dari API/user agar tidak bisa mengeksekusi skema `javascript:` atau `data:`.
+ * Sanitasi URL dinamis dari API/user agar tidak bisa mengeksekusi skema `javascript:`, `data:`, atau `//` protocol-relative.
  */
 export function safeHref(url?: string | null): string {
   if (!url) return '#';
   const trimmed = url.trim();
   if (!trimmed) return '#';
-  if (trimmed.startsWith('/')) return trimmed;
+  if (trimmed.startsWith('/') && !trimmed.startsWith('//')) return trimmed;
   try {
     const parsed = new URL(trimmed);
     if (['https:', 'http:', 'mailto:', 'tel:'].includes(parsed.protocol)) {
@@ -39,4 +39,8 @@ export function safeHref(url?: string | null): string {
   } catch {
     return '#';
   }
+}
+
+export function isValidActionHref(url?: string | null): boolean {
+  return safeHref(url) !== '#';
 }

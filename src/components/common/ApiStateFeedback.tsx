@@ -1,35 +1,15 @@
 import React from 'react';
-import {
-  ArrowUpRight,
-  AlertCircle,
-} from 'lucide-react';
+import { ArrowUpRight, AlertCircle } from 'lucide-react';
 import { ApiLink } from '../../types/api';
-import { Skeleton } from '../ui/skeleton';
-
-export function ApiLoadingCard({ label = 'Memuat data dari server...' }: { label?: string }) {
-  return (
-    <div className="card space-y-3" role="status" aria-label={label}>
-      <div className="flex items-center justify-between gap-3">
-        <Skeleton className="h-3.5 w-36" />
-        <Skeleton className="h-5 w-20 rounded-full" />
-      </div>
-      <Skeleton className="h-5 w-2/3" />
-      <div className="flex flex-wrap gap-2 pt-1">
-        <Skeleton className="h-9 w-28 rounded-xl" />
-        <Skeleton className="h-9 w-36 rounded-xl" />
-        <Skeleton className="h-9 w-24 rounded-xl" />
-      </div>
-    </div>
-  );
-}
+import { isValidActionHref, safeHref } from '../../lib/utils';
 
 export function ApiErrorCard({ message, onRetry }: { message: string; onRetry?: () => void }) {
   return (
     <div
       role="alert"
-      className="bg-[#FDE8E8] rounded-[28px] p-5 ring-1 ring-[#E5484D]/20 flex flex-wrap items-center justify-between gap-3"
+      className="bg-[#FDE8E8] rounded-[20px] p-4 sm:p-5 ring-1 ring-[#B91C1C]/25 flex flex-wrap items-center justify-between gap-3"
     >
-      <div className="flex items-center gap-2.5 text-[#E5484D]">
+      <div className="flex items-center gap-2.5 text-[#B91C1C]">
         <AlertCircle aria-hidden="true" className="size-4 shrink-0" />
         <span className="text-[14px] font-medium">{message}</span>
       </div>
@@ -37,7 +17,7 @@ export function ApiErrorCard({ message, onRetry }: { message: string; onRetry?: 
         <button
           type="button"
           onClick={onRetry}
-          className="btn-white text-[#1C1C1C] px-4 py-1.5 text-[12px]"
+          className="btn-white text-[#0F172A] px-4 min-h-11 sm:min-h-9 text-[13px]"
         >
           Coba Lagi
         </button>
@@ -47,11 +27,7 @@ export function ApiErrorCard({ message, onRetry }: { message: string; onRetry?: 
 }
 
 export function sanitizeHref(raw: string): string {
-  const trimmed = raw.trim();
-  if (/^https?:\/\//i.test(trimmed) || trimmed.startsWith('/') || trimmed.startsWith('#')) {
-    return trimmed;
-  }
-  return '#';
+  return safeHref(raw);
 }
 
 export function ApiLinkButton({
@@ -61,8 +37,9 @@ export function ApiLinkButton({
   link: ApiLink;
   variant?: 'primary' | 'sunken' | 'gold';
 }) {
-  const safeHref = sanitizeHref(link.url);
-  const isExternal = /^https?:\/\//i.test(safeHref);
+  const valid = isValidActionHref(link.url);
+  const href = safeHref(link.url);
+  const isExternal = /^https?:\/\//i.test(href);
   const cls =
     variant === 'gold'
       ? 'btn-mint min-h-11 px-4 py-2 text-[13px]'
@@ -70,21 +47,14 @@ export function ApiLinkButton({
       ? 'btn-white min-h-11 px-4 py-2 text-[13px] font-medium'
       : 'btn-brand min-h-11 px-4 py-2 text-[13px]';
 
-  return (
-    <a
-      href={safeHref}
-      target={isExternal ? '_blank' : undefined}
-      rel={isExternal ? 'noopener noreferrer' : undefined}
-      title={link.description || link.title}
-      onClick={!isExternal && safeHref.startsWith('#') ? (e) => e.preventDefault() : undefined}
-      className={`${cls} ${link.description ? 'py-2.5' : ''}`}
-    >
+  const content = (
+    <>
       <span className="flex flex-col text-left leading-snug min-w-0">
         <span>{link.title}</span>
         {link.description && (
           <span
-            className={`text-[11.5px] font-normal mt-0.5 line-clamp-2 ${
-              variant === 'primary' ? 'text-white/80' : 'text-[#6B6B6B]'
+            className={`text-[12px] font-normal mt-0.5 line-clamp-2 ${
+              variant === 'primary' ? 'text-white' : 'text-[#526075]'
             }`}
           >
             {link.description}
@@ -92,11 +62,33 @@ export function ApiLinkButton({
         )}
       </span>
       {link.badge && (
-        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-black/10 uppercase tabular-nums shrink-0">
+        <span className="text-[12px] font-semibold px-2 py-0.5 rounded-full bg-black/10 tabular-nums shrink-0">
           {link.badge}
         </span>
       )}
-      {isExternal && <ArrowUpRight aria-hidden="true" className="size-3.5 opacity-80 shrink-0" />}
+      {valid && isExternal && <ArrowUpRight aria-hidden="true" className="size-3.5 shrink-0" />}
+    </>
+  );
+
+  if (!valid) {
+    return (
+      <span
+        aria-disabled="true"
+        className={`${cls} opacity-60 cursor-not-allowed ${link.description ? 'py-2.5' : ''}`}
+      >
+        {content}
+      </span>
+    );
+  }
+
+  return (
+    <a
+      href={href}
+      target={isExternal ? '_blank' : undefined}
+      rel={isExternal ? 'noopener noreferrer' : undefined}
+      className={`${cls} ${link.description ? 'py-2.5' : ''}`}
+    >
+      {content}
     </a>
   );
 }

@@ -43,10 +43,6 @@ function mergeDisplayConfig(
   };
 }
 
-/**
- * Resolve metadata (judul & deskripsi) untuk satu section dari `data.cards` DB
- * dengan fallback bila card belum terdaftar di DB.
- */
 export function getCardMeta(
   data: ApiPageDetail | null | undefined,
   section: string,
@@ -62,16 +58,7 @@ export function getCardMeta(
   };
 }
 
-/**
- * Gabungkan `data.cards` (urutan, judul, deskripsi, display_config, card kosong)
- * dan `data.links` menjadi daftar kartu yang siap dirender.
- *
- * - Kartu yang ada di `data.cards` selalu tampil sesuai `sort_order` meski 0 tautan.
- * - Section tautan yang belum punya entri `team_cards` tetap tampil di akhir agar
- * tidak ada tautan yang hilang.
- * - `excludeSections` dipakai subpage kustom untuk menyaring section yang sudah
- * dirender di blok tata letak khusus.
- */
+// Keep DB-defined card order even for empty cards; append unlinked sections at the end so no link disappears.
 export function resolvePageCards(
   data: ApiPageDetail | null | undefined,
   options?: {

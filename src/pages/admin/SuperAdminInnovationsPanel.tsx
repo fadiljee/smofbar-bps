@@ -38,8 +38,8 @@ const DEFAULT_LOGO_BY_SLUG = new Map(
   INOVASI_ITEMS.map((item) => [item.id, item.logoSrc])
 );
 
-const ALLOWED_LOGO_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/svg+xml'];
-const MAX_LOGO_BYTES = 2 * 1024 * 1024; // 2 MB
+const ALLOWED_LOGO_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
+const MAX_LOGO_BYTES = 2 * 1024 * 1024;
 
 function resolveInnovationLogo(item: Pick<ApiAdminInnovationRow, 'slug' | 'logo_src'>): string | undefined {
   return item.logo_src || DEFAULT_LOGO_BY_SLUG.get(item.slug) || undefined;
@@ -143,7 +143,7 @@ export function SuperAdminInnovationsPanel({
     resetLogoFile();
     if (!file) return;
     if (!ALLOWED_LOGO_TYPES.includes(file.type)) {
-      setLogoError('Format logo harus PNG, JPG, WebP, atau SVG.');
+      setLogoError('Format logo harus PNG, JPG, atau WebP.');
       return;
     }
     if (file.size > MAX_LOGO_BYTES) {
@@ -378,7 +378,7 @@ export function SuperAdminInnovationsPanel({
               {rows.map((item) => (
                 <div
                   key={item.id}
-                  className="rounded-[24px] bg-[#F5F5F5]/70 hover:bg-white p-5 sm:p-6 ring-1 ring-black/6 hover:shadow-sm transition-[background-color,border-color,color,box-shadow,transform,opacity] flex flex-col gap-4 min-w-0"
+                  className="rounded-[24px] bg-[#F4F7FB] hover:bg-white p-5 sm:p-6 ring-1 ring-black/6 hover:shadow-sm transition-[background-color,box-shadow] flex flex-col gap-4 min-w-0"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-1.5 flex-wrap">
@@ -402,6 +402,8 @@ export function SuperAdminInnovationsPanel({
                       {resolveInnovationLogo(item) ? (
                         <img
                           src={resolveInnovationLogo(item)}
+                          width={40}
+                          height={40}
                           alt={`Logo ${item.name}`}
                           className="size-10 rounded-xl object-cover ring-1 ring-black/8 shrink-0 bg-white"
                           loading="lazy"
@@ -477,6 +479,8 @@ export function SuperAdminInnovationsPanel({
                       {resolveInnovationLogo(item) ? (
                         <img
                           src={resolveInnovationLogo(item)}
+                          width={32}
+                          height={32}
                           alt={`Logo ${item.name}`}
                           className="size-8 rounded-lg object-cover ring-1 ring-black/8 shrink-0 bg-white"
                           loading="lazy"
@@ -545,16 +549,27 @@ export function SuperAdminInnovationsPanel({
         onClose={() => setDrawer(null)}
         title={drawer?.mode === 'edit' ? `Edit Inovasi: ${drawer.item.name}` : 'Tambah Inovasi'}
         description="Isi detail aplikasi atau tautan inovasi digital BPS Kabupaten Bangka Barat."
+        footer={
+          <>
+            <Button type="button" variant="outline" onClick={() => setDrawer(null)}>
+              Batal
+            </Button>
+            <Button type="submit" form="innovation-form" disabled={saving}>
+              {saving ? 'Menyimpan...' : 'Simpan'}
+            </Button>
+          </>
+        }
       >
-        <form onSubmit={handleSave} className="space-y-4">
-          <div className="grid grid-cols-2 gap-3">
+        <form id="innovation-form" onSubmit={handleSave} className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium mb-1">Kode</label>
-              <Input required value={code} onChange={(e) => setCode(e.target.value)} placeholder="01" />
+              <label htmlFor="inn-code" className="block text-xs font-medium mb-1">Kode</label>
+              <Input id="inn-code" required value={code} onChange={(e) => setCode(e.target.value)} placeholder="01" />
             </div>
             <div>
-              <label className="block text-xs font-medium mb-1">Urutan</label>
+              <label htmlFor="inn-order" className="block text-xs font-medium mb-1">Urutan</label>
               <Input
+                id="inn-order"
                 type="number"
                 min={0}
                 value={sortOrder}
@@ -564,28 +579,30 @@ export function SuperAdminInnovationsPanel({
           </div>
 
           <div>
-            <label className="block text-xs font-medium mb-1">Nama Inovasi</label>
-            <Input required value={name} onChange={(e) => setName(e.target.value)} placeholder="ISTIMEWA" />
+            <label htmlFor="inn-name" className="block text-xs font-medium mb-1">Nama Inovasi</label>
+            <Input id="inn-name" required value={name} onChange={(e) => setName(e.target.value)} placeholder="ISTIMEWA" />
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium mb-1">Kategori</label>
+              <label htmlFor="inn-cat" className="block text-xs font-medium mb-1">Kategori</label>
               <SelectField
+                id="inn-cat"
                 aria-label="Kategori inovasi"
                 value={category}
                 onValueChange={(v) => setCategory(v as InovasiCategory)}
-                className="h-9 text-sm"
+                className="h-10 sm:h-9 text-sm"
                 options={CATEGORIES.map((c) => ({ value: c, label: c }))}
               />
             </div>
             <div>
-              <label className="block text-xs font-medium mb-1">Ikon</label>
+              <label htmlFor="inn-icon" className="block text-xs font-medium mb-1">Ikon</label>
               <SelectField
+                id="inn-icon"
                 aria-label="Ikon bawaan"
                 value={iconKey}
                 onValueChange={(v) => setIconKey(v as InovasiIconKey)}
-                className="h-9 text-sm"
+                className="h-10 sm:h-9 text-sm"
                 options={ICON_KEYS.map((k) => ({ value: k, label: k }))}
               />
             </div>
@@ -594,11 +611,11 @@ export function SuperAdminInnovationsPanel({
           <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <label className="block text-xs font-semibold text-[#1C1C1C]">
+                <label htmlFor="inn-logo-file" className="block text-xs font-semibold text-[#0F172A]">
                   Logo Aplikasi (Opsional)
                 </label>
-                <p className="text-[11px] text-[#6B6B6B]">
-                  Rekomendasi rasio 1:1 (256×256 px) · PNG, JPG, WebP, atau SVG · Maks. 2 MB.
+                <p className="text-[12px] text-[#526075]">
+                  Rekomendasi rasio 1:1 (256x256 px) · PNG, JPG, atau WebP · Maks. 2 MB.
                 </p>
               </div>
               <div className="inline-flex rounded-lg bg-white p-0.5 ring-1 ring-black/8">
@@ -654,11 +671,13 @@ export function SuperAdminInnovationsPanel({
                     {logoSource === 'upload' ? (
                       <>
                         <input
+                          id="inn-logo-file"
                           ref={logoInputRef}
                           type="file"
-                          accept=".png,.jpg,.jpeg,.webp,.svg,image/png,image/jpeg,image/webp,image/svg+xml"
+                          aria-label="Upload file logo aplikasi"
+                          accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp"
                           onChange={(e) => handleLogoFileChange(e.target.files?.[0] ?? null)}
-                          className="block w-full text-xs text-slate-700 file:mr-2.5 file:rounded-lg file:border-0 file:bg-[#1C1C1C] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white hover:file:bg-[#333333] cursor-pointer"
+                          className="block w-full text-xs text-slate-700 file:mr-2.5 file:rounded-lg file:border-0 file:bg-[#0F1E36] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white hover:file:bg-[#1E293B] cursor-pointer"
                         />
                         {logoFile && (
                           <div className="flex items-center gap-2 text-[11px] text-[#0A58CA]">
@@ -713,8 +732,9 @@ export function SuperAdminInnovationsPanel({
           </div>
 
           <div>
-            <label className="block text-xs font-medium mb-1">URL Tujuan (http/https)</label>
+            <label htmlFor="inn-href" className="block text-xs font-medium mb-1">URL Tujuan (http/https)</label>
             <Input
+              id="inn-href"
               required
               type="url"
               value={href}
@@ -724,8 +744,9 @@ export function SuperAdminInnovationsPanel({
           </div>
 
           <div>
-            <label className="block text-xs font-medium mb-1">Deskripsi</label>
+            <label htmlFor="inn-desc" className="block text-xs font-medium mb-1">Deskripsi</label>
             <Textarea
+              id="inn-desc"
               required
               rows={3}
               value={description}
@@ -733,14 +754,15 @@ export function SuperAdminInnovationsPanel({
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium mb-1">Slug (opsional)</label>
-              <Input value={slug} onChange={(e) => setSlug(e.target.value)} placeholder="otomatis" />
+              <label htmlFor="inn-slug" className="block text-xs font-medium mb-1">Slug (opsional)</label>
+              <Input id="inn-slug" value={slug} onChange={(e) => setSlug(e.target.value)} placeholder="otomatis" />
             </div>
             <div>
-              <label className="block text-xs font-medium mb-1">Internal Page ID (opsional)</label>
+              <label htmlFor="inn-page-id" className="block text-xs font-medium mb-1">Internal Page ID (opsional)</label>
               <Input
+                id="inn-page-id"
                 value={internalPageId}
                 onChange={(e) => setInternalPageId(e.target.value)}
                 placeholder="mis. 01"
@@ -762,23 +784,25 @@ export function SuperAdminInnovationsPanel({
           </div>
 
           {isFlagship && (
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-medium mb-1">Gaya Kartu Unggulan</label>
+                <label htmlFor="inn-flag-style" className="block text-xs font-medium mb-1">Gaya Kartu Unggulan</label>
                 <SelectField
+                  id="inn-flag-style"
                   aria-label="Gaya kartu flagship"
                   value={flagshipStyle || 'dark'}
                   onValueChange={(v) => setFlagshipStyle(v as 'dark' | 'mint')}
-                  className="h-9 text-sm"
+                  className="h-10 sm:h-9 text-sm"
                   options={[
                     { value: 'dark', label: 'Dark (Gelap)' },
-                    { value: 'mint', label: 'Mint (Hijau Muda)' },
+                    { value: 'mint', label: 'Biru Muda' },
                   ]}
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium mb-1">Highlights (pisah koma)</label>
+                <label htmlFor="inn-highlights" className="block text-xs font-medium mb-1">Highlights (pisah koma)</label>
                 <Input
+                  id="inn-highlights"
                   value={highlightsText}
                   onChange={(e) => setHighlightsText(e.target.value)}
                   placeholder="Informasi, Pendampingan"
@@ -786,15 +810,6 @@ export function SuperAdminInnovationsPanel({
               </div>
             </div>
           )}
-
-          <div className="flex justify-end gap-2 pt-3">
-            <Button type="button" variant="outline" onClick={() => setDrawer(null)}>
-              Batal
-            </Button>
-            <Button type="submit" disabled={saving}>
-              {saving ? 'Menyimpan...' : 'Simpan'}
-            </Button>
-          </div>
         </form>
       </Dialog>
     </Card>

@@ -5,7 +5,6 @@ import { DocSlide } from '../../data/distribusiData';
 export function DokumentasiSlideArtwork({ slide }: { slide: DocSlide }) {
   return (
     <div className="relative w-full h-full bg-gradient-to-br from-[#0D254A] via-[#0B1D3A] to-[#123261] flex flex-col justify-between p-4 sm:p-5 text-white overflow-hidden select-none gap-2.5">
-      {/* Subtle Grid Pattern Overlay */}
       <div
         className="absolute inset-0 opacity-20 pointer-events-none"
         style={{
@@ -15,20 +14,18 @@ export function DokumentasiSlideArtwork({ slide }: { slide: DocSlide }) {
         }}
       />
 
-      {/* Top Overlay Badges */}
       <div className="relative z-10 flex items-center justify-between gap-2 shrink-0">
-        <span className="bg-[#0D254A]/90 border border-[#facc15]/50 text-[#facc15] font-fira font-bold text-[10px] px-3 py-1 rounded-full">
+        <span className="bg-[#0D254A]/90 border border-[#facc15]/50 text-[#facc15] font-fira font-bold text-[12px] px-3 py-1 rounded-full">
           {slide.tag}
         </span>
-        <span className="bg-[#0D254A]/85 border border-white/20 text-[#E8F3FF] font-fira text-[10px] px-2.5 py-1 rounded-full flex items-center gap-1.5">
-          <Camera className="size-3 text-[#facc15]" />
+        <span className="bg-[#0D254A]/85 border border-white/20 text-[#E8F3FF] font-fira text-[12px] px-2.5 py-1 rounded-full flex items-center gap-1.5">
+          <Camera className="size-3.5 text-[#facc15]" aria-hidden="true" />
           <span>{slide.date}</span>
         </span>
       </div>
 
-      {/* Dedicated Center Visual Canvas (Never Covered by Caption) */}
       <div className="relative z-10 flex-1 min-h-0 w-full flex items-center justify-center overflow-hidden rounded-[10px] bg-[#071326]/55 border border-[#1E3A5F]/80 px-3 py-2">
-        <svg viewBox="0 0 560 155" className="w-full h-full max-h-[145px] object-contain">
+        <svg viewBox="0 0 560 155" className="w-full h-full max-h-[145px] object-contain" aria-hidden="true">
           {slide.theme === 'market' && (
             <g>
               <rect x="12" y="14" width="248" height="126" rx="10" fill="#0E2447" stroke="#2563EB" strokeWidth="1.5" />
@@ -134,7 +131,7 @@ export function DokumentasiSlideArtwork({ slide }: { slide: DocSlide }) {
                 PENGENDALIAN INFLASI
               </text>
               <text x="134" y="104" textAnchor="middle" fill="#4ade80" fontFamily="Fira Code" fontWeight="700" fontSize="10.5">
-                ● BPS KAB. BANGKA BARAT
+                BPS KAB. BANGKA BARAT
               </text>
 
               <rect x="254" y="28" width="274" height="98" rx="9" fill="#143669" />
@@ -155,17 +152,16 @@ export function DokumentasiSlideArtwork({ slide }: { slide: DocSlide }) {
         </svg>
       </div>
 
-      {/* Bottom Photo Caption Box */}
       <div className="relative z-10 bg-[#0D254A]/95 border border-white/15 rounded-[10px] px-3.5 py-2.5 space-y-1 shrink-0">
         <div className="flex items-center justify-between gap-2">
-          <h4 className="font-jakarta font-semibold text-[13.5px] sm:text-[14px] text-white leading-snug truncate">
+          <h3 className="font-jakarta font-semibold text-[13.5px] sm:text-[14px] text-white leading-snug truncate">
             {slide.title}
-          </h4>
-          <span className="font-fira text-[10px] text-[#facc15] shrink-0 hidden sm:inline">
+          </h3>
+          <span className="font-fira text-[12px] text-[#facc15] shrink-0 hidden sm:inline">
             {slide.location}
           </span>
         </div>
-        <p className="font-jakarta text-[11.5px] text-[#CBDDF5] leading-snug line-clamp-2">
+        <p className="font-jakarta text-[12px] text-[#CBDDF5] leading-snug line-clamp-2">
           {slide.caption}
         </p>
       </div>

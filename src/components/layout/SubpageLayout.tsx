@@ -36,21 +36,21 @@ export function SubpageLayout({
   const nextMeta = PAGES_META[nextId];
 
   return (
-    <div className="min-h-[calc(100vh-112px)] flex flex-col justify-between w-full">
+    <div className="min-h-[calc(100dvh-112px)] flex flex-col justify-between w-full">
       <div>
-        <section className="relative overflow-hidden border-b border-[#DCE5F0] bg-gradient-to-br from-[#E5F1FF]/85 via-[#F4F9FF] to-[#EEF4FC] dark:from-[#0E1E3B] dark:via-[#0D172B] dark:to-[#0B1220] w-full">
+        <section className="relative overflow-hidden border-b border-[#DCE5F0] bg-[#EEF4FC] w-full">
           <div className="container-smofbar py-6 sm:py-8">
-            <div className="rounded-[26px] bg-white/68 dark:bg-[#111B2E]/84 backdrop-blur-2xl backdrop-saturate-150 ring-1 ring-white/85 dark:ring-white/12 shadow-[0_12px_32px_-12px_rgba(11,99,206,0.12),inset_0_1px_0_rgba(255,255,255,0.95)] dark:shadow-[0_12px_32px_-12px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.12)] px-5 py-6 sm:px-8 sm:py-7 flex flex-col gap-3">
-              <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-[13px] font-medium text-[#595959]">
+            <div className="rounded-[26px] bg-white ring-1 ring-slate-900/6 shadow-sm px-5 py-6 sm:px-8 sm:py-7 flex flex-col gap-3">
+              <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-[13px] font-medium text-[#526075]">
                 <button
                   type="button"
                   onClick={() => onNavigate('01')}
-                  className="hover:text-[#1C1C1C] transition-colors cursor-pointer"
+                  className="hover:text-[#0F172A] transition-colors cursor-pointer"
                 >
                   Beranda
                 </button>
                 <span aria-hidden="true">/</span>
-                <span className="text-[#1C1C1C] font-semibold">{currentMeta?.shortTitle || title}</span>
+                <span className="text-[#0F172A] font-semibold">{currentMeta?.shortTitle || title}</span>
               </nav>
 
               <div className="flex flex-wrap items-center gap-2.5 mt-0.5">
@@ -62,7 +62,7 @@ export function SubpageLayout({
 
               <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
                 <h1
-                  className="font-display font-bold text-[#1C1C1C] leading-[1.1]"
+                  className="font-display font-bold text-[#0F172A] leading-[1.1]"
                   style={{ fontSize: 'var(--fs-subpage-hero)' }}
                 >
                   {title}
@@ -71,7 +71,7 @@ export function SubpageLayout({
               </div>
 
               {subtitle && (
-                <p className="text-[15px] sm:text-[16px] text-[#3D3D3D] leading-[1.6] max-w-2xl">
+                <p className="text-[15px] sm:text-[16px] text-[#334155] leading-[1.6] max-w-2xl">
                   {subtitle}
                 </p>
               )}
@@ -97,21 +97,21 @@ export function SubpageLayout({
         </main>
       </div>
 
-      <footer className="border-t border-[#E6E6E6] bg-[#F5F5F5] w-full mt-auto">
+      <footer className="border-t border-[#DCE5F0] bg-[#F4F7FB] w-full mt-auto">
         <div className="container-smofbar py-7 flex flex-col lg:flex-row items-center justify-between gap-4">
           <div className="flex flex-col gap-1.5 items-center lg:items-start text-center lg:text-left min-w-0">
-            <p className="font-semibold text-[#1C1C1C] text-[13px] whitespace-nowrap">
+            <p className="font-semibold text-[#0F172A] text-[13px] whitespace-nowrap">
               BPS Kabupaten Bangka Barat ·{' '}
-              <span className="text-[#0A58CA] dark:text-[#7DD3FC] tabular-nums">
+              <span className="text-[#0A58CA] tabular-nums">
                 {currentMeta?.code || pageId}/{ORDERED_PAGE_IDS.length}
               </span>{' '}
               {currentMeta?.shortTitle || title}
             </p>
-            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2.5 text-[12px] font-medium text-[#6B6B6B]">
+            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2.5 text-[12px] font-medium text-[#526075]">
               <button
                 type="button"
                 onClick={() => onNavigate('privacy')}
-                className="hover:text-[#1C1C1C] cursor-pointer whitespace-nowrap"
+                className="min-h-10 sm:min-h-8 hover:text-[#0F172A] cursor-pointer whitespace-nowrap"
               >
                 Kebijakan Privasi
               </button>
@@ -119,7 +119,7 @@ export function SubpageLayout({
               <button
                 type="button"
                 onClick={() => onNavigate('terms')}
-                className="hover:text-[#1C1C1C] cursor-pointer whitespace-nowrap"
+                className="min-h-10 sm:min-h-8 hover:text-[#0F172A] cursor-pointer whitespace-nowrap"
               >
                 Syarat &amp; Ketentuan
               </button>
@@ -127,7 +127,7 @@ export function SubpageLayout({
               <button
                 type="button"
                 onClick={() => onNavigate('data-deletion')}
-                className="hover:text-[#1C1C1C] cursor-pointer whitespace-nowrap"
+                className="min-h-10 sm:min-h-8 hover:text-[#0F172A] cursor-pointer whitespace-nowrap"
               >
                 Hapus Data
               </button>
@@ -139,17 +139,17 @@ export function SubpageLayout({
               type="button"
               onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
               title="Kembali ke Atas"
-              className="btn-white px-3.5"
+              className="btn-white min-h-11 sm:min-h-9 px-3.5"
             >
-              <ArrowUp className="size-4 text-[#0A58CA] dark:text-[#7DD3FC]" aria-hidden="true" />
+              <ArrowUp className="size-4 text-[#0A58CA]" aria-hidden="true" />
               <span>Atas</span>
             </button>
             <button
               type="button"
               onClick={() => onNavigate(prevId)}
-              className="btn-white px-3.5"
+              className="btn-white min-h-11 sm:min-h-9 px-3.5"
             >
-              <ChevronLeft className="size-4 text-[#6B6B6B]" aria-hidden="true" />
+              <ChevronLeft className="size-4 text-[#526075]" aria-hidden="true" />
               <span>
                 {prevMeta?.code} {prevMeta?.shortTitle}
               </span>
@@ -157,7 +157,7 @@ export function SubpageLayout({
             <button
               type="button"
               onClick={() => onNavigate(nextId)}
-              className="btn-brand px-4"
+              className="btn-brand min-h-11 sm:min-h-9 px-4"
             >
               <span>
                 {pageId === ORDERED_PAGE_IDS[ORDERED_PAGE_IDS.length - 1]

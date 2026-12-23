@@ -9,8 +9,10 @@ import {
   Search,
   X,
 } from 'lucide-react';
+import { ApiErrorCard } from '../../components/common/ApiStateFeedback';
 import { TableSkeleton } from '../../components/common/PageSkeletons';
 import { API_BASE_URL } from '../../lib/api';
+import { formatDateTimeId, getLocalIsoDate } from '../../lib/format';
 import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
 import {
@@ -40,16 +42,7 @@ interface ActivityLogsResponse extends PaginatedResponse<ApiActivityLog> {
 }
 
 function formatLogTime(iso: string): string {
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return iso;
-  return new Intl.DateTimeFormat('id-ID', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-  }).format(date);
+  return formatDateTimeId(iso, iso);
 }
 
 function formatSubject(subjectType: string | null, subjectId: number | null): string {
@@ -99,21 +92,14 @@ const DATE_PRESETS: { id: DatePreset; label: string }[] = [
 
 const PER_PAGE_OPTIONS = [10, 20, 50] as const;
 
-function toLocalIsoDate(date: Date): string {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
-}
-
 function getPresetRange(preset: Exclude<DatePreset, 'custom'>): { from: string; to: string } {
   if (preset === 'all') return { from: '', to: '' };
   const today = new Date();
-  const to = toLocalIsoDate(today);
+  const to = getLocalIsoDate(today);
   if (preset === 'today') return { from: to, to };
   const start = new Date(today);
   start.setDate(today.getDate() - (preset === '7d' ? 6 : 29));
-  return { from: toLocalIsoDate(start), to };
+  return { from: getLocalIsoDate(start), to };
 }
 
 export function ActivityLogsPanel() {
@@ -225,7 +211,7 @@ export function ActivityLogsPanel() {
               <CardTitle>
                 {isHeadView ? 'Log Penugasan & Penyelesaian Tugas' : 'Log Aktivitas Sistem'}
               </CardTitle>
-              <span className="inline-flex items-center gap-1 rounded-full bg-[#E8F3FF] px-2.5 py-0.5 text-[11px] font-semibold text-[#0A58CA]">
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#E8F3FF] px-2.5 py-0.5 text-[12px] font-semibold text-[#0A58CA]">
                 <Lock className="size-3" aria-hidden="true" />
                 {isHeadView ? 'Monitoring Kepala BPS' : 'Khusus Super Admin'}
               </span>
@@ -286,7 +272,7 @@ export function ActivityLogsPanel() {
                     setActionFilter(val);
                     setPage(1);
                   }}
-                  className={`h-8 px-3 rounded-lg text-[12px] font-semibold transition-colors cursor-pointer ${
+                  className={`min-h-11 sm:min-h-8 px-3 rounded-lg text-[12px] font-semibold transition-colors cursor-pointer ${
                     active
                       ? 'bg-[#1C1C1C] text-white'
                       : 'bg-[#E8F3FF]/65 text-[#0A58CA] hover:bg-[#E8F3FF]'
@@ -302,7 +288,7 @@ export function ActivityLogsPanel() {
         {/* Preset Rentang Waktu & Jumlah Baris */}
         <div className="flex flex-wrap items-center justify-between gap-2.5 pt-2 border-t border-[#E6E6E6]">
           <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Rentang waktu log">
-            <span className="inline-flex items-center gap-1 text-[12px] font-medium text-[#6B6B6B] mr-1">
+            <span className="inline-flex items-center gap-1 text-[12px] font-medium text-[#526075] mr-1">
               <Calendar className="size-3.5" aria-hidden="true" />
               Periode:
             </span>
@@ -313,7 +299,7 @@ export function ActivityLogsPanel() {
                   key={preset.id}
                   type="button"
                   onClick={() => handleSelectPreset(preset.id)}
-                  className={`h-8 px-3 rounded-lg text-[12px] font-semibold transition-colors cursor-pointer ${
+                  className={`min-h-11 sm:min-h-8 px-3 rounded-lg text-[12px] font-semibold transition-colors cursor-pointer ${
                     active
                       ? 'bg-[#0B63CE] text-white'
                       : 'bg-[#F5F5F5] text-[#3D3D3D] hover:bg-[#E8F3FF] hover:text-[#0A58CA]'
@@ -326,7 +312,7 @@ export function ActivityLogsPanel() {
           </div>
 
           <div className="flex items-center gap-2">
-            <label htmlFor="activity-logs-per-page" className="text-[12px] font-medium text-[#6B6B6B]">
+            <label htmlFor="activity-logs-per-page" className="text-[12px] font-medium text-[#526075]">
               Tampilkan
             </label>
             <SelectField
@@ -353,9 +339,10 @@ export function ActivityLogsPanel() {
           <div className={`relative ${datePreset === 'custom' ? 'md:col-span-3' : 'md:col-span-6'}`}>
             <Search
               aria-hidden="true"
-              className="size-4 text-[#6B6B6B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+              className="size-4 text-[#526075] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
             />
             <Input
+              aria-label="Cari log aktivitas"
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
               placeholder={
@@ -370,7 +357,7 @@ export function ActivityLogsPanel() {
           <div className={`relative ${datePreset === 'custom' ? 'md:col-span-3' : 'md:col-span-4'}`}>
             <Filter
               aria-hidden="true"
-              className="size-3.5 text-[#6B6B6B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none z-10"
+              className="size-3.5 text-[#526075] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none z-10"
             />
             {isHeadView ? (
               <SelectField
@@ -459,16 +446,11 @@ export function ActivityLogsPanel() {
 
       <CardContent>
         {logsRes.error ? (
-          <div
-            role="alert"
-            className="rounded-2xl bg-[#FDE8E8] px-4 py-3 text-[13px] text-[#E5484D] font-medium"
-          >
-            {logsRes.error}
-          </div>
+          <ApiErrorCard message={logsRes.error} onRetry={logsRes.refetch} />
         ) : logsRes.loading && logs.length === 0 ? (
           <TableSkeleton rows={6} cols={5} />
         ) : logs.length === 0 ? (
-          <div className="py-10 text-center text-sm text-[#6B6B6B]">
+          <div className="py-10 text-center text-sm text-[#526075]">
             Tidak ada catatan aktivitas yang cocok dengan filter saat ini.
           </div>
         ) : (
@@ -492,7 +474,7 @@ export function ActivityLogsPanel() {
                         {formatLogTime(log.created_at)}
                       </TableCell>
                       <TableCell>
-                        <Badge variant={getActionBadgeVariant(log.action)} className="font-mono text-[11px]">
+                        <Badge variant={getActionBadgeVariant(log.action)} className="font-mono text-[12px]">
                           {log.action === 'activity.complete'
                             ? 'Selesai Tugas'
                             : log.action === 'activity.create'
@@ -513,7 +495,7 @@ export function ActivityLogsPanel() {
                               'Sistem'}
                           </span>
                           {(log.user?.employee?.nip || log.user?.email) && (
-                            <span className="text-[11px] text-[#6B6B6B] tabular-nums">
+                            <span className="text-[12px] text-[#526075] tabular-nums">
                               {log.user?.employee?.nip || log.user?.email}
                             </span>
                           )}
@@ -526,7 +508,7 @@ export function ActivityLogsPanel() {
                             : formatSubject(log.subject_type, log.subject_id)}
                         </p>
                         {detailText && (
-                          <p className="text-[11px] text-[#6B6B6B] truncate" title={detailText}>
+                          <p className="text-[12px] text-[#526075] truncate" title={detailText}>
                             {detailText}
                           </p>
                         )}

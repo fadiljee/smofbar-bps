@@ -14,12 +14,6 @@ const PrivacyPolicyPage = lazy(() =>
 const TermsConditionsPage = lazy(() =>
   import('./legal/TermsConditionsPage').then((m) => ({ default: m.TermsConditionsPage }))
 );
-const MobileBerandaPage = lazy(() =>
-  import('./preview/MobileBerandaPage').then((m) => ({ default: m.MobileBerandaPage }))
-);
-const MobileSubbagianUmumPage = lazy(() =>
-  import('./preview/MobileSubbagianUmumPage').then((m) => ({ default: m.MobileSubbagianUmumPage }))
-);
 const AktivitasPage = lazy(() =>
   import('./subpages/AktivitasPage').then((m) => ({ default: m.AktivitasPage }))
 );
@@ -80,8 +74,6 @@ export const PAGE_REGISTRY: Record<PageId, React.ComponentType<PageNavigationPro
   '14': AnalisisEvaluasiPage,
   '15': AktivitasPage,
   admin: AdminDashboardPage,
-  M1: MobileBerandaPage,
-  M2: MobileSubbagianUmumPage,
   privacy: PrivacyPolicyPage,
   terms: TermsConditionsPage,
   'data-deletion': DataDeletionPage,

@@ -22,6 +22,7 @@ import {
   Users,
 } from 'lucide-react';
 import { LiquidGlassIcon, type LiquidGlassIconTone } from '../../components/ui/liquid-glass-icon';
+import { formatDuration, formatShortDateId, getInitials, getLocalIsoDate } from '../../lib/format';
 import { ApiActivityLog, ApiAdminTeam, ApiFastestCompletion, PageId } from '../../types';
 
 interface NavSummaryItem {
@@ -67,41 +68,6 @@ function formatShortDate(date: Date): string {
   return date.toLocaleDateString('id-ID', { day: '2-digit', month: 'short' });
 }
 
-function toDateKey(date: Date): string {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, '0');
-  const d = String(date.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
-}
-
-function getGreeting(): string {
-  const hour = new Date().getHours();
-  if (hour < 11) return 'Selamat pagi';
-  if (hour < 15) return 'Selamat siang';
-  if (hour < 18) return 'Selamat sore';
-  return 'Selamat malam';
-}
-
-function getInitials(name: string): string {
-  return name
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((p) => p[0]?.toUpperCase() ?? '')
-    .join('');
-}
-
-function formatDuration(seconds: number): string {
-  if (seconds < 60) return `${Math.max(1, seconds)} dtk`;
-  const mins = Math.floor(seconds / 60);
-  if (mins < 60) return `${mins} mnt`;
-  const hours = Math.floor(mins / 60);
-  const remMins = mins % 60;
-  if (hours < 24) return remMins > 0 ? `${hours}j ${remMins}m` : `${hours} jam`;
-  const days = Math.floor(hours / 24);
-  const remHours = hours % 24;
-  return remHours > 0 ? `${days}h ${remHours}j` : `${days} hari`;
-}
-
 export function DashboardOverviewPanel({
   userName,
   userNip,
@@ -130,7 +96,7 @@ export function DashboardOverviewPanel({
     for (const log of logs) {
       const parsed = new Date(log.created_at);
       if (!Number.isNaN(parsed.getTime())) {
-        const key = toDateKey(parsed);
+        const key = getLocalIsoDate(parsed);
         countsByDay.set(key, (countsByDay.get(key) ?? 0) + 1);
       }
     }
@@ -140,7 +106,7 @@ export function DashboardOverviewPanel({
     for (let i = daysCount - 1; i >= 0; i -= 1) {
       const d = new Date(today);
       d.setDate(today.getDate() - i);
-      const key = toDateKey(d);
+      const key = getLocalIsoDate(d);
       series.push({
         key,
         label: formatShortDate(d),
@@ -243,7 +209,7 @@ export function DashboardOverviewPanel({
   const seg2Len = (actionBreakdown.contentCount / gTotal) * halfCircumference;
   const seg3Len = (actionBreakdown.adminCount / gTotal) * halfCircumference;
 
-  // Quick actions (4 cards — Home Page Teal & Soft-Minimal palette)
+  // Quick actions (4 cards)
   const quickActions = isSuperAdmin
     ? [
         {
@@ -301,7 +267,7 @@ export function DashboardOverviewPanel({
         };
       });
 
-  // 4 KPI Cards (real data only — Home Page palette)
+  // 4 KPI cards from live API counts
   const kpiCards = isSuperAdmin
     ? [
         {
@@ -373,25 +339,24 @@ export function DashboardOverviewPanel({
       ];
 
   const barColors = [
-    'bg-[#E8F3FF] text-[#0A58CA] border-[#93C5FD]/60 dark:bg-[#132945] dark:text-[#7DD3FC] dark:border-[#60A5FA]/35',
-    'bg-[#F5F5F5] text-[#1C1C1C] border-[#E6E6E6] dark:bg-[#17233B] dark:text-[#F0F6FC] dark:border-[#233350]',
-    'bg-[#E8F3FF]/80 text-[#0A58CA] border-[#93C5FD]/50 dark:bg-[#102642] dark:text-[#7DD3FC] dark:border-[#60A5FA]/30',
-    'bg-[#F5F5F5] text-[#1C1C1C] border-[#E6E6E6] dark:bg-[#17233B] dark:text-[#F0F6FC] dark:border-[#233350]',
-    'bg-[#E8F3FF]/65 text-[#0A58CA] border-[#93C5FD]/40 dark:bg-[#0D1E36] dark:text-[#7DD3FC] dark:border-[#60A5FA]/25',
+    'bg-[#E8F3FF] text-[#0A58CA] border-[#93C5FD]/60',
+    'bg-[#F4F7FB] text-[#0F172A] border-[#DCE5F0]',
+    'bg-[#E8F3FF]/80 text-[#0A58CA] border-[#93C5FD]/50',
+    'bg-[#F4F7FB] text-[#0F172A] border-[#DCE5F0]',
+    'bg-[#E8F3FF]/65 text-[#0A58CA] border-[#93C5FD]/40',
   ];
 
   return (
     <div className="space-y-5">
-      {/* Greeting Header Row */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
           <h1 className="font-display text-2xl sm:text-[26px] font-bold tracking-tight text-[var(--adm-ink)]">
-            {getGreeting()}, {displayName}
+            Ringkasan Dashboard
           </h1>
           <p className="text-[13.5px] text-[var(--adm-muted)] mt-0.5">
             {isSuperAdmin ? (
               <>
-                Tercatat{' '}
+                {displayName} ·{' '}
                 <span className="font-semibold text-[var(--adm-accent)] tabular-nums">
                   {totalInRange} aktivitas
                 </span>{' '}
@@ -399,7 +364,7 @@ export function DashboardOverviewPanel({
               </>
             ) : (
               <>
-                Anda mengelola{' '}
+                {displayName} mengelola{' '}
                 <span className="font-semibold text-[var(--adm-accent)] tabular-nums">
                   {manageableTabs.length} modul
                 </span>{' '}
@@ -428,16 +393,16 @@ export function DashboardOverviewPanel({
               key={act.id}
               type="button"
               onClick={() => onSelectTab(act.id)}
-              className="group text-left rounded-[16px] border border-[#E6E6E6] bg-white hover:border-[#0B63CE]/40 hover:bg-[#F5F5F5]/60 dark:hover:bg-[#17233B] p-4 flex items-center gap-3.5 transition-colors"
+              className="group text-left rounded-[16px] border border-[#DCE5F0] bg-white hover:border-[#0B63CE]/40 hover:bg-[#F4F7FB] p-4 flex items-center gap-3.5 transition-colors cursor-pointer"
             >
               <LiquidGlassIcon tone={act.tone} size="md">
                 <Icon aria-hidden="true" className="size-5" />
               </LiquidGlassIcon>
               <span className="min-w-0">
-                <span className="block text-[13.5px] font-semibold text-[#1C1C1C] truncate group-hover:text-[#0A58CA] dark:group-hover:text-[#7DD3FC] transition-colors">
+                <span className="block text-[13.5px] font-semibold text-[#0F172A] truncate group-hover:text-[#0A58CA] transition-colors">
                   {act.title}
                 </span>
-                <span className="block text-[12px] text-[#6B6B6B] truncate">
+                <span className="block text-[12px] text-[#526075] truncate">
                   {act.subtitle}
                 </span>
               </span>
@@ -460,7 +425,7 @@ export function DashboardOverviewPanel({
                   <Icon aria-hidden="true" className="size-4" />
                 </LiquidGlassIcon>
                 <div className="min-w-0">
-                  <p className="text-[11.5px] text-[#6B6B6B] truncate">{kpi.eyebrow}</p>
+                  <p className="text-[12px] text-[#526075] truncate">{kpi.eyebrow}</p>
                   <p className="text-[13.5px] font-semibold text-[#1C1C1C] truncate">
                     {kpi.label}
                   </p>
@@ -541,7 +506,7 @@ export function DashboardOverviewPanel({
                       <span className="truncate">
                         {item.label.replace(/^Card\s+/i, '')}
                       </span>
-                      <span className="font-mono text-[11px] opacity-80 shrink-0">
+                      <span className="font-mono text-[12px] opacity-85 shrink-0">
                         Kelola →
                       </span>
                     </button>
@@ -568,7 +533,7 @@ export function DashboardOverviewPanel({
           <div className="flex items-start justify-between gap-2">
             <div>
               <h2 className="text-[15px] font-semibold text-[var(--adm-ink)]">
-                Komposisi Aktivitas
+                Di mana porsi aktivitas terbanyak?
               </h2>
               <p className="text-[12px] text-[var(--adm-muted)]">
                 Distribusi {actionBreakdown.total} log terbaru
@@ -634,16 +599,16 @@ export function DashboardOverviewPanel({
                 x="100"
                 y="84"
                 textAnchor="middle"
-                className="font-display font-bold text-[26px]"
+                className="font-display font-bold text-[26px] tabular-nums"
                 fill="var(--adm-ink)"
               >
                 {actionBreakdown.total > 0 ? `${actionBreakdown.primaryPct}%` : '0%'}
               </text>
               <text
                 x="100"
-                y="102"
+                y="104"
                 textAnchor="middle"
-                className="text-[10.5px]"
+                className="text-[12px]"
                 fill="var(--adm-muted)"
               >
                 auth &amp; konten
@@ -691,10 +656,10 @@ export function DashboardOverviewPanel({
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <h2 className="text-[15px] font-semibold text-[var(--adm-ink)]">
-                  Aktivitas Portal Harian
+                  Bagaimana tren aktivitas harian?
                 </h2>
                 <p className="text-[12px] text-[var(--adm-muted)]">
-                  Ringkasan harian log sistem dalam {daysCount} hari terakhir
+                  Log sistem dalam {daysCount} hari terakhir
                 </p>
               </div>
               <div
@@ -771,7 +736,7 @@ export function DashboardOverviewPanel({
                       x={padLeft - 8}
                       y={y + 4}
                       textAnchor="end"
-                      className="text-[10px] font-mono"
+                      className="text-[12px] font-mono tabular-nums"
                       fill="var(--adm-muted)"
                     >
                       {tick}
@@ -819,15 +784,26 @@ export function DashboardOverviewPanel({
                     width={28}
                     height={plotH + padBottom}
                     fill="transparent"
-                    className="cursor-pointer"
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`${pt.label}: ${pt.count} aksi`}
+                    className="cursor-pointer focus-visible:outline-none"
                     onMouseEnter={() => setHoveredIdx(idx)}
+                    onFocus={() => setHoveredIdx(idx)}
+                    onClick={() => setHoveredIdx(idx)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setHoveredIdx(idx);
+                      }
+                    }}
                   />
                   {(idx % labelStride === 0 || idx === coords.length - 1) && (
                     <text
                       x={pt.x}
-                      y={svgHeight - 6}
+                      y={svgHeight - 4}
                       textAnchor="middle"
-                      className="text-[10px]"
+                      className="text-[12px] tabular-nums"
                       fill="var(--adm-muted)"
                     >
                       {pt.label}
@@ -910,29 +886,22 @@ export function DashboardOverviewPanel({
                   return (
                     <div key={log.id} className="py-2.5 flex items-center justify-between gap-3">
                       <div className="flex items-center gap-2.5 min-w-0">
-                        <div className="relative shrink-0">
+                        <div className="shrink-0">
                           <div className="size-9 rounded-full bg-[var(--adm-accent-soft)] text-[var(--adm-accent-ink)] font-semibold text-xs flex items-center justify-center">
                             {getInitials(actor)}
                           </div>
-                          <span
-                            aria-hidden="true"
-                            className="absolute -bottom-0.5 -right-0.5 size-2.5 rounded-full bg-emerald-500 ring-2 ring-[var(--adm-card)]"
-                          />
                         </div>
                         <div className="min-w-0">
                           <p className="text-[13px] font-semibold text-[var(--adm-ink)] truncate">
                             {actor}
                           </p>
-                          <p className="text-[11.5px] font-mono text-[var(--adm-muted)] truncate">
+                          <p className="text-[12px] font-mono text-[var(--adm-muted)] truncate">
                             {log.action}
                           </p>
                         </div>
                       </div>
-                      <span className="text-[11px] font-mono text-[var(--adm-muted)] shrink-0">
-                        {new Date(log.created_at).toLocaleDateString('id-ID', {
-                          day: '2-digit',
-                          month: 'short',
-                        })}
+                      <span className="text-[12px] font-mono text-[var(--adm-muted)] shrink-0 tabular-nums">
+                        {formatShortDateId(log.created_at)}
                       </span>
                     </div>
                   );

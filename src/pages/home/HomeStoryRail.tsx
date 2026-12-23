@@ -25,12 +25,13 @@ export function HomeStoryRail({ onScrollToSection }: HomeStoryRailProps) {
   const [activeId, setActiveId] = useState<string>(HOME_STORY_CHAPTERS[0].id);
   const [isHovered, setIsHovered] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
+  const [isPinnedOpen, setIsPinnedOpen] = useState(false);
   const [showBackToTop, setShowBackToTop] = useState(false);
   const progressBarRef = useRef<HTMLDivElement>(null);
   const prefersReducedMotion = useReducedMotion();
-  const isExpanded = isHovered || isFocused;
+  const isExpanded = isHovered || isFocused || isPinnedOpen;
 
-  // Fallback scroll listener hanya untuk browser tanpa CSS scroll-timeline
+  // Fallback scroll listener only when CSS scroll-timeline is unsupported.
   useEffect(() => {
     const bar = progressBarRef.current;
     if (!bar) return;
@@ -73,7 +74,6 @@ export function HomeStoryRail({ onScrollToSection }: HomeStoryRailProps) {
     };
   }, []);
 
-  // Lacak bab aktif di viewport dengan IntersectionObserver
   useEffect(() => {
     const elements = HOME_STORY_CHAPTERS.map((ch) => document.getElementById(ch.id)).filter(
       (el): el is HTMLElement => el !== null
@@ -84,7 +84,7 @@ export function HomeStoryRail({ onScrollToSection }: HomeStoryRailProps) {
       (entries) => {
         const visible = entries
           .filter((e) => e.isIntersecting)
-          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+          .toSorted((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
         if (visible.length > 0 && visible[0].target.id) {
           setActiveId(visible[0].target.id);
         }
@@ -96,30 +96,31 @@ export function HomeStoryRail({ onScrollToSection }: HomeStoryRailProps) {
     return () => observer.disconnect();
   }, []);
 
-  // Tampilkan tombol kembali ke atas di dalam kapsul setelah melewati hero
   useEffect(() => {
-    const onScroll = () => {
-      setShowBackToTop(window.scrollY > 420);
-    };
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    const hero = document.getElementById('section-hero');
+    if (!hero) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setShowBackToTop(!entry.isIntersecting);
+      },
+      { threshold: 0.15 }
+    );
+    observer.observe(hero);
+    return () => observer.disconnect();
   }, []);
 
   return (
     <>
-      {/* Indikator progres baca tipis di tepi atas layar */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed top-0 inset-x-0 z-40 h-[2.5px] bg-transparent overflow-hidden"
+        className="pointer-events-none fixed top-0 inset-x-0 z-40 h-1 bg-transparent overflow-hidden"
       >
         <div
           ref={progressBarRef}
-          className="smofbar-scroll-progress-bar h-full w-full origin-left bg-gradient-to-r from-[#0A58CA] via-[#0D6EFD] to-[#38BDF8] dark:from-[#0D6EFD] dark:via-[#60A5FA] dark:to-[#7DD3FC]"
+          className="smofbar-scroll-progress-bar h-full w-full origin-left bg-[#0B63CE]"
         />
       </div>
 
-      {/* Kapsul kaca navigasi bab mengambang khusus desktop lebar */}
       <nav
         aria-label="Navigasi bab beranda"
         onMouseEnter={() => setIsHovered(true)}
@@ -130,18 +131,24 @@ export function HomeStoryRail({ onScrollToSection }: HomeStoryRailProps) {
             setIsFocused(false);
           }
         }}
+        onClick={(e) => {
+          if (e.target === e.currentTarget) {
+            setIsPinnedOpen((p) => !p);
+          }
+        }}
         onKeyDown={(e) => {
           if (e.key === 'Escape') {
             setIsHovered(false);
             setIsFocused(false);
+            setIsPinnedOpen(false);
             (document.activeElement as HTMLElement | null)?.blur?.();
           }
         }}
-        className={`story-rail-capsule hidden xl:flex fixed right-3.5 top-1/2 -translate-y-1/2 z-30 flex-col rounded-[20px] p-1.5 overflow-hidden transition-[width] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
-          isExpanded ? 'w-[200px]' : 'w-[34px]'
+        className={`story-rail-capsule hidden xl:flex fixed right-3 top-1/2 -translate-y-1/2 z-30 flex-col rounded-[16px] p-1.5 overflow-hidden transition-[transform,opacity] duration-150 ${
+          isExpanded ? 'w-[200px]' : 'w-10'
         }`}
       >
-        <div className="flex flex-col gap-0.5">
+        <div className="flex flex-col gap-1">
           {HOME_STORY_CHAPTERS.map((ch) => {
             const isActive = activeId === ch.id;
             return (
@@ -151,14 +158,12 @@ export function HomeStoryRail({ onScrollToSection }: HomeStoryRailProps) {
                 onClick={() => {
                   setActiveId(ch.id);
                   onScrollToSection(ch.id);
+                  setIsPinnedOpen(false);
                 }}
                 aria-current={isActive ? 'location' : undefined}
                 aria-label={`Lompat ke bab ${ch.num}: ${ch.label}`}
-                title={`${ch.num} · ${ch.label}`}
-                className={`group/item relative isolate h-8 w-full rounded-full flex items-center justify-end cursor-pointer transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A58CA] dark:focus-visible:ring-[#60A5FA] ${
-                  isExpanded && !isActive
-                    ? 'hover:bg-[#E8F3FF]/75 dark:hover:bg-[#132945]/75'
-                    : ''
+                className={`group/item relative isolate h-8 w-full rounded-xl flex items-center justify-end transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A58CA] ${
+                  isExpanded && !isActive ? 'hover:bg-[#E8F3FF]' : ''
                 }`}
               >
                 {isActive && isExpanded && (
@@ -167,46 +172,42 @@ export function HomeStoryRail({ onScrollToSection }: HomeStoryRailProps) {
                     transition={
                       prefersReducedMotion
                         ? { duration: 0 }
-                        : { type: 'spring', stiffness: 420, damping: 32 }
+                        : { duration: 0.16, ease: [0.22, 1, 0.36, 1] }
                     }
-                    className="nav-active-pill absolute inset-0 rounded-full -z-10"
+                    className="nav-active-pill absolute inset-0 rounded-xl -z-10"
                   />
                 )}
                 <span
-                  className={`relative z-10 flex items-center gap-2 overflow-hidden whitespace-nowrap transition-[max-width,opacity,padding] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+                  className={`relative z-10 flex items-center gap-2 overflow-hidden whitespace-nowrap ${
                     isExpanded
-                      ? 'flex-1 max-w-[166px] pl-2.5 pr-1 opacity-100'
-                      : 'max-w-0 pl-0 pr-0 opacity-0 pointer-events-none'
+                      ? 'flex-1 pl-2.5 pr-1 opacity-100'
+                      : 'hidden'
                   }`}
                 >
                   <span
-                    className={`text-[10.5px] font-mono font-semibold tabular-nums ${
-                      isActive
-                        ? 'text-[#0A58CA]/85 dark:text-[#7DD3FC]/85'
-                        : 'text-[#526075] dark:text-[#8EA3C0]'
+                    className={`text-[12px] font-mono font-semibold tabular-nums ${
+                      isActive ? 'text-[#0A58CA]' : 'text-[#526075]'
                     }`}
                   >
                     {ch.num}
                   </span>
                   <span
-                    className={`text-[12px] tracking-[-0.01em] truncate ${
+                    className={`text-[12px] truncate ${
                       isActive
-                        ? 'font-semibold text-[#0A58CA] dark:text-[#7DD3FC]'
-                        : 'font-medium text-[#334155] group-hover/item:text-[#0F172A] dark:text-[#C5D4E8] dark:group-hover/item:text-[#F0F6FC]'
+                        ? 'font-semibold text-[#0A58CA]'
+                        : 'font-medium text-[#334155] group-hover/item:text-[#0F172A]'
                     }`}
                   >
                     {ch.label}
                   </span>
                 </span>
-                <span className="relative z-10 w-[22px] h-full shrink-0 flex items-center justify-center">
+                <span className="relative z-10 w-7 h-full shrink-0 flex items-center justify-center">
                   <span
                     aria-hidden="true"
-                    className={`rounded-full transition-[width,height,background-color,box-shadow,transform] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+                    className={`rounded-full transition-colors duration-150 ${
                       isActive
-                        ? isExpanded
-                          ? 'w-[5px] h-[14px] bg-gradient-to-b from-[#38BDF8] via-[#0D6EFD] to-[#084FB0] dark:from-[#BAE6FD] dark:via-[#60A5FA] dark:to-[#2563EB] shadow-[0_0_8px_rgba(13,110,253,0.45)] dark:shadow-[0_0_10px_rgba(96,165,250,0.55)]'
-                          : 'w-[5px] h-[20px] bg-gradient-to-b from-[#38BDF8] via-[#0D6EFD] to-[#084FB0] dark:from-[#BAE6FD] dark:via-[#60A5FA] dark:to-[#2563EB] shadow-[0_0_10px_rgba(13,110,253,0.52)] dark:shadow-[0_0_12px_rgba(96,165,250,0.6)]'
-                        : 'w-[4px] h-[7px] bg-[#94A3B8]/80 dark:bg-[#64748B]/80 group-hover/item:w-[5px] group-hover/item:h-[11px] group-hover/item:bg-[#0D6EFD]/80 dark:group-hover/item:bg-[#7DD3FC]/85'
+                        ? 'w-1.5 h-4 bg-[#0B63CE]'
+                        : 'w-1 h-2 bg-[#64748B] group-hover/item:bg-[#0B63CE]'
                     }`}
                   />
                 </span>
@@ -219,20 +220,12 @@ export function HomeStoryRail({ onScrollToSection }: HomeStoryRailProps) {
           {showBackToTop && (
             <motion.div
               key="story-rail-back-to-top"
-              initial={prefersReducedMotion ? false : { opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: 'auto' }}
-              exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, height: 0 }}
-              transition={
-                prefersReducedMotion
-                  ? { duration: 0 }
-                  : { duration: 0.2, ease: [0.22, 1, 0.36, 1] }
-              }
-              className="overflow-hidden"
+              initial={prefersReducedMotion ? false : { opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0 }}
+              transition={{ duration: 0.15 }}
             >
-              <div
-                aria-hidden="true"
-                className="mx-1 my-1.5 h-px bg-[#0F172A]/10 dark:bg-white/12"
-              />
+              <div aria-hidden="true" className="mx-1 my-1.5 h-px bg-[#DCE5F0]" />
               <button
                 type="button"
                 onClick={() => {
@@ -240,23 +233,19 @@ export function HomeStoryRail({ onScrollToSection }: HomeStoryRailProps) {
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
                 aria-label="Kembali ke atas"
-                title="Kembali ke atas"
-                className="group/top relative h-8 w-full rounded-full flex items-center justify-end text-[#334155] hover:text-[#0A58CA] hover:bg-[#E8F3FF]/75 dark:text-[#C5D4E8] dark:hover:text-[#7DD3FC] dark:hover:bg-[#132945]/80 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A58CA] dark:focus-visible:ring-[#60A5FA]"
+                className="group/top relative h-8 w-full rounded-xl flex items-center justify-end text-[#334155] hover:text-[#0A58CA] hover:bg-[#E8F3FF] transition-colors duration-150"
               >
                 <span
-                  className={`flex items-center overflow-hidden whitespace-nowrap text-[11.5px] font-medium transition-[max-width,opacity,padding] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+                  className={
                     isExpanded
-                      ? 'flex-1 max-w-[166px] pl-2.5 pr-1 opacity-100'
-                      : 'max-w-0 pl-0 pr-0 opacity-0 pointer-events-none'
-                  }`}
+                      ? 'flex-1 pl-2.5 pr-1 text-left text-[12px] font-medium whitespace-nowrap'
+                      : 'hidden'
+                  }
                 >
                   Kembali ke atas
                 </span>
-                <span className="w-[22px] h-full shrink-0 flex items-center justify-center">
-                  <ArrowUp
-                    aria-hidden="true"
-                    className="size-3.5 stroke-[2.3] transition-transform duration-150 group-hover/top:-translate-y-0.5 motion-reduce:transition-none"
-                  />
+                <span className="w-7 h-full shrink-0 flex items-center justify-center">
+                  <ArrowUp aria-hidden="true" className="size-3.5" />
                 </span>
               </button>
             </motion.div>

@@ -9,12 +9,22 @@ export function BackToTopButton({ hideOnXl = false }: BackToTopButtonProps) {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => {
+    let rafId = 0;
+    const update = () => {
+      rafId = 0;
       setVisible(window.scrollY > 420);
     };
-    onScroll();
+    const onScroll = () => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(update);
+      }
+    };
+    update();
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
   }, []);
 
   const handleClick = () => {
@@ -26,16 +36,15 @@ export function BackToTopButton({ hideOnXl = false }: BackToTopButtonProps) {
       type="button"
       onClick={handleClick}
       aria-label="Kembali ke atas"
-      title="Kembali ke atas"
-      className={`fixed bottom-6 right-5 z-40 size-11 rounded-full bg-[#0F172A]/72 backdrop-blur-xl backdrop-saturate-150 hover:bg-[#0B63CE]/90 text-white shadow-[0_12px_28px_-6px_rgba(8,13,24,0.38),inset_0_1px_1px_rgba(255,255,255,0.42),inset_0_-1px_1px_rgba(125,211,252,0.28)] ring-1 ring-white/30 flex items-center justify-center cursor-pointer transition-[background-color,border-color,color,box-shadow,transform,opacity] duration-200 active:scale-95 ${
+      className={`fixed bottom-[max(1.25rem,env(safe-area-inset-bottom,0px))] right-5 z-40 size-11 rounded-full bg-[#0F172A] hover:bg-[#0B63CE] text-white shadow-[0_8px_20px_-6px_rgba(15,23,42,0.35)] ring-1 ring-white/20 flex items-center justify-center transition-[background-color,transform,opacity] duration-150 active:scale-95 ${
         hideOnXl ? 'xl:hidden ' : ''
       }${
         visible
           ? 'opacity-100 translate-y-0 pointer-events-auto'
-          : 'opacity-0 translate-y-3 pointer-events-none'
+          : 'opacity-0 translate-y-2 pointer-events-none'
       }`}
     >
-      <ArrowUpIcon className="size-4 stroke-[2.2]" aria-hidden="true" />
+      <ArrowUpIcon className="size-4" aria-hidden="true" />
     </button>
   );
 }

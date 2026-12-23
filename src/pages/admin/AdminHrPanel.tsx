@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Plus, Search, Trash2 } from 'lucide-react';
+import { ApiErrorCard } from '../../components/common/ApiStateFeedback';
 import { TableRowsSkeleton } from '../../components/common/PageSkeletons';
 import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
@@ -18,6 +19,7 @@ import {
 } from '../../components/ui/table';
 import { useApiQuery } from '../../hooks';
 import { api, extractErrorMessage } from '../../lib/api';
+import { getLocalIsoDate } from '../../lib/format';
 import { ApiEmployee, PaginatedResponse } from '../../types';
 
 interface DisciplineRow {
@@ -122,7 +124,7 @@ export function AdminHrPanel({ onNotify, onError, onRequestConfirm }: AdminHrPan
 
   // Form states
   const [employeeId, setEmployeeId] = useState('');
-  const [period, setPeriod] = useState(() => new Date().toISOString().slice(0, 10));
+  const [period, setPeriod] = useState(() => getLocalIsoDate());
   const [discType, setDiscType] = useState<'terlambat' | 'tidak_hadir' | 'pulang_cepat' | 'lainnya'>('terlambat');
   const [minutes, setMinutes] = useState('0');
   const [notes, setNotes] = useState('');
@@ -293,6 +295,12 @@ export function AdminHrPanel({ onNotify, onError, onRequestConfirm }: AdminHrPan
               <TableBody>
                 {disciplineRes.loading && !disciplineRes.data ? (
                   <TableRowsSkeleton rows={4} cols={6} />
+                ) : disciplineRes.error ? (
+                  <TableRow>
+                    <TableCell colSpan={6} className="p-4">
+                      <ApiErrorCard message={disciplineRes.error} onRetry={disciplineRes.refetch} />
+                    </TableCell>
+                  </TableRow>
                 ) : filteredDiscipline.length === 0 ? (
                   <TableRow>
                     <TableCell colSpan={6} className="text-center text-xs text-[#6B6B6B] py-6">
@@ -315,6 +323,7 @@ export function AdminHrPanel({ onNotify, onError, onRequestConfirm }: AdminHrPan
                         <Button
                           size="sm"
                           variant="ghost"
+                          aria-label={`Hapus catatan disiplin ${r.employee?.name || r.employee_id}`}
                           onClick={() =>
                             handleDelete(
                               `/api/hr/discipline/${r.id}`,
@@ -358,6 +367,12 @@ export function AdminHrPanel({ onNotify, onError, onRequestConfirm }: AdminHrPan
               <TableBody>
                 {awardsRes.loading && !awardsRes.data ? (
                   <TableRowsSkeleton rows={4} cols={5} />
+                ) : awardsRes.error ? (
+                  <TableRow>
+                    <TableCell colSpan={5} className="p-4">
+                      <ApiErrorCard message={awardsRes.error} onRetry={awardsRes.refetch} />
+                    </TableCell>
+                  </TableRow>
                 ) : filteredAwards.length === 0 ? (
                   <TableRow>
                     <TableCell colSpan={5} className="text-center text-xs text-[#6B6B6B] py-6">
@@ -381,6 +396,7 @@ export function AdminHrPanel({ onNotify, onError, onRequestConfirm }: AdminHrPan
                         <Button
                           size="sm"
                           variant="ghost"
+                          aria-label={`Hapus penghargaan ${a.employee?.name || a.employee_id}`}
                           onClick={() =>
                             handleDelete(`/api/hr/awards/${a.id}`, 'penghargaan', awardsRes.refetch)
                           }
@@ -414,6 +430,12 @@ export function AdminHrPanel({ onNotify, onError, onRequestConfirm }: AdminHrPan
               <TableBody>
                 {ppnpnRes.loading && !ppnpnRes.data ? (
                   <TableRowsSkeleton rows={4} cols={5} />
+                ) : ppnpnRes.error ? (
+                  <TableRow>
+                    <TableCell colSpan={5} className="p-4">
+                      <ApiErrorCard message={ppnpnRes.error} onRetry={ppnpnRes.refetch} />
+                    </TableCell>
+                  </TableRow>
                 ) : filteredPpnpn.length === 0 ? (
                   <TableRow>
                     <TableCell colSpan={5} className="text-center text-xs text-[#6B6B6B] py-6">
@@ -437,6 +459,7 @@ export function AdminHrPanel({ onNotify, onError, onRequestConfirm }: AdminHrPan
                         <Button
                           size="sm"
                           variant="ghost"
+                          aria-label={`Hapus evaluasi PPNPN ${ev.employee?.name || ev.employee_id}`}
                           onClick={() =>
                             handleDelete(
                               `/api/hr/ppnpn/${ev.id}`,
@@ -499,7 +522,7 @@ export function AdminHrPanel({ onNotify, onError, onRequestConfirm }: AdminHrPan
 
           {subTab === 'discipline' && (
             <>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1.5">
                   <label htmlFor="hr-date" className="text-xs font-semibold text-[#1C1C1C]">
                     Tanggal
@@ -557,7 +580,7 @@ export function AdminHrPanel({ onNotify, onError, onRequestConfirm }: AdminHrPan
 
           {subTab === 'awards' && (
             <>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1.5">
                   <label htmlFor="aw-yr" className="text-xs font-semibold text-[#1C1C1C]">
                     Tahun
@@ -585,7 +608,7 @@ export function AdminHrPanel({ onNotify, onError, onRequestConfirm }: AdminHrPan
                   />
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1.5">
                   <label htmlFor="aw-rank" className="text-xs font-semibold text-[#1C1C1C]">
                     Peringkat
@@ -618,7 +641,7 @@ export function AdminHrPanel({ onNotify, onError, onRequestConfirm }: AdminHrPan
 
           {subTab === 'ppnpn' && (
             <>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1.5">
                   <label htmlFor="pp-yr" className="text-xs font-semibold text-[#1C1C1C]">
                     Tahun
@@ -646,9 +669,9 @@ export function AdminHrPanel({ onNotify, onError, onRequestConfirm }: AdminHrPan
                   />
                 </div>
               </div>
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 <div className="space-y-1">
-                  <label htmlFor="pp-s1" className="text-[11px] font-semibold text-[#1C1C1C]">
+                  <label htmlFor="pp-s1" className="text-[12px] font-semibold text-[#1C1C1C]">
                     Disiplin
                   </label>
                   <Input
@@ -661,7 +684,7 @@ export function AdminHrPanel({ onNotify, onError, onRequestConfirm }: AdminHrPan
                   />
                 </div>
                 <div className="space-y-1">
-                  <label htmlFor="pp-s2" className="text-[11px] font-semibold text-[#1C1C1C]">
+                  <label htmlFor="pp-s2" className="text-[12px] font-semibold text-[#1C1C1C]">
                     Kinerja
                   </label>
                   <Input
@@ -674,7 +697,7 @@ export function AdminHrPanel({ onNotify, onError, onRequestConfirm }: AdminHrPan
                   />
                 </div>
                 <div className="space-y-1">
-                  <label htmlFor="pp-s3" className="text-[11px] font-semibold text-[#1C1C1C]">
+                  <label htmlFor="pp-s3" className="text-[12px] font-semibold text-[#1C1C1C]">
                     Kerjasama
                   </label>
                   <Input

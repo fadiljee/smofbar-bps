@@ -19,6 +19,7 @@ import {
   X as XMarkIcon,
 } from 'lucide-react';
 import { SubpageLayout } from '../../components';
+import { Dialog } from '../../components/ui/dialog';
 import { LiquidGlassIcon, LiquidGlassIconTone } from '../../components/ui/liquid-glass-icon';
 import {
   INOVASI_CATEGORIES,
@@ -253,79 +254,14 @@ function InovasiDetailModal({
   onClose: () => void;
 }) {
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="inovasi-detail-title"
-      onClick={onClose}
-      className="fixed inset-0 z-50 bg-[#1C1C1C]/70 backdrop-blur-xs flex items-center justify-center p-4 sm:p-6"
-    >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-xl rounded-[28px] bg-white p-6 sm:p-7 shadow-float ring-1 ring-black/10 flex flex-col gap-5 max-h-[90vh] overflow-y-auto"
-      >
-        <div className="flex items-start justify-between gap-4">
-          <div className="flex items-center gap-3.5 min-w-0">
-            <InovasiEmblem item={item} tone="soft" size="md" />
-            <div className="min-w-0 space-y-0.5">
-              <p className="text-[11.5px] font-semibold text-[#0A58CA] tabular-nums">
-                {item.code} · {item.category}
-              </p>
-              <h2
-                id="inovasi-detail-title"
-                className="font-display font-bold text-[24px] text-[#1C1C1C] leading-tight"
-              >
-                {item.name}
-              </h2>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Tutup detail aplikasi"
-            className="size-9 rounded-xl bg-[#F5F5F5] hover:bg-[#EBEBEB] text-[#3D3D3D] hover:text-[#1C1C1C] flex items-center justify-center shrink-0 cursor-pointer transition-colors"
-          >
-            <XMarkIcon className="size-4" aria-hidden="true" />
-          </button>
-        </div>
-
-        <div className="space-y-4">
-          <div className="rounded-2xl bg-[#F5F5F5] border border-[#E6E6E6] p-4 space-y-1">
-            <p className="label-kartu">Tentang Aplikasi</p>
-            <p className="text-[14px] text-[#1C1C1C] leading-relaxed">{item.description}</p>
-          </div>
-
-          <div className="space-y-1">
-            <p className="label-kartu text-[#0A58CA]">Tujuan &amp; Kegunaan</p>
-            <p className="text-[14px] text-[#3D3D3D] leading-relaxed">{item.purpose}</p>
-          </div>
-
-          {item.functions.length > 0 && (
-            <div className="space-y-2">
-              <p className="label-kartu text-[#0A58CA]">Fungsi Utama</p>
-              <ul className="space-y-2">
-                {item.functions.map((fn) => (
-                  <li key={fn} className="flex items-start gap-2.5 text-[13.5px] text-[#3D3D3D] leading-relaxed">
-                    <span className="mt-0.5 size-5 rounded-full bg-[#E8F3FF] text-[#0A58CA] flex items-center justify-center shrink-0">
-                      <CheckIcon className="size-3.5" aria-hidden="true" />
-                    </span>
-                    <span>{fn}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-
-          <div className="pt-2 border-t border-[#E6E6E6] flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
-            <span className="label-kartu">Sasaran Pengguna</span>
-            <span className="text-[13px] font-medium text-[#1C1C1C] sm:text-right">
-              {item.audience}
-            </span>
-          </div>
-        </div>
-
-        <div className="pt-4 border-t border-[#E6E6E6] flex flex-wrap items-center gap-2.5">
+    <Dialog
+      open={true}
+      onClose={onClose}
+      title={item.name}
+      description={`${item.code} · ${item.category}`}
+      className="max-w-xl"
+      footer={
+        <>
           <PrimaryInovasiAction
             item={item}
             onNavigate={(pageId) => {
@@ -333,7 +269,7 @@ function InovasiDetailModal({
               onNavigate(pageId);
             }}
             label={item.internalPageId ? `Buka ${item.name}` : 'Buka Aplikasi'}
-            styleClass="btn-brand flex-1 px-5"
+            styleClass="btn-brand flex-1 sm:flex-initial px-5"
           />
           <CopyLinkButton item={item} copied={copied} onCopy={onCopy} />
           <button
@@ -343,9 +279,44 @@ function InovasiDetailModal({
           >
             Tutup
           </button>
+        </>
+      }
+    >
+      <div className="flex flex-col gap-5">
+        <div className="flex items-center gap-3.5 rounded-2xl bg-[#F4F7FB] border border-[#DCE5F0] p-4">
+          <InovasiEmblem item={item} tone="soft" size="md" />
+          <p className="text-[14px] text-[#0F172A] leading-relaxed">{item.description}</p>
+        </div>
+
+        <div className="space-y-1">
+          <p className="label-kartu text-[#0A58CA]">Tujuan &amp; Kegunaan</p>
+          <p className="text-[14px] text-[#334155] leading-relaxed">{item.purpose}</p>
+        </div>
+
+        {item.functions.length > 0 && (
+          <div className="space-y-2">
+            <p className="label-kartu text-[#0A58CA]">Fungsi Utama</p>
+            <ul className="space-y-2">
+              {item.functions.map((fn) => (
+                <li key={fn} className="flex items-start gap-2.5 text-[13.5px] text-[#334155] leading-relaxed">
+                  <span className="mt-0.5 size-5 rounded-full bg-[#E8F3FF] text-[#0A58CA] flex items-center justify-center shrink-0">
+                    <CheckIcon className="size-3.5" aria-hidden="true" />
+                  </span>
+                  <span>{fn}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        <div className="pt-3 border-t border-[#DCE5F0] flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
+          <span className="label-kartu">Sasaran Pengguna</span>
+          <span className="text-[13px] font-medium text-[#0F172A] sm:text-right">
+            {item.audience}
+          </span>
         </div>
       </div>
-    </div>
+    </Dialog>
   );
 }
 
@@ -369,7 +340,7 @@ function FlagshipCard({
       className={
         isDark
           ? 'relative overflow-hidden rounded-[32px] bg-[#1C1C1C] text-white p-7 sm:p-9 ring-4 ring-white shadow-card border border-[#262626] flex flex-col justify-between gap-6 h-full min-w-0'
-          : 'relative overflow-hidden rounded-[32px] bg-gradient-to-br from-[#E8F3FF] via-[#F2F8FF] to-[#FFFFFF] dark:from-[#132945] dark:via-[#0E1E36] dark:to-[#111B2E] text-[#1C1C1C] p-7 sm:p-9 ring-4 ring-white shadow-card border border-[#7DC4FF]/55 flex flex-col justify-between gap-6 h-full min-w-0'
+          : 'relative overflow-hidden rounded-[32px] bg-[#EEF6FF] text-[#0F172A] p-7 sm:p-9 ring-4 ring-white shadow-card border border-[#7DC4FF]/55 flex flex-col justify-between gap-6 h-full min-w-0'
       }
     >
       {/* Aksen garis arsitektural halus untuk membedakan kartu unggulan tanpa glow */}
@@ -390,7 +361,7 @@ function FlagshipCard({
         <div className="flex items-start justify-between gap-3">
           <InovasiEmblem item={item} tone={isDark ? 'dark' : 'mint'} size="lg" />
           <span
-            className={`inline-flex items-center rounded-full px-3 py-1 text-[11px] font-semibold tabular-nums ${
+            className={`inline-flex items-center rounded-full px-3 py-1 text-[12px] font-semibold tabular-nums ${
               isDark
                 ? 'bg-white/10 border border-white/10 text-[#E8F3FF]'
                 : 'bg-white/90 border border-[#7DC4FF]/60 text-[#0A58CA]'
@@ -432,7 +403,7 @@ function FlagshipCard({
           }`}
         >
           <p
-            className={`text-[11px] font-semibold ${
+            className={`text-[12px] font-semibold ${
               isDark ? 'text-[#7DD3FC]' : 'text-[#0A58CA]'
             }`}
           >
@@ -516,7 +487,7 @@ function StandardInovasiCard({
             {showFlagshipTag && item.isFlagship && (
               <span className="chip">Unggulan</span>
             )}
-            <span className="rounded-lg bg-[#F5F5F5] border border-[#E6E6E6] px-2.5 py-1 text-[11px] font-semibold text-[#6B6B6B] tabular-nums">
+            <span className="rounded-lg bg-[#F4F7FB] border border-[#DCE5F0] px-2.5 py-1 text-[12px] font-semibold text-[#526075] tabular-nums">
               {item.code}
             </span>
           </div>
@@ -701,7 +672,7 @@ export function InovasiPage(props: PageNavigationProps) {
                     active
                       ? 'bg-white/15 text-white'
                       : 'bg-white text-[#6B6B6B] ring-1 ring-black/5'
-                  } text-[11px] font-semibold px-1.5 py-0.5 rounded-md tabular-nums`}
+                  } text-[12px] font-semibold px-1.5 py-0.5 rounded-md tabular-nums`}
                 >
                   {categoryCounts[category] ?? 0}
                 </span>
@@ -721,7 +692,7 @@ export function InovasiPage(props: PageNavigationProps) {
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Cari nama inovasi..."
             aria-label="Cari nama inovasi"
-            className="w-full min-h-[42px] bg-[#F5F5F5] focus:bg-white border border-[#E6E6E6] focus:border-[#0B63CE] rounded-xl pl-10 pr-10 py-2 text-[13.5px] text-[#1C1C1C] placeholder:text-[#6B6B6B] transition-colors"
+            className="w-full min-h-[44px] bg-[#F4F7FB] focus:bg-white border border-[#7A8CA3]/60 focus:border-[#0B63CE] rounded-xl pl-10 pr-10 py-2 text-[16px] sm:text-[13.5px] text-[#0F172A] placeholder:text-[#526075] transition-colors"
           />
           {searchQuery && (
             <button
@@ -765,8 +736,8 @@ export function InovasiPage(props: PageNavigationProps) {
           <section className="flex flex-col gap-5">
             <div className="flex items-center justify-between gap-3">
               <p className="label-kartu">Portal &amp; Navigasi Inti</p>
-              <span className="text-[12px] font-medium text-[#6B6B6B] tabular-nums">
-                03 – 04
+              <span className="text-[12px] font-medium text-[#526075] tabular-nums">
+                03 - 04
               </span>
             </div>
 

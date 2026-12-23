@@ -1,9 +1,10 @@
 import React, { useMemo } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import { ApiErrorCard, CardGridSkeleton, DynamicTeamCardGrid, SubpageLayout } from '../../components';
 import { HarianEkonomiNeracaSection } from '../../components/nerwilis/HarianEkonomiNeracaSection';
 import { SocialSurveyMonitoringSection } from '../../components/sosial/SocialSurveyMonitoringSection';
+import { Skeleton } from '../../components/ui/skeleton';
 import { useApiQuery, useAutoSlide } from '../../hooks';
 import { resolvePageCards } from '../../lib/pageCards';
 import { ApiPageDetail, ApiSlide, PageNavigationProps } from '../../types';
@@ -33,28 +34,28 @@ export function StatistikSosialPage(props: PageNavigationProps) {
     [slidesRes.data]
   );
 
-  const { index, setIndex, next, prev } = useAutoSlide({
+  const { index, setIndex, paused, togglePause, next, prev } = useAutoSlide({
     total: slides.length,
     intervalMs: 5500,
   });
 
   const safeIndex = index < slides.length ? index : 0;
   const currentSlide = slides[safeIndex] ?? slides[0];
-  const slideCode = `SLIDE ${String(safeIndex + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`;
+  const slideCode = `Slide ${String(safeIndex + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`;
 
   return (
     <SubpageLayout
       pageId="04"
-      badgeText="Statistik Sosial · Sakernas, Susenas, Podes, SP2020 & Berita Sosial"
+      badgeText="Statistik Sosial"
       title={data?.page.title || 'Statistik Sosial'}
-      subtitle={data?.page.subtitle || 'Monitoring survei, dokumentasi, dan administrasi Statistik Sosial.'}
+      subtitle={data?.page.subtitle || 'Monitoring survei, dokumentasi, dan administrasi Statistik Sosial'}
       {...props}
     >
       {loading && <CardGridSkeleton count={2} cols={2} pills={4} />}
       {error && <ApiErrorCard message={error} onRetry={refetch} />}
 
       {!loading && !error && cards.length === 0 && (
-        <div className="card text-[#3D3D3D] text-[14px]">
+        <div className="card text-[#526075] text-[14px]">
           Belum ada kartu atau tautan aktif untuk Statistik Sosial.
         </div>
       )}
@@ -63,48 +64,60 @@ export function StatistikSosialPage(props: PageNavigationProps) {
 
       <SocialSurveyMonitoringSection />
 
-      {slides.length > 0 && currentSlide && (
+      {slidesRes.error && (
+        <ApiErrorCard
+          message="Gagal memuat galeri dokumentasi Statistik Sosial."
+          onRetry={slidesRes.refetch}
+        />
+      )}
+
+      {slidesRes.loading && !slidesRes.data && (
+        <div className="rounded-[20px] bg-white p-4 border border-[#DCE5F0]" role="status" aria-label="Memuat galeri dokumentasi">
+          <Skeleton className="w-full h-[300px] sm:h-[360px] rounded-[12px]" />
+        </div>
+      )}
+
+      {!slidesRes.loading && !slidesRes.error && slides.length > 0 && currentSlide && (
         <section
           aria-label="Dokumentasi Kegiatan Statistik Sosial"
-          className="rounded-[28px] bg-white p-4 sm:p-5 shadow-[0_12px_32px_-8px_rgba(20,20,20,0.10),0_2px_6px_rgba(20,20,20,0.04)] ring-4 ring-white flex flex-col gap-4 w-full"
+          className="rounded-[20px] bg-white p-4 sm:p-5 border border-[#DCE5F0] shadow-xs flex flex-col gap-4 w-full"
         >
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 px-1">
             <div>
               <p className="label-kartu">Galeri kegiatan lapangan</p>
-              <h2 className="text-[20px] sm:text-[22px] font-semibold tracking-tight text-[#1C1C1C]">
+              <h2 className="text-[20px] sm:text-[22px] font-semibold text-[#0F172A]">
                 Dokumentasi Kegiatan Statistik Sosial
               </h2>
             </div>
-            <p className="text-[12.5px] text-[#6B6B6B]">
-              Sakernas, Susenas, Potensi Desa (Podes), dan Sensus Penduduk.
+            <p className="text-[13px] text-[#526075]">
+              Sakernas, Susenas, Potensi Desa (Podes), dan Sensus Penduduk
             </p>
           </div>
 
-          <div className="border border-[#E6E6E6] h-[300px] sm:h-[380px] relative rounded-[20px] shrink-0 w-full overflow-hidden bg-[#F5F5F5]">
+          <div className="border border-[#DCE5F0] min-h-[280px] sm:h-[380px] relative rounded-[12px] shrink-0 w-full overflow-hidden bg-[#F4F7FB]">
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={`sosial-slide-${currentSlide.id}`}
-                initial={{ opacity: 0, x: 18 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -18 }}
-                transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-                className="relative w-full h-full"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.18 }}
+                className="relative w-full h-full min-h-[280px]"
               >
                 <img
                   src={currentSlide.image_url}
                   alt={currentSlide.title}
-                  className="w-full h-full object-cover"
+                  width={900}
+                  height={500}
+                  loading="lazy"
+                  className="w-full h-full min-h-[280px] object-cover"
                 />
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/55 via-black/15 to-transparent"
-                />
-                <div className="absolute inset-x-3 bottom-3 sm:left-5 sm:right-auto sm:bottom-5 sm:max-w-2xl rounded-[18px] bg-[#141414]/65 backdrop-blur-xl backdrop-saturate-150 ring-1 ring-white/25 shadow-[0_12px_28px_-8px_rgba(0,0,0,0.42),inset_0_1px_0_rgba(255,255,255,0.22)] px-4 py-3.5 sm:px-5 sm:py-4 text-white">
-                  <h3 className="text-white text-base sm:text-xl font-bold leading-snug tracking-tight drop-shadow-[0_1px_2px_rgba(0,0,0,0.35)]">
+                <div className="absolute inset-x-3 bottom-3 sm:left-4 sm:right-auto sm:bottom-4 sm:max-w-2xl rounded-[12px] bg-[#0F172A]/88 px-4 py-3 text-white">
+                  <h3 className="text-white text-base sm:text-lg font-semibold leading-snug">
                     {currentSlide.title}
                   </h3>
                   {currentSlide.caption && (
-                    <p className="mt-1 text-xs sm:text-sm text-white/90 line-clamp-2 leading-relaxed">
+                    <p className="mt-1 text-[13px] text-white/90 line-clamp-2 leading-relaxed">
                       {currentSlide.caption}
                     </p>
                   )}
@@ -114,7 +127,7 @@ export function StatistikSosialPage(props: PageNavigationProps) {
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3 w-full">
-            <p className="text-[12px] font-semibold text-[#1C1C1C] tabular-nums">
+            <p className="text-[12px] font-semibold text-[#334155] tabular-nums">
               {slideCode}
             </p>
 
@@ -134,10 +147,10 @@ export function StatistikSosialPage(props: PageNavigationProps) {
                       aria-selected={active}
                       aria-label={`Slide ${idx + 1}: ${slideItem.title}`}
                       onClick={() => setIndex(idx)}
-                      className={`size-9 rounded-full text-[12px] font-semibold tabular-nums transition-colors cursor-pointer ${
+                      className={`min-h-11 min-w-11 sm:min-h-9 sm:min-w-9 rounded-lg text-[12px] font-semibold tabular-nums transition-colors ${
                         active
-                          ? 'bg-[#1C1C1C] text-white shadow-xs'
-                          : 'bg-[#F0F0F0] hover:bg-[#E8F3FF] text-[#3D3D3D] hover:text-[#0A58CA]'
+                          ? 'bg-[#0B63CE] text-white'
+                          : 'bg-[#EDF3FA] hover:bg-[#E8F3FF] text-[#334155] hover:text-[#0A58CA]'
                       }`}
                     >
                       {idx + 1}
@@ -151,16 +164,29 @@ export function StatistikSosialPage(props: PageNavigationProps) {
               <div className="flex items-center gap-2">
                 <button
                   type="button"
+                  onClick={togglePause}
+                  aria-pressed={paused}
+                  aria-label={paused ? 'Putar slide otomatis' : 'Jeda slide otomatis'}
+                  className="btn-white size-11 sm:size-9 p-0 rounded-xl"
+                >
+                  {paused ? (
+                    <Play aria-hidden="true" className="size-4" />
+                  ) : (
+                    <Pause aria-hidden="true" className="size-4" />
+                  )}
+                </button>
+                <button
+                  type="button"
                   onClick={prev}
                   aria-label="Slide sebelumnya"
-                  className="btn-white size-10 min-h-10 p-0 rounded-full cursor-pointer"
+                  className="btn-white size-11 sm:size-9 p-0 rounded-xl"
                 >
                   <ChevronLeft aria-hidden="true" className="size-4" />
                 </button>
                 <button
                   type="button"
                   onClick={next}
-                  className="btn-brand h-10 min-h-10 px-4 rounded-full cursor-pointer gap-1.5"
+                  className="btn-brand min-h-11 sm:min-h-9 px-4 rounded-xl gap-1.5"
                 >
                   <span>Berikutnya</span>
                   <ChevronRight aria-hidden="true" className="size-4" />

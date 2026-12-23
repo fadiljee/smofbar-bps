@@ -4,6 +4,8 @@ export const LOGIN_PATH = '/login';
 export const CHANGE_PASSWORD_PATH = '/ganti-password';
 export const DASHBOARD_BASE_PATH = '/dashboard';
 
+export const PUBLIC_LEGAL_PAGES: PageId[] = ['privacy', 'terms', 'data-deletion'];
+
 export const PAGE_TO_PATH: Record<PageId, string> = {
   '01': '/',
   '02': '/subbagian-umum',
@@ -21,12 +23,44 @@ export const PAGE_TO_PATH: Record<PageId, string> = {
   '14': '/analisis-evaluasi',
   '15': '/aktivitas',
   admin: DASHBOARD_BASE_PATH,
-  M1: '/preview/mobile-beranda',
-  M2: '/preview/mobile-subbagian-umum',
   privacy: '/privacy-policy',
   terms: '/terms-conditions',
   'data-deletion': '/data-deletion',
 };
+
+const PAGE_TITLES: Record<PageId, string> = {
+  '01': 'Beranda',
+  '02': 'Subbagian Umum',
+  '03': 'Manajemen SDM',
+  '04': 'Statistik Sosial',
+  '05': 'Statistik Produksi',
+  '06': 'Statistik Distribusi',
+  '07': 'Nerwilis',
+  '08': 'PTI (Pengolahan & TI)',
+  '09': 'Manajemen Lapangan & Mitra',
+  '10': 'Pembinaan Statistik Sektoral',
+  '11': 'Reformasi Birokrasi & ZI',
+  '12': 'Tim Humas',
+  '13': 'Inovasi',
+  '14': 'Analisis Evaluasi',
+  '15': 'Aktivitas & Penugasan',
+  admin: 'Dashboard Admin',
+  privacy: 'Kebijakan Privasi',
+  terms: 'Syarat & Ketentuan',
+  'data-deletion': 'Permohonan Hapus Data',
+};
+
+export function pageIdToTitle(page: PageId, subLabel?: string): string {
+  const base = PAGE_TITLES[page] ?? 'SMOFBAR';
+  if (subLabel) {
+    return `${subLabel} | ${base} | SMOFBAR`;
+  }
+  return `${base} | SMOFBAR BPS Bangka Barat`;
+}
+
+export function isPublicLegalPage(page: PageId | null): page is PageId {
+  return page !== null && PUBLIC_LEGAL_PAGES.includes(page);
+}
 
 const PATH_TO_PAGE: Record<string, PageId> = Object.entries(PAGE_TO_PATH).reduce(
   (acc, [pageId, path]) => {
@@ -74,9 +108,6 @@ export function pageIdToPath(page: PageId): string {
   return PAGE_TO_PATH[page] ?? '/';
 }
 
-/**
- * Konversi admin tab ID (mis. 'users', 'team:umum', 'mod:news') ke path URL /dashboard/...
- */
 export function adminTabToPath(tabId: string): string {
   if (tabId === 'overview') {
     return DASHBOARD_BASE_PATH;
@@ -90,9 +121,6 @@ export function adminTabToPath(tabId: string): string {
   return `${DASHBOARD_BASE_PATH}/${tabId}`;
 }
 
-/**
- * Parse path URL /dashboard/... menjadi admin tab ID (atau null jika tidak cocok).
- */
 export function pathToAdminTab(pathname: string): string | null {
   const normalized = normalizePathname(pathname);
   if (normalized === DASHBOARD_BASE_PATH) return 'overview';
@@ -111,10 +139,19 @@ export function pathToAdminTab(pathname: string): string | null {
 
 export function pushUrl(path: string, replace = false): void {
   if (typeof window === 'undefined') return;
-  const target = normalizePathname(path);
+  const hashIdx = path.indexOf('#');
+  const hash = hashIdx >= 0 ? path.slice(hashIdx) : '';
+  const withoutHash = hashIdx >= 0 ? path.slice(0, hashIdx) : path;
+  const queryIdx = withoutHash.indexOf('?');
+  const query = queryIdx >= 0 ? withoutHash.slice(queryIdx) : '';
+  const rawPathname = queryIdx >= 0 ? withoutHash.slice(0, queryIdx) : withoutHash;
+
+  const target = normalizePathname(rawPathname);
   const current = normalizePathname(window.location.pathname);
-  const browserTarget = withBasePath(target);
-  if (target === current && window.location.pathname === browserTarget) return;
+  const preserveSuffix = !query && !hash && target === current ? `${window.location.search}${window.location.hash}` : `${query}${hash}`;
+  const browserTarget = `${withBasePath(target)}${preserveSuffix}`;
+  const currentFull = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+  if (currentFull === browserTarget) return;
   if (replace) {
     window.history.replaceState({}, '', browserTarget);
   } else {

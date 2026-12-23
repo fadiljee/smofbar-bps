@@ -195,22 +195,34 @@ export function SektoralActivityFormModal({
     }
   };
 
+  const formId = 'sektoral-activity-form';
+
   return (
     <Dialog
       open={open}
       onClose={onClose}
       title={editing ? 'Edit Kegiatan Sektoral' : 'Tambah Kegiatan Sektoral'}
-      description={`Batch identifikasi tahun ${editing?.batch_year ?? batchYear}. Lengkapi identitas kegiatan dan ceklis progres Romantik / Metadata.`}
+      description={`Batch identifikasi tahun ${editing?.batch_year ?? batchYear}`}
       className="max-w-3xl"
+      footer={
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          <Button type="button" variant="outline" onClick={onClose} disabled={saving}>
+            Batal
+          </Button>
+          <Button type="submit" form={formId} disabled={saving}>
+            <Check aria-hidden="true" className="size-4" />
+            <span>{saving ? 'Menyimpan...' : editing ? 'Simpan Perubahan' : 'Simpan Kegiatan'}</span>
+          </Button>
+        </div>
+      }
     >
-      <form onSubmit={handleSubmit} className="space-y-5 max-h-[75vh] overflow-y-auto pr-1">
+      <form id={formId} onSubmit={handleSubmit} className="space-y-5">
         {formErr && (
-          <div className="rounded-2xl bg-red-50 dark:bg-red-950/40 ring-1 ring-red-200 dark:ring-red-800/60 px-4 py-2.5 text-[13px] text-red-700 dark:text-red-300">
+          <div role="alert" className="rounded-xl bg-[#FDE8E8] border border-[#B91C1C]/25 px-4 py-2.5 text-[13px] text-[#B91C1C]">
             {formErr}
           </div>
         )}
 
-        {/* Identitas OPD & Kegiatan */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <div className="space-y-1.5">
             <Label htmlFor="sek-kl">K/L/Pemda</Label>
@@ -236,7 +248,7 @@ export function SektoralActivityFormModal({
               list="sek-opd-options"
               value={producerUnit}
               onChange={(e) => setProducerUnit(e.target.value)}
-              placeholder="Contoh: Dinas Kesehatan Kabupaten Bangka Barat"
+              placeholder="Dinas Kesehatan Kabupaten Bangka Barat"
               required
             />
             <datalist id="sek-opd-options">
@@ -252,7 +264,7 @@ export function SektoralActivityFormModal({
               id="sek-title"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="Contoh: Survei Kepuasan Masyarakat (SKM)"
+              placeholder="Survei Kepuasan Masyarakat (SKM)"
               required
             />
           </div>
@@ -263,7 +275,7 @@ export function SektoralActivityFormModal({
               id="sek-division"
               value={division}
               onChange={(e) => setDivision(e.target.value)}
-              placeholder="Contoh: Bidang Sekretariat"
+              placeholder="Bidang Sekretariat"
             />
           </div>
 
@@ -273,16 +285,16 @@ export function SektoralActivityFormModal({
               id="sek-indicator"
               value={mainIndicator}
               onChange={(e) => setMainIndicator(e.target.value)}
-              placeholder="Contoh: Indeks Kepuasan Masyarakat"
+              placeholder="Indeks Kepuasan Masyarakat"
             />
           </div>
         </div>
 
-        {/* Metodologi & Tahun */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
           <div className="space-y-1.5">
-            <Label>Periode Kegiatan</Label>
+            <Label htmlFor="sek-period">Periode Kegiatan</Label>
             <SelectField
+              id="sek-period"
               value={period}
               onValueChange={setPeriod}
               options={[
@@ -293,8 +305,9 @@ export function SektoralActivityFormModal({
           </div>
 
           <div className="space-y-1.5">
-            <Label>Cara Pengumpulan Data</Label>
+            <Label htmlFor="sek-method">Cara Pengumpulan Data</Label>
             <SelectField
+              id="sek-method"
               value={collectionMethod}
               onValueChange={setCollectionMethod}
               options={[
@@ -308,8 +321,9 @@ export function SektoralActivityFormModal({
           </div>
 
           <div className="space-y-1.5">
-            <Label>Pemanfaatan Data</Label>
+            <Label htmlFor="sek-util">Pemanfaatan Data</Label>
             <SelectField
+              id="sek-util"
               value={dataUtilization}
               onValueChange={setDataUtilization}
               options={[
@@ -322,8 +336,9 @@ export function SektoralActivityFormModal({
           </div>
 
           <div className="space-y-1.5">
-            <Label>Data Prioritas?</Label>
+            <Label htmlFor="sek-priority">Data Prioritas?</Label>
             <SelectField
+              id="sek-priority"
               value={isPriority}
               onValueChange={setIsPriority}
               options={[
@@ -335,8 +350,9 @@ export function SektoralActivityFormModal({
           </div>
 
           <div className="space-y-1.5">
-            <Label>Masih Dilaksanakan 2026?</Label>
+            <Label htmlFor="sek-active-2026">Masih Dilaksanakan 2026?</Label>
             <SelectField
+              id="sek-active-2026"
               value={active2026}
               onValueChange={setActive2026}
               options={[
@@ -349,8 +365,9 @@ export function SektoralActivityFormModal({
           </div>
 
           <div className="space-y-1.5">
-            <Label>Rencana Tahun 2027</Label>
+            <Label htmlFor="sek-plan-2027">Rencana Tahun 2027</Label>
             <SelectField
+              id="sek-plan-2027"
               value={planned2027}
               onValueChange={setPlanned2027}
               options={[
@@ -400,18 +417,17 @@ export function SektoralActivityFormModal({
           </div>
         </div>
 
-        {/* Progres Romantik & Metadata */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="rounded-2xl bg-[#F4F7FB] dark:bg-[#17233B] ring-1 ring-black/6 dark:ring-white/10 p-4 space-y-3">
+          <div className="rounded-2xl bg-[#F4F7FB] border border-[#DCE5F0] p-4 space-y-3">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[13px] font-semibold text-[#0F172A] dark:text-[#F0F6FC]">
+              <span className="text-[13px] font-semibold text-[#0F172A]">
                 Progres Romantik
               </span>
-              <span className="rounded-full bg-[#E8F3FF] dark:bg-[#132945] px-2.5 py-0.5 text-[11px] font-semibold tabular-nums text-[#0A58CA] dark:text-[#7DD3FC]">
+              <span className="rounded-full bg-[#E8F3FF] px-2.5 py-0.5 text-[12px] font-semibold tabular-nums text-[#0A58CA]">
                 {romantikCount}/3
               </span>
             </div>
-            <div className="space-y-2.5">
+            <div className="space-y-2">
               {ROMANTIK_STEPS.map((step) => {
                 const checked =
                   step.key === 'romantik_pengajuan'
@@ -428,7 +444,7 @@ export function SektoralActivityFormModal({
                 return (
                   <label
                     key={step.key}
-                    className="flex items-center gap-2.5 cursor-pointer text-[13px] text-[#334155] dark:text-[#C5D4E8]"
+                    className="flex min-h-11 sm:min-h-8 items-center gap-2.5 cursor-pointer text-[13px] text-[#334155]"
                   >
                     <Checkbox
                       checked={checked}
@@ -443,16 +459,16 @@ export function SektoralActivityFormModal({
             </div>
           </div>
 
-          <div className="rounded-2xl bg-[#F4F7FB] dark:bg-[#17233B] ring-1 ring-black/6 dark:ring-white/10 p-4 space-y-3">
+          <div className="rounded-2xl bg-[#F4F7FB] border border-[#DCE5F0] p-4 space-y-3">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[13px] font-semibold text-[#0F172A] dark:text-[#F0F6FC]">
+              <span className="text-[13px] font-semibold text-[#0F172A]">
                 Progres Metadata (INDAH)
               </span>
-              <span className="rounded-full bg-[#E8F3FF] dark:bg-[#132945] px-2.5 py-0.5 text-[11px] font-semibold tabular-nums text-[#0A58CA] dark:text-[#7DD3FC]">
+              <span className="rounded-full bg-[#E8F3FF] px-2.5 py-0.5 text-[12px] font-semibold tabular-nums text-[#0A58CA]">
                 {metadataCount}/3
               </span>
             </div>
-            <div className="space-y-2.5">
+            <div className="space-y-2">
               {METADATA_STEPS.map((step) => {
                 const checked =
                   step.key === 'metadata_input'
@@ -469,7 +485,7 @@ export function SektoralActivityFormModal({
                 return (
                   <label
                     key={step.key}
-                    className="flex items-center gap-2.5 cursor-pointer text-[13px] text-[#334155] dark:text-[#C5D4E8]"
+                    className="flex min-h-11 sm:min-h-8 items-center gap-2.5 cursor-pointer text-[13px] text-[#334155]"
                   >
                     <Checkbox
                       checked={checked}
@@ -484,7 +500,7 @@ export function SektoralActivityFormModal({
             </div>
             <div className="pt-1 space-y-1">
               <Label htmlFor="sek-meta-url" className="flex items-center gap-1.5 text-[12px]">
-                <ExternalLink aria-hidden="true" className="size-3.5 text-[#0A58CA] dark:text-[#7DD3FC]" />
+                <ExternalLink aria-hidden="true" className="size-3.5 text-[#0A58CA]" />
                 <span>Link Metadata (Website INDAH BPS)</span>
               </Label>
               <Input
@@ -492,20 +508,19 @@ export function SektoralActivityFormModal({
                 type="url"
                 value={metadataUrl}
                 onChange={(e) => setMetadataUrl(e.target.value)}
-                placeholder="https://indah.bps.go.id/..."
+                placeholder="https://indah.bps.go.id/"
               />
             </div>
           </div>
         </div>
 
-        {/* Flag Baru & Catatan */}
         <div className="space-y-3">
-          <label className="flex items-center gap-2.5 cursor-pointer text-[13px] text-[#334155] dark:text-[#C5D4E8]">
+          <label className="flex min-h-11 sm:min-h-8 items-center gap-2.5 cursor-pointer text-[13px] text-[#334155]">
             <Checkbox
               checked={isNewRomantik}
               onCheckedChange={(v) => setIsNewRomantik(v === true)}
             />
-            <span>Tandai sebagai kegiatan baru (belum ada di identifikasi awal / pengajuan Romantik baru)</span>
+            <span>Tandai sebagai kegiatan baru (pengajuan Romantik baru)</span>
           </label>
 
           <div className="space-y-1.5">
@@ -515,19 +530,9 @@ export function SektoralActivityFormModal({
               rows={2}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              placeholder="Catatan tambahan, perubahan nama kegiatan, atau tindak lanjut OPD."
+              placeholder="Catatan tambahan atau tindak lanjut OPD"
             />
           </div>
-        </div>
-
-        <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-black/8 dark:border-white/10">
-          <Button type="button" variant="outline" onClick={onClose} disabled={saving}>
-            Batal
-          </Button>
-          <Button type="submit" disabled={saving}>
-            <Check aria-hidden="true" className="size-4" />
-            <span>{saving ? 'Menyimpan...' : editing ? 'Simpan Perubahan' : 'Simpan Kegiatan'}</span>
-          </Button>
         </div>
       </form>
     </Dialog>

@@ -11,6 +11,7 @@ import {
   Trash2,
   Users,
 } from 'lucide-react';
+import { ApiErrorCard } from '../../components/common/ApiStateFeedback';
 import { TableRowsSkeleton } from '../../components/common/PageSkeletons';
 import { Badge, StatusBadge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
@@ -30,6 +31,7 @@ import {
 import { Tabs, TabsList, TabsTrigger } from '../../components/ui/tabs';
 import { clearApiQueryCache, useApiQuery } from '../../hooks';
 import { API_BASE_URL, api, extractErrorMessage } from '../../lib/api';
+import { formatShortDateId, getInitials, getLocalIsoDate } from '../../lib/format';
 import { PaginatedResponse } from '../../types';
 
 interface EvaluationPeriodRow {
@@ -73,13 +75,6 @@ interface AdminEvaluationsPanelProps {
   }) => void;
 }
 
-function getInitials(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return 'P';
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
-}
-
 function getPeriodOverall(p: EvaluationPeriodRow): number | null {
   const vals = [p.avg_access, p.avg_display, p.avg_ease, p.avg_editing, p.avg_features].filter(
     (v): v is number => v !== null && v !== undefined
@@ -117,7 +112,7 @@ export function AdminEvaluationsPanel({
   >(null);
   const [name, setName] = useState('');
   const [year, setYear] = useState(String(new Date().getFullYear()));
-  const [openedAt, setOpenedAt] = useState(() => new Date().toISOString().slice(0, 10));
+  const [openedAt, setOpenedAt] = useState(() => getLocalIsoDate());
   const [closedAt, setClosedAt] = useState('');
   const [saving, setSaving] = useState(false);
 
@@ -127,7 +122,7 @@ export function AdminEvaluationsPanel({
   const openCreate = () => {
     setName('');
     setYear(String(new Date().getFullYear()));
-    setOpenedAt(new Date().toISOString().slice(0, 10));
+    setOpenedAt(getLocalIsoDate());
     setClosedAt('');
     setDrawer({ mode: 'create' });
   };
@@ -235,7 +230,7 @@ export function AdminEvaluationsPanel({
                   setFilterPeriodId(v);
                   setResponsesPage(1);
                 }}
-                className="h-9 w-52 text-xs font-medium"
+                className="h-10 sm:h-9 w-full sm:w-52 text-xs font-medium"
                 options={[
                   { value: '', label: 'Semua Periode' },
                   ...periods.map((p) => ({
@@ -280,6 +275,12 @@ export function AdminEvaluationsPanel({
                 <TableBody>
                   {periodsRes.loading && !periodsRes.data ? (
                     <TableRowsSkeleton rows={4} cols={6} />
+                  ) : periodsRes.error ? (
+                    <TableRow>
+                      <TableCell colSpan={6} className="p-4">
+                        <ApiErrorCard message={periodsRes.error} onRetry={periodsRes.refetch} />
+                      </TableCell>
+                    </TableRow>
                   ) : periods.length === 0 ? (
                     <TableRow>
                       <TableCell colSpan={6} className="text-center text-xs text-[#6B6B6B] py-8">
@@ -473,6 +474,12 @@ export function AdminEvaluationsPanel({
                   <TableBody>
                     {responsesRes.loading && !responsesRes.data ? (
                       <TableRowsSkeleton rows={5} cols={4} />
+                    ) : responsesRes.error ? (
+                      <TableRow>
+                        <TableCell colSpan={4} className="p-4">
+                          <ApiErrorCard message={responsesRes.error} onRetry={responsesRes.refetch} />
+                        </TableCell>
+                      </TableRow>
                     ) : (() => {
                       const q = responseSearch.trim().toLowerCase();
                       const filteredResponses = q
@@ -565,12 +572,8 @@ export function AdminEvaluationsPanel({
                                 <span className="text-xs text-[#8C8C8C]">-</span>
                               )}
                             </TableCell>
-                            <TableCell className="text-right font-mono text-[11px] text-[#6B6B6B] whitespace-nowrap tabular-nums">
-                              {new Date(r.created_at).toLocaleString('id-ID', {
-                                day: '2-digit',
-                                month: 'short',
-                                year: 'numeric',
-                              })}
+                            <TableCell className="text-right font-mono text-[12px] text-[#526075] whitespace-nowrap tabular-nums">
+                              {formatShortDateId(r.created_at)}
                             </TableCell>
                           </TableRow>
                         );
@@ -621,7 +624,7 @@ export function AdminEvaluationsPanel({
               onChange={(e) => setYear(e.target.value)}
             />
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="space-y-1.5">
               <label htmlFor="ev-open" className="text-xs font-semibold text-[#1C1C1C]">
                 Tanggal Buka

@@ -17,19 +17,9 @@ import {
 import { ApiErrorCard, ApiLinkButton, CardGridSkeleton, DynamicTeamCardGrid, SubpageLayout } from '../../components';
 import { SektoralMonitoringSection } from '../../components/sektoral/SektoralMonitoringSection';
 import { useApiQuery } from '../../hooks';
+import { formatDateId } from '../../lib/format';
 import { getCardMeta, resolvePageCards } from '../../lib/pageCards';
 import { ApiLink, ApiPageDetail, ApiSektoralResponse, PageNavigationProps } from '../../types';
-
-function formatDate(iso: string | null): string {
-  if (!iso) return '-';
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return iso;
-  return new Intl.DateTimeFormat('id-ID', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  }).format(d);
-}
 
 interface PssSlotItem {
   label: string;
@@ -87,7 +77,7 @@ function SlotLinkRow({
         <p className="text-[14px] font-semibold text-[#3D3D3D] truncate">{label}</p>
         {subtitle && <p className="text-[12px] text-[#6B6B6B] truncate">{subtitle}</p>}
       </div>
-      <span className="shrink-0 rounded-full bg-[#E6E6E6] px-2.5 py-0.5 text-[11px] font-semibold text-[#3D3D3D]">
+      <span className="shrink-0 rounded-full bg-[#E2E8F0] px-2.5 py-0.5 text-[12px] font-semibold text-[#334155]">
         Segera
       </span>
     </div>
@@ -391,7 +381,7 @@ export function PembinaanSektoralPage(props: PageNavigationProps) {
           {/* Sub-card: Romantik */}
           <div className="rounded-[20px] bg-[#F5F5F5] p-5 ring-1 ring-black/5 flex flex-col gap-3">
             <div>
-              <p className="text-[11px] font-semibold r text-[#0A58CA]">
+              <p className="text-[12px] font-semibold text-[#0A58CA]">
                 Rekomendasi Statistik
               </p>
               <h3 className="text-[17px] font-semibold text-[#1C1C1C] mt-0.5">Romantik</h3>
@@ -411,7 +401,7 @@ export function PembinaanSektoralPage(props: PageNavigationProps) {
           {/* Sub-card: Metadata */}
           <div className="rounded-[20px] bg-[#F5F5F5] p-5 ring-1 ring-black/5 flex flex-col gap-3">
             <div>
-              <p className="text-[11px] font-semibold r text-[#0A58CA]">
+              <p className="text-[12px] font-semibold text-[#0A58CA]">
                 Metadata Statistik
               </p>
               <h3 className="text-[17px] font-semibold text-[#1C1C1C] mt-0.5">Metadata</h3>
@@ -431,7 +421,7 @@ export function PembinaanSektoralPage(props: PageNavigationProps) {
           {/* Sub-card: Spesial */}
           <div className="rounded-[20px] bg-[#F5F5F5] p-5 ring-1 ring-black/5 flex flex-col gap-3">
             <div>
-              <p className="text-[11px] font-semibold r text-[#0A58CA]">
+              <p className="text-[12px] font-semibold text-[#0A58CA]">
                 Layanan Khusus
               </p>
               <h3 className="text-[17px] font-semibold text-[#1C1C1C] mt-0.5">Spesial</h3>
@@ -551,7 +541,7 @@ export function PembinaanSektoralPage(props: PageNavigationProps) {
                   className="group rounded-[20px] bg-white p-5 shadow-sm ring-1 ring-black/5 hover:shadow-[0_12px_32px_-8px_rgba(20,20,20,0.10),0_2px_6px_rgba(20,20,20,0.04)] flex flex-col justify-between gap-4 transition-shadow h-full"
                 >
                   <div className="space-y-1.5">
-                    <span className="inline-flex rounded-full bg-[#E8F3FF] px-2.5 py-0.5 text-[11px] font-semibold text-[#0A58CA]">
+                    <span className="inline-flex rounded-full bg-[#E8F3FF] px-2.5 py-0.5 text-[12px] font-semibold text-[#0A58CA]">
                       {link.badge || slot.tag}
                     </span>
                     <h3 className="font-semibold text-[15px] text-[#1C1C1C] leading-snug group-hover:text-[#0A58CA]">
@@ -578,7 +568,7 @@ export function PembinaanSektoralPage(props: PageNavigationProps) {
                 className="rounded-[20px] bg-white/85 p-5 ring-1 ring-black/5 flex flex-col justify-between gap-4 h-full"
               >
                 <div className="space-y-1.5">
-                  <span className="inline-flex rounded-full bg-[#F0F0F0] px-2.5 py-0.5 text-[11px] font-semibold text-[#3D3D3D]">
+                  <span className="inline-flex rounded-full bg-[#EDF3FA] px-2.5 py-0.5 text-[12px] font-semibold text-[#334155]">
                     {slot.tag}
                   </span>
                   <h3 className="font-semibold text-[15px] text-[#1C1C1C] leading-snug">
@@ -623,7 +613,7 @@ export function PembinaanSektoralPage(props: PageNavigationProps) {
               >
                 <div className="space-y-1.5">
                   <span className="text-[12px] font-semibold text-[#0A58CA] tabular-nums">
-                    TA {agenda.year} · Series {agenda.series} · {formatDate(agenda.scheduled_at)}
+                    TA {agenda.year} · Series {agenda.series} · {formatDateId(agenda.scheduled_at)}
                   </span>
                   <h3 className="text-[17px] font-semibold text-[#1C1C1C] leading-snug">
                     {agenda.title}
@@ -725,7 +715,7 @@ export function PembinaanSektoralPage(props: PageNavigationProps) {
               >
                 <div className="space-y-1">
                   <span className="text-[12px] font-semibold text-[#0A58CA] tabular-nums">
-                    TA {item.year} · {formatDate(item.held_at)}
+                    TA {item.year} · {formatDateId(item.held_at)}
                   </span>
                   <h3 className="font-semibold text-[15px] text-[#1C1C1C] leading-snug">
                     {item.title}
