@@ -88,7 +88,7 @@ export function HeroSection({ onScrollToSection }: HeroSectionProps) {
               <button
                 type="button"
                 onClick={() => onScrollToSection('section-matriks')}
-                className="btn-brand rounded-xl min-h-12 px-5 text-[14px]"
+                className="btn-brand min-h-12 px-5 text-[14px]"
               >
                 Buka Matriks Kegiatan
               </button>
@@ -96,7 +96,7 @@ export function HeroSection({ onScrollToSection }: HeroSectionProps) {
               <button
                 type="button"
                 onClick={() => onScrollToSection('section-direktori')}
-                className="btn-white rounded-xl min-h-12 px-5 text-[14px]"
+                className="btn-white min-h-12 px-5 text-[14px]"
               >
                 Lihat Direktori Tim
               </button>

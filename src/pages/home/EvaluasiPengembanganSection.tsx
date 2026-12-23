@@ -44,7 +44,7 @@ export function EvaluasiPengembanganSection({ onNavigate }: EvaluasiPengembangan
                 <button
                   type="button"
                   onClick={() => onNavigate('14')}
-                  className="btn-brand min-h-11 px-5 rounded-xl"
+                  className="btn-brand min-h-11 px-5"
                 >
                   Isi Form Evaluasi
                 </button>
@@ -65,7 +65,7 @@ export function EvaluasiPengembanganSection({ onNavigate }: EvaluasiPengembangan
                 href="https://docs.google.com/spreadsheets/d/1hALuyYQs06pWE80R7jXIAeBVkASHglxm7zgQgbNJH-M/edit?usp=sharing"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn-white mt-2 min-h-11 justify-between px-4 text-[13px] w-full rounded-xl"
+                className="btn-white mt-2 min-h-11 justify-between px-4 text-[13px] w-full"
               >
                 <span>Buka List to Do SMOFBAR</span>
                 <ArrowUpRightIcon className="size-4 shrink-0 text-[#0A58CA]" aria-hidden="true" />
