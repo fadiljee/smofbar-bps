@@ -362,7 +362,7 @@ export function NewsSourcesCard({
               placeholder="https://... atau https://youtube.com/@... atau https://t.me/..."
             />
             <p className="mt-1 text-[11.5px] text-[#526075]">
-              Didukung: RSS/Atom/Sitemap XML, portal berita (auto-detect RSS), YouTube channel/handle (gunakan YOUTUBE_API_KEY di .env agar stabil tanpa HTTP 503), dan Telegram publik. Instagram/Facebook langsung tidak didukung karena login-wall.
+              Didukung: RSS/Atom/Sitemap XML, portal berita (auto-detect RSS), YouTube channel/handle/streams (otomatis jalan tanpa API key; YOUTUBE_API_KEY opsional untuk Data API v3), dan Telegram publik. Instagram/Facebook langsung tidak didukung karena login-wall.
             </p>
           </div>
 

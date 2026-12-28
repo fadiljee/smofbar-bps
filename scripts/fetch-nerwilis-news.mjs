@@ -1192,6 +1192,7 @@ async function fetchText(url) {
       headers: {
         'User-Agent': USER_AGENT,
         Accept: 'application/rss+xml, application/atom+xml, application/xml, text/xml, text/html;q=0.9',
+        'Accept-Language': 'id-ID,id;q=0.9,en;q=0.5',
       },
       signal: controller.signal,
     });
@@ -1200,6 +1201,115 @@ async function fetchText(url) {
   } finally {
     clearTimeout(timeout);
   }
+}
+
+function parseYouTubeRelativeDate(text) {
+  const clean = String(text || '')
+    .replace(/\u00A0|\u200B/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/^(?:streaming|streamed|ditayangkan|premiered)\s+/i, '');
+  const match = clean.match(/(\d+)\s*([a-zA-Z]+)\s+(lalu|ago)\b/i);
+  if (!match) return null;
+
+  const value = Number(match[1]);
+  const unit = match[2].toLowerCase();
+  const lang = match[3].toLowerCase();
+  let offsetMs = null;
+
+  if (lang === 'lalu') {
+    if (unit === 'dtk' || unit === 'detik') offsetMs = value * 1000;
+    else if (unit === 'mnt' || unit === 'menit') offsetMs = value * 60_000;
+    else if (unit === 'jam') offsetMs = value * 3_600_000;
+    else if (unit === 'h' || unit === 'hari') offsetMs = value * 86_400_000;
+    else if (unit === 'mgg' || unit === 'minggu') offsetMs = value * 7 * 86_400_000;
+    else if (unit === 'bln' || unit === 'bulan') offsetMs = value * 30 * 86_400_000;
+    else if (unit === 'thn' || unit === 'tahun') offsetMs = value * 365 * 86_400_000;
+  } else {
+    if (['s', 'sec', 'secs', 'second', 'seconds'].includes(unit)) offsetMs = value * 1000;
+    else if (['m', 'min', 'mins', 'minute', 'minutes'].includes(unit)) offsetMs = value * 60_000;
+    else if (['h', 'hr', 'hrs', 'hour', 'hours'].includes(unit)) offsetMs = value * 3_600_000;
+    else if (['d', 'day', 'days'].includes(unit)) offsetMs = value * 86_400_000;
+    else if (['w', 'wk', 'wks', 'week', 'weeks'].includes(unit)) offsetMs = value * 7 * 86_400_000;
+    else if (['mo', 'mos', 'month', 'months'].includes(unit)) offsetMs = value * 30 * 86_400_000;
+    else if (['y', 'yr', 'yrs', 'year', 'years'].includes(unit)) offsetMs = value * 365 * 86_400_000;
+  }
+
+  return offsetMs === null ? null : new Date(Date.now() - offsetMs).toISOString();
+}
+
+function parseYouTubeInitialData(html, feed, cutoffMs) {
+  const m =
+    html.match(/var\s+ytInitialData\s*=\s*(\{[\s\S]*?\});\s*<\/script>/i) ||
+    html.match(/window\["ytInitialData"\]\s*=\s*(\{[\s\S]*?\});/i);
+  if (!m) return null;
+
+  let data;
+  try {
+    data = JSON.parse(m[1]);
+  } catch {
+    return null;
+  }
+
+  const channelTitle = decodeXmlEntities(data?.metadata?.channelMetadataRenderer?.title || '') || feed.name;
+  const seen = new Set();
+  const rawVideos = [];
+  const stack = [data];
+
+  while (stack.length > 0 && rawVideos.length < 30) {
+    const node = stack.pop();
+    if (!node || typeof node !== 'object') continue;
+
+    const lv = node.lockupViewModel;
+    if (lv && lv.contentType === 'LOCKUP_CONTENT_TYPE_VIDEO' && /^[\w-]{11}$/.test(lv.contentId || '') && !seen.has(lv.contentId)) {
+      const meta = lv.metadata?.lockupMetadataViewModel;
+      const title = String(meta?.title?.content || '').trim();
+      const rows = Array.isArray(meta?.metadata?.contentMetadataViewModel?.metadataRows)
+        ? meta.metadata.contentMetadataViewModel.metadataRows
+        : [];
+      const parts = rows.flatMap((rw) => (Array.isArray(rw?.metadataParts) ? rw.metadataParts.map((p) => String(p?.text?.content || '').trim()) : []));
+      const ago = parts.find((p) => /\b(lalu|ago)\b/i.test(p)) || '';
+      if (title && ago) {
+        seen.add(lv.contentId);
+        rawVideos.push({ id: lv.contentId, title, ago });
+      }
+    }
+
+    const vr = node.videoRenderer;
+    if (vr && /^[\w-]{11}$/.test(vr.videoId || '') && !seen.has(vr.videoId)) {
+      const title = String(vr.title?.runs?.[0]?.text || vr.title?.simpleText || '').trim();
+      const ago = String(vr.publishedTimeText?.simpleText || '').trim();
+      if (title && ago) {
+        seen.add(vr.videoId);
+        rawVideos.push({ id: vr.videoId, title, ago });
+      }
+    }
+
+    for (const val of Object.values(node)) {
+      if (val && typeof val === 'object') stack.push(val);
+    }
+  }
+
+  const results = [];
+  for (const video of rawVideos) {
+    const publishedIso = parseYouTubeRelativeDate(video.ago);
+    if (!publishedIso) continue;
+    const item = buildItem(
+      {
+        rawTitle: video.title,
+        rawUrl: `https://www.youtube.com/watch?v=${video.id}`,
+        rawDesc: '',
+        rawDate: publishedIso,
+        source: channelTitle,
+        sourceUrl: feed.url,
+        imageUrl: `https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`,
+        extraContext: channelTitle,
+      },
+      cutoffMs
+    );
+    if (item) results.push(item);
+  }
+  return results;
 }
 
 async function fetchYouTubeViaApi(feed, cutoffMs) {
@@ -1351,19 +1461,35 @@ async function fetchFeed(feed, cutoffMs) {
       if (newsSitemapUrl) {
         const smResp = await fetchText(newsSitemapUrl);
         items = parseXmlItems(smResp.text, feed, cutoffMs) || [];
-      } else {
-        let fallbackUrl = null;
-        if (/(?:^|\.)youtube\.com$/i.test(new URL(finalUrl).hostname)) {
-          const idMatch =
-            text.match(/"externalId"\s*:\s*"(UC[\w-]{10,})"/) ||
-            text.match(/\/channel\/(UC[\w-]{10,})/);
-          fallbackUrl = idMatch
-            ? `https://www.youtube.com/feeds/videos.xml?channel_id=${idMatch[1]}`
-            : buildGoogleNewsSiteFeed(feed.url);
-        } else {
-          fallbackUrl = discoverFeedUrlFromHtml(text, finalUrl) || buildGoogleNewsSiteFeed(feed.url);
+      } else if (/(?:^|\.)youtube\.com$/i.test(new URL(finalUrl).hostname)) {
+        const idMatch =
+          text.match(/"externalId"\s*:\s*"(UC[\w-]{10,})"/) ||
+          text.match(/\/channel\/(UC[\w-]{10,})/);
+        let ytItems = null;
+        if (idMatch) {
+          try {
+            const atomResp = await fetchText(`https://www.youtube.com/feeds/videos.xml?channel_id=${idMatch[1]}`);
+            ytItems = parseXmlItems(atomResp.text, feed, cutoffMs);
+          } catch {
+            ytItems = null;
+          }
         }
-
+        if (ytItems === null) {
+          ytItems = parseYouTubeInitialData(text, feed, cutoffMs);
+          const cleanPath = new URL(finalUrl).pathname.replace(/\/+$/, '');
+          if ((ytItems === null || ytItems.length === 0) && !/\/(videos|streams)$/i.test(cleanPath)) {
+            try {
+              const vResp = await fetchText(`${new URL(finalUrl).origin}${cleanPath}/videos`);
+              const retryItems = parseYouTubeInitialData(vResp.text, feed, cutoffMs);
+              if (retryItems !== null) ytItems = retryItems;
+            } catch {
+              // keep previous ytItems result
+            }
+          }
+        }
+        items = ytItems || [];
+      } else {
+        const fallbackUrl = discoverFeedUrlFromHtml(text, finalUrl) || buildGoogleNewsSiteFeed(feed.url);
         const fallback = await fetchText(fallbackUrl);
         items = parseXmlItems(fallback.text, feed, cutoffMs) || [];
       }
