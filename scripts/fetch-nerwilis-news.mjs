@@ -60,7 +60,7 @@ const DEFAULT_FEEDS = [
     url:
       'https://news.google.com/rss/search?q=' +
       encodeURIComponent(
-        '"Bangka Barat" (site:bangka.tribunnews.com OR site:belitung.tribunnews.com OR site:rri.co.id OR site:babelpos.id OR site:metrotvnews.com OR site:jawapos.com OR site:liputan6.com OR site:voi.id OR site:goodnewsfromindonesia.id OR site:inews.id) when:7d -kriminal -polres -ditangkap'
+        '"Bangka Barat" (site:bangka.tribunnews.com OR site:belitung.tribunnews.com OR site:posbelitung.tribunnews.com OR site:rri.co.id OR site:babelpos.id OR site:babelpos.disway.id OR site:bangkabaratkab.go.id OR site:metrotvnews.com OR site:jawapos.com OR site:liputan6.com OR site:voi.id OR site:goodnewsfromindonesia.id OR site:inews.id) when:7d -kriminal -polres -ditangkap'
       ) +
       '&hl=id&gl=ID&ceid=ID:id',
     type: 'google-news',
@@ -133,6 +133,21 @@ const DEFAULT_FEEDS = [
   {
     name: 'iNews Babel (News Sitemap)',
     url: 'https://babel.inews.id/sitemap.xml',
+    type: 'rss',
+  },
+  {
+    name: 'Mediaqu Babel',
+    url: 'https://mediaqu.id/feed/',
+    type: 'rss',
+  },
+  {
+    name: 'Kabar Bangka',
+    url: 'https://kabarbangka.com/feed/',
+    type: 'rss',
+  },
+  {
+    name: 'Suara Bahana',
+    url: 'https://suarabahana.com/feed/',
     type: 'rss',
   },
   {
@@ -444,6 +459,8 @@ function cleanSummary(rawDesc, title, source = '') {
 
   summary = summary
     .replace(/(?:\s*(?:Selengkapnya|Baca\s+(?:selengkapnya|juga)|Read\s+more))?\s*\bThe\s+post\s+[\s\S]*$/i, '')
+    .replace(/(?:\s*(?:\[\.\.\.\]|\[\u2026\]|Selengkapnya\.?))?\s*\bArtikel\s+[\s\S]*?\bpertama\s+kali\s+tampil\s+pada\s+[\s\S]*$/i, '')
+    .replace(/(?:\s*(?:\[\.\.\.\]|\[\u2026\]))\s*\bArtikel\b[\s\S]*$/i, '')
     .replace(/(?:\s*(?:\[\.\.\.\]|\[\u2026\]|Selengkapnya\.?|Baca\s+selengkapnya\.?|Read\s+more\.?))+$/i, '')
     .trim();
   if (!summary) return null;
