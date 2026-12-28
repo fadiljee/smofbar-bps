@@ -84,7 +84,6 @@ export function HomeStoryRail({ onScrollToSection, scrollTarget }: HomeStoryRail
   const [isPinnedOpen, setIsPinnedOpen] = useState(false);
   const [canScrollTop, setCanScrollTop] = useState(false);
   const navRef = useRef<HTMLElement>(null);
-  const progressBarRef = useRef<HTMLDivElement>(null);
   const scrollLockRef = useRef<{ targetId: string; targetY: number; expiresAt: number } | null>(
     null
   );
@@ -95,49 +94,6 @@ export function HomeStoryRail({ onScrollToSection, scrollTarget }: HomeStoryRail
     0,
     HOME_STORY_CHAPTERS.findIndex((ch) => ch.id === activeId)
   );
-
-  // Fallback scroll listener only when CSS scroll-timeline is unsupported.
-  useEffect(() => {
-    const bar = progressBarRef.current;
-    if (!bar) return;
-
-    const supportsScrollTimeline =
-      typeof CSS !== 'undefined' &&
-      CSS.supports('animation-timeline', 'scroll()');
-    if (supportsScrollTimeline) return;
-
-    const noMotionPref = window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
-    if (!noMotionPref) {
-      bar.style.transform = 'scaleX(0)';
-      return;
-    }
-
-    let rafId = 0;
-    const update = () => {
-      rafId = 0;
-      const doc = document.documentElement;
-      const scrollable = Math.max(1, doc.scrollHeight - window.innerHeight);
-      const ratio = Math.min(1, Math.max(0, window.scrollY / scrollable));
-      bar.style.transform = `scaleX(${ratio})`;
-    };
-
-    const onScroll = () => {
-      if (!rafId) {
-        rafId = window.requestAnimationFrame(update);
-      }
-    };
-
-    bar.style.transformOrigin = '0 50%';
-    update();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll, { passive: true });
-
-    return () => {
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
-      if (rafId) window.cancelAnimationFrame(rafId);
-    };
-  }, []);
 
   useEffect(() => {
     let rafId = 0;
@@ -270,18 +226,7 @@ export function HomeStoryRail({ onScrollToSection, scrollTarget }: HomeStoryRail
   }, [scrollTarget]);
 
   return (
-    <>
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed top-0 inset-x-0 z-40 h-1 bg-transparent overflow-hidden"
-      >
-        <div
-          ref={progressBarRef}
-          className="smofbar-scroll-progress-bar h-full w-full origin-left bg-[#0B63CE]"
-        />
-      </div>
-
-      <nav
+    <nav
         ref={navRef}
         aria-label="Navigasi bab beranda"
         onMouseEnter={() => setIsHovered(true)}
@@ -402,7 +347,6 @@ export function HomeStoryRail({ onScrollToSection, scrollTarget }: HomeStoryRail
             <ArrowUp aria-hidden="true" className="size-3.5" />
           </span>
         </button>
-      </nav>
-    </>
+    </nav>
   );
 }
