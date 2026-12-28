@@ -1,6 +1,5 @@
 import React from 'react';
 import { motion } from 'motion/react';
-import { BpsLogoBadge } from '../common/VisualAssets';
 import { withBasePath } from '../../lib/routes';
 import { cn } from '../../lib/utils';
 
@@ -37,15 +36,11 @@ export function AuthSkyLayout({
         <div className="absolute left-1/2 top-[54%] size-[1040px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/35" />
       </div>
 
-      <header className="relative z-10 w-full max-w-[1360px] mx-auto px-4 sm:px-8 pt-[max(1.25rem,env(safe-area-inset-top,0px))] flex items-center justify-between gap-4">
-        <div className="flex items-center gap-2.5">
-          <BpsLogoBadge className="h-8 w-auto shrink-0" />
-          <span className="font-display font-semibold text-[15px] text-[#0F172A] tracking-tight">
-            SMOFBAR
-          </span>
-        </div>
-        {headerAction}
-      </header>
+      {headerAction && (
+        <header className="relative z-10 w-full max-w-[1360px] mx-auto px-4 sm:px-8 pt-[max(1.25rem,env(safe-area-inset-top,0px))] flex items-center justify-end gap-4">
+          {headerAction}
+        </header>
+      )}
 
       <main
         id="main-content"
