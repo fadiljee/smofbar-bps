@@ -24,6 +24,12 @@ interface ProfileModalProps {
   initialTab?: 'profile' | 'password';
 }
 
+const TAB_PANEL_VARIANTS = {
+  enter: (dir: number) => ({ opacity: 0, x: dir * 12 }),
+  center: { opacity: 1, x: 0 },
+  exit: (dir: number) => ({ opacity: 0, x: dir * -12 }),
+};
+
 export const ProfileModal: React.FC<ProfileModalProps> = ({
   open,
   onClose,
@@ -32,6 +38,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
   const { user, refreshMe, changePassword } = useAuth();
   const [tab, setTab] = useState<'profile' | 'password'>(initialTab);
   const avatarBlobUrlRef = useRef<string | null>(null);
+  const scrollAreaRef = useRef<HTMLDivElement | null>(null);
 
   const [name, setName] = useState('');
   const [nipBps, setNipBps] = useState('');
@@ -110,6 +117,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
     setShowCurrent(false);
     setShowNew(false);
     setNotice(null);
+    scrollAreaRef.current?.scrollTo({ top: 0 });
   }, [open, user, initialTab]);
 
   const handleSelectAvatar = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -211,6 +219,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
   if (!user) return null;
 
   const activeFormId = tab === 'profile' ? 'profile-details-form' : 'profile-password-form';
+  const slideDir = tab === 'password' ? 1 : -1;
 
   return (
     <Dialog
@@ -218,7 +227,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
       onClose={onClose}
       title="Profil Akun"
       description="Ubah nama tampilan, foto profil, atau kata sandi akun Anda."
-      className="max-h-[88dvh]"
+      className="h-[min(640px,88dvh)]"
       bodyClassName="overflow-hidden flex flex-col"
       footer={
         <>
@@ -243,21 +252,51 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
           onValueChange={(v) => {
             setTab(v as 'profile' | 'password');
             setNotice(null);
+            scrollAreaRef.current?.scrollTo({ top: 0 });
           }}
         >
           <TabsList aria-label="Menu profil akun" className="grid grid-cols-2 w-full">
-            <TabsTrigger value="profile">
-              <UserCircleIcon className="size-4" aria-hidden="true" />
-              <span>Profil Saya</span>
+            <TabsTrigger
+              value="profile"
+              className="relative overflow-hidden data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:ring-0"
+            >
+              {tab === 'profile' && (
+                <motion.span
+                  layoutId="profile-modal-active-tab"
+                  aria-hidden="true"
+                  transition={{ type: 'spring', stiffness: 460, damping: 36 }}
+                  className="absolute inset-0 rounded-lg bg-white shadow-xs ring-1 ring-[#0B63CE]/15"
+                />
+              )}
+              <span className="relative z-10 inline-flex items-center gap-1.5">
+                <UserCircleIcon className="size-4" aria-hidden="true" />
+                <span>Profil Saya</span>
+              </span>
             </TabsTrigger>
-            <TabsTrigger value="password">
-              <KeyIcon className="size-4" aria-hidden="true" />
-              <span>Ganti Kata Sandi</span>
+            <TabsTrigger
+              value="password"
+              className="relative overflow-hidden data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:ring-0"
+            >
+              {tab === 'password' && (
+                <motion.span
+                  layoutId="profile-modal-active-tab"
+                  aria-hidden="true"
+                  transition={{ type: 'spring', stiffness: 460, damping: 36 }}
+                  className="absolute inset-0 rounded-lg bg-white shadow-xs ring-1 ring-[#0B63CE]/15"
+                />
+              )}
+              <span className="relative z-10 inline-flex items-center gap-1.5">
+                <KeyIcon className="size-4" aria-hidden="true" />
+                <span>Ganti Kata Sandi</span>
+              </span>
             </TabsTrigger>
           </TabsList>
         </Tabs>
 
-        <div className="flex-1 min-h-0 overflow-y-auto pr-1 flex flex-col gap-4">
+        <div
+          ref={scrollAreaRef}
+          className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden pr-1 flex flex-col gap-4"
+        >
           {notice && (
             <div
               role={notice.kind === 'error' ? 'alert' : 'status'}
@@ -271,14 +310,16 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
             </div>
           )}
 
-          <AnimatePresence mode="wait" initial={false}>
+          <AnimatePresence mode="wait" initial={false} custom={slideDir}>
             {tab === 'profile' ? (
               <motion.form
                 id="profile-details-form"
                 key="tab-profile"
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -4 }}
+                custom={slideDir}
+                variants={TAB_PANEL_VARIANTS}
+                initial="enter"
+                animate="center"
+                exit="exit"
                 transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
                 onSubmit={handleSaveProfile}
                 className="flex flex-col space-y-4 pb-1"
@@ -514,9 +555,11 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
               <motion.form
                 id="profile-password-form"
                 key="tab-password"
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -4 }}
+                custom={slideDir}
+                variants={TAB_PANEL_VARIANTS}
+                initial="enter"
+                animate="center"
+                exit="exit"
                 transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
                 onSubmit={handleSavePassword}
                 className="flex flex-col space-y-4 pb-1"

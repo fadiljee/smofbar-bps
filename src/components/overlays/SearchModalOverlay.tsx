@@ -121,7 +121,7 @@ export function SearchModalOverlay({
             id={listboxId}
             role="listbox"
             aria-label="Hasil pencarian"
-            className="max-h-[60dvh] overflow-y-auto pr-0.5 w-full"
+            className="h-[min(360px,55dvh)] overflow-y-auto pr-0.5 w-full"
           >
             {filtered.length === 0 ? (
               <div className="py-12 w-full flex flex-col items-center justify-center text-center bg-[#F4F7FB] border border-[#DCE5F0] rounded-xl px-6">
