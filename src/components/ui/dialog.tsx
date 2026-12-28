@@ -116,7 +116,7 @@ export function Dialog({
           {children}
         </div>
         {footer && (
-          <div className="shrink-0 border-t border-[#DCE5F0] bg-white px-4 sm:px-6 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))]">
+          <div className="shrink-0 border-t border-[#DCE5F0] bg-white px-4 sm:px-6 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] flex flex-wrap items-center justify-end gap-2">
             {footer}
           </div>
         )}
