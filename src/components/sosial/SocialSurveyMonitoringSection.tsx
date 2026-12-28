@@ -1,5 +1,8 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
+  ArrowDown,
+  ArrowUp,
+  ArrowUpDown,
   BarChart3,
   CheckCircle2,
   ChevronLeft,
@@ -13,14 +16,66 @@ import {
 import { useApiQuery } from '../../hooks';
 import { formatNumberId, formatPercentId } from '../../lib/format';
 import { exportSocialSurveyToExcel } from '../../lib/socialSurveyExcel';
-import { ApiSocialSurvey, ApiSocialSurveyDetailResponse } from '../../types';
+import {
+  ApiSocialSurvey,
+  ApiSocialSurveyAssignment,
+  ApiSocialSurveyDetailResponse,
+} from '../../types';
 import { ApiErrorCard } from '../common/ApiStateFeedback';
 import { StatusBadge } from '../ui/badge';
+import { Input } from '../ui/input';
 import { LiquidGlassIcon } from '../ui/liquid-glass-icon';
+import { PaginationBar } from '../ui/pagination';
 import { SelectField } from '../ui/select';
 import { Skeleton } from '../ui/skeleton';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '../ui/table';
 import { SocialSurveyCharts } from './SocialSurveyCharts';
 import { SocialSurveyOverviewPanel } from './SocialSurveyOverviewPanel';
+
+type SortField = 'wilayah' | 'ppl' | 'pml' | 'realisasi' | 'approved' | 'percent' | 'status';
+type SortDirection = 'asc' | 'desc';
+type RowsPerPage = '10' | '25' | '50' | 'all';
+
+const NUMERIC_SORT_FIELDS = new Set<SortField>(['realisasi', 'approved', 'percent']);
+
+function getStatusRank(a: ApiSocialSurveyAssignment): number {
+  if (a.percent >= 100) return 2;
+  if (a.realisasi > 0) return 1;
+  return 0;
+}
+
+function compareAssignments(
+  a: ApiSocialSurveyAssignment,
+  b: ApiSocialSurveyAssignment,
+  field: SortField
+): number {
+  switch (field) {
+    case 'wilayah': {
+      const wa = `${a.kecamatan} ${a.desa ?? ''} ${a.sls_name ?? ''} ${a.sls_code ?? ''}`.trim();
+      const wb = `${b.kecamatan} ${b.desa ?? ''} ${b.sls_name ?? ''} ${b.sls_code ?? ''}`.trim();
+      return wa.localeCompare(wb, 'id', { numeric: true });
+    }
+    case 'ppl':
+      return a.ppl_name.localeCompare(b.ppl_name, 'id');
+    case 'pml':
+      return (a.pml_name ?? '').localeCompare(b.pml_name ?? '', 'id');
+    case 'realisasi':
+      return a.realisasi - b.realisasi || a.target - b.target;
+    case 'approved':
+      return a.approved_count - b.approved_count || a.percent_approved - b.percent_approved;
+    case 'percent':
+      return a.percent - b.percent || a.realisasi - b.realisasi;
+    case 'status':
+      return getStatusRank(a) - getStatusRank(b) || a.percent - b.percent;
+  }
+}
 
 function progressBarColor(pct: number): string {
   if (pct >= 100) return 'bg-[#0B63CE]';
@@ -53,6 +108,10 @@ export function SocialSurveyMonitoringSection() {
   const [search, setSearch] = useState('');
   const [kecFilter, setKecFilter] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'done' | 'progress' | 'none'>('all');
+  const [sortField, setSortField] = useState<SortField | null>(null);
+  const [sortDir, setSortDir] = useState<SortDirection>('asc');
+  const [rowsPerPage, setRowsPerPage] = useState<RowsPerPage>('10');
+  const [currentPage, setCurrentPage] = useState(1);
   const hasActiveFilters =
     statusFilter !== 'all' || kecFilter !== '' || search.trim() !== '';
 
@@ -61,6 +120,53 @@ export function SocialSurveyMonitoringSection() {
     setKecFilter('');
     setStatusFilter('all');
     setSearch('');
+    setSortField(null);
+    setSortDir('asc');
+    setCurrentPage(1);
+  };
+
+  const toggleSort = (field: SortField) => {
+    const initialDir: SortDirection = NUMERIC_SORT_FIELDS.has(field) ? 'desc' : 'asc';
+    if (sortField !== field) {
+      setSortField(field);
+      setSortDir(initialDir);
+      return;
+    }
+    if (sortDir === initialDir) {
+      setSortDir(initialDir === 'asc' ? 'desc' : 'asc');
+      return;
+    }
+    setSortField(null);
+    setSortDir('asc');
+  };
+
+  const getAriaSort = (field: SortField): 'ascending' | 'descending' | 'none' => {
+    if (sortField !== field) return 'none';
+    return sortDir === 'asc' ? 'ascending' : 'descending';
+  };
+
+  const renderSortButton = (
+    field: SortField,
+    label: string,
+    align: 'left' | 'right' = 'left'
+  ) => {
+    const active = sortField === field;
+    const Icon = !active ? ArrowUpDown : sortDir === 'asc' ? ArrowUp : ArrowDown;
+    return (
+      <button
+        type="button"
+        onClick={() => toggleSort(field)}
+        className={`inline-flex items-center gap-1.5 rounded-md font-semibold text-[#526075] hover:text-[#0A58CA] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A58CA] ${
+          align === 'right' ? 'justify-end ml-auto' : 'justify-start'
+        }`}
+      >
+        <span>{label}</span>
+        <Icon
+          aria-hidden="true"
+          className={`size-3.5 shrink-0 ${active ? 'text-[#0A58CA]' : 'text-[#7A8CA3]'}`}
+        />
+      </button>
+    );
   };
 
   const surveyPickerOptions = useMemo(
@@ -111,6 +217,29 @@ export function SocialSurveyMonitoringSection() {
       );
     });
   }, [assignments, kecFilter, statusFilter, search]);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [activeId, search, kecFilter, statusFilter, rowsPerPage, sortField, sortDir]);
+
+  const sortedRows = useMemo(() => {
+    if (!sortField || (sortField === 'approved' && !isFasih)) return filteredRows;
+    const factor = sortDir === 'asc' ? 1 : -1;
+    return filteredRows.toSorted((a, b) => compareAssignments(a, b, sortField) * factor);
+  }, [filteredRows, sortField, sortDir, isFasih]);
+
+  const pageSize =
+    rowsPerPage === 'all' ? Math.max(1, sortedRows.length) : Number(rowsPerPage);
+  const totalPages = Math.max(1, Math.ceil(sortedRows.length / pageSize));
+  const safePage = Math.min(currentPage, totalPages);
+  const paginatedRows = useMemo(() => {
+    if (rowsPerPage === 'all') return sortedRows;
+    const start = (safePage - 1) * pageSize;
+    return sortedRows.slice(start, start + pageSize);
+  }, [sortedRows, rowsPerPage, safePage, pageSize]);
+
+  const startRowIndex = sortedRows.length === 0 ? 0 : (safePage - 1) * pageSize + 1;
+  const endRowIndex = Math.min(sortedRows.length, startRowIndex + paginatedRows.length - 1);
 
   if (surveysRes.error) {
     return (
@@ -436,25 +565,25 @@ export function SocialSurveyMonitoringSection() {
                   aria-hidden="true"
                   className="size-4 text-[#526075] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
                 />
-                <input
+                <Input
                   type="search"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Cari PPL, PML, atau desa"
                   aria-label="Cari mitra atau wilayah"
-                  className="w-full h-11 sm:h-9 bg-[#F4F7FB] border border-[#7A8CA3] focus-visible:border-[#0B63CE] focus-visible:ring-2 focus-visible:ring-[#E8F3FF] focus-visible:bg-white focus-visible:outline-none rounded-xl pl-9 pr-3 text-[16px] sm:text-[13px] text-[#0F172A] placeholder:text-[#526075]"
+                  className="h-11 sm:h-9 pl-9 pr-3 text-[16px] sm:text-[13px]"
                 />
               </div>
             </div>
           </div>
 
           <div className="md:hidden space-y-2.5">
-            {filteredRows.length === 0 ? (
+            {paginatedRows.length === 0 ? (
               <div className="rounded-xl border border-dashed border-[#C5D1E0] bg-[#F4F7FB] py-8 px-4 text-center text-[13px] text-[#526075]">
                 Tidak ada data mitra yang cocok dengan filter saat ini.
               </div>
             ) : (
-              filteredRows.map((a) => (
+              paginatedRows.map((a) => (
                 <div
                   key={a.id}
                   className="rounded-xl border border-[#DCE5F0] bg-white p-3.5 space-y-2.5"
@@ -511,40 +640,52 @@ export function SocialSurveyMonitoringSection() {
             )}
           </div>
 
-          <div
-            tabIndex={0}
-            role="region"
-            aria-label="Tabel progres pencacahan mitra statistik sosial"
-            className="hidden md:block rounded-2xl border border-[#DCE5F0] overflow-x-auto bg-white focus-visible:outline-2 focus-visible:outline-[#0A58CA]"
-          >
-            <table className="w-full text-left border-collapse min-w-[680px]">
-              <thead>
-                <tr className="bg-[#F4F7FB] border-b border-[#DCE5F0] text-[12px] font-semibold text-[#526075]">
-                  <th scope="col" className="py-3 px-4">Wilayah (Kecamatan / Desa / SLS)</th>
-                  <th scope="col" className="py-3 px-4">Mitra (PPL/PCL)</th>
-                  <th scope="col" className="py-3 px-4">Pengawas (PML)</th>
-                  <th scope="col" className="py-3 px-4 text-right">Realisasi / Target</th>
+          <div className="hidden md:block rounded-2xl border border-[#DCE5F0] overflow-hidden bg-white">
+            <Table
+              ariaLabel="Tabel progres pencacahan mitra statistik sosial"
+              className="min-w-[700px] text-[13px]"
+            >
+              <TableHeader>
+                <TableRow>
+                  <TableHead aria-sort={getAriaSort('wilayah')}>
+                    {renderSortButton('wilayah', 'Wilayah (Kecamatan / Desa / SLS)')}
+                  </TableHead>
+                  <TableHead aria-sort={getAriaSort('ppl')}>
+                    {renderSortButton('ppl', 'Mitra (PPL/PCL)')}
+                  </TableHead>
+                  <TableHead aria-sort={getAriaSort('pml')}>
+                    {renderSortButton('pml', 'Pengawas (PML)')}
+                  </TableHead>
+                  <TableHead aria-sort={getAriaSort('realisasi')} className="text-right">
+                    {renderSortButton('realisasi', 'Realisasi / Target', 'right')}
+                  </TableHead>
                   {isFasih && (
-                    <th scope="col" className="py-3 px-4 text-right">Approved PML</th>
+                    <TableHead aria-sort={getAriaSort('approved')} className="text-right">
+                      {renderSortButton('approved', 'Approved PML', 'right')}
+                    </TableHead>
                   )}
-                  <th scope="col" className="py-3 px-4 w-40">Progres</th>
-                  <th scope="col" className="py-3 px-4 text-right">Status</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#DCE5F0] text-[13px]">
-                {filteredRows.length === 0 ? (
-                  <tr>
-                    <td
+                  <TableHead aria-sort={getAriaSort('percent')} className="w-40">
+                    {renderSortButton('percent', 'Progres')}
+                  </TableHead>
+                  <TableHead aria-sort={getAriaSort('status')} className="text-right">
+                    {renderSortButton('status', 'Status', 'right')}
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {paginatedRows.length === 0 ? (
+                  <TableRow className="hover:bg-transparent">
+                    <TableCell
                       colSpan={isFasih ? 7 : 6}
-                      className="py-8 px-4 text-center text-[#526075]"
+                      className="py-12 px-4 text-center text-[#526075]"
                     >
                       Tidak ada data mitra yang cocok dengan filter saat ini.
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 ) : (
-                  filteredRows.map((a) => (
-                    <tr key={a.id} className="hover:bg-[#F4F7FB] transition-colors">
-                      <td className="py-3 px-4">
+                  paginatedRows.map((a) => (
+                    <TableRow key={a.id}>
+                      <TableCell>
                         <p className="font-semibold text-[#0F172A] leading-snug">
                           {a.kecamatan}
                           {a.desa ? ` · ${a.desa}` : ''}
@@ -554,19 +695,19 @@ export function SocialSurveyMonitoringSection() {
                             a.sls_code ||
                             '-'}
                         </p>
-                      </td>
-                      <td className="py-3 px-4 font-semibold text-[#0F172A]">{a.ppl_name}</td>
-                      <td className="py-3 px-4 text-[#334155]">{a.pml_name || '-'}</td>
-                      <td className="py-3 px-4 text-right font-semibold tabular-nums text-[#0F172A]">
+                      </TableCell>
+                      <TableCell className="font-semibold text-[#0F172A]">{a.ppl_name}</TableCell>
+                      <TableCell className="text-[#334155]">{a.pml_name || '-'}</TableCell>
+                      <TableCell className="text-right font-semibold tabular-nums text-[#0F172A]">
                         {a.realisasi}{' '}
                         <span className="font-normal text-[#526075]">/ {a.target}</span>
-                      </td>
+                      </TableCell>
                       {isFasih && (
-                        <td className="py-3 px-4 text-right tabular-nums text-[#334155]">
+                        <TableCell className="text-right tabular-nums text-[#334155]">
                           {a.approved_count} ({formatPercentId(a.percent_approved, 0)})
-                        </td>
+                        </TableCell>
                       )}
-                      <td className="py-3 px-4">
+                      <TableCell>
                         <div className="flex items-center gap-2">
                           <div className="h-2 flex-1 rounded-full bg-[#DCE5F0] overflow-hidden">
                             <div
@@ -578,8 +719,8 @@ export function SocialSurveyMonitoringSection() {
                             {formatPercentId(a.percent, 0)}
                           </span>
                         </div>
-                      </td>
-                      <td className="py-3 px-4 text-right">
+                      </TableCell>
+                      <TableCell className="text-right">
                         <StatusBadge
                           status={
                             a.percent >= 100
@@ -591,12 +732,50 @@ export function SocialSurveyMonitoringSection() {
                         >
                           {a.percent >= 100 ? 'Selesai' : a.realisasi > 0 ? 'Berjalan' : 'Belum'}
                         </StatusBadge>
-                      </td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
                   ))
                 )}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
+          </div>
+
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[12px] text-[#526075] tabular-nums">
+              <span>
+                Menampilkan{' '}
+                <span className="font-semibold text-[#0F172A]">
+                  {startRowIndex}-{endRowIndex}
+                </span>{' '}
+                dari {formatNumberId(sortedRows.length)} wilayah
+                {sortedRows.length !== assignments.length
+                  ? ` (difilter dari ${formatNumberId(assignments.length)})`
+                  : ''}
+              </span>
+              <div className="w-[144px]">
+                <SelectField
+                  aria-label="Jumlah baris per halaman"
+                  value={rowsPerPage}
+                  onValueChange={(v) => setRowsPerPage(v as RowsPerPage)}
+                  className="h-10 sm:h-8 text-[12px] font-medium"
+                  options={[
+                    { value: '10', label: '10 baris / hal' },
+                    { value: '25', label: '25 baris / hal' },
+                    { value: '50', label: '50 baris / hal' },
+                    { value: 'all', label: 'Semua baris' },
+                  ]}
+                />
+              </div>
+            </div>
+
+            {totalPages > 1 && (
+              <PaginationBar
+                currentPage={safePage}
+                lastPage={totalPages}
+                total={sortedRows.length}
+                onPageChange={setCurrentPage}
+              />
+            )}
           </div>
         </>
       )}
