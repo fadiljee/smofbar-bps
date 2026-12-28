@@ -3,15 +3,19 @@ import { cn } from '../../lib/utils';
 
 export function Table({
   className,
+  containerClassName,
   ariaLabel = 'Tabel data',
   ...props
-}: React.HTMLAttributes<HTMLTableElement> & { ariaLabel?: string }) {
+}: React.HTMLAttributes<HTMLTableElement> & { ariaLabel?: string; containerClassName?: string }) {
   return (
     <div
       tabIndex={0}
       role="region"
       aria-label={ariaLabel}
-      className="relative w-full overflow-x-auto bg-white focus-visible:outline-2 focus-visible:outline-[#0A58CA]"
+      className={cn(
+        'relative w-full overflow-x-auto min-h-[360px] bg-white focus-visible:outline-2 focus-visible:outline-[#0A58CA]',
+        containerClassName
+      )}
     >
       <table className={cn('w-full caption-bottom text-[14px]', className)} {...props} />
     </div>

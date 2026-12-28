@@ -220,7 +220,7 @@ export function LapanganMitraPage(props: PageNavigationProps) {
               tabIndex={0}
               role="region"
               aria-label="Tabel daftar mitra lapangan"
-              className="hidden md:block overflow-x-auto bg-white rounded-2xl border border-[#DCE5F0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B63CE]"
+              className="hidden md:block overflow-x-auto min-h-[360px] bg-white rounded-2xl border border-[#DCE5F0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B63CE]"
             >
               <table className="w-full text-left text-[13px]">
                 <thead className="bg-[#F4F7FB] text-[12px] font-semibold text-[#334155]">

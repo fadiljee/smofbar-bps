@@ -278,8 +278,18 @@ export function NewsSourcesCard({
         onClose={() => setModal(null)}
         title={modal?.mode === 'edit' ? `Edit Sumber: ${modal.item.name}` : 'Tambah Link Sumber Scraping'}
         description="Tempel URL portal berita, RSS feed, atau profil sosmed publik. Sistem otomatis mendeteksi feed RSS atau indeks berita publiknya."
+        footer={
+          <>
+            <Button type="button" variant="outline" onClick={() => setModal(null)}>
+              Batal
+            </Button>
+            <Button type="submit" form="news-source-form" disabled={saving}>
+              {saving ? 'Menyimpan...' : 'Simpan Sumber'}
+            </Button>
+          </>
+        }
       >
-        <form onSubmit={handleSave} className="space-y-4">
+        <form id="news-source-form" onSubmit={handleSave} className="space-y-4">
           <div>
             <label htmlFor="ns-name" className="block text-xs font-medium mb-1">Nama Sumber</label>
             <Input
@@ -326,15 +336,6 @@ export function NewsSourcesCard({
                 label="Aktif di-scrape"
               />
             </div>
-          </div>
-
-          <div className="sticky bottom-0 -mx-6 -mb-5 mt-5 px-6 py-3.5 bg-white/95 border-t border-[#DCE5F0] flex justify-end gap-2">
-            <Button type="button" variant="outline" onClick={() => setModal(null)}>
-              Batal
-            </Button>
-            <Button type="submit" disabled={saving}>
-              {saving ? 'Menyimpan...' : 'Simpan Sumber'}
-            </Button>
           </div>
         </form>
       </Dialog>

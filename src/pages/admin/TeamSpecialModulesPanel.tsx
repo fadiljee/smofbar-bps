@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { Archive, Newspaper, Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import { ApiErrorCard } from '../../components/common/ApiStateFeedback';
 import { TableRowsSkeleton } from '../../components/common/PageSkeletons';
@@ -254,14 +255,24 @@ export function NerwilisNewsCrudCard({
                 setViewMode('active');
                 setPage(1);
               }}
-              className={`min-h-9 px-3.5 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
+              className={`relative overflow-hidden min-h-9 px-3.5 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
                 viewMode === 'active'
-                  ? 'bg-white text-[#0A58CA] shadow-sm'
+                  ? 'text-[#0A58CA]'
                   : 'text-[#3D3D3D] hover:text-[#1C1C1C]'
               }`}
             >
-              <Newspaper aria-hidden="true" className="size-3.5" />
-              <span>Berita Aktif (7 Hari)</span>
+              {viewMode === 'active' && (
+                <motion.span
+                  layoutId={`admin-news-mode-pill-${variant}`}
+                  aria-hidden="true"
+                  transition={{ type: 'spring', stiffness: 460, damping: 36 }}
+                  className="absolute inset-0 rounded-full bg-white shadow-sm"
+                />
+              )}
+              <span className="relative z-10 inline-flex items-center gap-1.5">
+                <Newspaper aria-hidden="true" className="size-3.5" />
+                <span>Berita Aktif (7 Hari)</span>
+              </span>
             </button>
             <button
               type="button"
@@ -271,14 +282,24 @@ export function NerwilisNewsCrudCard({
                 setViewMode('archive');
                 setPage(1);
               }}
-              className={`min-h-9 px-3.5 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
+              className={`relative overflow-hidden min-h-9 px-3.5 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
                 viewMode === 'archive'
-                  ? 'bg-white text-[#0A58CA] shadow-sm'
+                  ? 'text-[#0A58CA]'
                   : 'text-[#3D3D3D] hover:text-[#1C1C1C]'
               }`}
             >
-              <Archive aria-hidden="true" className="size-3.5" />
-              <span>Arsip (&gt; 7 Hari)</span>
+              {viewMode === 'archive' && (
+                <motion.span
+                  layoutId={`admin-news-mode-pill-${variant}`}
+                  aria-hidden="true"
+                  transition={{ type: 'spring', stiffness: 460, damping: 36 }}
+                  className="absolute inset-0 rounded-full bg-white shadow-sm"
+                />
+              )}
+              <span className="relative z-10 inline-flex items-center gap-1.5">
+                <Archive aria-hidden="true" className="size-3.5" />
+                <span>Arsip (&gt; 7 Hari)</span>
+              </span>
             </button>
           </div>
 
@@ -329,6 +350,15 @@ export function NerwilisNewsCrudCard({
           </div>
         </div>
 
+        <div className="overflow-x-hidden">
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={viewMode}
+              initial={{ opacity: 0, x: viewMode === 'archive' ? 12 : -12 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: viewMode === 'archive' ? -12 : 12 }}
+              transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+            >
         {res.error && !res.loading ? (
           <ApiErrorCard message={res.error} onRetry={res.refetch} />
         ) : (
@@ -407,6 +437,9 @@ export function NerwilisNewsCrudCard({
           </TableBody>
         </Table>
         )}
+            </motion.div>
+          </AnimatePresence>
+        </div>
         <PaginationBar currentPage={currentPage} lastPage={lastPage} total={total} onPageChange={setPage} />
       </CardContent>
 

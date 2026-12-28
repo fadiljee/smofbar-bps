@@ -207,16 +207,42 @@ export function AdminEvaluationsPanel({
             onValueChange={(v) => setSubTab(v as 'periods' | 'responses')}
           >
             <TabsList>
-              <TabsTrigger value="periods">
-                <CalendarDays className="size-3.5" aria-hidden="true" />
-                <span>Periode Evaluasi</span>
-                <span className="ml-0.5 rounded-full bg-black/6 px-1.5 py-0.5 text-[10.5px] font-semibold tabular-nums">
-                  {periods.length}
+              <TabsTrigger
+                value="periods"
+                className="relative overflow-hidden data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:ring-0"
+              >
+                {subTab === 'periods' && (
+                  <motion.span
+                    layoutId="admin-eval-subtab-pill"
+                    aria-hidden="true"
+                    transition={{ type: 'spring', stiffness: 460, damping: 36 }}
+                    className="absolute inset-0 rounded-lg bg-white shadow-xs ring-1 ring-[#0B63CE]/15"
+                  />
+                )}
+                <span className="relative z-10 inline-flex items-center gap-1.5">
+                  <CalendarDays className="size-3.5" aria-hidden="true" />
+                  <span>Periode Evaluasi</span>
+                  <span className="ml-0.5 rounded-full bg-black/6 px-1.5 py-0.5 text-[10.5px] font-semibold tabular-nums">
+                    {periods.length}
+                  </span>
                 </span>
               </TabsTrigger>
-              <TabsTrigger value="responses">
-                <Users className="size-3.5" aria-hidden="true" />
-                <span>Hasil Responden</span>
+              <TabsTrigger
+                value="responses"
+                className="relative overflow-hidden data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:ring-0"
+              >
+                {subTab === 'responses' && (
+                  <motion.span
+                    layoutId="admin-eval-subtab-pill"
+                    aria-hidden="true"
+                    transition={{ type: 'spring', stiffness: 460, damping: 36 }}
+                    className="absolute inset-0 rounded-lg bg-white shadow-xs ring-1 ring-[#0B63CE]/15"
+                  />
+                )}
+                <span className="relative z-10 inline-flex items-center gap-1.5">
+                  <Users className="size-3.5" aria-hidden="true" />
+                  <span>Hasil Responden</span>
+                </span>
               </TabsTrigger>
             </TabsList>
           </Tabs>
@@ -251,13 +277,20 @@ export function AdminEvaluationsPanel({
           )}
         </div>
 
-        <AnimatePresence mode="wait" initial={false}>
+        <div className="min-h-[420px] overflow-x-hidden">
+        <AnimatePresence mode="wait" initial={false} custom={subTab === 'responses' ? 1 : -1}>
           {subTab === 'periods' ? (
             <motion.div
               key="ev-periods"
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -4 }}
+              custom={-1}
+              variants={{
+                enter: (dir: number) => ({ opacity: 0, x: dir * 12 }),
+                center: { opacity: 1, x: 0 },
+                exit: (dir: number) => ({ opacity: 0, x: dir * -12 }),
+              }}
+              initial="enter"
+              animate="center"
+              exit="exit"
               transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
               className="rounded-2xl border border-[#E6E6E6] overflow-hidden"
             >
@@ -365,9 +398,15 @@ export function AdminEvaluationsPanel({
           ) : (
             <motion.div
               key={`ev-responses-${filterPeriodId || 'all'}`}
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -4 }}
+              custom={1}
+              variants={{
+                enter: (dir: number) => ({ opacity: 0, x: dir * 12 }),
+                center: { opacity: 1, x: 0 },
+                exit: (dir: number) => ({ opacity: 0, x: dir * -12 }),
+              }}
+              initial="enter"
+              animate="center"
+              exit="exit"
               transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
               className="space-y-4"
             >
@@ -591,6 +630,7 @@ export function AdminEvaluationsPanel({
             </motion.div>
           )}
         </AnimatePresence>
+        </div>
       </CardContent>
 
       <Sheet

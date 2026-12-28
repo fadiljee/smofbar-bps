@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { Plus, Search, Trash2 } from 'lucide-react';
 import { ApiErrorCard } from '../../components/common/ApiStateFeedback';
 import { TableRowsSkeleton } from '../../components/common/PageSkeletons';
@@ -66,6 +67,12 @@ interface AdminHrPanelProps {
 
 export function AdminHrPanel({ onNotify, onError, onRequestConfirm }: AdminHrPanelProps) {
   const [subTab, setSubTab] = useState<'discipline' | 'awards' | 'ppnpn'>('discipline');
+  const [tabDir, setTabDir] = useState(1);
+  const HR_TAB_ORDER: Array<'discipline' | 'awards' | 'ppnpn'> = ['discipline', 'awards', 'ppnpn'];
+  const handleSelectSubTab = (next: 'discipline' | 'awards' | 'ppnpn') => {
+    setTabDir(HR_TAB_ORDER.indexOf(next) >= HR_TAB_ORDER.indexOf(subTab) ? 1 : -1);
+    setSubTab(next);
+  };
   const [search, setSearch] = useState('');
   const [disciplinePage, setDisciplinePage] = useState(1);
   const [ppnpnPage, setPpnpnPage] = useState(1);
@@ -238,7 +245,11 @@ export function AdminHrPanel({ onNotify, onError, onRequestConfirm }: AdminHrPan
 
       <CardContent className="space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="inline-flex items-center rounded-full bg-[#F0F0F0] p-1 self-start">
+          <div
+            role="tablist"
+            aria-label="Submenu data SDM"
+            className="inline-flex items-center rounded-full bg-[#F0F0F0] p-1 self-start"
+          >
             {(
               [
                 { id: 'discipline', label: 'Disiplin Pegawai' },
@@ -249,14 +260,24 @@ export function AdminHrPanel({ onNotify, onError, onRequestConfirm }: AdminHrPan
               <button
                 key={t.id}
                 type="button"
-                onClick={() => setSubTab(t.id)}
-                className={`min-h-9 px-4 rounded-full text-xs font-semibold cursor-pointer transition-colors ${
+                role="tab"
+                aria-selected={subTab === t.id}
+                onClick={() => handleSelectSubTab(t.id)}
+                className={`relative overflow-hidden min-h-9 px-4 rounded-full text-xs font-semibold cursor-pointer transition-colors ${
                   subTab === t.id
-                    ? 'bg-white text-[#0A58CA] shadow-xs'
+                    ? 'text-[#0A58CA]'
                     : 'text-[#3D3D3D] hover:text-[#1C1C1C]'
                 }`}
               >
-                {t.label}
+                {subTab === t.id && (
+                  <motion.span
+                    layoutId="admin-hr-subtab-pill"
+                    aria-hidden="true"
+                    transition={{ type: 'spring', stiffness: 460, damping: 36 }}
+                    className="absolute inset-0 rounded-full bg-white shadow-xs"
+                  />
+                )}
+                <span className="relative z-10">{t.label}</span>
               </button>
             ))}
           </div>
@@ -277,6 +298,21 @@ export function AdminHrPanel({ onNotify, onError, onRequestConfirm }: AdminHrPan
           </div>
         </div>
 
+        <div className="min-h-[420px] overflow-x-hidden">
+          <AnimatePresence mode="wait" initial={false} custom={tabDir}>
+            <motion.div
+              key={subTab}
+              custom={tabDir}
+              variants={{
+                enter: (dir: number) => ({ opacity: 0, x: dir * 12 }),
+                center: { opacity: 1, x: 0 },
+                exit: (dir: number) => ({ opacity: 0, x: dir * -12 }),
+              }}
+              initial="enter"
+              animate="center"
+              exit="exit"
+              transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+            >
         {/* Disiplin */}
         {subTab === 'discipline' && (
           <div className="space-y-3">
@@ -486,6 +522,9 @@ export function AdminHrPanel({ onNotify, onError, onRequestConfirm }: AdminHrPan
           />
           </div>
         )}
+            </motion.div>
+          </AnimatePresence>
+        </div>
       </CardContent>
 
       <Sheet

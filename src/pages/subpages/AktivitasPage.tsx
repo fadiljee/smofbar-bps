@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   ExternalLink as ArrowTopRightOnSquareIcon,
   CalendarDays as CalendarDaysIcon,
@@ -316,15 +317,41 @@ export function AktivitasPage(props: PageNavigationProps) {
           {isHeadOnly && (
             <Tabs value={scopeTab} onValueChange={(v) => setScopeTab(v as 'all' | 'mine')}>
               <TabsList aria-label="Cakupan aktivitas">
-                <TabsTrigger value="mine">
-                  <span>Penugasan Saya</span>
-                  {myActiveCount > 0 && (
-                    <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-[#C81E1E] text-white text-[12px] font-semibold tabular-nums leading-none">
-                      {myActiveCount}
-                    </span>
+                <TabsTrigger
+                  value="mine"
+                  className="relative overflow-hidden data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:ring-0"
+                >
+                  {scopeTab === 'mine' && (
+                    <motion.span
+                      layoutId="aktivitas-scope-pill"
+                      aria-hidden="true"
+                      transition={{ type: 'spring', stiffness: 460, damping: 36 }}
+                      className="absolute inset-0 rounded-lg bg-white shadow-xs ring-1 ring-[#0B63CE]/15"
+                    />
                   )}
+                  <span className="relative z-10 inline-flex items-center gap-1.5">
+                    <span>Penugasan Saya</span>
+                    {myActiveCount > 0 && (
+                      <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-[#C81E1E] text-white text-[12px] font-semibold tabular-nums leading-none">
+                        {myActiveCount}
+                      </span>
+                    )}
+                  </span>
                 </TabsTrigger>
-                <TabsTrigger value="all">Semua Aktivitas</TabsTrigger>
+                <TabsTrigger
+                  value="all"
+                  className="relative overflow-hidden data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:ring-0"
+                >
+                  {scopeTab === 'all' && (
+                    <motion.span
+                      layoutId="aktivitas-scope-pill"
+                      aria-hidden="true"
+                      transition={{ type: 'spring', stiffness: 460, damping: 36 }}
+                      className="absolute inset-0 rounded-lg bg-white shadow-xs ring-1 ring-[#0B63CE]/15"
+                    />
+                  )}
+                  <span className="relative z-10">Semua Aktivitas</span>
+                </TabsTrigger>
               </TabsList>
             </Tabs>
           )}
@@ -366,29 +393,39 @@ export function AktivitasPage(props: PageNavigationProps) {
         </div>
       </section>
 
-      {activitiesRes.loading && <CardGridSkeleton count={4} cols={2} pills={3} />}
-      {activitiesRes.error && (
-        <ApiErrorCard message={activitiesRes.error} onRetry={activitiesRes.refetch} />
-      )}
+      <div className="w-full min-h-[320px] overflow-x-hidden">
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={`${scopeTab}-${statusFilter}`}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+            className="w-full"
+          >
+            {activitiesRes.loading && <CardGridSkeleton count={4} cols={2} pills={3} />}
+            {activitiesRes.error && (
+              <ApiErrorCard message={activitiesRes.error} onRetry={activitiesRes.refetch} />
+            )}
 
-      {!activitiesRes.loading && !activitiesRes.error && filteredItems.length === 0 && (
-        <article className="card py-12 text-center space-y-3 w-full">
-          <p className="text-[15px] font-semibold text-[#0F172A]">
-            {scopeTab === 'mine'
-              ? 'Belum ada penugasan untuk Anda atau tim Anda.'
-              : 'Belum ada aktivitas monitoring yang tercatat.'}
-          </p>
-          <p className="text-[13px] text-[#526075] max-w-md mx-auto">
-            Penugasan dari Kepala BPS akan langsung muncul di halaman ini.
-          </p>
-        </article>
-      )}
+            {!activitiesRes.loading && !activitiesRes.error && filteredItems.length === 0 && (
+              <article className="card py-12 text-center space-y-3 w-full">
+                <p className="text-[15px] font-semibold text-[#0F172A]">
+                  {scopeTab === 'mine'
+                    ? 'Belum ada penugasan untuk Anda atau tim Anda.'
+                    : 'Belum ada aktivitas monitoring yang tercatat.'}
+                </p>
+                <p className="text-[13px] text-[#526075] max-w-md mx-auto">
+                  Penugasan dari Kepala BPS akan langsung muncul di halaman ini.
+                </p>
+              </article>
+            )}
 
-      {!activitiesRes.loading && !activitiesRes.error && filteredItems.length > 0 && (
-        <section
-          aria-label="Daftar tugas dan penugasan"
-          className="space-y-3 w-full min-h-[220px]"
-        >
+            {!activitiesRes.loading && !activitiesRes.error && filteredItems.length > 0 && (
+              <section
+                aria-label="Daftar tugas dan penugasan"
+                className="space-y-3 w-full min-h-[220px]"
+              >
           <div className="px-1 flex items-center justify-between gap-2">
             <p className="text-[13px] font-semibold text-[#0F172A]">
               Daftar Penugasan{' '}
@@ -555,6 +592,9 @@ export function AktivitasPage(props: PageNavigationProps) {
           </ul>
         </section>
       )}
+          </motion.div>
+        </AnimatePresence>
+      </div>
 
       <Dialog
         open={statusModal !== null}

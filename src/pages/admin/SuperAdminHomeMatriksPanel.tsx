@@ -284,8 +284,18 @@ export function SuperAdminHomeMatriksPanel({
         onClose={() => setModal(null)}
         title={modal?.mode === 'edit' ? 'Edit Kartu Matriks' : 'Tambah Kartu Matriks'}
         description="Kartu aktif akan langsung ditampilkan pada bagian Matriks Kegiatan & Beban Kerja di halaman Beranda."
+        footer={
+          <>
+            <Button type="button" variant="outline" onClick={() => setModal(null)}>
+              Batal
+            </Button>
+            <Button type="submit" form="home-matriks-form" disabled={saving}>
+              {saving ? 'Menyimpan...' : 'Simpan Kartu'}
+            </Button>
+          </>
+        }
       >
-        <form onSubmit={handleSave} className="space-y-4">
+        <form id="home-matriks-form" onSubmit={handleSave} className="space-y-4">
           <div className="space-y-1.5">
             <label htmlFor="hm-badge" className="text-xs font-semibold text-[#1C1C1C]">
               Label Atas (Kicker)
@@ -362,15 +372,6 @@ export function SuperAdminHomeMatriksPanel({
                 label="Tampilkan di Beranda"
               />
             </div>
-          </div>
-
-          <div className="sticky bottom-0 -mx-6 -mb-5 mt-5 px-6 py-3.5 bg-white/95 border-t border-[#DCE5F0] flex justify-end gap-2">
-            <Button type="button" variant="outline" onClick={() => setModal(null)}>
-              Batal
-            </Button>
-            <Button type="submit" disabled={saving}>
-              {saving ? 'Menyimpan...' : 'Simpan Kartu'}
-            </Button>
           </div>
         </form>
       </Dialog>
