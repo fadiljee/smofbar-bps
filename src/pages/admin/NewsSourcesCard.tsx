@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import {
   Globe,
+  Loader2,
   SquarePen as Pencil,
+  Play,
   Plus,
   Trash2,
 } from 'lucide-react';
@@ -73,6 +75,7 @@ export function NewsSourcesCard({
   const [type, setType] = useState<SourceType>('portal');
   const [isActive, setIsActive] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [testingId, setTestingId] = useState<number | null>(null);
 
   const openCreate = () => {
     setName('');
@@ -133,6 +136,28 @@ export function NewsSourcesCard({
     }
   };
 
+  const handleTestSource = async (item: NewsSourceRow) => {
+    setTestingId(item.id);
+    try {
+      const res = await api<{
+        data: { status: string; error: string | null; items_count: number };
+      }>(`/api/nerwilis/news-sources/${item.id}/test`, { method: 'POST' });
+      const { status, error, items_count } = res.data;
+      if (status === 'ok') {
+        onNotify(`Uji "${item.name}" berhasil: ${items_count} berita relevan ditemukan.`);
+      } else if (status === 'empty') {
+        onNotify(`Uji "${item.name}": ${error || 'Belum ada berita relevan terbaru.'}`);
+      } else {
+        onError(`Uji "${item.name}" gagal: ${error || 'Gagal mengakses sumber.'}`);
+      }
+      sourcesRes.refetch();
+    } catch (err) {
+      onError(extractErrorMessage(err));
+    } finally {
+      setTestingId(null);
+    }
+  };
+
   const handleDelete = (item: NewsSourceRow) => {
     const runDelete = async () => {
       try {
@@ -165,7 +190,7 @@ export function NewsSourcesCard({
             Sumber Link Scraping Berita
           </CardTitle>
           <CardDescription>
-            Tambahkan URL portal berita, RSS feed, atau akun sosmed publik. Semua sumber aktif ikut di-scrape saat sinkronisasi.
+            Tambahkan RSS/Atom feed, portal berita, channel YouTube, atau kanal Telegram publik. Gunakan tombol Uji untuk mengecek hasil scraping tiap sumber.
           </CardDescription>
         </div>
         <Button size="sm" onClick={openCreate} className="gap-1.5">
@@ -220,6 +245,16 @@ export function NewsSourcesCard({
                             {formatDateTimeId(item.last_fetched_at)}
                           </span>
                         )}
+                        {item.last_error && (
+                          <span
+                            title={item.last_error}
+                            className={`text-[11.5px] max-w-[260px] truncate ${
+                              item.last_status === 'failed' ? 'text-[#B91C1C]' : 'text-[#526075]'
+                            }`}
+                          >
+                            {item.last_error}
+                          </span>
+                        )}
                       </div>
                     ) : (
                       <span className="text-xs text-[#526075]">Belum pernah sync</span>
@@ -239,6 +274,21 @@ export function NewsSourcesCard({
                   </TableCell>
                   <TableCell className="text-right">
                     <div className="inline-flex items-center gap-1.5">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        disabled={testingId !== null}
+                        title="Uji sumber ini"
+                        aria-label={`Uji sumber ${item.name}`}
+                        onClick={() => void handleTestSource(item)}
+                      >
+                        {testingId === item.id ? (
+                          <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
+                        ) : (
+                          <Play className="size-3.5 text-[#0A58CA]" aria-hidden="true" />
+                        )}
+                        <span className="hidden lg:inline">Uji</span>
+                      </Button>
                       <Button
                         variant="outline"
                         size="sm"
@@ -277,7 +327,7 @@ export function NewsSourcesCard({
         open={modal !== null}
         onClose={() => setModal(null)}
         title={modal?.mode === 'edit' ? `Edit Sumber: ${modal.item.name}` : 'Tambah Link Sumber Scraping'}
-        description="Tempel URL portal berita, RSS feed, atau profil sosmed publik. Sistem otomatis mendeteksi feed RSS atau indeks berita publiknya."
+        description="Tempel URL RSS/Atom, News Sitemap, portal berita, channel YouTube, atau kanal Telegram publik."
         footer={
           <>
             <Button type="button" variant="outline" onClick={() => setModal(null)}>
@@ -297,20 +347,23 @@ export function NewsSourcesCard({
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="mis. Bangka Pos / Instagram Pemkab Babar"
+              placeholder="mis. Mongabay Babel / YouTube BPS Babar"
             />
           </div>
 
           <div>
-            <label htmlFor="ns-url" className="block text-xs font-medium mb-1">URL Portal / RSS / Sosmed</label>
+            <label htmlFor="ns-url" className="block text-xs font-medium mb-1">URL Feed / Portal / Kanal</label>
             <Input
               id="ns-url"
               required
               type="url"
               value={url}
               onChange={(e) => setUrl(e.target.value)}
-              placeholder="https://bangka.tribunnews.com atau https://instagram.com/..."
+              placeholder="https://... atau https://youtube.com/@... atau https://t.me/..."
             />
+            <p className="mt-1 text-[11.5px] text-[#526075]">
+              Didukung: RSS/Atom/Sitemap XML, portal berita (auto-detect RSS), YouTube channel/handle, dan Telegram publik. Instagram/Facebook langsung tidak didukung karena login-wall.
+            </p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -323,9 +376,9 @@ export function NewsSourcesCard({
                 onValueChange={(v) => setType(v as SourceType)}
                 className="h-9 text-sm"
                 options={[
-                  { value: 'portal', label: 'Portal Berita' },
-                  { value: 'rss', label: 'RSS / Atom Feed' },
-                  { value: 'social', label: 'Sosmed Publik (IG/FB/YT/X)' },
+                  { value: 'portal', label: 'Portal Berita (Auto-detect RSS / Sitemap)' },
+                  { value: 'rss', label: 'RSS / Atom / Google News Feed' },
+                  { value: 'social', label: 'YouTube / Telegram Publik' },
                 ]}
               />
             </div>

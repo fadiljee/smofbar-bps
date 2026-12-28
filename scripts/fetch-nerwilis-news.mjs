@@ -5,17 +5,32 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const OUTPUT_PATH = path.resolve(__dirname, '../public/data/nerwilis-news.json');
 const MAX_ITEMS = 500;
+const MAX_SYNC_AGE_DAYS = 14;
+const USER_AGENT = 'SMOFBAR-NewsBot/1.0 (+https://github.com/fadiljee/smofbar-bps)';
 
-const USER_AGENT = 'SMOFBAR-NerwilisNewsBot/1.0 (+https://github.com/fadiljee/smofbar-bps)';
+const TRACKING_QUERY_PARAMS = new Set([
+  'utm_source',
+  'utm_medium',
+  'utm_campaign',
+  'utm_term',
+  'utm_content',
+  'utm_id',
+  'fbclid',
+  'gclid',
+  'igshid',
+  'mc_cid',
+  'mc_eid',
+  'ref',
+]);
 
-// Semua query dijangkarkan ke entitas geografis Bangka Barat agar bebas false positive
-const FEEDS = [
+// Semua query dijangkarkan ke entitas geografis Bangka Barat dan dibatasi 7 hari terakhir
+const DEFAULT_FEEDS = [
   {
     name: 'Google News Ekonomi Bangka Barat',
     url:
       'https://news.google.com/rss/search?q=' +
       encodeURIComponent(
-        '"Bangka Barat" (ekonomi OR timah OR pelabuhan OR sawit OR lada OR pasar OR nelayan OR inflasi OR pemkab OR pdrb OR umkm OR pertanian OR pariwisata)'
+        '"Bangka Barat" (ekonomi OR timah OR pelabuhan OR dermaga OR sawit OR lada OR pasar OR nelayan OR inflasi OR pemkab OR pdrb OR umkm OR pertanian OR pariwisata) when:7d -kriminal -polres -polsek -ditangkap -narkoba'
       ) +
       '&hl=id&gl=ID&ceid=ID:id',
     type: 'google-news',
@@ -25,7 +40,7 @@ const FEEDS = [
     url:
       'https://news.google.com/rss/search?q=' +
       encodeURIComponent(
-        '"Bangka Barat" OR "Muntok" OR "Parittiga" OR "Simpang Teritip" OR "Tanjungular" OR "Tanjungkalian"'
+        '("Bangka Barat" OR "Muntok" OR "Parittiga" OR "Simpang Teritip" OR "Tanjungular" OR "Tanjungkalian") when:7d -kriminal -polres -polsek -ditangkap -narkoba -pencurian -pembunuhan -tersangka'
       ) +
       '&hl=id&gl=ID&ceid=ID:id',
     type: 'google-news',
@@ -35,7 +50,7 @@ const FEEDS = [
     url:
       'https://news.google.com/rss/search?q=' +
       encodeURIComponent(
-        '("Mentok" OR "Jebus" OR "Kelapa" OR "Tempilang") ("Bangka Barat" OR "Bangka Belitung" OR "Babel")'
+        '("Mentok" OR "Jebus" OR "Kecamatan Kelapa" OR "Tempilang") ("Bangka Barat" OR "Bangka Belitung" OR "Babel") when:7d -kriminal -polres -ditangkap -narkoba'
       ) +
       '&hl=id&gl=ID&ceid=ID:id',
     type: 'google-news',
@@ -45,7 +60,7 @@ const FEEDS = [
     url:
       'https://news.google.com/rss/search?q=' +
       encodeURIComponent(
-        '"Bangka Barat" (site:bangka.tribunnews.com OR site:belitung.tribunnews.com OR site:rri.co.id OR site:babelpos.id OR site:metrotvnews.com OR site:jawapos.com OR site:liputan6.com OR site:voi.id OR site:goodnewsfromindonesia.id OR site:inews.id)'
+        '"Bangka Barat" (site:bangka.tribunnews.com OR site:belitung.tribunnews.com OR site:rri.co.id OR site:babelpos.id OR site:metrotvnews.com OR site:jawapos.com OR site:liputan6.com OR site:voi.id OR site:goodnewsfromindonesia.id OR site:inews.id) when:7d -kriminal -polres -ditangkap'
       ) +
       '&hl=id&gl=ID&ceid=ID:id',
     type: 'google-news',
@@ -55,7 +70,7 @@ const FEEDS = [
     url:
       'https://news.google.com/rss/search?q=' +
       encodeURIComponent(
-        '"Bangka Barat" (stunting OR kemiskinan OR bansos OR pengangguran OR ketenagakerjaan OR pendidikan OR sekolah OR kesehatan OR puskesmas OR rsud OR kependudukan OR "dana desa" OR dinsos)'
+        '"Bangka Barat" (stunting OR kemiskinan OR bansos OR pengangguran OR ketenagakerjaan OR pendidikan OR sekolah OR kesehatan OR puskesmas OR rsud OR kependudukan OR "dana desa" OR dinsos) when:7d -kriminal -polres -ditangkap'
       ) +
       '&hl=id&gl=ID&ceid=ID:id',
     type: 'google-news',
@@ -65,7 +80,7 @@ const FEEDS = [
     url:
       'https://news.google.com/rss/search?q=' +
       encodeURIComponent(
-        '("Bangka Barat" OR "Muntok" OR "Parittiga" OR "Jebus" OR "Kelapa" OR "Tempilang") (podes OR "potensi desa" OR posyandu OR beasiswa OR "tenaga kerja" OR umk OR dukcapil OR disabilitas)'
+        '("Bangka Barat" OR "Muntok" OR "Parittiga" OR "Jebus" OR "Kecamatan Kelapa" OR "Tempilang") (podes OR "potensi desa" OR posyandu OR beasiswa OR "tenaga kerja" OR umk OR dukcapil OR disabilitas) when:7d -kriminal -polres'
       ) +
       '&hl=id&gl=ID&ceid=ID:id',
     type: 'google-news',
@@ -73,11 +88,11 @@ const FEEDS = [
   {
     name: 'Mongabay Bangka Belitung',
     url: 'https://mongabay.co.id/location/bangka-belitung/feed/',
-    type: 'standard-rss',
+    type: 'rss',
   },
 ];
 
-// Kata kunci spesifik Bangka Barat yang tidak ambigu
+// Kata kunci spesifik Bangka Barat yang tidak ambigu (tanpa polsek/rutan)
 const STRONG_BABAR_PATTERNS = [
   /\bbangka barat\b/i,
   /\bbangkabarat\b/i,
@@ -91,28 +106,33 @@ const STRONG_BABAR_PATTERNS = [
   /\bpelangas\b/i,
   /\bsinarmanik\b/i,
   /\bkecamatan\s+(mentok|jebus|kelapa|tempilang)\b/i,
-  /\bpolsek\s+(mentok|jebus|kelapa|tempilang)\b/i,
+  /\bkec\.\s*(mentok|jebus|kelapa|tempilang)\b/i,
   /\bpasar\s+(mentok|parittiga|kelapa|jebus|tempilang)\b/i,
-  /\brutan\s+mentok\b/i,
+  /\bdesa\s+kelapa\b/i,
+  /\bkelurahan\s+kelapa\b/i,
   /\bkabupaten\s+bangka\s+barat\b/i,
 ];
 
-// Kata kecamatan yang butuh pasangan konteks Bangka / Babel agar tidak ambigu
-const CONTEXTUAL_KECAMATAN_PATTERNS = [
-  /\bmentok\b/i,
-  /\bjebus\b/i,
-  /\btempilang\b/i,
+const CONTEXTUAL_KECAMATAN_PATTERNS = [/\bmentok\b/i, /\bjebus\b/i, /\btempilang\b/i];
+const BABEL_CONTEXT_PATTERNS = [/\bbangka\b/i, /\bbabel\b/i, /\bbabar\b/i, /\blada putih\b/i, /\bpt timah\b/i];
+
+const NEIGHBORING_REGENCY_PATTERNS = [
+  /\bpangkal\s?pinang\b/i,
+  /\bsungailiat\b/i,
+  /\bkoba\b/i,
+  /\btoboali\b/i,
+  /\bbelitung\b/i,
+  /\bbeltim\b/i,
+  /\bbelitung\s+timur\b/i,
+  /\bmanggar\b/i,
+  /\btanjung\s?pandan\b/i,
+  /\bbangka\s+tengah\b/i,
+  /\bbangka\s+selatan\b/i,
+  /\bkelapa\s+kampit\b/i,
+  /\bkelapa\s+dua\b/i,
+  /\bkelapa\s+gading\b/i,
 ];
 
-const BABEL_CONTEXT_PATTERNS = [
-  /\bbangka\b/i,
-  /\bbabel\b/i,
-  /\bbabar\b/i,
-  /\blada putih\b/i,
-  /\bpt timah\b/i,
-];
-
-// Pola di luar cakupan wilayah (diabaikan kecuali menyebut "bangka barat" secara eksplisit)
 const OUT_OF_SCOPE_PATTERNS = [
   /\bkelapa kampit\b/i,
   /\bbeltim\b/i,
@@ -135,8 +155,89 @@ const OUT_OF_SCOPE_PATTERNS = [
   /\brsud koja\b/i,
 ];
 
+const CRIME_KEYWORDS = [
+  'kriminal',
+  'kejahatan',
+  'tindak pidana',
+  'pidana',
+  'pembunuhan',
+  'membunuh',
+  'dibunuh',
+  'bunuh diri',
+  'pembacokan',
+  'bacok',
+  'penikaman',
+  'ditikam',
+  'pencurian',
+  'pencuri',
+  'mencuri',
+  'dicuri',
+  'maling',
+  'curanmor',
+  'begal',
+  'perampokan',
+  'dirampok',
+  'penipuan',
+  'penggelapan',
+  'narkoba',
+  'narkotika',
+  'bandar narkoba',
+  'kurir sabu',
+  'sabu',
+  'ganja',
+  'penganiayaan',
+  'aniaya',
+  'pengeroyokan',
+  'tawuran',
+  'penjambretan',
+  'jambret',
+  'pemerkosaan',
+  'pencabulan',
+  'sodomi',
+  'asusila',
+  'kdrt',
+  'tersangka',
+  'terdakwa',
+  'ditangkap',
+  'ditahan',
+  'diringkus',
+  'ringkus',
+  'satreskrim',
+  'reskrim',
+  'polres',
+  'polsek',
+  'polda',
+  'polisi',
+  'penjara',
+  'lapas',
+  'rutan',
+  'tahanan',
+  'buronan',
+  'korupsi',
+  'tipikor',
+  'pungli',
+  'perjudian',
+  'judi',
+  'penyelundupan',
+  'vonis',
+  'mayat',
+  'ditemukan tewas',
+  'ditemukan meninggal',
+  'tidak bernyawa',
+  'tewas mengenaskan',
+];
+
+const NOISE_TITLE_PATTERNS = [
+  /^photo(?:s)?\s+by\b/i,
+  /^reel\s+by\b/i,
+  /^video\s+by\b/i,
+  /^(bps\s+kabupaten\s+bangka\s+barat|diskominfo\s+bangka\s+barat|pemkab\s+bangka\s+barat)$/i,
+  /^halo\s+sobat\b/i,
+  /\bmengucapkan\s+selamat\s+(merayakan\s+hari|hari\s+raya|tahun\s+baru|natal|idul\s*fitri|idul\s*adha)\b/i,
+];
+
 function decodeXmlEntities(str) {
-  return str
+  return String(str || '')
     .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
     .replace(/&amp;/g, '&')
     .replace(/&lt;/g, '<')
@@ -144,14 +245,87 @@ function decodeXmlEntities(str) {
     .replace(/&quot;/g, '"')
     .replace(/&#39;/g, "'")
     .replace(/&apos;/g, "'")
+    .replace(/&nbsp;/gi, ' ')
     .replace(/<[^>]+>/g, ' ')
+    .replace(/\u00A0|\u200B/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
+}
+
+function normalizeComparisonKey(text) {
+  return decodeXmlEntities(text)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '');
+}
+
+function normalizeUrl(rawUrl) {
+  try {
+    const u = new URL(String(rawUrl || '').trim());
+    u.hash = '';
+    for (const key of Array.from(u.searchParams.keys())) {
+      if (TRACKING_QUERY_PARAMS.has(key.toLowerCase())) {
+        u.searchParams.delete(key);
+      }
+    }
+    u.searchParams.sort();
+    return u.toString();
+  } catch {
+    return String(rawUrl || '').trim();
+  }
+}
+
+function cleanTitle(rawTitle, source = '') {
+  let title = decodeXmlEntities(rawTitle);
+  const srcClean = decodeXmlEntities(source);
+  if (srcClean) {
+    const suffix = ` - ${srcClean}`;
+    if (title.toLowerCase().endsWith(suffix.toLowerCase())) {
+      title = title.slice(0, title.length - suffix.length).trim();
+    }
+  }
+  return title.replace(/\s+-\s+[^-]{2,60}$/, '').trim();
+}
+
+function cleanSummary(rawDesc, title, source = '') {
+  let summary = decodeXmlEntities(rawDesc);
+  if (!summary) return null;
+
+  const srcClean = decodeXmlEntities(source);
+  if (srcClean) {
+    const escaped = srcClean.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    summary = summary.replace(new RegExp(`(?:\\s*[-|]\\s*|\\s+)${escaped}$`, 'i'), '').trim();
+  }
+
+  const titleKey = normalizeComparisonKey(title);
+  const summaryKey = normalizeComparisonKey(summary);
+  if (!summaryKey || summaryKey === titleKey) return null;
+  if (titleKey && summaryKey.startsWith(titleKey) && summaryKey.length - titleKey.length < 20) {
+    return null;
+  }
+
+  return summary.length > 280 ? `${summary.slice(0, 277).trimEnd()}...` : summary;
+}
+
+function isCrimeNews(text) {
+  const lower = decodeXmlEntities(text).toLowerCase();
+  return CRIME_KEYWORDS.some((kw) => lower.includes(kw));
+}
+
+function isNoiseTitle(title) {
+  const cleaned = decodeXmlEntities(title);
+  if (!cleaned || cleaned.length < 12) return true;
+  return NOISE_TITLE_PATTERNS.some((rx) => rx.test(cleaned));
 }
 
 function getTagValue(block, tag) {
   const match = block.match(new RegExp(`<${tag}(?:\\s[^>]*)?>([\\s\\S]*?)<\\/${tag}>`, 'i'));
   return match ? decodeXmlEntities(match[1]) : '';
+}
+
+function getAtomLink(block) {
+  const attr = block.match(/<link[^>]+href="([^"]+)"/i);
+  if (attr) return decodeXmlEntities(attr[1]);
+  return getTagValue(block, 'link');
 }
 
 function getSourceTag(block) {
@@ -165,7 +339,12 @@ function getSourceTag(block) {
 
 function isInScope(title, extraText = '') {
   const combined = `${title} ${extraText}`;
+  const titleHasStrongBabar = STRONG_BABAR_PATTERNS.some((rx) => rx.test(title));
   const hasExplicitBangkaBarat = /\bbangka barat\b|\bbangkabarat\b/i.test(combined);
+
+  if (!titleHasStrongBabar && NEIGHBORING_REGENCY_PATTERNS.some((rx) => rx.test(title))) {
+    return false;
+  }
 
   if (!hasExplicitBangkaBarat && OUT_OF_SCOPE_PATTERNS.some((rx) => rx.test(combined))) {
     return false;
@@ -180,8 +359,8 @@ function isInScope(title, extraText = '') {
   return hasKecamatan && hasBabelContext;
 }
 
-function inferCategory(title) {
-  const lower = title.toLowerCase();
+function inferCategory(text) {
+  const lower = decodeXmlEntities(text).toLowerCase().replace(/belo laut/g, '');
   if (/\b(ketenagakerjaan|tenaga\s+kerja|pengangguran|lapangan\s+kerja|lowongan\s+kerja|sakernas|umk|ump|buruh|pekerja|phk|job\s+fair|disnaker|blk|pelatihan\s+kerja)\b/.test(lower)) return 'Ketenagakerjaan';
   if (/\b(kemiskinan|miskin|bansos|bantuan\s+sosial|pkh|bpnt|blt|dtks|desil|susenas|prasejahtera|subsidi)\b/.test(lower)) return 'Kemiskinan';
   if (/\b(stunting|kesehatan|puskesmas|rsud|rumah\s+sakit|gizi|posyandu|bpjs\s+kesehatan|imunisasi|vaksin|dbd|demam\s+berdarah|sanitasi|dinkes|tenaga\s+medis)\b/.test(lower)) return 'Kesehatan';
@@ -192,8 +371,9 @@ function inferCategory(title) {
   if (/\b(lada|sawit|perkebunan|petani|pertanian|pangan)\b/.test(lower)) return 'Pertanian';
   if (/\b(nelayan|ikan|perikanan|laut|pesisir)\b/.test(lower)) return 'Perikanan';
   if (/\b(lingkungan|hutan|mangrove|konservasi|sampah|reklamasi|banjir|karhutla|bmkg|iklim)\b/.test(lower)) return 'Lingkungan';
-  if (/\b(pelabuhan|tanjung\s?ular|tanjung\s?kalian|kapal|logistik|pasar|harga|inflasi|umkm|dagang|ekonomi|pdrb)\b/.test(lower)) return 'Ekonomi';
-  return 'Pemerintahan';
+  if (/\b(pelabuhan|dermaga|penumpang|tanjung\s?ular|tanjung\s?kalian|kapal|logistik|asdp|transportasi|pelindo|pasar|harga|inflasi|umkm|dagang|ekonomi|pdrb)\b/.test(lower)) return 'Ekonomi';
+  if (/\b(pemkab|bupati|wakil\s+bupati|sekda|dprd|apbd|opd|pemda|kpu|bawaslu|bps|kejari|kejaksaan|kantah|kemenag)\b/.test(lower)) return 'Pemerintahan';
+  return 'Umum';
 }
 
 const CATEGORY_SLUG_MAP = {
@@ -228,8 +408,8 @@ function inferLocation(text) {
   if (/\bsimpang teritip\b/.test(lower)) return 'Simpang Teritip';
   if (/\bjebus\b/.test(lower)) return 'Jebus';
   if (/\btempilang\b/.test(lower)) return 'Tempilang';
-  if (/\bkecamatan kelapa\b|\bpolsek kelapa\b|\bpasar kelapa\b/.test(lower)) return 'Kelapa';
-  if (/\bmentok\b|\bmuntok\b|\btanjung\s?ular\b|\btanjung\s?kalian\b/.test(lower)) return 'Mentok';
+  if (/\b(kecamatan|kec\.?|desa|pasar)\s+kelapa\b/.test(lower)) return 'Kelapa';
+  if (/\b(mentok|muntok|tanjung\s?ular|tanjung\s?kalian|belo laut)\b/.test(lower)) return 'Mentok';
   return 'Bangka Barat';
 }
 
@@ -261,87 +441,299 @@ function extractDomain(url) {
   }
 }
 
-function parseRssItems(xmlText, feed) {
-  const itemMatches = xmlText.match(/<item\b[\s\S]*?<\/item>/gi) || [];
+function buildItem({ rawTitle, rawUrl, rawDesc, rawDate, source, sourceUrl }, cutoffMs) {
+  const title = cleanTitle(rawTitle, source);
+  const articleUrl = normalizeUrl(rawUrl);
+  if (!title || !articleUrl || isNoiseTitle(title)) return null;
+
+  const summary = cleanSummary(rawDesc, title, source);
+  if (isCrimeNews(`${title} ${summary || ''}`)) return null;
+  if (!isInScope(title, `${summary || ''} ${source}`)) return null;
+
+  const parsedMs = rawDate ? Date.parse(rawDate) : Date.now();
+  const timestamp = Number.isNaN(parsedMs) ? Date.now() : parsedMs;
+  if (timestamp < cutoffMs) return null;
+
+  const location = inferLocation(`${title} ${summary || ''}`);
+  return {
+    id: `news-${Buffer.from(title).toString('base64url').slice(0, 16)}`,
+    title,
+    summary,
+    source: source || 'RSS',
+    sourceDomain: extractDomain(sourceUrl || articleUrl),
+    sourceUrl: sourceUrl || articleUrl,
+    articleUrl,
+    publishedAt: formatDateId(new Date(timestamp).toISOString()),
+    publishedIso: new Date(timestamp).toISOString(),
+    category: inferCategory(`${title} ${summary || ''}`),
+    location,
+    relevanceScore: scoreRelevance(title, summary || ''),
+  };
+}
+
+function parseXmlItems(xmlText, feed, cutoffMs) {
   const results = [];
 
-  for (const block of itemMatches.slice(0, 50)) {
-    const rawTitle = getTagValue(block, 'title');
-    const link = getTagValue(block, 'link');
-    const pubDate = getTagValue(block, 'pubDate');
-    const description = getTagValue(block, 'description');
-
-    if (!rawTitle || !link) continue;
-
-    let source = feed.name;
-    let sourceUrl = link;
-    let title = rawTitle;
-
-    if (feed.type === 'google-news') {
+  if (/<item\b/i.test(xmlText)) {
+    const matches = xmlText.match(/<item\b[\s\S]*?<\/item>/gi) || [];
+    for (const block of matches.slice(0, 60)) {
       const src = getSourceTag(block);
-      source = src.name || 'Google News';
-      sourceUrl = src.url || 'https://news.google.com';
-      title = rawTitle.replace(/\s+-\s+[^-]+$/, '').trim();
-    } else {
-      source = 'Mongabay Indonesia';
-      sourceUrl = 'https://mongabay.co.id';
+      const isGoogle = feed.url.includes('news.google.com');
+      const item = buildItem(
+        {
+          rawTitle: getTagValue(block, 'title'),
+          rawUrl: getTagValue(block, 'link'),
+          rawDesc: getTagValue(block, 'description'),
+          rawDate: getTagValue(block, 'pubDate'),
+          source: isGoogle ? src.name || 'Google News' : feed.name,
+          sourceUrl: isGoogle ? src.url || 'https://news.google.com' : feed.url,
+        },
+        cutoffMs
+      );
+      if (item) results.push(item);
     }
-
-    if (!isInScope(title, `${description} ${source}`)) continue;
-
-    const location = inferLocation(`${title} ${description}`);
-    const relevanceScore = scoreRelevance(title, description);
-    const timestamp = Number.isNaN(Date.parse(pubDate)) ? 0 : Date.parse(pubDate);
-
-    results.push({
-      id: `news-${Buffer.from(title).toString('base64url').slice(0, 16)}`,
-      title,
-      summary: `Berita regional ${location} dari ${source}. Klik tautan untuk membaca artikel lengkap pada portal sumber.`,
-      source,
-      sourceDomain: extractDomain(sourceUrl),
-      sourceUrl,
-      articleUrl: link,
-      publishedAt: formatDateId(pubDate),
-      publishedIso: timestamp ? new Date(timestamp).toISOString() : null,
-      category: inferCategory(title),
-      location,
-      relevanceScore,
-    });
+    return results;
   }
 
+  if (/<entry\b/i.test(xmlText)) {
+    const matches = xmlText.match(/<entry\b[\s\S]*?<\/entry>/gi) || [];
+    for (const block of matches.slice(0, 60)) {
+      const authorName = getTagValue(block, 'name') || feed.name;
+      const desc =
+        getTagValue(block, 'summary') ||
+        getTagValue(block, 'content') ||
+        getTagValue(block, 'media:description');
+      const item = buildItem(
+        {
+          rawTitle: getTagValue(block, 'title'),
+          rawUrl: getAtomLink(block),
+          rawDesc: desc,
+          rawDate: getTagValue(block, 'published') || getTagValue(block, 'updated'),
+          source: authorName,
+          sourceUrl: feed.url,
+        },
+        cutoffMs
+      );
+      if (item) results.push(item);
+    }
+    return results;
+  }
+
+  if (/<urlset\b/i.test(xmlText) && /<news:news\b/i.test(xmlText)) {
+    const matches = xmlText.match(/<url\b[\s\S]*?<\/url>/gi) || [];
+    for (const block of matches.slice(0, 60)) {
+      const pubName = getTagValue(block, 'news:name') || feed.name;
+      const item = buildItem(
+        {
+          rawTitle: getTagValue(block, 'news:title'),
+          rawUrl: getTagValue(block, 'loc'),
+          rawDesc: '',
+          rawDate: getTagValue(block, 'news:publication_date') || getTagValue(block, 'lastmod'),
+          source: pubName,
+          sourceUrl: feed.url,
+        },
+        cutoffMs
+      );
+      if (item) results.push(item);
+    }
+    return results;
+  }
+
+  return null;
+}
+
+function parseTelegramHtml(html, feed, cutoffMs) {
+  const results = [];
+  const blocks = html.match(/<div[^>]+class="[^"]*\btgme_widget_message\b[^"]*"[^>]*data-post="[^"]+"[\s\S]*?(?=<div[^>]+class="[^"]*\btgme_widget_message\b|$)/gi) || [];
+  for (const block of blocks) {
+    const postMatch = block.match(/data-post="([^"]+)"/i);
+    const textMatch = block.match(/class="[^"]*\btgme_widget_message_text\b[^"]*"[^>]*>([\s\S]*?)<\/div>/i);
+    const timeMatch = block.match(/<time[^>]+datetime="([^"]+)"/i);
+    if (!postMatch || !textMatch) continue;
+
+    const rawText = decodeXmlEntities(textMatch[1].replace(/<br\s*\/?>/gi, '\n'));
+    const rawTitle = rawText.split(/\r?\n/)[0] || rawText;
+    const item = buildItem(
+      {
+        rawTitle: rawTitle.length > 160 ? `${rawTitle.slice(0, 157)}...` : rawTitle,
+        rawUrl: `https://t.me/${postMatch[1]}`,
+        rawDesc: rawText,
+        rawDate: timeMatch ? timeMatch[1] : '',
+        source: feed.name,
+        sourceUrl: `https://t.me/${postMatch[1]}`,
+      },
+      cutoffMs
+    );
+    if (item) results.push(item);
+  }
   return results;
 }
 
-async function fetchFeed(feed) {
+function extractTelegramChannel(rawUrl) {
+  try {
+    const u = new URL(rawUrl);
+    const host = u.hostname.toLowerCase().replace(/^www\./, '');
+    if (host !== 't.me' && host !== 'telegram.me') return null;
+    const seg = u.pathname.replace(/^\/+/, '').replace(/^s\//, '').split('/')[0];
+    return /^[a-zA-Z0-9_]{4,64}$/.test(seg) ? seg : null;
+  } catch {
+    return null;
+  }
+}
+
+function discoverFeedUrlFromHtml(html, baseUrl) {
+  const tags = html.match(/<link[^>]+rel=["']alternate["'][^>]*>/gi) || [];
+  for (const tag of tags) {
+    if (!/type=["']application\/(rss|atom)\+xml["']/i.test(tag)) continue;
+    const hrefMatch = tag.match(/href=["']([^"']+)["']/i);
+    if (!hrefMatch) continue;
+    try {
+      return new URL(hrefMatch[1], baseUrl).toString();
+    } catch {
+      continue;
+    }
+  }
+  return null;
+}
+
+function buildGoogleNewsSiteFeed(rawUrl) {
+  const u = new URL(rawUrl);
+  const host = u.hostname.toLowerCase().replace(/^www\./, '');
+  const seg = u.pathname.replace(/^\/+/, '').split('/')[0] || '';
+  const siteQuery = seg && !seg.includes('.') ? `site:${host}/${seg}` : `site:${host}`;
+  return (
+    'https://news.google.com/rss/search?q=' +
+    encodeURIComponent(`${siteQuery} "Bangka Barat" when:${MAX_SYNC_AGE_DAYS}d -kriminal -polres -polsek -ditangkap -narkoba`) +
+    '&hl=id&gl=ID&ceid=ID:id'
+  );
+}
+
+async function fetchText(url) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 12000);
   try {
-    const res = await fetch(feed.url, {
+    const res = await fetch(url, {
+      redirect: 'follow',
       headers: {
         'User-Agent': USER_AGENT,
-        Accept: 'application/rss+xml, application/xml, text/xml',
+        Accept: 'application/rss+xml, application/atom+xml, application/xml, text/xml, text/html;q=0.9',
       },
       signal: controller.signal,
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const xml = await res.text();
-    const items = parseRssItems(xml, feed);
-    console.log(`[OK] ${feed.name}: ${items.length} item relevan`);
-    return items;
-  } catch (err) {
-    console.warn(`[WARN] ${feed.name} gagal: ${err.message}`);
-    return [];
+    return { text: await res.text(), finalUrl: res.url || url };
   } finally {
     clearTimeout(timeout);
   }
 }
 
-async function loadExistingItems() {
+async function fetchFeed(feed, cutoffMs) {
+  try {
+    const tgChannel = extractTelegramChannel(feed.url);
+    if (tgChannel) {
+      const { text } = await fetchText(`https://t.me/s/${tgChannel}`);
+      const items = parseTelegramHtml(text, feed, cutoffMs);
+      console.log(`[OK] ${feed.name} (Telegram): ${items.length} item relevan`);
+      return {
+        items,
+        report: feed.id
+          ? {
+              source_id: feed.id,
+              status: items.length > 0 ? 'ok' : 'empty',
+              items_count: items.length,
+              error: items.length > 0 ? null : 'Tidak ada pesan relevan terbaru.',
+            }
+          : null,
+      };
+    }
+
+    let targetUrl = feed.url;
+    const parsedUrl = new URL(targetUrl);
+    if (/(?:^|\.)youtube\.com$/i.test(parsedUrl.hostname)) {
+      const chMatch = parsedUrl.pathname.match(/^\/channel\/(UC[\w-]+)/);
+      if (chMatch) {
+        targetUrl = `https://www.youtube.com/feeds/videos.xml?channel_id=${chMatch[1]}`;
+      }
+    }
+
+    const { text, finalUrl } = await fetchText(targetUrl);
+    let items = parseXmlItems(text, feed, cutoffMs);
+
+    if (items === null) {
+      let fallbackUrl = null;
+      if (/(?:^|\.)youtube\.com$/i.test(new URL(finalUrl).hostname)) {
+        const idMatch =
+          text.match(/"externalId"\s*:\s*"(UC[\w-]{10,})"/) ||
+          text.match(/\/channel\/(UC[\w-]{10,})/);
+        fallbackUrl = idMatch
+          ? `https://www.youtube.com/feeds/videos.xml?channel_id=${idMatch[1]}`
+          : buildGoogleNewsSiteFeed(feed.url);
+      } else {
+        fallbackUrl = discoverFeedUrlFromHtml(text, finalUrl) || buildGoogleNewsSiteFeed(feed.url);
+      }
+
+      const fallback = await fetchText(fallbackUrl);
+      items = parseXmlItems(fallback.text, feed, cutoffMs) || [];
+    }
+
+    console.log(`[OK] ${feed.name}: ${items.length} item relevan`);
+    return {
+      items,
+      report: feed.id
+        ? {
+            source_id: feed.id,
+            status: items.length > 0 ? 'ok' : 'empty',
+            items_count: items.length,
+            error: items.length > 0 ? null : `Tidak ada berita relevan dalam ${MAX_SYNC_AGE_DAYS} hari terakhir.`,
+          }
+        : null,
+    };
+  } catch (err) {
+    console.warn(`[WARN] ${feed.name} gagal: ${err.message}`);
+    return {
+      items: [],
+      report: feed.id
+        ? {
+            source_id: feed.id,
+            status: 'failed',
+            items_count: 0,
+            error: String(err.message || 'Gagal mengambil sumber').slice(0, 250),
+          }
+        : null,
+    };
+  }
+}
+
+async function loadFeedsFromBackend(ingestUrl, ingestToken) {
+  const configUrl = (process.env.NEWS_CONFIG_URL || '').trim() || ingestUrl.replace(/\/news\/ingest\/?$/, '/news/sync-config');
+  try {
+    const res = await fetch(configUrl, {
+      headers: {
+        Accept: 'application/json',
+        'X-Sync-Token': ingestToken,
+      },
+    });
+    if (!res.ok) return null;
+    const json = await res.json();
+    const list = Array.isArray(json?.data) ? json.data : [];
+    return list.length > 0 ? list : null;
+  } catch {
+    return null;
+  }
+}
+
+async function loadExistingItems(cutoffMs) {
   try {
     const raw = await fs.readFile(OUTPUT_PATH, 'utf8');
     const parsed = JSON.parse(raw);
     const rawItems = Array.isArray(parsed.items) ? parsed.items : [];
-    const validItems = rawItems.filter((item) => isInScope(item.title || '', item.source || ''));
+    const validItems = rawItems.filter((item) => {
+      const ts = item.publishedIso ? Date.parse(item.publishedIso) : 0;
+      if (ts && ts < cutoffMs) return false;
+      if (isNoiseTitle(item.title || '')) return false;
+      if (isCrimeNews(`${item.title || ''} ${item.summary || ''}`)) return false;
+      return isInScope(item.title || '', item.source || '');
+    });
     return { rawItems, validItems };
   } catch {
     return { rawItems: [], validItems: [] };
@@ -349,31 +741,48 @@ async function loadExistingItems() {
 }
 
 async function main() {
-  const { rawItems, validItems: existingItems } = await loadExistingItems();
-  const freshItems = [];
+  const cutoffMs = Date.now() - MAX_SYNC_AGE_DAYS * 24 * 60 * 60 * 1000;
+  const ingestUrl = (process.env.NEWS_INGEST_URL || '').trim();
+  const ingestToken = (process.env.NEWS_INGEST_TOKEN || '').trim();
 
-  for (const feed of FEEDS) {
-    const items = await fetchFeed(feed);
+  let feeds = DEFAULT_FEEDS;
+  if (ingestUrl && ingestToken) {
+    const remoteFeeds = await loadFeedsFromBackend(ingestUrl, ingestToken);
+    if (remoteFeeds) {
+      feeds = remoteFeeds;
+      console.log(`[CONFIG] Memakai ${feeds.length} sumber aktif dari backend.`);
+    }
+  }
+
+  const { rawItems, validItems: existingItems } = await loadExistingItems(cutoffMs);
+  const freshItems = [];
+  const sourceReports = [];
+
+  for (const feed of feeds) {
+    const { items, report } = await fetchFeed(feed, cutoffMs);
     freshItems.push(...items);
-    // Jeda 1.2 detik antar host sesuai etika crawling
+    if (report) sourceReports.push(report);
     await new Promise((r) => setTimeout(r, 1200));
   }
 
   if (freshItems.length === 0 && existingItems.length === 0) {
-    console.error('[ERROR] Tidak ada berita relevan yang berhasil diambil. File lama dipertahankan.');
+    console.error('[ERROR] Tidak ada berita relevan yang berhasil diambil.');
     process.exit(1);
   }
 
-  // Gabungkan berita baru + arsip lama yang valid, dedup berdasarkan judul ternormalisasi
-  const dedupMap = new Map();
+  const seenUrls = new Set();
+  const seenTitles = new Set();
+  const deduped = [];
   for (const item of [...freshItems, ...existingItems]) {
-    const key = (item.title || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
-    if (key && !dedupMap.has(key)) {
-      dedupMap.set(key, item);
-    }
+    const urlKey = normalizeUrl(item.articleUrl || item.url || '');
+    const titleKey = normalizeComparisonKey(item.title || '');
+    if (!titleKey || (urlKey && seenUrls.has(urlKey)) || seenTitles.has(titleKey)) continue;
+    if (urlKey) seenUrls.add(urlKey);
+    seenTitles.add(titleKey);
+    deduped.push(item);
   }
 
-  const merged = Array.from(dedupMap.values())
+  const merged = deduped
     .sort((a, b) => {
       const ta = a.publishedIso ? Date.parse(a.publishedIso) : 0;
       const tb = b.publishedIso ? Date.parse(b.publishedIso) : 0;
@@ -413,9 +822,6 @@ async function main() {
     console.log(`[SKIP] File lokal sama (${merged.length} berita relevan).`);
   }
 
-  // Push ke Backend Laravel cPanel jika NEWS_INGEST_URL & NEWS_INGEST_TOKEN dikonfigurasi
-  const ingestUrl = (process.env.NEWS_INGEST_URL || '').trim();
-  const ingestToken = (process.env.NEWS_INGEST_TOKEN || '').trim();
   if (ingestUrl && ingestToken) {
     const itemsToPush = merged
       .map((item) => ({
@@ -438,8 +844,9 @@ async function main() {
         'X-Sync-Token': ingestToken,
       },
       body: JSON.stringify({
-        trigger: process.env.NEWS_SYNC_TRIGGER || 'windows-sync',
+        trigger: process.env.NEWS_SYNC_TRIGGER || 'windows-pc',
         items: itemsToPush,
+        ...(sourceReports.length > 0 ? { source_reports: sourceReports } : {}),
       }),
     });
 
