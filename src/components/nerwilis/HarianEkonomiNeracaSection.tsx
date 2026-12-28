@@ -134,7 +134,27 @@ const CRIME_KEYWORDS = [
   'penyelundupan',
   'vonis',
   'mayat',
+  'penemuan kerangka',
+  'kasus kematian',
+  'berujung maut',
+  'propam',
+  'kapolres',
+  'kapolsek',
 ];
+
+const TOPIC_TITLE_PATTERNS = [
+  /^berita\s+(?:dan\s+informasi|terbaru|terkini)\b.*\b(?:terkini|terbaru|hari\s+ini)\b/i,
+  /^kumpulan\s+berita\b/i,
+  /^indeks\s+berita\b/i,
+  /^daftar\s+berita\b/i,
+  /^(?:tag|topik|kategori)\s*[:|-]\s*/i,
+  /\bterkini\s+dan\s+terbaru\s+hari\s+ini\b/i,
+];
+
+function isTopicTitle(title: string): boolean {
+  const cleaned = title.trim();
+  return TOPIC_TITLE_PATTERNS.some((rx) => rx.test(cleaned));
+}
 
 function isCrimeNews(item: ApiNewsItem): boolean {
   const haystack = `${item.title} ${item.summary ?? ''}`.toLowerCase();
@@ -165,6 +185,7 @@ export function HarianEkonomiNeracaSection({
   const [query, setQuery] = useState('');
   const [page, setPage] = useState(1);
   const [selectedNews, setSelectedNews] = useState<ApiNewsItem | null>(null);
+  const [failedImageId, setFailedImageId] = useState<number | null>(null);
 
   const apiPath = useMemo(() => {
     const params = new URLSearchParams();
@@ -187,7 +208,7 @@ export function HarianEkonomiNeracaSection({
   const { data, loading, error, refetch } = useApiQuery<PaginatedResponse<ApiNewsItem>>(apiPath);
 
   const items = useMemo(
-    () => (data?.data ?? []).filter((item) => !isCrimeNews(item)),
+    () => (data?.data ?? []).filter((item) => !isCrimeNews(item) && !isTopicTitle(item.title)),
     [data]
   );
   const currentPage = data?.meta?.current_page ?? data?.current_page ?? page;
@@ -611,6 +632,19 @@ export function HarianEkonomiNeracaSection({
               <DialogTitle className="font-display font-bold text-[18.5px] text-[#1C1C1C] leading-snug whitespace-normal">
                 {selectedNews.title}
               </DialogTitle>
+
+              {selectedNews.image_url &&
+                safeHref(selectedNews.image_url) !== '#' &&
+                failedImageId !== selectedNews.id && (
+                  <img
+                    src={safeHref(selectedNews.image_url)}
+                    alt={selectedNews.title}
+                    loading="lazy"
+                    referrerPolicy="no-referrer"
+                    onError={() => setFailedImageId(selectedNews.id)}
+                    className="aspect-[16/9] max-h-[200px] w-full object-cover rounded-xl bg-[#F0F0F0]"
+                  />
+                )}
 
               <div className="h-[180px] overflow-y-auto pr-1 rounded-xl bg-[#FAFAFA] ring-1 ring-black/5 p-3.5">
                 <p className="text-[14px] text-[#3D3D3D] leading-relaxed">

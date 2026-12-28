@@ -45,6 +45,11 @@ interface NewsSyncResponse {
     active_news_count: number;
     archived_news_count: number;
     last_sync: NewsSyncLogRow | null;
+    ai_classifier?: {
+      enabled: boolean;
+      provider: string;
+      model: string;
+    };
   };
   logs: PaginatedResponse<NewsSyncLogRow>;
 }
@@ -181,16 +186,30 @@ export function SuperAdminNewsSyncPanel({ onNotify, onError, onRequestConfirm }:
                 : 'Belum pernah'}
             </CardTitle>
           </CardHeader>
-          <CardContent className="text-xs text-[#526075]">
+          <CardContent className="text-xs text-[#526075] space-y-1.5">
             {summary?.last_sync ? (
-              <span>
+              <div>
                 Status:{' '}
                 <strong className="text-[#0A58CA] uppercase">{summary.last_sync.status}</strong> (
                 +{summary.last_sync.inserted} baru)
-              </span>
+              </div>
             ) : (
-              'Klik Sync Berita Sekarang untuk memulai'
+              <div>Klik Sync Berita Sekarang untuk memulai</div>
             )}
+            <div className="flex flex-wrap items-center gap-1.5">
+              {summary?.ai_classifier?.enabled ? (
+                <Badge variant="success">
+                  Hybrid AI Aktif ({summary.ai_classifier.model})
+                </Badge>
+              ) : (
+                <>
+                  <Badge variant="secondary">Mode Rule-Based V2</Badge>
+                  <span className="text-[11px] text-[#526075]">
+                    Filter AI Lapis 2 opsional via GEMINI_API_KEY
+                  </span>
+                </>
+              )}
+            </div>
           </CardContent>
         </Card>
       </div>
@@ -201,8 +220,9 @@ export function SuperAdminNewsSyncPanel({ onNotify, onError, onRequestConfirm }:
           <div>
             <CardTitle>Kontrol Scraping Berita Nerwilis &amp; Riwayat Sync</CardTitle>
             <CardDescription>
-              Jalankan pengambilan berita RSS (portal + media sosial non-kriminal) atau arsipkan
-              berita lama (&gt; 7 hari) langsung dari panel ini.
+              Ambil berita dari News Sitemap portal Babel, RSS, YouTube, dan Telegram publik dengan
+              filter Hybrid (Rule-Based V2 + AI Lapis 2 opsional), atau arsipkan berita lama (&gt; 7
+              hari).
             </CardDescription>
           </div>
           <div className="flex flex-wrap items-center gap-2">
