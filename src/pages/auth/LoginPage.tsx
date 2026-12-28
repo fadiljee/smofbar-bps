@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Eye, EyeOff, FileText, Lock, LogIn, Mail, ShieldCheck, UserX } from 'lucide-react';
+import { Eye, EyeOff, FileText, Lock, Mail, ShieldCheck, UserX } from 'lucide-react';
 import { AuthSkyLayout } from '../../components/auth/AuthSkyLayout';
+import { BpsLogoBadge } from '../../components/common/VisualAssets';
 import { Alert, AlertDescription } from '../../components/ui/alert';
 import { useAuth } from '../../context/AuthContext';
 import { extractErrorMessage } from '../../lib/api';
@@ -31,8 +32,8 @@ export function LoginPage() {
   return (
     <AuthSkyLayout>
       <div className="flex flex-col items-center text-center">
-        <div className="auth-icon-badge">
-          <LogIn className="size-6 text-[#0A58CA]" aria-hidden="true" />
+        <div className="auth-icon-badge p-2">
+          <BpsLogoBadge className="h-9 w-auto" />
         </div>
 
         <div className="space-y-1.5 mt-4 mb-6">
