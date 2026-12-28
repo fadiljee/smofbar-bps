@@ -135,6 +135,7 @@ const CRIME_KEYWORDS = [
   'vonis',
   'mayat',
   'penemuan kerangka',
+  'tengkorak',
   'kasus kematian',
   'berujung maut',
   'propam',
