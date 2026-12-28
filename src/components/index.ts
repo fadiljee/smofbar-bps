@@ -1,4 +1,5 @@
 export { BackToTopButton } from './common/BackToTopButton';
+export { ErrorStatePage } from './common/ErrorStatePage';
 export { ApiErrorCard, ApiLinkButton } from './common/ApiStateFeedback';
 export { DynamicTeamCardGrid, DynamicTeamCardItem } from './common/DynamicTeamCardGrid';
 export {

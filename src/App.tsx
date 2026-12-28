@@ -5,6 +5,7 @@ import {
   BackToTopButton,
   BpsLogoBadge,
   CardGridSkeleton,
+  ErrorStatePage,
   MobileMenuPopover,
   MoreMenuOverlay,
   Navbar,
@@ -69,32 +70,26 @@ class PageErrorBoundary extends Component<
 
   render() {
     if (this.state.hasError) {
+      const handleReset = () => this.setState({ hasError: false, message: '' });
+      const handleGoHome = () => {
+        this.setState({ hasError: false, message: '' });
+        this.props.onGoHome();
+      };
       return (
-        <div className="container-smofbar py-16">
-          <div className="card max-w-xl mx-auto p-6 space-y-4">
-            <h2 className="text-lg font-semibold text-[#0F172A]">Halaman gagal ditampilkan</h2>
-            <p className="text-sm text-[#526075]">{this.state.message}</p>
-            <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
-                onClick={() => this.setState({ hasError: false, message: '' })}
-                className="btn-brand"
-              >
-                Coba Muat Ulang
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  this.setState({ hasError: false, message: '' });
-                  this.props.onGoHome();
-                }}
-                className="btn-white"
-              >
-                Kembali ke Beranda
-              </button>
-            </div>
-          </div>
-        </div>
+        <ErrorStatePage
+          code="500"
+          title="Ups, halaman mengalami kendala"
+          description="Terjadi gangguan sementara saat memuat tampilan ini. Coba muat ulang halaman atau kembali ke Beranda."
+          detailMessage={this.state.message}
+          primaryActionLabel="Coba Muat Ulang"
+          onPrimaryAction={handleReset}
+          secondaryActionLabel="Kembali ke Beranda"
+          onSecondaryAction={handleGoHome}
+          onBrandClick={handleGoHome}
+          headerActionLabel="Beranda"
+          onHeaderAction={handleGoHome}
+          fullScreenOverlay
+        />
       );
     }
     return this.props.children;
@@ -227,6 +222,29 @@ function AuthenticatedPortal({ intendedPath }: { intendedPath?: string | null })
     }
   }, [effectivePage, intendedPath, isUnknownPath]);
 
+  useEffect(() => {
+    if (isUnknownPath) {
+      document.title = '404 Halaman Tidak Ditemukan | SMOFBAR BPS Bangka Barat';
+    }
+  }, [isUnknownPath]);
+
+  if (isUnknownPath) {
+    return (
+      <PortalProvider enabled>
+        <ErrorStatePage
+          code="404"
+          title="Ups, sepertinya kita tersesat"
+          description="Halaman yang Anda cari tidak tersedia di portal SMOFBAR. Mari kembali ke halaman yang lebih familiar."
+          primaryActionLabel="Kembali ke Beranda"
+          onPrimaryAction={() => handleNavigate('01')}
+          onBrandClick={() => handleNavigate('01')}
+          headerActionLabel="Beranda"
+          onHeaderAction={() => handleNavigate('01')}
+        />
+      </PortalProvider>
+    );
+  }
+
   const navigationProps: PageNavigationProps = {
     isMoreOpen,
     onNavigate: handleNavigate,
@@ -261,39 +279,18 @@ function AuthenticatedPortal({ intendedPath }: { intendedPath?: string | null })
             }}
           >
             <motion.div
-              key={isUnknownPath ? 'not-found' : effectivePage}
+              key={effectivePage}
               initial={{ opacity: 0, y: 4 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
               className="relative z-10 w-full flex-1 flex flex-col min-h-[calc(100dvh-88px)]"
             >
-              {isUnknownPath ? (
-                <main id="main-content" className="container-smofbar py-16">
-                  <div className="card max-w-xl mx-auto p-6 sm:p-8 space-y-4">
-                    <p className="text-[12px] font-semibold text-[#0A58CA]">404</p>
-                    <h1 className="font-display text-[24px] font-semibold text-[#0F172A]">
-                      Halaman tidak ditemukan
-                    </h1>
-                    <p className="text-[14px] text-[#526075]">
-                      Alamat yang Anda buka tidak tersedia di portal SMOFBAR.
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => handleNavigate('01')}
-                      className="btn-brand px-5 min-h-11"
-                    >
-                      Kembali ke Beranda
-                    </button>
-                  </div>
-                </main>
-              ) : (
-                <PageErrorBoundary resetKey={effectivePage} onGoHome={() => handleNavigate('01')}>
-                  <Suspense fallback={<LazySubpageFallback />}>
-                    <ActivePage {...navigationProps} />
-                  </Suspense>
-                </PageErrorBoundary>
-              )}
+              <PageErrorBoundary resetKey={effectivePage} onGoHome={() => handleNavigate('01')}>
+                <Suspense fallback={<LazySubpageFallback />}>
+                  <ActivePage {...navigationProps} />
+                </Suspense>
+              </PageErrorBoundary>
             </motion.div>
           </AnimatePresence>
 
@@ -309,9 +306,11 @@ function AuthenticatedPortal({ intendedPath }: { intendedPath?: string | null })
             transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
             className="w-full"
           >
-            <Suspense fallback={<AppShellSkeleton />}>
-              <ActivePage {...navigationProps} />
-            </Suspense>
+            <PageErrorBoundary resetKey={effectivePage} onGoHome={() => handleNavigate('01')}>
+              <Suspense fallback={<AppShellSkeleton />}>
+                <ActivePage {...navigationProps} />
+              </Suspense>
+            </PageErrorBoundary>
           </motion.div>
         </AnimatePresence>
       )}
