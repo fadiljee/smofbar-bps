@@ -5,6 +5,7 @@ import { PageId } from '../../types';
 
 interface HomeFooterSectionProps {
   onNavigate: (page: PageId) => void;
+  onScrollToTop?: () => void;
 }
 
 const SOCIAL_LINKS: { type: 'ig' | 'yt' | 'fb'; label: string; href: string }[] = [
@@ -40,7 +41,7 @@ const QUICK_PORTAL_LINKS: { label: string; href: string }[] = [
 
 const OFFICE_COORDINATES = '-2.054635758422748,105.20441950031176';
 
-export function HomeFooterSection({ onNavigate }: HomeFooterSectionProps) {
+export function HomeFooterSection({ onNavigate, onScrollToTop }: HomeFooterSectionProps) {
   const [mapLayer, setMapLayer] = useState<'h' | 'm'>('h');
 
   return (
@@ -183,7 +184,11 @@ export function HomeFooterSection({ onNavigate }: HomeFooterSectionProps) {
 
               <button
                 type="button"
-                onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+                onClick={() =>
+                  onScrollToTop
+                    ? onScrollToTop()
+                    : window.scrollTo({ top: 0, behavior: 'smooth' })
+                }
                 className="btn-white px-4 min-h-11 sm:min-h-10"
               >
                 <ArrowUp className="size-4 text-[#0A58CA]" aria-hidden="true" />
