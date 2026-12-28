@@ -101,6 +101,41 @@ const DEFAULT_FEEDS = [
     type: 'rss',
   },
   {
+    name: 'ANTARA Babel (Bangka Barat)',
+    url: 'https://babel.antaranews.com/rss/bangka-barat.xml',
+    type: 'rss',
+  },
+  {
+    name: 'Babel Review',
+    url: 'https://babelreview.co.id/feed/',
+    type: 'rss',
+  },
+  {
+    name: 'Fakta Berita Babel',
+    url: 'https://faktaberita.co.id/feed/',
+    type: 'rss',
+  },
+  {
+    name: 'Kilas Babel',
+    url: 'https://kilasbabel.com/feed/',
+    type: 'rss',
+  },
+  {
+    name: 'Detik Babel',
+    url: 'https://detikbabel.com/feed/',
+    type: 'rss',
+  },
+  {
+    name: 'Bangka Terkini',
+    url: 'https://bangkaterkini.id/feed/',
+    type: 'rss',
+  },
+  {
+    name: 'iNews Babel (News Sitemap)',
+    url: 'https://babel.inews.id/sitemap.xml',
+    type: 'rss',
+  },
+  {
     name: 'Google News Sosial & Kesejahteraan Bangka Barat',
     url:
       'https://news.google.com/rss/search?q=' +
@@ -1124,6 +1159,113 @@ async function fetchText(url) {
   }
 }
 
+async function fetchYouTubeViaApi(feed, cutoffMs) {
+  const apiKey = (process.env.YOUTUBE_API_KEY || '').trim();
+  if (!apiKey) return null;
+
+  let parsedUrl;
+  try {
+    parsedUrl = new URL(feed.url);
+  } catch {
+    return null;
+  }
+
+  const host = parsedUrl.hostname.toLowerCase().replace(/^www\./, '');
+  if (host !== 'youtube.com' && host !== 'm.youtube.com') return null;
+
+  const cleanPath = parsedUrl.pathname.replace(/^\/+|\/+$/g, '');
+  const queryChannelId = parsedUrl.searchParams.get('channel_id') || '';
+  let channelId = /^UC[\w-]+$/.test(queryChannelId) ? queryChannelId : null;
+  let handle = null;
+
+  if (!channelId) {
+    const chMatch = cleanPath.match(/^channel\/(UC[\w-]+)/);
+    const handleMatch = cleanPath.match(/^@([\w.-]+)/);
+    if (chMatch) channelId = chMatch[1];
+    else if (handleMatch) handle = handleMatch[1];
+    else return null;
+  }
+
+  let uploadsPlaylistId = null;
+  let channelTitle = feed.name;
+  const headers = { 'X-Goog-Api-Key': apiKey };
+
+  try {
+    if (handle) {
+      const chUrl = `https://www.googleapis.com/youtube/v3/channels?part=contentDetails,snippet&forHandle=${encodeURIComponent(handle)}`;
+      const chRes = await fetch(chUrl, { headers, signal: AbortSignal.timeout(8000) });
+      if (!chRes.ok) {
+        console.warn(`[WARN] YouTube Data API v3 channels gagal (HTTP ${chRes.status}), fallback ke Atom RSS.`);
+        return null;
+      }
+      const chJson = await chRes.json();
+      uploadsPlaylistId = chJson?.items?.[0]?.contentDetails?.relatedPlaylists?.uploads || '';
+      const apiTitle = decodeXmlEntities(chJson?.items?.[0]?.snippet?.title || '');
+      if (apiTitle) channelTitle = apiTitle;
+    } else if (channelId && channelId.startsWith('UC')) {
+      uploadsPlaylistId = `UU${channelId.slice(2)}`;
+    }
+
+    if (!uploadsPlaylistId) return null;
+
+    const plUrl = `https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&playlistId=${encodeURIComponent(uploadsPlaylistId)}&maxResults=15`;
+    const plRes = await fetch(plUrl, { headers, signal: AbortSignal.timeout(8000) });
+    if (!plRes.ok) {
+      console.warn(`[WARN] YouTube Data API v3 playlistItems gagal (HTTP ${plRes.status}), fallback ke Atom RSS.`);
+      return null;
+    }
+    const plJson = await plRes.json();
+    const entries = Array.isArray(plJson?.items) ? plJson.items : [];
+    const items = [];
+
+    for (const entry of entries) {
+      const snippet = entry?.snippet || {};
+      const videoId = String(snippet?.resourceId?.videoId || '').trim();
+      const rawTitle = String(snippet?.title || '');
+      const titleLower = rawTitle.trim().toLowerCase();
+      if (!videoId || titleLower === 'private video' || titleLower === 'deleted video') continue;
+
+      const itemChannelTitle = decodeXmlEntities(snippet?.channelTitle || channelTitle) || channelTitle;
+      const thumb =
+        snippet?.thumbnails?.high?.url ||
+        snippet?.thumbnails?.medium?.url ||
+        snippet?.thumbnails?.default?.url ||
+        null;
+
+      const item = buildItem(
+        {
+          rawTitle,
+          rawUrl: `https://www.youtube.com/watch?v=${videoId}`,
+          rawDesc: snippet?.description || '',
+          rawDate: snippet?.publishedAt || '',
+          source: itemChannelTitle,
+          sourceUrl: feed.url,
+          imageUrl: thumb,
+          extraContext: itemChannelTitle,
+        },
+        cutoffMs
+      );
+      if (item) items.push(item);
+    }
+
+    console.log(`[OK] ${feed.name} (YouTube API v3): ${items.length} item relevan`);
+    return {
+      items,
+      report: feed.id
+        ? {
+            source_id: feed.id,
+            status: items.length > 0 ? 'ok' : 'empty',
+            items_count: items.length,
+            error: items.length > 0 ? null : `Tidak ada video relevan dalam ${MAX_SYNC_AGE_DAYS} hari terakhir.`,
+          }
+        : null,
+    };
+  } catch (err) {
+    console.warn(`[WARN] YouTube Data API v3 fallback ke Atom RSS (${feed.name}): ${err.message}`);
+    return null;
+  }
+}
+
 async function fetchFeed(feed, cutoffMs) {
   try {
     const tgChannel = extractTelegramChannel(feed.url);
@@ -1142,6 +1284,11 @@ async function fetchFeed(feed, cutoffMs) {
             }
           : null,
       };
+    }
+
+    const ytApiResult = await fetchYouTubeViaApi(feed, cutoffMs);
+    if (ytApiResult) {
+      return ytApiResult;
     }
 
     let targetUrl = feed.url;
