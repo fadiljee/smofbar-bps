@@ -10,12 +10,14 @@ import {
 } from 'lucide-react';
 import { formatNumberId, formatPercentId } from '../../lib/format';
 import type { ApiSocialSurvey } from '../../types';
+import { Input } from '../ui/input';
 import { SelectField } from '../ui/select';
 
 export interface SocialSurveyOverviewPanelProps {
   surveys: ApiSocialSurvey[];
   activeId: number | null;
   onSelectSurvey: (surveyId: number) => void;
+  isArchiveView?: boolean;
 }
 
 function progressBarClass(pct: number): string {
@@ -33,6 +35,7 @@ export function SocialSurveyOverviewPanel({
   surveys,
   activeId,
   onSelectSurvey,
+  isArchiveView = false,
 }: SocialSurveyOverviewPanelProps) {
   const [expanded, setExpanded] = useState(true);
   const [stateFilter, setStateFilter] = useState<'all' | 'progress' | 'done'>('all');
@@ -125,7 +128,9 @@ export function SocialSurveyOverviewPanel({
           </span>
           <div className="min-w-0">
             <h3 className="text-[15px] font-semibold text-[#0F172A] truncate">
-              Perbandingan {totals.totalSurveys} kegiatan survei
+              {isArchiveView
+                ? `Perbandingan ${totals.totalSurveys} kegiatan arsip`
+                : `Perbandingan ${totals.totalSurveys} kegiatan survei`}
             </h3>
             <p className="text-[12px] text-[#526075]">
               Pilih salah satu kartu untuk membuka detail grafik dan tabel
@@ -150,7 +155,9 @@ export function SocialSurveyOverviewPanel({
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         <div className="rounded-xl bg-white border border-[#DCE5F0] px-3.5 py-3">
-          <p className="text-[12px] font-medium text-[#526075]">Kegiatan aktif</p>
+          <p className="text-[12px] font-medium text-[#526075]">
+            {isArchiveView ? 'Kegiatan arsip' : 'Kegiatan aktif'}
+          </p>
           <p className="mt-1 text-[20px] font-semibold text-[#0F172A] tabular-nums leading-tight">
             {totals.totalSurveys}{' '}
             <span className="text-[12px] font-normal text-[#526075]">
@@ -236,13 +243,13 @@ export function SocialSurveyOverviewPanel({
                     aria-hidden="true"
                     className="size-3.5 text-[#526075] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
                   />
-                  <input
+                  <Input
                     type="search"
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
                     placeholder="Cari nama kegiatan"
                     aria-label="Cari kegiatan survei sosial"
-                    className="w-full h-11 sm:h-9 rounded-xl bg-white border border-[#7A8CA3] focus-visible:border-[#0B63CE] focus-visible:ring-2 focus-visible:ring-[#E8F3FF] focus-visible:outline-none pl-8 pr-3 text-[16px] sm:text-[12px] text-[#0F172A] placeholder:text-[#526075]"
+                    className="h-11 sm:h-9 bg-white pl-8 pr-3 text-[16px] sm:text-[12px]"
                   />
                 </div>
               )}

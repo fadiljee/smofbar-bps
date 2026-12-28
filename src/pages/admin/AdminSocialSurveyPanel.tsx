@@ -1,5 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  Archive,
+  ArchiveRestore,
   Check,
   Download,
   FileSpreadsheet,
@@ -9,6 +11,13 @@ import {
   Trash2,
   Upload,
 } from 'lucide-react';
+import {
+  SocialSurveyCombobox,
+  SocialSurveyScopeBar,
+  SurveyScopeTab,
+  collectSurveyYears,
+  extractSurveyYear,
+} from '../../components/sosial/SocialSurveyPicker';
 import { ApiErrorCard } from '../../components/common/ApiStateFeedback';
 import { TableRowsSkeleton } from '../../components/common/PageSkeletons';
 import { Badge, StatusBadge } from '../../components/ui/badge';
@@ -69,14 +78,45 @@ export function AdminSocialSurveyPanel({
   const surveysRes = useApiQuery<{ data: ApiSocialSurvey[] }>('/api/sosial/surveys?all=1');
   const surveys = surveysRes.data?.data ?? [];
 
+  const [scope, setScope] = useState<SurveyScopeTab>('active');
+  const [selectedYear, setSelectedYear] = useState('');
   const [selectedSurveyId, setSelectedSurveyId] = useState<number | null>(null);
-  const activeSurveyId = selectedSurveyId ?? surveys[0]?.id ?? null;
+  const [togglingArchive, setTogglingArchive] = useState(false);
+
+  const activeSurveys = useMemo(
+    () => surveys.filter((s) => s.is_active !== false),
+    [surveys]
+  );
+  const archivedSurveys = useMemo(
+    () => surveys.filter((s) => s.is_active === false),
+    [surveys]
+  );
+
+  const scopedSurveys = scope === 'archived' ? archivedSurveys : activeSurveys;
+  const availableYears = useMemo(
+    () => collectSurveyYears(scopedSurveys),
+    [scopedSurveys]
+  );
+  const safeYear =
+    selectedYear && availableYears.includes(selectedYear) ? selectedYear : '';
+  const visibleSurveys = useMemo(() => {
+    if (!safeYear) return scopedSurveys;
+    return scopedSurveys.filter((s) => extractSurveyYear(s) === safeYear);
+  }, [scopedSurveys, safeYear]);
+
+  const activeSurveyId =
+    selectedSurveyId !== null && visibleSurveys.some((s) => s.id === selectedSurveyId)
+      ? selectedSurveyId
+      : visibleSurveys[0]?.id ?? null;
 
   const detailRes = useApiQuery<{ data: ApiSocialSurveyDetailResponse }>(
     activeSurveyId ? `/api/sosial/surveys/${activeSurveyId}` : null
   );
   const detail = detailRes.data?.data ?? null;
-  const activeSurvey = detail?.survey ?? surveys.find((s) => s.id === activeSurveyId) ?? null;
+  const activeSurvey =
+    (detail && detail.survey.id === activeSurveyId ? detail.survey : null) ??
+    visibleSurveys.find((s) => s.id === activeSurveyId) ??
+    null;
   const assignments = detail?.assignments ?? [];
   const isFasih = activeSurvey?.mode === 'fasih';
 
@@ -220,6 +260,8 @@ export function AdminSocialSurveyPanel({
       setCreateOpen(false);
       setNewName('');
       setNewPeriod('');
+      setScope('active');
+      setSelectedYear('');
       setSelectedSurveyId(res.data.id);
       surveysRes.refetch();
       onNotify(`Survei "${res.data.name}" berhasil dibuat.`);
@@ -227,6 +269,33 @@ export function AdminSocialSurveyPanel({
       onError(extractErrorMessage(err));
     } finally {
       setCreatingSurvey(false);
+    }
+  };
+
+  const handleToggleArchive = async (survey: ApiSocialSurvey) => {
+    const nextActive = !survey.is_active;
+    setTogglingArchive(true);
+    try {
+      await api(`/api/sosial/surveys/${survey.id}`, {
+        method: 'PUT',
+        body: JSON.stringify({ is_active: nextActive }),
+      });
+      clearApiQueryCache();
+      if (nextActive) {
+        setScope('active');
+        setSelectedYear('');
+        setSelectedSurveyId(survey.id);
+        onNotify(`Survei "${survey.name}" diaktifkan kembali.`);
+      } else {
+        setSelectedSurveyId(null);
+        onNotify(`Survei "${survey.name}" dipindahkan ke Arsip.`);
+      }
+      surveysRes.refetch();
+      detailRes.refetch();
+    } catch (err) {
+      onError(extractErrorMessage(err));
+    } finally {
+      setTogglingArchive(false);
     }
   };
 
@@ -360,105 +429,175 @@ export function AdminSocialSurveyPanel({
             </div>
           ) : (
             <>
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E6E6E6] pb-3">
-                <div className="flex flex-wrap gap-2" role="tablist" aria-label="Pilih survei sosial">
-                  {surveys.map((s) => {
-                    const active = s.id === activeSurveyId;
-                    return (
-                      <button
-                        key={s.id}
-                        type="button"
-                        role="tab"
-                        aria-selected={active}
-                        onClick={() => setSelectedSurveyId(s.id)}
-                        className={`min-h-9 px-3.5 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer ${
-                          active
-                            ? 'bg-[#0B63CE] text-white'
-                            : 'bg-[#F0F0F0] hover:bg-[#E8F3FF] text-[#3D3D3D] hover:text-[#0A58CA]'
-                        }`}
-                      >
-                        <span>{s.name}</span>
-                        {s.stats && (
-                          <span
-                            className={`px-1.5 py-0.5 rounded-full text-[10.5px] tabular-nums ${
-                              active ? 'bg-white/20 text-white' : 'bg-white text-[#0A58CA]'
-                            }`}
-                          >
-                            {s.stats.percent_realisasi.toFixed(0)}%
-                          </span>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
+              <SocialSurveyScopeBar
+                scope={scope}
+                onScopeChange={(nextScope) => {
+                  setScope(nextScope);
+                  setSelectedYear('');
+                  setSelectedSurveyId(null);
+                }}
+                activeCount={activeSurveys.length}
+                archivedCount={archivedSurveys.length}
+                showScopeTabs={surveys.length > 0}
+                years={availableYears}
+                selectedYear={safeYear}
+                onYearChange={(nextYear) => {
+                  setSelectedYear(nextYear);
+                  setSelectedSurveyId(null);
+                }}
+              />
 
-                {activeSurvey && (
-                  <div className="flex flex-wrap items-center gap-2">
-                    <input
-                      ref={fileInputRef}
-                      type="file"
-                      aria-label="Pilih file Excel progres mitra sosial"
-                      accept=".xlsx,.xls,.csv"
-                      onChange={handlePickFile}
-                      className="hidden"
-                    />
-                    <Button
-                      size="sm"
-                      variant="secondary"
-                      onClick={() => fileInputRef.current?.click()}
-                    >
-                      <Upload className="size-3.5" />
-                      <span>Impor Excel</span>
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      disabled={!detail || assignments.length === 0}
-                      onClick={() => detail && exportSocialSurveyToExcel(detail)}
-                    >
-                      <Download className="size-3.5" />
-                      <span>Ekspor Excel</span>
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => downloadSocialSurveyTemplate(activeSurvey.mode)}
-                    >
-                      <FileSpreadsheet className="size-3.5" />
-                      <span>Template</span>
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => setAddRowOpen(true)}
-                    >
-                      <Plus className="size-3.5" />
-                      <span>Baris</span>
-                    </Button>
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      aria-label={`Hapus survei ${activeSurvey.name}`}
-                      onClick={() =>
-                        onRequestConfirm({
-                          title: 'Hapus Kegiatan Survei?',
-                          description: `Survei "${activeSurvey.name}" beserta seluruh baris progres mitranya akan dihapus permanen.`,
-                          confirmLabel: 'Ya, Hapus',
-                          onConfirm: async () => {
-                            await api(`/api/sosial/surveys/${activeSurvey.id}`, { method: 'DELETE' });
-                            clearApiQueryCache();
-                            setSelectedSurveyId(null);
-                            surveysRes.refetch();
-                            onNotify('Survei berhasil dihapus.');
-                          },
-                        })
-                      }
-                    >
-                      <Trash2 className="size-4 text-red-600" />
-                    </Button>
+              {visibleSurveys.length === 0 ? (
+                <div className="rounded-2xl border border-dashed border-[#D1D5DB] bg-[#FAFAFA] p-6 text-center space-y-3">
+                  <p className="text-sm font-semibold text-[#1C1C1C]">
+                    {scope === 'archived'
+                      ? 'Belum ada kegiatan survei yang diarsipkan'
+                      : 'Tidak ada survei aktif pada filter saat ini'}
+                  </p>
+                  <p className="text-xs text-[#6B6B6B] max-w-md mx-auto">
+                    {scope === 'archived'
+                      ? 'Gunakan tombol Arsipkan pada survei yang sudah selesai agar ringkasan aktif tetap fokus.'
+                      : 'Lihat tab Arsip, ubah pilihan tahun, atau buat survei baru.'}
+                  </p>
+                  <div className="flex flex-wrap justify-center gap-2">
+                    {safeYear && (
+                      <Button size="sm" variant="outline" onClick={() => setSelectedYear('')}>
+                        Semua Tahun
+                      </Button>
+                    )}
+                    {scope === 'active' && archivedSurveys.length > 0 && (
+                      <Button size="sm" variant="outline" onClick={() => setScope('archived')}>
+                        <Archive className="size-3.5" />
+                        <span>Lihat Arsip ({archivedSurveys.length})</span>
+                      </Button>
+                    )}
+                    {scope === 'archived' && activeSurveys.length > 0 && (
+                      <Button size="sm" variant="outline" onClick={() => setScope('active')}>
+                        Lihat Survei Aktif ({activeSurveys.length})
+                      </Button>
+                    )}
+                    {scope === 'active' && (
+                      <Button size="sm" onClick={() => setCreateOpen(true)}>
+                        <Plus className="size-3.5" />
+                        <span>Survei Baru</span>
+                      </Button>
+                    )}
                   </div>
-                )}
-              </div>
+                </div>
+              ) : (
+                <>
+                  <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 border-b border-[#E6E6E6] pb-3">
+                    <div className="flex-1 min-w-0">
+                      <SocialSurveyCombobox
+                        surveys={visibleSurveys}
+                        activeId={activeSurveyId}
+                        onSelectSurvey={setSelectedSurveyId}
+                        ariaLabel="Pilih survei sosial admin"
+                      />
+                    </div>
+
+                    {activeSurvey && (
+                      <div className="flex flex-wrap items-center gap-2 shrink-0">
+                        <input
+                          ref={fileInputRef}
+                          type="file"
+                          aria-label="Pilih file Excel progres mitra sosial"
+                          accept=".xlsx,.xls,.csv"
+                          onChange={handlePickFile}
+                          className="hidden"
+                        />
+                        <Button
+                          size="sm"
+                          variant="secondary"
+                          onClick={() => fileInputRef.current?.click()}
+                        >
+                          <Upload className="size-3.5" />
+                          <span>Impor Excel</span>
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          disabled={!detail || assignments.length === 0}
+                          onClick={() => detail && exportSocialSurveyToExcel(detail)}
+                        >
+                          <Download className="size-3.5" />
+                          <span>Ekspor Excel</span>
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => downloadSocialSurveyTemplate(activeSurvey.mode)}
+                        >
+                          <FileSpreadsheet className="size-3.5" />
+                          <span>Template</span>
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => setAddRowOpen(true)}
+                        >
+                          <Plus className="size-3.5" />
+                          <span>Baris</span>
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          disabled={togglingArchive}
+                          onClick={() => handleToggleArchive(activeSurvey)}
+                        >
+                          {activeSurvey.is_active ? (
+                            <>
+                              <Archive className="size-3.5" />
+                              <span>Arsipkan</span>
+                            </>
+                          ) : (
+                            <>
+                              <ArchiveRestore className="size-3.5" />
+                              <span>Aktifkan</span>
+                            </>
+                          )}
+                        </Button>
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          aria-label={`Hapus survei ${activeSurvey.name}`}
+                          onClick={() =>
+                            onRequestConfirm({
+                              title: 'Hapus Kegiatan Survei?',
+                              description: `Survei "${activeSurvey.name}" beserta seluruh baris progres mitranya akan dihapus permanen.`,
+                              confirmLabel: 'Ya, Hapus',
+                              onConfirm: async () => {
+                                await api(`/api/sosial/surveys/${activeSurvey.id}`, { method: 'DELETE' });
+                                clearApiQueryCache();
+                                setSelectedSurveyId(null);
+                                surveysRes.refetch();
+                                onNotify('Survei berhasil dihapus.');
+                              },
+                            })
+                          }
+                        >
+                          <Trash2 className="size-4 text-red-600" />
+                        </Button>
+                      </div>
+                    )}
+                  </div>
+
+                  {activeSurvey && !activeSurvey.is_active && (
+                    <div className="rounded-xl border border-[#DCE5F0] bg-[#F4F7FB] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[12.5px] text-[#334155]">
+                      <span>
+                        Status Arsip: tidak masuk ringkasan aktif di subpage Statistik Sosial.
+                      </span>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        disabled={togglingArchive}
+                        onClick={() => handleToggleArchive(activeSurvey)}
+                      >
+                        <ArchiveRestore className="size-3.5" />
+                        <span>Aktifkan Kembali</span>
+                      </Button>
+                    </div>
+                  )}
 
               {/* Summary Strip */}
               {detail && (
@@ -801,6 +940,8 @@ export function AdminSocialSurveyPanel({
                   </TableBody>
                 </Table>
               </div>
+                </>
+              )}
             </>
           )}
         </CardContent>

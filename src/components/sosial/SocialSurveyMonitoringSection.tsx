@@ -5,8 +5,6 @@ import {
   ArrowUpDown,
   BarChart3,
   CheckCircle2,
-  ChevronLeft,
-  ChevronRight,
   ClipboardList,
   Download,
   MapPin,
@@ -38,6 +36,13 @@ import {
 } from '../ui/table';
 import { SocialSurveyCharts } from './SocialSurveyCharts';
 import { SocialSurveyOverviewPanel } from './SocialSurveyOverviewPanel';
+import {
+  SocialSurveyCombobox,
+  SocialSurveyScopeBar,
+  SurveyScopeTab,
+  collectSurveyYears,
+  extractSurveyYear,
+} from './SocialSurveyPicker';
 
 type SortField = 'wilayah' | 'ppl' | 'pml' | 'realisasi' | 'approved' | 'percent' | 'status';
 type SortDirection = 'asc' | 'desc';
@@ -84,18 +89,43 @@ function progressBarColor(pct: number): string {
 }
 
 export function SocialSurveyMonitoringSection() {
-  const surveysRes = useApiQuery<{ data: ApiSocialSurvey[] }>('/api/sosial/surveys');
+  const surveysRes = useApiQuery<{ data: ApiSocialSurvey[] }>('/api/sosial/surveys?all=1');
   const surveys = surveysRes.data?.data ?? [];
 
+  const [scope, setScope] = useState<SurveyScopeTab>('active');
+  const [selectedYear, setSelectedYear] = useState('');
   const [selectedId, setSelectedId] = useState<number | null>(null);
-  const activeId = selectedId ?? surveys[0]?.id ?? null;
-  const activeSurvey = useMemo(
-    () => surveys.find((s) => s.id === activeId) ?? surveys[0] ?? null,
-    [surveys, activeId]
+
+  const activeSurveys = useMemo(
+    () => surveys.filter((s) => s.is_active !== false),
+    [surveys]
   );
-  const activeIdx = useMemo(
-    () => surveys.findIndex((s) => s.id === activeId),
-    [surveys, activeId]
+  const archivedSurveys = useMemo(
+    () => surveys.filter((s) => s.is_active === false),
+    [surveys]
+  );
+
+  const effectiveScope: SurveyScopeTab =
+    activeSurveys.length === 0 && archivedSurveys.length > 0 ? 'archived' : scope;
+  const scopedSurveys = effectiveScope === 'archived' ? archivedSurveys : activeSurveys;
+  const availableYears = useMemo(
+    () => collectSurveyYears(scopedSurveys),
+    [scopedSurveys]
+  );
+  const safeYear =
+    selectedYear && availableYears.includes(selectedYear) ? selectedYear : '';
+  const visibleSurveys = useMemo(() => {
+    if (!safeYear) return scopedSurveys;
+    return scopedSurveys.filter((s) => extractSurveyYear(s) === safeYear);
+  }, [scopedSurveys, safeYear]);
+
+  const activeId =
+    selectedId !== null && visibleSurveys.some((s) => s.id === selectedId)
+      ? selectedId
+      : visibleSurveys[0]?.id ?? null;
+  const activeSurvey = useMemo(
+    () => visibleSurveys.find((s) => s.id === activeId) ?? visibleSurveys[0] ?? null,
+    [visibleSurveys, activeId]
   );
 
   const detailRes = useApiQuery<{ data: ApiSocialSurveyDetailResponse }>(
@@ -117,6 +147,29 @@ export function SocialSurveyMonitoringSection() {
 
   const handleSelectSurvey = (id: number) => {
     setSelectedId(id);
+    setKecFilter('');
+    setStatusFilter('all');
+    setSearch('');
+    setSortField(null);
+    setSortDir('asc');
+    setCurrentPage(1);
+  };
+
+  const handleScopeChange = (nextScope: SurveyScopeTab) => {
+    setScope(nextScope);
+    setSelectedYear('');
+    setSelectedId(null);
+    setKecFilter('');
+    setStatusFilter('all');
+    setSearch('');
+    setSortField(null);
+    setSortDir('asc');
+    setCurrentPage(1);
+  };
+
+  const handleYearChange = (nextYear: string) => {
+    setSelectedYear(nextYear);
+    setSelectedId(null);
     setKecFilter('');
     setStatusFilter('all');
     setSearch('');
@@ -168,19 +221,6 @@ export function SocialSurveyMonitoringSection() {
       </button>
     );
   };
-
-  const surveyPickerOptions = useMemo(
-    () =>
-      surveys.map((s) => {
-        const pct = s.stats?.percent_realisasi ?? 0;
-        const periodPart = s.period ? ` (${s.period})` : '';
-        return {
-          value: String(s.id),
-          label: `${s.name}${periodPart} · ${formatPercentId(pct, 1)}`,
-        };
-      }),
-    [surveys]
-  );
 
   const assignments = detail?.assignments ?? [];
   const summary = detail?.summary;
@@ -309,108 +349,86 @@ export function SocialSurveyMonitoringSection() {
         )}
       </div>
 
-      <SocialSurveyOverviewPanel
-        surveys={surveys}
-        activeId={activeId}
-        onSelectSurvey={handleSelectSurvey}
+      <SocialSurveyScopeBar
+        scope={effectiveScope}
+        onScopeChange={handleScopeChange}
+        activeCount={activeSurveys.length}
+        archivedCount={archivedSurveys.length}
+        showScopeTabs={archivedSurveys.length > 0}
+        years={availableYears}
+        selectedYear={safeYear}
+        onYearChange={handleYearChange}
       />
 
-      <div className="space-y-2.5">
-        {surveys.length <= 4 ? (
-          <div className="flex flex-wrap gap-2" role="tablist" aria-label="Pilih kegiatan survei sosial">
-            {surveys.map((s) => {
-              const active = s.id === activeId;
-              return (
-                <button
-                  key={s.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => handleSelectSurvey(s.id)}
-                  className={`min-h-11 sm:min-h-10 px-4 py-1.5 rounded-xl text-[13px] font-semibold inline-flex items-center gap-2 transition-colors ${
-                    active
-                      ? 'bg-[#0B63CE] text-white'
-                      : 'bg-[#EDF3FA] hover:bg-[#E8F3FF] text-[#334155] hover:text-[#0A58CA]'
-                  }`}
-                >
-                  <span>{s.name}</span>
-                  {s.stats && (
-                    <span
-                      className={`px-2 py-0.5 rounded-full text-[12px] tabular-nums ${
-                        active ? 'bg-[#084FB0] text-white' : 'bg-white text-[#0A58CA]'
-                      }`}
-                    >
-                      {formatPercentId(s.stats.percent_realisasi, 1)}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </div>
-        ) : (
-          <div className="flex flex-wrap items-center gap-2.5">
-            <div className="flex-1 min-w-[220px] max-w-md">
-              <SelectField
-                aria-label="Pilih kegiatan survei sosial"
-                value={activeId !== null ? String(activeId) : ''}
-                onValueChange={(val) => {
-                  const nextId = Number(val);
-                  if (Number.isFinite(nextId) && nextId > 0) {
-                    handleSelectSurvey(nextId);
-                  }
-                }}
-                className="h-11 sm:h-10 text-[13px] font-semibold"
-                options={surveyPickerOptions}
-              />
-            </div>
-
-            <div className="flex items-center gap-2 shrink-0">
+      {visibleSurveys.length === 0 ? (
+        <div className="rounded-2xl border border-dashed border-[#C5D1E0] bg-[#F4F7FB] p-6 text-center space-y-2.5">
+          <p className="text-[14px] font-semibold text-[#0F172A]">
+            Tidak ada kegiatan survei pada filter saat ini
+          </p>
+          <p className="text-[13px] text-[#526075]">
+            Ubah pilihan tahun atau status kegiatan untuk melihat survei lainnya.
+          </p>
+          <div className="flex flex-wrap justify-center gap-2 pt-1">
+            {safeYear && (
               <button
                 type="button"
-                aria-label="Kegiatan sebelumnya"
-                onClick={() => {
-                  const prevIdx = (activeIdx - 1 + surveys.length) % surveys.length;
-                  handleSelectSurvey(surveys[prevIdx].id);
-                }}
-                className="btn-white size-11 sm:size-9 p-0"
+                onClick={() => handleYearChange('')}
+                className="btn-white min-h-11 sm:min-h-9 px-3.5 text-[12.5px]"
               >
-                <ChevronLeft aria-hidden="true" className="size-4" />
+                Semua Tahun
               </button>
-              <span className="px-2 text-[12px] font-semibold text-[#526075] tabular-nums">
-                {activeIdx + 1} / {surveys.length}
-              </span>
-              <button
-                type="button"
-                aria-label="Kegiatan berikutnya"
-                onClick={() => {
-                  const nextIdx = (activeIdx + 1) % surveys.length;
-                  handleSelectSurvey(surveys[nextIdx].id);
-                }}
-                className="btn-white size-11 sm:size-9 p-0"
-              >
-                <ChevronRight aria-hidden="true" className="size-4" />
-              </button>
-            </div>
-          </div>
-        )}
-
-        {surveys.length > 1 && activeSurvey && (
-          <div className="flex flex-wrap items-center gap-2 text-[13px] text-[#526075]">
-            <span>
-              Detail kegiatan:{' '}
-              <strong className="text-[#0F172A] font-semibold">{activeSurvey.name}</strong>
-            </span>
-            {activeSurvey.period && (
-              <span className="rounded-full bg-[#EDF3FA] px-2.5 py-0.5 text-[12px] font-medium text-[#334155]">
-                {activeSurvey.period}
-              </span>
             )}
-            <span className="rounded-full bg-[#E8F3FF] px-2.5 py-0.5 text-[12px] font-semibold text-[#0A58CA]">
-              {activeSurvey.mode === 'fasih' ? 'Mode FASIH' : 'Mode Sederhana'}
-            </span>
+            {effectiveScope === 'archived' && activeSurveys.length > 0 && (
+              <button
+                type="button"
+                onClick={() => handleScopeChange('active')}
+                className="btn-brand min-h-11 sm:min-h-9 px-3.5 text-[12.5px]"
+              >
+                Lihat Survei Aktif
+              </button>
+            )}
           </div>
-        )}
-      </div>
+        </div>
+      ) : (
+        <>
+          <SocialSurveyOverviewPanel
+            surveys={visibleSurveys}
+            activeId={activeId}
+            onSelectSurvey={handleSelectSurvey}
+            isArchiveView={effectiveScope === 'archived'}
+          />
+
+          <div className="space-y-2.5">
+            <SocialSurveyCombobox
+              surveys={visibleSurveys}
+              activeId={activeId}
+              onSelectSurvey={handleSelectSurvey}
+            />
+
+            {visibleSurveys.length > 1 && activeSurvey && (
+              <div className="flex flex-wrap items-center gap-2 text-[13px] text-[#526075]">
+                <span>
+                  Detail kegiatan:{' '}
+                  <strong className="text-[#0F172A] font-semibold">{activeSurvey.name}</strong>
+                </span>
+                {activeSurvey.period && (
+                  <span className="rounded-full bg-[#EDF3FA] px-2.5 py-0.5 text-[12px] font-medium text-[#334155]">
+                    {activeSurvey.period}
+                  </span>
+                )}
+                {!activeSurvey.is_active && (
+                  <span className="rounded-full bg-[#E2E8F0] px-2.5 py-0.5 text-[12px] font-medium text-[#334155]">
+                    Arsip
+                  </span>
+                )}
+                <span className="rounded-full bg-[#E8F3FF] px-2.5 py-0.5 text-[12px] font-semibold text-[#0A58CA]">
+                  {activeSurvey.mode === 'fasih' ? 'Mode FASIH' : 'Mode Sederhana'}
+                </span>
+              </div>
+            )}
+          </div>
+        </>
+      )}
 
       {detailRes.error && (
         <ApiErrorCard
