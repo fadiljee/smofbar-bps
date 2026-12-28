@@ -1,4 +1,5 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { motion } from 'motion/react';
 import {
   Archive,
   Check,
@@ -60,6 +61,7 @@ export function SocialSurveyScopeBar({
   onYearChange,
   className,
 }: SocialSurveyScopeBarProps) {
+  const scopeId = useId();
   const showYearFilter = years.length >= 2;
   if (!showScopeTabs && !showYearFilter) {
     return null;
@@ -79,20 +81,30 @@ export function SocialSurveyScopeBar({
             aria-selected={scope === 'active'}
             onClick={() => onScopeChange('active')}
             className={cn(
-              'min-h-11 sm:min-h-9 px-3 rounded-lg text-[12.5px] font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A58CA]',
+              'relative overflow-hidden min-h-11 sm:min-h-9 px-3 rounded-lg text-[12.5px] font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A58CA]',
               scope === 'active'
-                ? 'bg-[#0B63CE] text-white shadow-xs'
+                ? 'text-white'
                 : 'text-[#334155] hover:bg-white/70 hover:text-[#0A58CA]'
             )}
           >
-            <span>Aktif</span>
-            <span
-              className={cn(
-                'px-1.5 py-0.5 rounded-full text-[11px] tabular-nums',
-                scope === 'active' ? 'bg-[#084FB0] text-white' : 'bg-white text-[#334155]'
-              )}
-            >
-              {activeCount}
+            {scope === 'active' && (
+              <motion.span
+                layoutId={`survey-scope-pill-${scopeId}`}
+                aria-hidden="true"
+                transition={{ type: 'spring', stiffness: 460, damping: 36 }}
+                className="absolute inset-0 rounded-lg bg-[#0B63CE] shadow-xs"
+              />
+            )}
+            <span className="relative z-10 inline-flex items-center gap-1.5">
+              <span>Aktif</span>
+              <span
+                className={cn(
+                  'px-1.5 py-0.5 rounded-full text-[11px] tabular-nums',
+                  scope === 'active' ? 'bg-[#084FB0] text-white' : 'bg-white text-[#334155]'
+                )}
+              >
+                {activeCount}
+              </span>
             </span>
           </button>
 
@@ -102,21 +114,31 @@ export function SocialSurveyScopeBar({
             aria-selected={scope === 'archived'}
             onClick={() => onScopeChange('archived')}
             className={cn(
-              'min-h-11 sm:min-h-9 px-3 rounded-lg text-[12.5px] font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A58CA]',
+              'relative overflow-hidden min-h-11 sm:min-h-9 px-3 rounded-lg text-[12.5px] font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A58CA]',
               scope === 'archived'
-                ? 'bg-[#334155] text-white shadow-xs'
+                ? 'text-white'
                 : 'text-[#334155] hover:bg-white/70 hover:text-[#0F172A]'
             )}
           >
-            <Archive aria-hidden="true" className="size-3.5 shrink-0" />
-            <span>Arsip</span>
-            <span
-              className={cn(
-                'px-1.5 py-0.5 rounded-full text-[11px] tabular-nums',
-                scope === 'archived' ? 'bg-white/20 text-white' : 'bg-white text-[#526075]'
-              )}
-            >
-              {archivedCount}
+            {scope === 'archived' && (
+              <motion.span
+                layoutId={`survey-scope-pill-${scopeId}`}
+                aria-hidden="true"
+                transition={{ type: 'spring', stiffness: 460, damping: 36 }}
+                className="absolute inset-0 rounded-lg bg-[#334155] shadow-xs"
+              />
+            )}
+            <span className="relative z-10 inline-flex items-center gap-1.5">
+              <Archive aria-hidden="true" className="size-3.5 shrink-0" />
+              <span>Arsip</span>
+              <span
+                className={cn(
+                  'px-1.5 py-0.5 rounded-full text-[11px] tabular-nums',
+                  scope === 'archived' ? 'bg-white/20 text-white' : 'bg-white text-[#526075]'
+                )}
+              >
+                {archivedCount}
+              </span>
             </span>
           </button>
         </div>
