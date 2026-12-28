@@ -1,6 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import {
+  Activity,
   Archive as ArchiveBox,
+  Loader2,
   RefreshCw,
   Search,
   Newspaper,
@@ -69,6 +71,13 @@ export function SuperAdminNewsSyncPanel({ onNotify, onError, onRequestConfirm }:
   const [page, setPage] = useState(1);
   const [syncing, setSyncing] = useState(false);
   const [archiving, setArchiving] = useState(false);
+  const [testingAi, setTestingAi] = useState(false);
+  const [aiTestResult, setAiTestResult] = useState<{
+    ok: boolean;
+    message: string;
+    latency_ms: number;
+    status: number | null;
+  } | null>(null);
   const [syncVersion, setSyncVersion] = useState(0);
 
   const [searchInput, setSearchInput] = useState('');
@@ -147,6 +156,41 @@ export function SuperAdminNewsSyncPanel({ onNotify, onError, onRequestConfirm }:
     }
   };
 
+  const handleTestAi = async () => {
+    setTestingAi(true);
+    try {
+      const result = await api<{
+        data: {
+          configured: boolean;
+          ok: boolean;
+          provider: string;
+          model: string;
+          latency_ms: number;
+          status: number | null;
+          message: string;
+        };
+      }>('/api/nerwilis/news-sync/test-ai', { method: 'POST' });
+      setAiTestResult({
+        ok: result.data.ok,
+        message: result.data.message,
+        latency_ms: result.data.latency_ms,
+        status: result.data.status,
+      });
+      if (result.data.ok) {
+        onNotify(result.data.message);
+      } else {
+        onError(result.data.message);
+      }
+      res.refetch();
+    } catch (err) {
+      const msg = extractErrorMessage(err);
+      setAiTestResult({ ok: false, message: msg, latency_ms: 0, status: null });
+      onError(msg);
+    } finally {
+      setTestingAi(false);
+    }
+  };
+
   return (
     <div className="space-y-5">
       {/* KPI Ringkasan Berita & Sync */}
@@ -209,7 +253,32 @@ export function SuperAdminNewsSyncPanel({ onNotify, onError, onRequestConfirm }:
                   </span>
                 </>
               )}
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={testingAi}
+                aria-label="Uji koneksi AI"
+                onClick={() => void handleTestAi()}
+                className="min-h-8 sm:min-h-7 px-2.5 text-[11.5px] gap-1"
+              >
+                {testingAi ? (
+                  <Loader2 className="size-3 animate-spin" aria-hidden="true" />
+                ) : (
+                  <Activity className="size-3 text-[#0A58CA]" aria-hidden="true" />
+                )}
+                <span>{testingAi ? 'Menguji...' : 'Uji AI'}</span>
+              </Button>
             </div>
+            {aiTestResult && (
+              <p
+                className={`text-[11px] font-medium ${
+                  aiTestResult.ok ? 'text-[#15803D]' : 'text-[#B91C1C]'
+                }`}
+              >
+                {aiTestResult.message}
+              </p>
+            )}
           </CardContent>
         </Card>
       </div>

@@ -976,57 +976,80 @@ async function classifyWithCloudAi(items) {
       JSON.stringify(payloadItems),
     ].join('\n');
 
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 15000);
+    let rawText = '';
     try {
-      let rawText = '';
-      if (provider === 'openai') {
-        const endpoint = `${baseUrl || 'https://api.openai.com/v1'}/chat/completions`;
-        const res = await fetch(endpoint, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${apiKey}`,
-          },
-          body: JSON.stringify({
-            model,
-            temperature: 0.1,
-            response_format: { type: 'json_object' },
-            messages: [
-              { role: 'system', content: 'Anda adalah kurator berita BPS Bangka Barat. Jawab hanya JSON valid.' },
-              { role: 'user', content: prompt },
-            ],
-          }),
-          signal: controller.signal,
-        });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const json = await res.json();
-        rawText = String(json?.choices?.[0]?.message?.content || '');
-      } else {
-        const endpoint = `${baseUrl || 'https://generativelanguage.googleapis.com/v1beta'}/models/${encodeURIComponent(model)}:generateContent`;
-        const res = await fetch(endpoint, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'x-goog-api-key': apiKey,
-          },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }] }],
-            generationConfig: {
-              temperature: 0.1,
-              responseMimeType: 'application/json',
-            },
-          }),
-          signal: controller.signal,
-        });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const json = await res.json();
-        const parts = Array.isArray(json?.candidates?.[0]?.content?.parts)
-          ? json.candidates[0].content.parts
-          : [];
-        const answerPart = parts.find((p) => p && typeof p.text === 'string' && p.thought !== true)
-          || parts.find((p) => p && typeof p.text === 'string');
-        rawText = String(answerPart?.text || '');
+      for (let attempt = 0; attempt < 2; attempt += 1) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 15000);
+        try {
+          let res;
+          if (provider === 'openai') {
+            const endpoint = `${baseUrl || 'https://api.openai.com/v1'}/chat/completions`;
+            res = await fetch(endpoint, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${apiKey}`,
+              },
+              body: JSON.stringify({
+                model,
+                temperature: 0.1,
+                response_format: { type: 'json_object' },
+                messages: [
+                  { role: 'system', content: 'Anda adalah kurator berita BPS Bangka Barat. Jawab hanya JSON valid.' },
+                  { role: 'user', content: prompt },
+                ],
+              }),
+              signal: controller.signal,
+            });
+          } else {
+            const endpoint = `${baseUrl || 'https://generativelanguage.googleapis.com/v1beta'}/models/${encodeURIComponent(model)}:generateContent`;
+            res = await fetch(endpoint, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'x-goog-api-key': apiKey,
+              },
+              body: JSON.stringify({
+                contents: [{ parts: [{ text: prompt }] }],
+                generationConfig: {
+                  temperature: 0.1,
+                  responseMimeType: 'application/json',
+                },
+              }),
+              signal: controller.signal,
+            });
+          }
+
+          if (!res.ok) {
+            if (attempt === 0 && (res.status === 429 || res.status === 503)) {
+              await new Promise((r) => setTimeout(r, 1000));
+              continue;
+            }
+            throw new Error(`HTTP ${res.status}`);
+          }
+
+          const json = await res.json();
+          if (provider === 'openai') {
+            rawText = String(json?.choices?.[0]?.message?.content || '');
+          } else {
+            const parts = Array.isArray(json?.candidates?.[0]?.content?.parts)
+              ? json.candidates[0].content.parts
+              : [];
+            const answerPart = parts.find((p) => p && typeof p.text === 'string' && p.thought !== true)
+              || parts.find((p) => p && typeof p.text === 'string');
+            rawText = String(answerPart?.text || '');
+          }
+          break;
+        } catch (err) {
+          if (attempt === 0 && !/^HTTP (?!429$|503$)\d+$/.test(err.message)) {
+            await new Promise((r) => setTimeout(r, 1000));
+            continue;
+          }
+          throw err;
+        } finally {
+          clearTimeout(timer);
+        }
       }
 
       const trimmed = rawText.trim().replace(/^```(?:json)?\s*([\s\S]*?)\s*```$/i, '$1').trim();
@@ -1071,8 +1094,6 @@ async function classifyWithCloudAi(items) {
     } catch (err) {
       console.warn(`[WARN] AI Lapis 2 fallback ke Rule-Based V2 (${provider}): ${err.message}`);
       output.push(...chunk);
-    } finally {
-      clearTimeout(timer);
     }
   }
 
