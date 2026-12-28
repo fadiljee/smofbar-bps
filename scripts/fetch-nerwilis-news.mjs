@@ -944,7 +944,7 @@ async function classifyWithCloudAi(items) {
   }
 
   const provider = (process.env.NEWS_AI_PROVIDER || 'gemini').trim().toLowerCase() || 'gemini';
-  const model = (process.env.NEWS_AI_MODEL || 'gemini-2.5-flash-lite').trim() || 'gemini-2.5-flash-lite';
+  const model = (process.env.NEWS_AI_MODEL || 'gemini-3.5-flash-lite').trim() || 'gemini-3.5-flash-lite';
   const baseUrl = (process.env.NEWS_AI_BASE_URL || '').trim().replace(/\/+$/, '');
   const batchSize = Math.max(1, Math.min(Number(process.env.NEWS_AI_BATCH_SIZE || 20) || 20, 30));
 
@@ -1021,7 +1021,12 @@ async function classifyWithCloudAi(items) {
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const json = await res.json();
-        rawText = String(json?.candidates?.[0]?.content?.parts?.[0]?.text || '');
+        const parts = Array.isArray(json?.candidates?.[0]?.content?.parts)
+          ? json.candidates[0].content.parts
+          : [];
+        const answerPart = parts.find((p) => p && typeof p.text === 'string' && p.thought !== true)
+          || parts.find((p) => p && typeof p.text === 'string');
+        rawText = String(answerPart?.text || '');
       }
 
       const trimmed = rawText.trim().replace(/^```(?:json)?\s*([\s\S]*?)\s*```$/i, '$1').trim();
