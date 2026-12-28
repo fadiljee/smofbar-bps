@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   Banknote as BanknotesIcon,
@@ -93,11 +93,25 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
   const [showAllColumns, setShowAllColumns] = useState(false);
   const [selectedEmployee, setSelectedEmployee] = useState<ApiEmployee | null>(null);
   const [detailTab, setDetailTab] = useState<'kepegawaian' | 'bank' | 'kontak'>('kepegawaian');
+  const [detailTabDir, setDetailTabDir] = useState(1);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const detailScrollRef = useRef<HTMLDivElement | null>(null);
+
+  const DETAIL_TAB_ORDER: Array<'kepegawaian' | 'bank' | 'kontak'> = ['kepegawaian', 'bank', 'kontak'];
+
+  const handleDetailTabChange = (next: 'kepegawaian' | 'bank' | 'kontak') => {
+    const prevIdx = DETAIL_TAB_ORDER.indexOf(detailTab);
+    const nextIdx = DETAIL_TAB_ORDER.indexOf(next);
+    setDetailTabDir(nextIdx >= prevIdx ? 1 : -1);
+    setDetailTab(next);
+    detailScrollRef.current?.scrollTo({ top: 0 });
+  };
 
   const openEmployeeDetail = (emp: ApiEmployee) => {
+    setDetailTabDir(1);
     setDetailTab('kepegawaian');
     setSelectedEmployee(emp);
+    detailScrollRef.current?.scrollTo({ top: 0 });
   };
 
   const pageRes = useApiQuery<ApiPageDetail>('/api/pages/manajemen-sdm');
@@ -463,7 +477,7 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
                   tabIndex={0}
                   role="region"
                   aria-label="Tabel direktori pegawai ringkas"
-                  className="hidden md:block overflow-x-auto bg-white rounded-[20px] ring-1 ring-[#DCE5F0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B63CE]"
+                  className="hidden md:block overflow-x-auto min-h-[360px] bg-white rounded-[20px] ring-1 ring-[#DCE5F0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B63CE]"
                 >
                   <table className="w-full text-left border-collapse text-[13px]">
                     <thead className="border-b border-[#DCE5F0] bg-[#F4F7FB] text-[#334155] font-semibold text-[12px]">
@@ -561,7 +575,7 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
                   tabIndex={0}
                   role="region"
                   aria-label="Tabel direktori pegawai lengkap 19 kolom"
-                  className="hidden md:block overflow-auto max-h-[560px] bg-white rounded-[20px] ring-1 ring-[#DCE5F0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B63CE]"
+                  className="hidden md:block overflow-auto min-h-[360px] max-h-[560px] bg-white rounded-[20px] ring-1 ring-[#DCE5F0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B63CE]"
                 >
                   <table className="w-full min-w-[1650px] text-left border-collapse text-[13px]">
                     <thead className="sticky top-0 z-20 border-b border-[#DCE5F0] bg-[#F4F7FB] text-[#334155] font-semibold text-[12px]">
@@ -660,7 +674,7 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
         onClose={() => setSelectedEmployee(null)}
         title="Detail Pegawai"
         description="Informasi lengkap direktori kepegawaian BPS Kabupaten Bangka Barat."
-        className="max-w-[580px] max-h-[88dvh]"
+        className="max-w-[580px] h-[min(640px,88dvh)]"
         bodyClassName="overflow-hidden flex flex-col"
       >
         {selectedEmployee && (
@@ -726,32 +740,80 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
 
             <Tabs
               value={detailTab}
-              onValueChange={(v) => setDetailTab(v as 'kepegawaian' | 'bank' | 'kontak')}
+              onValueChange={(v) => handleDetailTabChange(v as 'kepegawaian' | 'bank' | 'kontak')}
               className="w-full flex-1 min-h-0 flex flex-col gap-3"
             >
               <TabsList className="grid w-full grid-cols-1 sm:grid-cols-3 h-auto">
-                <TabsTrigger value="kepegawaian">
-                  <IdentificationIcon aria-hidden="true" className="size-4 shrink-0" />
-                  <span>Kepegawaian</span>
+                <TabsTrigger
+                  value="kepegawaian"
+                  className="relative overflow-hidden data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:ring-0"
+                >
+                  {detailTab === 'kepegawaian' && (
+                    <motion.span
+                      layoutId="sdm-detail-active-tab"
+                      aria-hidden="true"
+                      transition={{ type: 'spring', stiffness: 460, damping: 36 }}
+                      className="absolute inset-0 rounded-lg bg-white shadow-xs ring-1 ring-[#0B63CE]/15"
+                    />
+                  )}
+                  <span className="relative z-10 inline-flex items-center gap-1.5">
+                    <IdentificationIcon aria-hidden="true" className="size-4 shrink-0" />
+                    <span>Kepegawaian</span>
+                  </span>
                 </TabsTrigger>
-                <TabsTrigger value="bank">
-                  <BanknotesIcon aria-hidden="true" className="size-4 shrink-0" />
-                  <span>Bank &amp; Pajak</span>
+                <TabsTrigger
+                  value="bank"
+                  className="relative overflow-hidden data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:ring-0"
+                >
+                  {detailTab === 'bank' && (
+                    <motion.span
+                      layoutId="sdm-detail-active-tab"
+                      aria-hidden="true"
+                      transition={{ type: 'spring', stiffness: 460, damping: 36 }}
+                      className="absolute inset-0 rounded-lg bg-white shadow-xs ring-1 ring-[#0B63CE]/15"
+                    />
+                  )}
+                  <span className="relative z-10 inline-flex items-center gap-1.5">
+                    <BanknotesIcon aria-hidden="true" className="size-4 shrink-0" />
+                    <span>Bank &amp; Pajak</span>
+                  </span>
                 </TabsTrigger>
-                <TabsTrigger value="kontak">
-                  <TruckIcon aria-hidden="true" className="size-4 shrink-0" />
-                  <span>Aset &amp; Kontak</span>
+                <TabsTrigger
+                  value="kontak"
+                  className="relative overflow-hidden data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:ring-0"
+                >
+                  {detailTab === 'kontak' && (
+                    <motion.span
+                      layoutId="sdm-detail-active-tab"
+                      aria-hidden="true"
+                      transition={{ type: 'spring', stiffness: 460, damping: 36 }}
+                      className="absolute inset-0 rounded-lg bg-white shadow-xs ring-1 ring-[#0B63CE]/15"
+                    />
+                  )}
+                  <span className="relative z-10 inline-flex items-center gap-1.5">
+                    <TruckIcon aria-hidden="true" className="size-4 shrink-0" />
+                    <span>Aset &amp; Kontak</span>
+                  </span>
                 </TabsTrigger>
               </TabsList>
 
-              <div className="flex-1 min-h-0 overflow-y-auto pr-1">
-                <AnimatePresence mode="wait" initial={false}>
+              <div
+                ref={detailScrollRef}
+                className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden pr-1"
+              >
+                <AnimatePresence mode="wait" initial={false} custom={detailTabDir}>
                   {detailTab === 'kepegawaian' && (
                     <TabsContent key="tab-kepegawaian" value="kepegawaian" forceMount>
                       <motion.div
-                        initial={{ opacity: 0, y: 6 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -4 }}
+                        custom={detailTabDir}
+                        variants={{
+                          enter: (dir: number) => ({ opacity: 0, x: dir * 12 }),
+                          center: { opacity: 1, x: 0 },
+                          exit: (dir: number) => ({ opacity: 0, x: dir * -12 }),
+                        }}
+                        initial="enter"
+                        animate="center"
+                        exit="exit"
                         transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
                         className="grid grid-cols-1 sm:grid-cols-2 gap-2.5"
                       >
@@ -779,9 +841,15 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
                   {detailTab === 'bank' && (
                     <TabsContent key="tab-bank" value="bank" forceMount>
                       <motion.div
-                        initial={{ opacity: 0, y: 6 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -4 }}
+                        custom={detailTabDir}
+                        variants={{
+                          enter: (dir: number) => ({ opacity: 0, x: dir * 12 }),
+                          center: { opacity: 1, x: 0 },
+                          exit: (dir: number) => ({ opacity: 0, x: dir * -12 }),
+                        }}
+                        initial="enter"
+                        animate="center"
+                        exit="exit"
                         transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
                         className="grid grid-cols-1 sm:grid-cols-2 gap-2.5"
                       >
@@ -799,9 +867,15 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
                   {detailTab === 'kontak' && (
                     <TabsContent key="tab-kontak" value="kontak" forceMount>
                       <motion.div
-                        initial={{ opacity: 0, y: 6 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -4 }}
+                        custom={detailTabDir}
+                        variants={{
+                          enter: (dir: number) => ({ opacity: 0, x: dir * 12 }),
+                          center: { opacity: 1, x: 0 },
+                          exit: (dir: number) => ({ opacity: 0, x: dir * -12 }),
+                        }}
+                        initial="enter"
+                        animate="center"
+                        exit="exit"
                         transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
                         className="grid grid-cols-1 sm:grid-cols-2 gap-2.5"
                       >

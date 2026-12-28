@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   Upload,
   Link2 as LinkIcon,
@@ -438,8 +439,26 @@ export function AdminSlidesPanel({
         }}
         title={drawer?.mode === 'edit' ? 'Edit Slide Foto' : 'Tambah Slide Foto'}
         description="Unggah foto langsung dari perangkat atau masukkan URL gambar HTTPS."
+        className="h-[min(640px,88dvh)]"
+        footer={
+          <>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                resetFileSelection();
+                setDrawer(null);
+              }}
+            >
+              Batal
+            </Button>
+            <Button type="submit" form="admin-slide-form" disabled={saving}>
+              {saving ? 'Menyimpan...' : 'Simpan Slide'}
+            </Button>
+          </>
+        }
       >
-        <form onSubmit={handleSave} className="space-y-4">
+        <form id="admin-slide-form" onSubmit={handleSave} className="space-y-4">
           {drawer?.mode === 'create' && (
             <div className="space-y-1.5">
               <label htmlFor="sl-ctx" className="text-xs font-semibold text-[#1C1C1C]">
@@ -483,14 +502,24 @@ export function AdminSlidesPanel({
                     setImageSource('upload');
                     setFileError(null);
                   }}
-                  className={`inline-flex items-center gap-1.5 h-7 px-2.5 rounded-lg text-[12px] font-semibold transition-colors ${
+                  className={`relative overflow-hidden inline-flex items-center gap-1.5 h-7 px-2.5 rounded-lg text-[12px] font-semibold transition-colors ${
                     imageSource === 'upload'
-                      ? 'bg-white text-[#0A58CA] shadow-xs'
+                      ? 'text-[#0A58CA]'
                       : 'text-[#526075] hover:text-[#1C1C1C]'
                   }`}
                 >
-                  <Upload className="size-3.5" aria-hidden="true" />
-                  <span>Upload Foto</span>
+                  {imageSource === 'upload' && (
+                    <motion.span
+                      layoutId="slide-source-pill"
+                      aria-hidden="true"
+                      transition={{ type: 'spring', stiffness: 460, damping: 36 }}
+                      className="absolute inset-0 rounded-lg bg-white shadow-xs"
+                    />
+                  )}
+                  <span className="relative z-10 inline-flex items-center gap-1.5">
+                    <Upload className="size-3.5" aria-hidden="true" />
+                    <span>Upload Foto</span>
+                  </span>
                 </button>
                 <button
                   type="button"
@@ -498,14 +527,24 @@ export function AdminSlidesPanel({
                     setImageSource('url');
                     setFileError(null);
                   }}
-                  className={`inline-flex items-center gap-1.5 h-7 px-2.5 rounded-lg text-[12px] font-semibold transition-colors ${
+                  className={`relative overflow-hidden inline-flex items-center gap-1.5 h-7 px-2.5 rounded-lg text-[12px] font-semibold transition-colors ${
                     imageSource === 'url'
-                      ? 'bg-white text-[#0A58CA] shadow-xs'
+                      ? 'text-[#0A58CA]'
                       : 'text-[#526075] hover:text-[#1C1C1C]'
                   }`}
                 >
-                  <LinkIcon className="size-3.5" aria-hidden="true" />
-                  <span>Link URL</span>
+                  {imageSource === 'url' && (
+                    <motion.span
+                      layoutId="slide-source-pill"
+                      aria-hidden="true"
+                      transition={{ type: 'spring', stiffness: 460, damping: 36 }}
+                      className="absolute inset-0 rounded-lg bg-white shadow-xs"
+                    />
+                  )}
+                  <span className="relative z-10 inline-flex items-center gap-1.5">
+                    <LinkIcon className="size-3.5" aria-hidden="true" />
+                    <span>Link URL</span>
+                  </span>
                 </button>
               </div>
             </div>
@@ -523,87 +562,97 @@ export function AdminSlidesPanel({
               </p>
             </div>
 
-            {imageSource === 'upload' ? (
-              <div className="space-y-2">
-                <input
-                  ref={fileInputRef}
-                  id="sl-file"
-                  type="file"
-                  aria-label="Unggah gambar slide"
-                  accept="image/jpeg,image/png,image/webp"
-                  onChange={(e) => handleFileChange(e.target.files?.[0] ?? null)}
-                  className="sr-only"
-                />
-                <label
-                  htmlFor="sl-file"
-                  onDragOver={(e) => e.preventDefault()}
-                  onDrop={(e) => {
-                    e.preventDefault();
-                    handleFileChange(e.dataTransfer.files?.[0] ?? null);
-                  }}
-                  className="flex flex-col items-center justify-center gap-1.5 rounded-2xl border-2 border-dashed border-[#D4D4D4] hover:border-[#0B63CE] bg-[#F5F5F5] hover:bg-[#E8F3FF]/35 px-4 py-5 text-center cursor-pointer transition-colors"
-                >
-                  <Upload className="size-5 text-[#0A58CA]" aria-hidden="true" />
-                  <p className="text-xs font-semibold text-[#1C1C1C]">
-                    {imageFile ? imageFile.name : 'Klik untuk pilih foto atau seret file ke sini'}
-                  </p>
-                  <p className="text-[12px] text-[#526075]">
-                    {imageFile
-                      ? `${formatFileSize(imageFile.size)}${
-                          imageDims ? ` · ${imageDims.width} × ${imageDims.height} px` : ''
-                        }`
-                      : `JPG, PNG, atau WebP (maks. ${SLIDE_SIZE_GUIDE[context].maxMb} MB)`}
-                  </p>
-                </label>
-
-                {imageFile && (
-                  <div className="flex items-center justify-between gap-2 text-[12px]">
-                    {imageDims &&
-                    (imageDims.width < SLIDE_SIZE_GUIDE[context].minWidth ||
-                      imageDims.height > imageDims.width) ? (
-                      <span className="text-amber-700 font-medium">
-                        {imageDims.height > imageDims.width
-                          ? 'Orientasi portrait terdeteksi: disarankan landscape 16:9 agar tidak terpotong.'
-                          : `Resolusi (${imageDims.width}×${imageDims.height} px) di bawah saran (${SLIDE_SIZE_GUIDE[context].recommended}).`}
-                      </span>
-                    ) : (
-                      <span className="text-[#0A58CA] font-medium">
-                        Siap diunggah{imageDims ? ` (${imageDims.width} × ${imageDims.height} px)` : ''}.
-                      </span>
-                    )}
-                    <button
-                      type="button"
-                      onClick={resetFileSelection}
-                      className="inline-flex items-center gap-1 text-[#526075] hover:text-[#B91C1C] font-semibold shrink-0"
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={imageSource}
+                initial={{ opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.15, ease: [0.22, 1, 0.36, 1] }}
+              >
+                {imageSource === 'upload' ? (
+                  <div className="space-y-2">
+                    <input
+                      ref={fileInputRef}
+                      id="sl-file"
+                      type="file"
+                      aria-label="Unggah gambar slide"
+                      accept="image/jpeg,image/png,image/webp"
+                      onChange={(e) => handleFileChange(e.target.files?.[0] ?? null)}
+                      className="sr-only"
+                    />
+                    <label
+                      htmlFor="sl-file"
+                      onDragOver={(e) => e.preventDefault()}
+                      onDrop={(e) => {
+                        e.preventDefault();
+                        handleFileChange(e.dataTransfer.files?.[0] ?? null);
+                      }}
+                      className="flex flex-col items-center justify-center gap-1.5 rounded-2xl border-2 border-dashed border-[#D4D4D4] hover:border-[#0B63CE] bg-[#F5F5F5] hover:bg-[#E8F3FF]/35 px-4 py-5 text-center cursor-pointer transition-colors"
                     >
-                      <X className="size-3.5" aria-hidden="true" />
-                      <span>Hapus file</span>
-                    </button>
+                      <Upload className="size-5 text-[#0A58CA]" aria-hidden="true" />
+                      <p className="text-xs font-semibold text-[#1C1C1C]">
+                        {imageFile ? imageFile.name : 'Klik untuk pilih foto atau seret file ke sini'}
+                      </p>
+                      <p className="text-[12px] text-[#526075]">
+                        {imageFile
+                          ? `${formatFileSize(imageFile.size)}${
+                              imageDims ? ` · ${imageDims.width} × ${imageDims.height} px` : ''
+                            }`
+                          : `JPG, PNG, atau WebP (maks. ${SLIDE_SIZE_GUIDE[context].maxMb} MB)`}
+                      </p>
+                    </label>
+
+                    {imageFile && (
+                      <div className="flex items-center justify-between gap-2 text-[12px]">
+                        {imageDims &&
+                        (imageDims.width < SLIDE_SIZE_GUIDE[context].minWidth ||
+                          imageDims.height > imageDims.width) ? (
+                          <span className="text-amber-700 font-medium">
+                            {imageDims.height > imageDims.width
+                              ? 'Orientasi portrait terdeteksi: disarankan landscape 16:9 agar tidak terpotong.'
+                              : `Resolusi (${imageDims.width}×${imageDims.height} px) di bawah saran (${SLIDE_SIZE_GUIDE[context].recommended}).`}
+                          </span>
+                        ) : (
+                          <span className="text-[#0A58CA] font-medium">
+                            Siap diunggah{imageDims ? ` (${imageDims.width} × ${imageDims.height} px)` : ''}.
+                          </span>
+                        )}
+                        <button
+                          type="button"
+                          onClick={resetFileSelection}
+                          className="inline-flex items-center gap-1 text-[#526075] hover:text-[#B91C1C] font-semibold shrink-0"
+                        >
+                          <X className="size-3.5" aria-hidden="true" />
+                          <span>Hapus file</span>
+                        </button>
+                      </div>
+                    )}
+
+                    {fileError && (
+                      <p role="alert" className="text-xs font-medium text-[#B91C1C]">
+                        {fileError}
+                      </p>
+                    )}
+                  </div>
+                ) : (
+                  <div className="space-y-1.5">
+                    <label htmlFor="sl-url" className="text-xs font-semibold text-[#1C1C1C]">
+                      URL Gambar (http/https)
+                    </label>
+                    <Input
+                      id="sl-url"
+                      type="url"
+                      required={imageSource === 'url'}
+                      maxLength={1000}
+                      value={imageUrl}
+                      onChange={(e) => setImageUrl(e.target.value)}
+                      placeholder="https://..."
+                    />
                   </div>
                 )}
-
-                {fileError && (
-                  <p role="alert" className="text-xs font-medium text-[#B91C1C]">
-                    {fileError}
-                  </p>
-                )}
-              </div>
-            ) : (
-              <div className="space-y-1.5">
-                <label htmlFor="sl-url" className="text-xs font-semibold text-[#1C1C1C]">
-                  URL Gambar (http/https)
-                </label>
-                <Input
-                  id="sl-url"
-                  type="url"
-                  required={imageSource === 'url'}
-                  maxLength={1000}
-                  value={imageUrl}
-                  onChange={(e) => setImageUrl(e.target.value)}
-                  placeholder="https://..."
-                />
-              </div>
-            )}
+              </motion.div>
+            </AnimatePresence>
           </div>
           <div className="space-y-1.5">
             <label htmlFor="sl-cap" className="text-xs font-semibold text-[#1C1C1C]">
@@ -653,14 +702,6 @@ export function AdminSlidesPanel({
               <PhotoIcon className="size-6 text-[#526075] hidden" aria-hidden="true" />
             </div>
           )}
-          <div className="flex justify-end gap-2 pt-3 border-t border-[#E6E6E6]">
-            <Button type="button" variant="outline" onClick={() => setDrawer(null)}>
-              Batal
-            </Button>
-            <Button type="submit" disabled={saving}>
-              {saving ? 'Menyimpan...' : 'Simpan Slide'}
-            </Button>
-          </div>
         </form>
       </Sheet>
     </Card>

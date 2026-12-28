@@ -702,8 +702,19 @@ export const AdminActivitiesPanel: React.FC<AdminActivitiesPanelProps> = ({
         onClose={() => setModal(null)}
         title={modal?.mode === 'edit' ? 'Edit Penugasan' : 'Buat Penugasan Baru'}
         description="Pilih tujuan penugasan. Untuk Seluruh Pegawai dan Pegawai Tertentu, tiap individu memiliki status progres masing-masing."
+        className="h-[min(640px,88dvh)]"
+        footer={
+          <>
+            <Button type="button" variant="outline" onClick={() => setModal(null)}>
+              Batal
+            </Button>
+            <Button type="submit" form="admin-activity-form" disabled={saving}>
+              {saving ? 'Menyimpan...' : modal?.mode === 'edit' ? 'Simpan Perubahan' : 'Kirim Penugasan'}
+            </Button>
+          </>
+        }
       >
-        <form onSubmit={handleSave} className="space-y-4">
+        <form id="admin-activity-form" onSubmit={handleSave} className="space-y-4">
               <div>
                 <Label htmlFor="admin-act-title">Judul Penugasan</Label>
                 <Input
@@ -759,110 +770,120 @@ export const AdminActivitiesPanel: React.FC<AdminActivitiesPanelProps> = ({
                       ))}
                     </div>
 
-                    {targetMode === 'all' && (
-                      <p className="text-[12px] text-[#526075]">
-                        Dikirim ke seluruh pegawai aktif ({users.length} orang). Akun Kepala BPS dan Super Admin otomatis dikecualikan.
-                      </p>
-                    )}
-
-                    {targetMode === 'teams' && (
-                      <div className="rounded-xl border border-[#E6E6E6] p-3 space-y-2.5 bg-[#FAFAFA]">
-                        <div className="flex items-center gap-2">
-                          <button
-                            type="button"
-                            onClick={() => setAllTeamsSelected(true)}
-                            className={`rounded-lg px-3 min-h-11 sm:min-h-8 text-[12px] font-medium cursor-pointer transition-colors ${
-                              allTeamsSelected
-                                ? 'bg-[#0B63CE] text-white'
-                                : 'bg-white text-[#525252] ring-1 ring-[#E6E6E6]'
-                            }`}
-                          >
-                            Semua Tim Kerja ({teams.length})
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setAllTeamsSelected(false)}
-                            className={`rounded-lg px-3 min-h-11 sm:min-h-8 text-[12px] font-medium cursor-pointer transition-colors ${
-                              !allTeamsSelected
-                                ? 'bg-[#0B63CE] text-white'
-                                : 'bg-white text-[#525252] ring-1 ring-[#E6E6E6]'
-                            }`}
-                          >
-                            Pilih Tim Tertentu ({selectedTeamIds.length})
-                          </button>
-                        </div>
-
-                        {!allTeamsSelected && (
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-44 overflow-y-auto pt-1">
-                            {teams.map((t) => {
-                              const checked = selectedTeamIds.includes(t.id);
-                              return (
-                                <label
-                                  key={t.id}
-                                  className={`flex items-center gap-2 rounded-lg px-2.5 py-2 text-[12px] cursor-pointer transition-colors ring-1 ${
-                                    checked
-                                      ? 'bg-[#E8F3FF]/65 text-[#0A58CA] ring-[#0B63CE]/40 font-medium'
-                                      : 'bg-white text-[#3D3D3D] ring-[#E6E6E6] hover:bg-[#F5F5F5]'
-                                  }`}
-                                >
-                                  <Checkbox
-                                    checked={checked}
-                                    onCheckedChange={() => toggleTeamSelection(t.id)}
-                                  />
-                                  <span className="truncate">{t.name}</span>
-                                </label>
-                              );
-                            })}
-                          </div>
+                    <AnimatePresence mode="wait" initial={false}>
+                      <motion.div
+                        key={targetMode}
+                        initial={{ opacity: 0, y: 4 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -4 }}
+                        transition={{ duration: 0.15, ease: [0.22, 1, 0.36, 1] }}
+                      >
+                        {targetMode === 'all' && (
+                          <p className="text-[12px] text-[#526075]">
+                            Dikirim ke seluruh pegawai aktif ({users.length} orang). Akun Kepala BPS dan Super Admin otomatis dikecualikan.
+                          </p>
                         )}
-                      </div>
-                    )}
 
-                    {targetMode === 'user' && (
-                      <div className="rounded-xl border border-[#E6E6E6] p-3 space-y-2 bg-[#FAFAFA]">
-                        <div className="flex items-center justify-between gap-2">
-                          <Input
-                            type="search"
-                            aria-label="Cari nama atau NIP pegawai"
-                            value={userSearch}
-                            onChange={(e) => setUserSearch(e.target.value)}
-                            placeholder="Cari nama atau NIP pegawai..."
-                            className="h-9 text-[12px] bg-white"
-                          />
-                          <span className="text-[12px] font-semibold text-[#0A58CA] shrink-0">
-                            {selectedUserIds.length} dipilih
-                          </span>
-                        </div>
-                        <div className="max-h-44 overflow-y-auto space-y-1">
-                          {filteredModalUsers.map((u) => {
-                            const checked = selectedUserIds.includes(u.id);
-                            return (
-                              <label
-                                key={u.id}
-                                className={`flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[12px] cursor-pointer transition-colors ring-1 ${
-                                  checked
-                                    ? 'bg-[#E8F3FF]/65 text-[#0A58CA] ring-[#0B63CE]/40 font-medium'
-                                    : 'bg-white text-[#1C1C1C] ring-[#E6E6E6] hover:bg-[#F5F5F5]'
+                        {targetMode === 'teams' && (
+                          <div className="rounded-xl border border-[#E6E6E6] p-3 space-y-2.5 bg-[#FAFAFA]">
+                            <div className="flex items-center gap-2">
+                              <button
+                                type="button"
+                                onClick={() => setAllTeamsSelected(true)}
+                                className={`rounded-lg px-3 min-h-11 sm:min-h-8 text-[12px] font-medium cursor-pointer transition-colors ${
+                                  allTeamsSelected
+                                    ? 'bg-[#0B63CE] text-white'
+                                    : 'bg-white text-[#525252] ring-1 ring-[#E6E6E6]'
                                 }`}
                               >
-                                <Checkbox
-                                  checked={checked}
-                                  onCheckedChange={() => toggleUserSelection(u.id)}
-                                />
-                                <div className="min-w-0 flex-1">
-                                  <div className="truncate">{u.name}</div>
-                                  {u.position && (
-                                    <div className="text-[12px] text-[#526075] truncate">
-                                      {u.position}
+                                Semua Tim Kerja ({teams.length})
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setAllTeamsSelected(false)}
+                                className={`rounded-lg px-3 min-h-11 sm:min-h-8 text-[12px] font-medium cursor-pointer transition-colors ${
+                                  !allTeamsSelected
+                                    ? 'bg-[#0B63CE] text-white'
+                                    : 'bg-white text-[#525252] ring-1 ring-[#E6E6E6]'
+                                }`}
+                              >
+                                Pilih Tim Tertentu ({selectedTeamIds.length})
+                              </button>
+                            </div>
+
+                            {!allTeamsSelected && (
+                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-44 overflow-y-auto pt-1">
+                                {teams.map((t) => {
+                                  const checked = selectedTeamIds.includes(t.id);
+                                  return (
+                                    <label
+                                      key={t.id}
+                                      className={`flex items-center gap-2 rounded-lg px-2.5 py-2 text-[12px] cursor-pointer transition-colors ring-1 ${
+                                        checked
+                                          ? 'bg-[#E8F3FF]/65 text-[#0A58CA] ring-[#0B63CE]/40 font-medium'
+                                          : 'bg-white text-[#3D3D3D] ring-[#E6E6E6] hover:bg-[#F5F5F5]'
+                                      }`}
+                                    >
+                                      <Checkbox
+                                        checked={checked}
+                                        onCheckedChange={() => toggleTeamSelection(t.id)}
+                                      />
+                                      <span className="truncate">{t.name}</span>
+                                    </label>
+                                  );
+                                })}
+                              </div>
+                            )}
+                          </div>
+                        )}
+
+                        {targetMode === 'user' && (
+                          <div className="rounded-xl border border-[#E6E6E6] p-3 space-y-2 bg-[#FAFAFA]">
+                            <div className="flex items-center justify-between gap-2">
+                              <Input
+                                type="search"
+                                aria-label="Cari nama atau NIP pegawai"
+                                value={userSearch}
+                                onChange={(e) => setUserSearch(e.target.value)}
+                                placeholder="Cari nama atau NIP pegawai..."
+                                className="h-9 text-[12px] bg-white"
+                              />
+                              <span className="text-[12px] font-semibold text-[#0A58CA] shrink-0">
+                                {selectedUserIds.length} dipilih
+                              </span>
+                            </div>
+                            <div className="max-h-44 overflow-y-auto space-y-1">
+                              {filteredModalUsers.map((u) => {
+                                const checked = selectedUserIds.includes(u.id);
+                                return (
+                                  <label
+                                    key={u.id}
+                                    className={`flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[12px] cursor-pointer transition-colors ring-1 ${
+                                      checked
+                                        ? 'bg-[#E8F3FF]/65 text-[#0A58CA] ring-[#0B63CE]/40 font-medium'
+                                        : 'bg-white text-[#1C1C1C] ring-[#E6E6E6] hover:bg-[#F5F5F5]'
+                                    }`}
+                                  >
+                                    <Checkbox
+                                      checked={checked}
+                                      onCheckedChange={() => toggleUserSelection(u.id)}
+                                    />
+                                    <div className="min-w-0 flex-1">
+                                      <div className="truncate">{u.name}</div>
+                                      {u.position && (
+                                        <div className="text-[12px] text-[#526075] truncate">
+                                          {u.position}
+                                        </div>
+                                      )}
                                     </div>
-                                  )}
-                                </div>
-                              </label>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    )}
+                                  </label>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        )}
+                      </motion.div>
+                    </AnimatePresence>
                   </>
                 )}
               </div>
@@ -893,14 +914,6 @@ export const AdminActivitiesPanel: React.FC<AdminActivitiesPanelProps> = ({
                   />
                 </div>
               </div>
-            <div className="sticky bottom-0 -mx-6 -mb-5 mt-5 px-6 py-3.5 bg-white/95 border-t border-[#DCE5F0] flex justify-end gap-2">
-              <Button type="button" variant="outline" onClick={() => setModal(null)}>
-                Batal
-              </Button>
-              <Button type="submit" disabled={saving}>
-                {saving ? 'Menyimpan...' : modal?.mode === 'edit' ? 'Simpan Perubahan' : 'Kirim Penugasan'}
-              </Button>
-            </div>
         </form>
       </Dialog>
 

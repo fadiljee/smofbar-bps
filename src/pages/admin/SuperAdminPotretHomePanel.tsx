@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { safeHref } from '../../lib/utils';
 import {
   ExternalLink,
@@ -162,32 +163,61 @@ export function SuperAdminPotretHomePanel({
           role="tab"
           aria-selected={subTab === 'indicators'}
           onClick={() => setSubTab('indicators')}
-          className={`inline-flex items-center gap-2 h-9 px-4 rounded-xl text-xs sm:text-[13px] font-semibold transition-colors ${
+          className={`relative overflow-hidden inline-flex items-center gap-2 h-9 px-4 rounded-xl text-xs sm:text-[13px] font-semibold transition-colors ${
             subTab === 'indicators'
-              ? 'bg-white text-[#0A58CA] shadow-xs'
+              ? 'text-[#0A58CA]'
               : 'text-[#595959] hover:text-[#1C1C1C]'
           }`}
         >
-          <ChartBarIcon className="size-4 shrink-0" aria-hidden="true" />
-          <span>Indikator Makro</span>
+          {subTab === 'indicators' && (
+            <motion.span
+              layoutId="potret-home-subtab-pill"
+              aria-hidden="true"
+              transition={{ type: 'spring', stiffness: 460, damping: 36 }}
+              className="absolute inset-0 rounded-xl bg-white shadow-xs"
+            />
+          )}
+          <span className="relative z-10 inline-flex items-center gap-2">
+            <ChartBarIcon className="size-4 shrink-0" aria-hidden="true" />
+            <span>Indikator Makro</span>
+          </span>
         </button>
         <button
           type="button"
           role="tab"
           aria-selected={subTab === 'slides'}
           onClick={() => setSubTab('slides')}
-          className={`inline-flex items-center gap-2 h-9 px-4 rounded-xl text-xs sm:text-[13px] font-semibold transition-colors ${
+          className={`relative overflow-hidden inline-flex items-center gap-2 h-9 px-4 rounded-xl text-xs sm:text-[13px] font-semibold transition-colors ${
             subTab === 'slides'
-              ? 'bg-white text-[#0A58CA] shadow-xs'
+              ? 'text-[#0A58CA]'
               : 'text-[#595959] hover:text-[#1C1C1C]'
           }`}
         >
-          <PhotoIcon className="size-4 shrink-0" aria-hidden="true" />
-          <span>Slide Foto Potret</span>
+          {subTab === 'slides' && (
+            <motion.span
+              layoutId="potret-home-subtab-pill"
+              aria-hidden="true"
+              transition={{ type: 'spring', stiffness: 460, damping: 36 }}
+              className="absolute inset-0 rounded-xl bg-white shadow-xs"
+            />
+          )}
+          <span className="relative z-10 inline-flex items-center gap-2">
+            <PhotoIcon className="size-4 shrink-0" aria-hidden="true" />
+            <span>Slide Foto Potret</span>
+          </span>
         </button>
       </div>
 
-      {subTab === 'indicators' ? (
+      <div className="min-h-[360px] overflow-x-hidden">
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={subTab}
+            initial={{ opacity: 0, x: subTab === 'slides' ? 12 : -12 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: subTab === 'slides' ? -12 : 12 }}
+            transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+          >
+            {subTab === 'indicators' ? (
         <Card>
           <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
@@ -309,8 +339,18 @@ export function SuperAdminPotretHomePanel({
             onClose={() => setModal(null)}
             title={modal?.mode === 'edit' ? `Edit Indikator: ${modal.item.code}` : 'Tambah Indikator Makro'}
             description="Perubahan angka, periode, atau tautan BRS akan langsung diperbarui di Beranda."
+            footer={
+              <>
+                <Button type="button" variant="outline" onClick={() => setModal(null)}>
+                  Batal
+                </Button>
+                <Button type="submit" form="macro-indicator-form" disabled={saving}>
+                  {saving ? 'Menyimpan...' : 'Simpan Indikator'}
+                </Button>
+              </>
+            }
           >
-            <form onSubmit={handleSave} className="space-y-4">
+            <form id="macro-indicator-form" onSubmit={handleSave} className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1.5">
                   <label htmlFor="mi-code" className="text-xs font-semibold text-[#1C1C1C]">
@@ -431,15 +471,6 @@ export function SuperAdminPotretHomePanel({
                   />
                 </div>
               </div>
-
-              <div className="sticky bottom-0 -mx-6 -mb-5 mt-5 px-6 py-3.5 bg-white/95 border-t border-[#DCE5F0] flex justify-end gap-2">
-                <Button type="button" variant="outline" onClick={() => setModal(null)}>
-                  Batal
-                </Button>
-                <Button type="submit" disabled={saving}>
-                  {saving ? 'Menyimpan...' : 'Simpan Indikator'}
-                </Button>
-              </div>
             </form>
           </Dialog>
         </Card>
@@ -454,6 +485,9 @@ export function SuperAdminPotretHomePanel({
           onRequestConfirm={onRequestConfirm}
         />
       )}
+          </motion.div>
+        </AnimatePresence>
+      </div>
     </div>
   );
 }
