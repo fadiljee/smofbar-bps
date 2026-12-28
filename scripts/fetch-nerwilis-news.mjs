@@ -66,6 +66,41 @@ const DEFAULT_FEEDS = [
     type: 'google-news',
   },
   {
+    name: 'Wow Babel (News Sitemap)',
+    url: 'https://www.wowbabel.com/sitemap-news.xml',
+    type: 'rss',
+  },
+  {
+    name: 'RRI Sungailiat (Regional)',
+    url: 'https://rri.co.id/sungailiat/regional/sitemap_news.xml',
+    type: 'rss',
+  },
+  {
+    name: 'RRI Sungailiat (Info Pemda)',
+    url: 'https://rri.co.id/sungailiat/info-pemda/sitemap_news.xml',
+    type: 'rss',
+  },
+  {
+    name: 'RRI Sungailiat (Bisnis & Ekonomi)',
+    url: 'https://rri.co.id/sungailiat/bisnis/sitemap_news.xml',
+    type: 'rss',
+  },
+  {
+    name: 'RRI Sungailiat (Kesehatan)',
+    url: 'https://rri.co.id/sungailiat/kesehatan/sitemap_news.xml',
+    type: 'rss',
+  },
+  {
+    name: 'Suara Bangka',
+    url: 'https://www.suarabangka.com/feed/',
+    type: 'rss',
+  },
+  {
+    name: 'Negeri Laskar Pelangi',
+    url: 'https://negerilaskarpelangi.com/feed/',
+    type: 'rss',
+  },
+  {
     name: 'Google News Sosial & Kesejahteraan Bangka Barat',
     url:
       'https://news.google.com/rss/search?q=' +
@@ -223,8 +258,32 @@ const CRIME_KEYWORDS = [
   'mayat',
   'ditemukan tewas',
   'ditemukan meninggal',
+  'ditemukan tak bernyawa',
   'tidak bernyawa',
   'tewas mengenaskan',
+  'penemuan kerangka',
+  'kerangka manusia',
+  'penemuan mayat',
+  'penemuan jasad',
+  'jasad bayi',
+  'kasus kematian',
+  'berujung maut',
+  'otaki pembunuhan',
+  'gantung diri',
+  'tewas tertabrak',
+  'kecelakaan maut',
+  'propam',
+  'satlantas',
+  'satnarkoba',
+  'satresnarkoba',
+  'kapolres',
+  'kapolsek',
+  'orang diamankan',
+  'pelaku diamankan',
+  'pria diamankan',
+  'warga diamankan',
+  'polisi amankan',
+  'polres amankan',
 ];
 
 const NOISE_TITLE_PATTERNS = [
@@ -234,7 +293,64 @@ const NOISE_TITLE_PATTERNS = [
   /^(bps\s+kabupaten\s+bangka\s+barat|diskominfo\s+bangka\s+barat|pemkab\s+bangka\s+barat)$/i,
   /^halo\s+sobat\b/i,
   /\bmengucapkan\s+selamat\s+(merayakan\s+hari|hari\s+raya|tahun\s+baru|natal|idul\s*fitri|idul\s*adha)\b/i,
+  /^berita\s+(?:dan\s+informasi|terbaru|terkini)\b.*\b(?:terkini|terbaru|hari\s+ini)\b/i,
+  /^kumpulan\s+berita\b/i,
+  /^indeks\s+berita\b/i,
+  /^daftar\s+berita\b/i,
+  /^(?:tag|topik|kategori)\s*[:|-]\s*/i,
+  /\bterkini\s+dan\s+terbaru\s+hari\s+ini\b/i,
 ];
+
+const ENRICH_SKIP_HOSTS = [
+  'news.google.com',
+  'antaranews.com',
+  'youtube.com',
+  'youtu.be',
+  't.me',
+  'telegram.me',
+];
+
+const VALID_AI_CATEGORIES = new Set([
+  'ekonomi',
+  'pertambangan',
+  'pertanian',
+  'perikanan',
+  'lingkungan',
+  'pemerintahan',
+  'ketenagakerjaan',
+  'kemiskinan',
+  'kesehatan',
+  'pendidikan',
+  'kependudukan',
+  'sosial',
+  'umum',
+]);
+
+const VALID_AI_REGIONS = new Set([
+  'Bangka Barat',
+  'Mentok',
+  'Parittiga',
+  'Simpang Teritip',
+  'Jebus',
+  'Kelapa',
+  'Tempilang',
+]);
+
+const CATEGORY_LABEL_BY_SLUG = {
+  ekonomi: 'Ekonomi',
+  pertambangan: 'Pertambangan',
+  pertanian: 'Pertanian',
+  perikanan: 'Perikanan',
+  lingkungan: 'Lingkungan',
+  pemerintahan: 'Pemerintahan',
+  ketenagakerjaan: 'Ketenagakerjaan',
+  kemiskinan: 'Kemiskinan',
+  kesehatan: 'Kesehatan',
+  pendidikan: 'Pendidikan',
+  kependudukan: 'Kependudukan',
+  sosial: 'Sosial',
+  umum: 'Umum',
+};
 
 function decodeXmlEntities(str) {
   return String(str || '')
@@ -315,6 +431,76 @@ function isNoiseTitle(title) {
   const cleaned = decodeXmlEntities(title);
   if (!cleaned || cleaned.length < 12) return true;
   return NOISE_TITLE_PATTERNS.some((rx) => rx.test(cleaned));
+}
+
+function isTopicOrIndexUrl(rawUrl) {
+  try {
+    const u = new URL(String(rawUrl || '').trim());
+    const host = u.hostname.toLowerCase();
+    if (host === 'news.google.com' || host.endsWith('.news.google.com')) {
+      return false;
+    }
+    const cleanPath = u.pathname.replace(/^\/+|\/+$/g, '');
+    if (!cleanPath) return true;
+    return /(?:^|\/)(?:tag|tags|topik|topic|topics|kategori|category|indeks|index|arsip|archive|author|penulis|search|cari)(?:\/|$)/i.test(
+      `/${cleanPath}/`
+    );
+  } catch {
+    return true;
+  }
+}
+
+function sanitizeImageUrl(rawUrl, baseUrl = null) {
+  const trimmed = String(rawUrl || '').trim();
+  if (!trimmed || /^data:/i.test(trimmed)) return null;
+  try {
+    const u = baseUrl ? new URL(trimmed, baseUrl) : new URL(trimmed);
+    if (u.protocol !== 'http:' && u.protocol !== 'https:') return null;
+    const host = u.hostname.toLowerCase();
+    if (!host || host === 'localhost' || host.endsWith('.local') || host.endsWith('.internal')) {
+      return null;
+    }
+    if (/^(127\.|10\.|192\.168\.|169\.254\.|172\.(1[6-9]|2\d|3[01])\.)/.test(host)) {
+      return null;
+    }
+    if (/(?:1x1|spacer|blank\.gif|pixel|tracking|beacon)/i.test(u.pathname)) {
+      return null;
+    }
+    return u.toString().slice(0, 1000);
+  } catch {
+    return null;
+  }
+}
+
+function extractImageFromXmlBlock(block, rawDesc = '', rawContent = '') {
+  const mediaContent = block.match(/<media:content\b[^>]*\burl=["']([^"']+)["'][^>]*>/i);
+  if (mediaContent) {
+    const tag = mediaContent[0];
+    if (/medium=["']image["']/i.test(tag) || /type=["']image\//i.test(tag) || !/type=/i.test(tag)) {
+      return decodeXmlEntities(mediaContent[1]);
+    }
+  }
+  const mediaThumb = block.match(/<media:thumbnail\b[^>]*\burl=["']([^"']+)["']/i);
+  if (mediaThumb) return decodeXmlEntities(mediaThumb[1]);
+  const enclosure = block.match(/<enclosure\b[^>]*>/i);
+  if (enclosure && /type=["']image\//i.test(enclosure[0])) {
+    const urlMatch = enclosure[0].match(/\burl=["']([^"']+)["']/i);
+    if (urlMatch) return decodeXmlEntities(urlMatch[1]);
+  }
+  const imgLoc = block.match(/<image:loc>([\s\S]*?)<\/image:loc>/i);
+  if (imgLoc) return decodeXmlEntities(imgLoc[1]);
+  for (const html of [rawDesc, rawContent]) {
+    if (!html) continue;
+    const imgMatch = html.match(/<img[^>]+src=["'](https?:\/\/[^"']+)["']/i);
+    if (imgMatch) return decodeXmlEntities(imgMatch[1]);
+  }
+  return null;
+}
+
+function getRawTagValue(block, tag) {
+  const match = block.match(new RegExp(`<${tag}(?:\\s[^>]*)?>([\\s\\S]*?)<\\/${tag}>`, 'i'));
+  if (!match) return '';
+  return match[1].replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1').trim();
 }
 
 function getTagValue(block, tag) {
@@ -441,33 +627,35 @@ function extractDomain(url) {
   }
 }
 
-function buildItem({ rawTitle, rawUrl, rawDesc, rawDate, source, sourceUrl }, cutoffMs) {
+function buildItem({ rawTitle, rawUrl, rawDesc, rawDate, source, sourceUrl, imageUrl = null, extraContext = '' }, cutoffMs) {
   const title = cleanTitle(rawTitle, source);
   const articleUrl = normalizeUrl(rawUrl);
-  if (!title || !articleUrl || isNoiseTitle(title)) return null;
+  if (!title || !articleUrl || isNoiseTitle(title) || isTopicOrIndexUrl(articleUrl)) return null;
 
   const summary = cleanSummary(rawDesc, title, source);
-  if (isCrimeNews(`${title} ${summary || ''}`)) return null;
-  if (!isInScope(title, `${summary || ''} ${source}`)) return null;
+  const secondaryContext = [summary || '', extraContext || ''].filter(Boolean).join(' ');
+  if (isCrimeNews(`${title} ${secondaryContext}`)) return null;
+  if (!isInScope(title, `${secondaryContext} ${source}`)) return null;
 
   const parsedMs = rawDate ? Date.parse(rawDate) : Date.now();
   const timestamp = Number.isNaN(parsedMs) ? Date.now() : parsedMs;
   if (timestamp < cutoffMs) return null;
 
-  const location = inferLocation(`${title} ${summary || ''}`);
+  const location = inferLocation(`${title} ${secondaryContext}`);
   return {
     id: `news-${Buffer.from(title).toString('base64url').slice(0, 16)}`,
     title,
     summary,
+    imageUrl: sanitizeImageUrl(imageUrl),
     source: source || 'RSS',
     sourceDomain: extractDomain(sourceUrl || articleUrl),
     sourceUrl: sourceUrl || articleUrl,
     articleUrl,
     publishedAt: formatDateId(new Date(timestamp).toISOString()),
     publishedIso: new Date(timestamp).toISOString(),
-    category: inferCategory(`${title} ${summary || ''}`),
+    category: inferCategory(`${title} ${secondaryContext}`),
     location,
-    relevanceScore: scoreRelevance(title, summary || ''),
+    relevanceScore: scoreRelevance(title, secondaryContext),
   };
 }
 
@@ -479,14 +667,18 @@ function parseXmlItems(xmlText, feed, cutoffMs) {
     for (const block of matches.slice(0, 60)) {
       const src = getSourceTag(block);
       const isGoogle = feed.url.includes('news.google.com');
+      const rawDescHtml = getRawTagValue(block, 'description');
+      const rawContentHtml = getRawTagValue(block, 'content:encoded');
+      const effectiveDesc = decodeXmlEntities(rawDescHtml) ? rawDescHtml : rawContentHtml;
       const item = buildItem(
         {
           rawTitle: getTagValue(block, 'title'),
           rawUrl: getTagValue(block, 'link'),
-          rawDesc: getTagValue(block, 'description'),
+          rawDesc: effectiveDesc,
           rawDate: getTagValue(block, 'pubDate'),
           source: isGoogle ? src.name || 'Google News' : feed.name,
           sourceUrl: isGoogle ? src.url || 'https://news.google.com' : feed.url,
+          imageUrl: extractImageFromXmlBlock(block, rawDescHtml, rawContentHtml),
         },
         cutoffMs
       );
@@ -511,6 +703,7 @@ function parseXmlItems(xmlText, feed, cutoffMs) {
           rawDate: getTagValue(block, 'published') || getTagValue(block, 'updated'),
           source: authorName,
           sourceUrl: feed.url,
+          imageUrl: extractImageFromXmlBlock(block),
         },
         cutoffMs
       );
@@ -531,6 +724,8 @@ function parseXmlItems(xmlText, feed, cutoffMs) {
           rawDate: getTagValue(block, 'news:publication_date') || getTagValue(block, 'lastmod'),
           source: pubName,
           sourceUrl: feed.url,
+          imageUrl: extractImageFromXmlBlock(block),
+          extraContext: getTagValue(block, 'news:keywords'),
         },
         cutoffMs
       );
@@ -540,6 +735,301 @@ function parseXmlItems(xmlText, feed, cutoffMs) {
   }
 
   return null;
+}
+
+function extractNewsSitemapFromIndex(xmlText, baseUrl) {
+  if (!/<sitemapindex\b/i.test(xmlText)) return null;
+  const matches = xmlText.match(/<sitemap\b[\s\S]*?<\/sitemap>/gi) || [];
+  for (const block of matches.slice(0, 25)) {
+    const loc = getTagValue(block, 'loc');
+    if (!loc) continue;
+    try {
+      const resolved = new URL(loc, baseUrl);
+      if (resolved.pathname.toLowerCase().includes('news')) {
+        return resolved.toString();
+      }
+    } catch {
+      continue;
+    }
+  }
+  return null;
+}
+
+function shouldSkipEnrich(rawUrl) {
+  try {
+    const host = new URL(rawUrl).hostname.toLowerCase().replace(/^www\./, '');
+    return ENRICH_SKIP_HOSTS.some((skip) => host === skip || host.endsWith(`.${skip}`));
+  } catch {
+    return true;
+  }
+}
+
+function flattenJsonLdNodes(decoded) {
+  const nodes = [];
+  const list = Array.isArray(decoded) ? decoded : [decoded];
+  for (const item of list) {
+    if (!item || typeof item !== 'object') continue;
+    nodes.push(item);
+    if (Array.isArray(item['@graph'])) {
+      for (const child of item['@graph']) {
+        if (child && typeof child === 'object') nodes.push(child);
+      }
+    }
+  }
+  return nodes;
+}
+
+function extractJsonLdImageUrl(image, baseUrl) {
+  if (typeof image === 'string') return sanitizeImageUrl(image, baseUrl);
+  if (!image || typeof image !== 'object') return null;
+  if (typeof image.url === 'string') return sanitizeImageUrl(image.url, baseUrl);
+  if (Array.isArray(image) && image.length > 0) return extractJsonLdImageUrl(image[0], baseUrl);
+  return null;
+}
+
+function extractMetaTag(html, attrName, attrValue) {
+  const re1 = new RegExp(`<meta[^>]+${attrName}=["']${attrValue}["'][^>]+content=["']([^"']+)["']`, 'i');
+  const re2 = new RegExp(`<meta[^>]+content=["']([^"']+)["'][^>]+${attrName}=["']${attrValue}["']`, 'i');
+  const m = html.match(re1) || html.match(re2);
+  return m ? decodeXmlEntities(m[1]) : null;
+}
+
+function extractArticleMetadataFromHtml(html, baseUrl) {
+  let hasArticleType = false;
+  let isCollectionOnly = false;
+  let summary = null;
+  let imageUrl = null;
+  const articleTypes = new Set(['newsarticle', 'article', 'reportagenewsarticle', 'blogposting']);
+  const collectionTypes = new Set(['collectionpage', 'searchresultspage']);
+
+  const scripts = html.matchAll(/<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi);
+  for (const match of scripts) {
+    let decoded;
+    try {
+      decoded = JSON.parse(match[1].trim());
+    } catch {
+      continue;
+    }
+    for (const node of flattenJsonLdNodes(decoded)) {
+      const rawTypes = Array.isArray(node['@type']) ? node['@type'] : [node['@type'] || ''];
+      const types = rawTypes.map((t) => String(t).toLowerCase());
+      if (types.some((t) => collectionTypes.has(t))) isCollectionOnly = true;
+      if (types.some((t) => articleTypes.has(t))) {
+        hasArticleType = true;
+        if (!summary && typeof node.description === 'string') {
+          const clean = decodeXmlEntities(node.description);
+          if (clean) summary = clean;
+        }
+        if (!imageUrl && node.image) {
+          imageUrl = extractJsonLdImageUrl(node.image, baseUrl);
+        }
+      }
+    }
+  }
+
+  if (isCollectionOnly && !hasArticleType) {
+    return { isTopicPage: true, summary: null, imageUrl: null };
+  }
+
+  if (!summary) {
+    summary =
+      extractMetaTag(html, 'property', 'og:description') ||
+      extractMetaTag(html, 'name', 'description') ||
+      extractMetaTag(html, 'name', 'twitter:description');
+  }
+  if (!imageUrl) {
+    const rawImg =
+      extractMetaTag(html, 'property', 'og:image') ||
+      extractMetaTag(html, 'name', 'twitter:image') ||
+      extractMetaTag(html, 'property', 'twitter:image');
+    imageUrl = sanitizeImageUrl(rawImg, baseUrl);
+  }
+
+  return { isTopicPage: false, summary, imageUrl };
+}
+
+async function enrichDirectArticles(items, maxEnrich = 15) {
+  let enrichedCount = 0;
+  const output = [];
+
+  for (const item of items) {
+    const needsSummary = !item.summary;
+    const needsImage = !item.imageUrl;
+    const url = item.articleUrl || item.url || '';
+
+    if ((!needsSummary && !needsImage) || !url || enrichedCount >= maxEnrich || shouldSkipEnrich(url)) {
+      output.push(item);
+      continue;
+    }
+
+    enrichedCount += 1;
+    try {
+      const { text, finalUrl } = await fetchText(url);
+      const meta = extractArticleMetadataFromHtml(text, finalUrl);
+      if (meta.isTopicPage) continue;
+
+      const updated = { ...item };
+      if (needsSummary && meta.summary) {
+        const cleaned = cleanSummary(meta.summary, updated.title, updated.source);
+        if (cleaned) {
+          if (isCrimeNews(`${updated.title} ${cleaned}`)) continue;
+          updated.summary = cleaned;
+          if (updated.category === 'Umum') {
+            const inferred = inferCategory(`${updated.title} ${cleaned}`);
+            if (inferred !== 'Umum') updated.category = inferred;
+          }
+        }
+      }
+      if (needsImage && meta.imageUrl) {
+        const safeImg = sanitizeImageUrl(meta.imageUrl, finalUrl);
+        if (safeImg) updated.imageUrl = safeImg;
+      }
+      output.push(updated);
+    } catch {
+      output.push(item);
+    }
+  }
+
+  return output;
+}
+
+async function classifyWithCloudAi(items) {
+  const enabledRaw = String(process.env.NEWS_AI_ENABLED ?? 'true').toLowerCase();
+  const enabled = enabledRaw !== 'false' && enabledRaw !== '0' && enabledRaw !== 'no';
+  const apiKey = (process.env.NEWS_AI_API_KEY || process.env.GEMINI_API_KEY || '').trim();
+  if (!enabled || !apiKey || items.length === 0) {
+    return { items, used: false, rejected: 0 };
+  }
+
+  const provider = (process.env.NEWS_AI_PROVIDER || 'gemini').trim().toLowerCase() || 'gemini';
+  const model = (process.env.NEWS_AI_MODEL || 'gemini-2.5-flash-lite').trim() || 'gemini-2.5-flash-lite';
+  const baseUrl = (process.env.NEWS_AI_BASE_URL || '').trim().replace(/\/+$/, '');
+  const batchSize = Math.max(1, Math.min(Number(process.env.NEWS_AI_BATCH_SIZE || 20) || 20, 30));
+
+  const output = [];
+  let used = false;
+  let rejected = 0;
+
+  for (let i = 0; i < items.length; i += batchSize) {
+    const chunk = items.slice(i, i + batchSize);
+    const payloadItems = chunk.map((item, idx) => ({
+      idx,
+      title: item.title,
+      source: item.source,
+      summary: item.summary || null,
+      rule_region: item.location || 'Bangka Barat',
+      rule_category: toCategorySlug(item.category, item.title),
+    }));
+
+    const prompt = [
+      'Tugas: Kurasi berita untuk dashboard BPS Kabupaten Bangka Barat (SMOFBAR).',
+      'Aturan untuk setiap item:',
+      '1. keep=false jika berita tentang kriminalitas, kecelakaan maut, penemuan jenazah/kerangka, penangkapan/hukum pidana, ucapan selamat seremonial tanpa substansi, atau halaman indeks/topik/kumpulan berita.',
+      '2. keep=true jika berita faktual dan relevan bagi Bangka Barat.',
+      `3. Pilih tepat satu category dari: ${Array.from(VALID_AI_CATEGORIES).join(', ')}.`,
+      `4. Pilih tepat satu region dari: ${Array.from(VALID_AI_REGIONS).join(', ')}.`,
+      '5. Rapikan summary faktual 1 kalimat singkat (maks 220 karakter) tanpa mengarang fakta baru. Jika tidak ada fakta tambahan selain judul, isi summary=null.',
+      'Kembalikan HANYA JSON valid: {"decisions":[{"idx":0,"keep":true,"category":"ekonomi","region":"Mentok","summary":null}]}',
+      'Data berita:',
+      JSON.stringify(payloadItems),
+    ].join('\n');
+
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 15000);
+    try {
+      let rawText = '';
+      if (provider === 'openai') {
+        const endpoint = `${baseUrl || 'https://api.openai.com/v1'}/chat/completions`;
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${apiKey}`,
+          },
+          body: JSON.stringify({
+            model,
+            temperature: 0.1,
+            response_format: { type: 'json_object' },
+            messages: [
+              { role: 'system', content: 'Anda adalah kurator berita BPS Bangka Barat. Jawab hanya JSON valid.' },
+              { role: 'user', content: prompt },
+            ],
+          }),
+          signal: controller.signal,
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        rawText = String(json?.choices?.[0]?.message?.content || '');
+      } else {
+        const endpoint = `${baseUrl || 'https://generativelanguage.googleapis.com/v1beta'}/models/${encodeURIComponent(model)}:generateContent`;
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': apiKey,
+          },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: {
+              temperature: 0.1,
+              responseMimeType: 'application/json',
+            },
+          }),
+          signal: controller.signal,
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        rawText = String(json?.candidates?.[0]?.content?.parts?.[0]?.text || '');
+      }
+
+      const trimmed = rawText.trim().replace(/^```(?:json)?\s*([\s\S]*?)\s*```$/i, '$1').trim();
+      const parsed = JSON.parse(trimmed);
+      if (!Array.isArray(parsed?.decisions)) throw new Error('Skema keputusan AI tidak valid');
+
+      used = true;
+      const decisionMap = new Map();
+      for (const d of parsed.decisions) {
+        if (d && typeof d.idx === 'number') decisionMap.set(d.idx, d);
+      }
+
+      chunk.forEach((item, idx) => {
+        const d = decisionMap.get(idx);
+        if (!d) {
+          output.push(item);
+          return;
+        }
+        if (d.keep === false) {
+          rejected += 1;
+          return;
+        }
+        const updated = { ...item };
+        if (typeof d.category === 'string') {
+          const slug = d.category.trim().toLowerCase();
+          if (VALID_AI_CATEGORIES.has(slug) && CATEGORY_LABEL_BY_SLUG[slug]) {
+            updated.category = CATEGORY_LABEL_BY_SLUG[slug];
+          }
+        }
+        if (typeof d.region === 'string') {
+          const region = d.region.trim();
+          if (VALID_AI_REGIONS.has(region)) {
+            updated.location = region;
+          }
+        }
+        if (typeof d.summary === 'string' && d.summary.trim()) {
+          const cleaned = cleanSummary(d.summary, updated.title, updated.source);
+          if (cleaned) updated.summary = cleaned;
+        }
+        output.push(updated);
+      });
+    } catch (err) {
+      console.warn(`[WARN] AI Lapis 2 fallback ke Rule-Based V2 (${provider}): ${err.message}`);
+      output.push(...chunk);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  return { items: output, used, rejected };
 }
 
 function parseTelegramHtml(html, feed, cutoffMs) {
@@ -660,20 +1150,26 @@ async function fetchFeed(feed, cutoffMs) {
     let items = parseXmlItems(text, feed, cutoffMs);
 
     if (items === null) {
-      let fallbackUrl = null;
-      if (/(?:^|\.)youtube\.com$/i.test(new URL(finalUrl).hostname)) {
-        const idMatch =
-          text.match(/"externalId"\s*:\s*"(UC[\w-]{10,})"/) ||
-          text.match(/\/channel\/(UC[\w-]{10,})/);
-        fallbackUrl = idMatch
-          ? `https://www.youtube.com/feeds/videos.xml?channel_id=${idMatch[1]}`
-          : buildGoogleNewsSiteFeed(feed.url);
+      const newsSitemapUrl = extractNewsSitemapFromIndex(text, finalUrl);
+      if (newsSitemapUrl) {
+        const smResp = await fetchText(newsSitemapUrl);
+        items = parseXmlItems(smResp.text, feed, cutoffMs) || [];
       } else {
-        fallbackUrl = discoverFeedUrlFromHtml(text, finalUrl) || buildGoogleNewsSiteFeed(feed.url);
-      }
+        let fallbackUrl = null;
+        if (/(?:^|\.)youtube\.com$/i.test(new URL(finalUrl).hostname)) {
+          const idMatch =
+            text.match(/"externalId"\s*:\s*"(UC[\w-]{10,})"/) ||
+            text.match(/\/channel\/(UC[\w-]{10,})/);
+          fallbackUrl = idMatch
+            ? `https://www.youtube.com/feeds/videos.xml?channel_id=${idMatch[1]}`
+            : buildGoogleNewsSiteFeed(feed.url);
+        } else {
+          fallbackUrl = discoverFeedUrlFromHtml(text, finalUrl) || buildGoogleNewsSiteFeed(feed.url);
+        }
 
-      const fallback = await fetchText(fallbackUrl);
-      items = parseXmlItems(fallback.text, feed, cutoffMs) || [];
+        const fallback = await fetchText(fallbackUrl);
+        items = parseXmlItems(fallback.text, feed, cutoffMs) || [];
+      }
     }
 
     console.log(`[OK] ${feed.name}: ${items.length} item relevan`);
@@ -770,10 +1266,33 @@ async function main() {
     process.exit(1);
   }
 
+  const existingUrls = new Set(existingItems.map((item) => normalizeUrl(item.articleUrl || item.url || '')).filter(Boolean));
+  const existingTitles = new Set(existingItems.map((item) => normalizeComparisonKey(item.title || '')).filter(Boolean));
+  const seenFreshUrls = new Set();
+  const seenFreshTitles = new Set();
+  const brandNewItems = [];
+  for (const item of freshItems) {
+    const urlKey = normalizeUrl(item.articleUrl || item.url || '');
+    const titleKey = normalizeComparisonKey(item.title || '');
+    if (!titleKey || (urlKey && (existingUrls.has(urlKey) || seenFreshUrls.has(urlKey))) || existingTitles.has(titleKey) || seenFreshTitles.has(titleKey)) {
+      continue;
+    }
+    if (urlKey) seenFreshUrls.add(urlKey);
+    seenFreshTitles.add(titleKey);
+    brandNewItems.push(item);
+  }
+
+  const enrichedNewItems = await enrichDirectArticles(brandNewItems, 15);
+  const aiResult = await classifyWithCloudAi(enrichedNewItems);
+  const aiUsed = aiResult.used;
+  if (aiUsed) {
+    console.log(`[AI] Lapis 2 aktif: ${aiResult.items.length} lolos, ${aiResult.rejected} disaring.`);
+  }
+
   const seenUrls = new Set();
   const seenTitles = new Set();
   const deduped = [];
-  for (const item of [...freshItems, ...existingItems]) {
+  for (const item of [...aiResult.items, ...existingItems]) {
     const urlKey = normalizeUrl(item.articleUrl || item.url || '');
     const titleKey = normalizeComparisonKey(item.title || '');
     if (!titleKey || (urlKey && seenUrls.has(urlKey)) || seenTitles.has(titleKey)) continue;
@@ -831,6 +1350,7 @@ async function main() {
         region: item.location || item.region || 'Bangka Barat',
         category_slug: toCategorySlug(item.category, item.title),
         summary: item.summary || null,
+        image_url: item.imageUrl || null,
         published_at: item.publishedIso || null,
       }))
       .filter((item) => item.title && item.url)
@@ -845,6 +1365,7 @@ async function main() {
       },
       body: JSON.stringify({
         trigger: process.env.NEWS_SYNC_TRIGGER || 'windows-pc',
+        ai_classified: aiUsed,
         items: itemsToPush,
         ...(sourceReports.length > 0 ? { source_reports: sourceReports } : {}),
       }),
