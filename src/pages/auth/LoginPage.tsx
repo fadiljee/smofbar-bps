@@ -32,9 +32,7 @@ export function LoginPage() {
   return (
     <AuthSkyLayout>
       <div className="flex flex-col items-center text-center">
-        <div className="auth-icon-badge p-2">
-          <BpsLogoBadge className="h-9 w-auto" />
-        </div>
+        <BpsLogoBadge className="h-20 sm:h-24 w-auto" />
 
         <div className="space-y-1.5 mt-4 mb-6">
           <h1 className="font-display font-semibold text-[23px] sm:text-[25px] text-[#0F172A] leading-tight">
