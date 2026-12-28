@@ -263,6 +263,7 @@ const CRIME_KEYWORDS = [
   'tewas mengenaskan',
   'penemuan kerangka',
   'kerangka manusia',
+  'tengkorak',
   'penemuan mayat',
   'penemuan jasad',
   'jasad bayi',
@@ -404,6 +405,12 @@ function cleanTitle(rawTitle, source = '') {
 
 function cleanSummary(rawDesc, title, source = '') {
   let summary = decodeXmlEntities(rawDesc);
+  if (!summary) return null;
+
+  summary = summary
+    .replace(/(?:\s*(?:Selengkapnya|Baca\s+(?:selengkapnya|juga)|Read\s+more))?\s*\bThe\s+post\s+[\s\S]*$/i, '')
+    .replace(/(?:\s*(?:\[\.\.\.\]|\[\u2026\]|Selengkapnya\.?|Baca\s+selengkapnya\.?|Read\s+more\.?))+$/i, '')
+    .trim();
   if (!summary) return null;
 
   const srcClean = decodeXmlEntities(source);
