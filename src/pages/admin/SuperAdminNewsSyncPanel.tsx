@@ -271,6 +271,8 @@ export function SuperAdminNewsSyncPanel({ onNotify, onError, onRequestConfirm }:
                   { value: '', label: 'Semua Pemicu' },
                   { value: 'manual', label: 'Manual' },
                   { value: 'schedule', label: 'Schedule' },
+                  { value: 'windows-pc', label: 'Windows PC (Worker)' },
+                  { value: 'github-actions', label: 'GitHub Actions' },
                 ]}
               />
             </div>
