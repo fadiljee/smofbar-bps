@@ -446,12 +446,14 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
   const userInitials = getInitials(user?.name || 'AD');
   const totalTeamsCount = Math.max(teamsRes.data?.data?.length ?? 0, adminTeams.length, 1);
 
-  const renderSidebarInner = (collapsed: boolean) => (
+  const renderSidebarInner = (collapsed: boolean, scope: 'desktop' | 'mobile') => (
     <div className="flex flex-col justify-between h-full">
       <div className="p-3 space-y-4 overflow-y-auto">
         {/* Brand Header */}
         <div className="flex items-center justify-center px-2 py-2">
-          <BpsLogoBadge className={`${collapsed ? 'h-9' : 'h-12'} w-auto shrink-0`} />
+          <BpsLogoBadge
+            className={`${collapsed ? 'h-9' : 'h-12'} w-auto shrink-0 transition-[height] duration-200 ease-out motion-reduce:transition-none`}
+          />
         </div>
 
         {/* Grouped Navigation */}
@@ -476,26 +478,34 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
                     aria-label={collapsed ? item.label : undefined}
                     title={collapsed ? item.label : undefined}
                     onClick={() => handleSelectTab(item.id)}
-                    className={`w-full min-h-11 sm:min-h-9 flex items-center gap-2.5 rounded-[12px] px-3 py-2 text-[13px] transition-colors cursor-pointer ${
+                    className={`relative overflow-hidden w-full min-h-11 sm:min-h-9 flex items-center gap-2.5 rounded-[12px] px-3 py-2 text-[13px] transition-colors cursor-pointer ${
                       collapsed ? 'justify-center' : 'justify-between text-left'
                     } ${
                       active
-                        ? 'bg-[#E8F3FF] text-[#0A58CA] font-semibold'
+                        ? 'text-[#0A58CA] font-semibold'
                         : 'text-[#334155] font-medium hover:bg-[#E2E8F0] hover:text-[#0F172A]'
                     }`}
                   >
-                    <span className="flex items-center gap-2.5 min-w-0">
+                    {active && (
+                      <motion.span
+                        layoutId={`admin-sidebar-active-${scope}`}
+                        aria-hidden="true"
+                        transition={{ type: 'spring', stiffness: 460, damping: 36 }}
+                        className="absolute inset-0 rounded-[12px] bg-[#E8F3FF] ring-1 ring-[#0B63CE]/15"
+                      />
+                    )}
+                    <span className="relative z-10 flex items-center gap-2.5 min-w-0">
                       <span className={active ? 'text-[#0A58CA]' : 'text-[#526075]'}>
                         {item.icon}
                       </span>
                       {!collapsed && (
-                        <span className="truncate">
+                        <span className="truncate whitespace-nowrap">
                           {isTeamItem ? item.label.replace(/^Card\s+/i, '') : item.label}
                         </span>
                       )}
                     </span>
                     {!collapsed && teamCode && (
-                      <span className="font-mono text-[12px] text-[#526075] shrink-0">
+                      <span className="relative z-10 font-mono text-[12px] text-[#526075] shrink-0">
                         {teamCode}
                       </span>
                     )}
@@ -601,11 +611,11 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
       </a>
 
       <aside
-        className={`hidden lg:flex flex-col shrink-0 sticky top-0 h-[100dvh] ${
+        className={`hidden lg:flex flex-col shrink-0 sticky top-0 h-[100dvh] overflow-hidden transition-[width] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
           sidebarCollapsed ? 'w-[68px]' : 'w-[252px]'
         }`}
       >
-        {renderSidebarInner(sidebarCollapsed)}
+        {renderSidebarInner(sidebarCollapsed, 'desktop')}
       </aside>
 
       <Sheet
@@ -616,7 +626,7 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
         bodyClassName="p-0"
         className="bg-[#F4F7FB]"
       >
-        {renderSidebarInner(false)}
+        {renderSidebarInner(false, 'mobile')}
       </Sheet>
 
       <div className="flex-1 min-w-0 flex flex-col bg-white border-l border-[#DCE5F0] min-h-[100dvh] overflow-x-clip">
@@ -699,7 +709,7 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
             </div>
           </header>
 
-          <AnimatePresence mode="wait">
+          <AnimatePresence mode="wait" initial={false}>
             <motion.main
               id="main-content"
               key={activeTab}

@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { LiquidGlassIcon } from '../../components/ui/liquid-glass-icon';
 import { safeHref } from '../../lib/utils';
 import {
@@ -327,27 +328,47 @@ export function SuperAdminInnovationsPanel({
               type="button"
               onClick={() => setViewMode('grid')}
               aria-pressed={viewMode === 'grid'}
-              className={`inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg text-xs font-semibold transition-colors ${
+              className={`relative overflow-hidden cursor-pointer inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg text-xs font-semibold transition-colors ${
                 viewMode === 'grid'
-                  ? 'bg-white text-[#1C1C1C] shadow-xs'
+                  ? 'text-[#1C1C1C]'
                   : 'text-[#6B6B6B] hover:text-[#1C1C1C]'
               }`}
             >
-              <GridIcon className="size-3.5" aria-hidden="true" />
-              <span>Grid</span>
+              {viewMode === 'grid' && (
+                <motion.span
+                  layoutId="admin-innovations-view-pill"
+                  aria-hidden="true"
+                  transition={{ type: 'spring', stiffness: 460, damping: 36 }}
+                  className="absolute inset-0 rounded-lg bg-white shadow-xs"
+                />
+              )}
+              <span className="relative z-10 inline-flex items-center gap-1.5">
+                <GridIcon className="size-3.5" aria-hidden="true" />
+                <span>Grid</span>
+              </span>
             </button>
             <button
               type="button"
               onClick={() => setViewMode('table')}
               aria-pressed={viewMode === 'table'}
-              className={`inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg text-xs font-semibold transition-colors ${
+              className={`relative overflow-hidden cursor-pointer inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg text-xs font-semibold transition-colors ${
                 viewMode === 'table'
-                  ? 'bg-white text-[#1C1C1C] shadow-xs'
+                  ? 'text-[#1C1C1C]'
                   : 'text-[#6B6B6B] hover:text-[#1C1C1C]'
               }`}
             >
-              <ListIcon className="size-3.5" aria-hidden="true" />
-              <span>Tabel</span>
+              {viewMode === 'table' && (
+                <motion.span
+                  layoutId="admin-innovations-view-pill"
+                  aria-hidden="true"
+                  transition={{ type: 'spring', stiffness: 460, damping: 36 }}
+                  className="absolute inset-0 rounded-lg bg-white shadow-xs"
+                />
+              )}
+              <span className="relative z-10 inline-flex items-center gap-1.5">
+                <ListIcon className="size-3.5" aria-hidden="true" />
+                <span>Tabel</span>
+              </span>
             </button>
           </div>
           <Button onClick={openCreate} size="sm" className="gap-1.5">
@@ -358,6 +379,14 @@ export function SuperAdminInnovationsPanel({
       </CardHeader>
 
       <CardContent>
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={viewMode}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+          >
         {viewMode === 'grid' ? (
           innovationsRes.loading ? (
             <CardGridSkeleton count={6} cols={3} pills={2} />
@@ -542,6 +571,8 @@ export function SuperAdminInnovationsPanel({
           </Table>
         </div>
         )}
+          </motion.div>
+        </AnimatePresence>
       </CardContent>
 
       <Dialog
