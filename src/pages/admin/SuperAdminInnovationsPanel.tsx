@@ -379,6 +379,7 @@ export function SuperAdminInnovationsPanel({
       </CardHeader>
 
       <CardContent>
+        <div className="min-h-[360px]">
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={viewMode}
@@ -573,6 +574,7 @@ export function SuperAdminInnovationsPanel({
         )}
           </motion.div>
         </AnimatePresence>
+        </div>
       </CardContent>
 
       <Dialog

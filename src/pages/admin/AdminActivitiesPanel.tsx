@@ -777,6 +777,7 @@ export const AdminActivitiesPanel: React.FC<AdminActivitiesPanelProps> = ({
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -4 }}
                         transition={{ duration: 0.15, ease: [0.22, 1, 0.36, 1] }}
+                        className="min-h-[64px]"
                       >
                         {targetMode === 'all' && (
                           <p className="text-[12px] text-[#526075]">
@@ -942,13 +943,21 @@ export const AdminActivitiesPanel: React.FC<AdminActivitiesPanelProps> = ({
                     key={tab.key}
                     type="button"
                     onClick={() => setRecipientTab(tab.key)}
-                    className={`rounded-full px-3 min-h-11 sm:min-h-8 text-[12px] font-medium cursor-pointer transition-colors ${
+                    className={`relative overflow-hidden rounded-full px-3 min-h-11 sm:min-h-8 text-[12px] font-medium cursor-pointer transition-colors ${
                       recipientTab === tab.key
-                        ? 'bg-[#0B63CE] text-white'
+                        ? 'text-white'
                         : 'bg-[#F5F5F5] text-[#525252] hover:bg-[#EBEBEB]'
                     }`}
                   >
-                    {tab.label}
+                    {recipientTab === tab.key && (
+                      <motion.span
+                        layoutId="admin-activity-recipient-tab"
+                        aria-hidden="true"
+                        transition={{ type: 'spring', stiffness: 460, damping: 36 }}
+                        className="absolute inset-0 rounded-full bg-[#0B63CE]"
+                      />
+                    )}
+                    <span className="relative z-10">{tab.label}</span>
                   </button>
                 ))}
               </div>

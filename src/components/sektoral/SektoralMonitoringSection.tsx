@@ -1,4 +1,5 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useId, useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   AlertCircle,
   BarChart3,
@@ -244,6 +245,7 @@ export function SektoralMonitoringSection({
 }: SektoralMonitoringSectionProps) {
   const { isTeamAdmin } = useAuth();
   const canManage = isTeamAdmin('pss');
+  const motionId = useId();
 
   const [batchYear, setBatchYear] = useState(2027);
   const queryUrl = `/api/sektoral/activities?batch_year=${batchYear}`;
@@ -845,43 +847,53 @@ export function SektoralMonitoringSection({
         </div>
       </div>
 
-      {showCharts && items.length > 0 && (
-        <SektoralMonitoringCharts
-          items={items}
-          batchYear={batchYear}
-          activeOpdFilter={opdFilter}
-          activeRomFilter={activeRomFilter}
-          activeMetaFilter={activeMetaFilter}
-          onSelectOpdFilter={(opd) => {
-            setOpdFilter((curr) => (curr === opd ? '' : opd));
-            setViewMode('grouped');
-          }}
-          onSelectRomFilter={(status) => {
-            const mapped: QuickFilterKey =
-              status === 'done'
-                ? 'rom_done'
-                : status === 'progress'
-                  ? 'rom_progress'
-                  : status === 'none'
-                    ? 'rom_none'
-                    : 'all';
-            setQuickFilter((curr) => (curr === mapped ? 'all' : mapped));
-          }}
-          onSelectMetaFilter={(status) => {
-            const mapped: QuickFilterKey =
-              status === 'done'
-                ? 'meta_done'
-                : status === 'progress'
-                  ? 'meta_progress'
-                  : status === 'none'
-                    ? 'meta_none'
-                    : status === 'missing_link'
-                      ? 'meta_missing_link'
-                      : 'all';
-            setQuickFilter((curr) => (curr === mapped ? 'all' : mapped));
-          }}
-        />
-      )}
+      <AnimatePresence initial={false}>
+        {showCharts && items.length > 0 && (
+          <motion.div
+            key="sektoral-charts"
+            initial={{ opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <SektoralMonitoringCharts
+              items={items}
+              batchYear={batchYear}
+              activeOpdFilter={opdFilter}
+              activeRomFilter={activeRomFilter}
+              activeMetaFilter={activeMetaFilter}
+              onSelectOpdFilter={(opd) => {
+                setOpdFilter((curr) => (curr === opd ? '' : opd));
+                setViewMode('grouped');
+              }}
+              onSelectRomFilter={(status) => {
+                const mapped: QuickFilterKey =
+                  status === 'done'
+                    ? 'rom_done'
+                    : status === 'progress'
+                      ? 'rom_progress'
+                      : status === 'none'
+                        ? 'rom_none'
+                        : 'all';
+                setQuickFilter((curr) => (curr === mapped ? 'all' : mapped));
+              }}
+              onSelectMetaFilter={(status) => {
+                const mapped: QuickFilterKey =
+                  status === 'done'
+                    ? 'meta_done'
+                    : status === 'progress'
+                      ? 'meta_progress'
+                      : status === 'none'
+                        ? 'meta_none'
+                        : status === 'missing_link'
+                          ? 'meta_missing_link'
+                          : 'all';
+                setQuickFilter((curr) => (curr === mapped ? 'all' : mapped));
+              }}
+            />
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[minmax(200px,1.4fr)_1.1fr_220px_auto] gap-2 items-center pt-1">
         <div className="relative">
@@ -964,30 +976,63 @@ export function SektoralMonitoringSection({
               type="button"
               aria-pressed={viewMode === 'grouped'}
               onClick={() => setViewMode('grouped')}
-              className={`min-h-10 sm:min-h-8 px-3 rounded-full text-[12px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+              className={`relative overflow-hidden min-h-10 sm:min-h-8 px-3 rounded-full text-[12px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                 viewMode === 'grouped'
-                  ? 'bg-white text-[#0A58CA] shadow-xs'
+                  ? 'text-[#0A58CA]'
                   : 'text-[#526075] hover:text-[#0F172A]'
               }`}
             >
-              Tabel
+              {viewMode === 'grouped' && (
+                <motion.span
+                  layoutId={`sektoral-view-pill-${motionId}`}
+                  aria-hidden="true"
+                  transition={{ type: 'spring', stiffness: 460, damping: 36 }}
+                  className="absolute inset-0 rounded-full bg-white shadow-xs"
+                />
+              )}
+              <span className="relative z-10">Tabel</span>
             </button>
             <button
               type="button"
               aria-pressed={viewMode === 'rekap'}
               onClick={() => setViewMode('rekap')}
-              className={`min-h-10 sm:min-h-8 px-3 rounded-full text-[12px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+              className={`relative overflow-hidden min-h-10 sm:min-h-8 px-3 rounded-full text-[12px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                 viewMode === 'rekap'
-                  ? 'bg-white text-[#0A58CA] shadow-xs'
+                  ? 'text-[#0A58CA]'
                   : 'text-[#526075] hover:text-[#0F172A]'
               }`}
             >
-              Rekap OPD
+              {viewMode === 'rekap' && (
+                <motion.span
+                  layoutId={`sektoral-view-pill-${motionId}`}
+                  aria-hidden="true"
+                  transition={{ type: 'spring', stiffness: 460, damping: 36 }}
+                  className="absolute inset-0 rounded-full bg-white shadow-xs"
+                />
+              )}
+              <span className="relative z-10">Rekap OPD</span>
             </button>
           </div>
         </div>
       </div>
 
+      <div className="min-h-[360px]">
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={
+              res.loading && items.length === 0
+                ? 'loading'
+                : res.error && items.length === 0
+                  ? 'error'
+                  : groupedByOpd.length === 0
+                    ? 'empty'
+                    : viewMode
+            }
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+          >
       {res.loading && items.length === 0 ? (
         <TableRowsSkeleton rows={6} cols={6} />
       ) : res.error && items.length === 0 ? (
@@ -1869,6 +1914,9 @@ export function SektoralMonitoringSection({
           </div>
         </>
       )}
+          </motion.div>
+        </AnimatePresence>
+      </div>
 
       {groupedByOpd.length > 0 && (
         <div className="space-y-3 pt-1">
