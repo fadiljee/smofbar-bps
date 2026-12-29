@@ -268,15 +268,11 @@ export function SuperAdminUsersPanel({
       if (editingUser) {
         await api(`/api/admin/users/${editingUser.id}`, {
           method: 'PUT',
-          body: JSON.stringify(profilePayload),
+          body: JSON.stringify({
+            ...profilePayload,
+            is_super_admin: isSuper,
+          }),
         });
-
-        if (Boolean(editingUser.is_super_admin) !== isSuper) {
-          await api(`/api/admin/users/${editingUser.id}/super-admin`, {
-            method: 'PUT',
-            body: JSON.stringify({ is_super_admin: isSuper }),
-          });
-        }
 
         if (currentUser && editingUser.id === currentUser.id) {
           await refreshMe();
@@ -537,16 +533,20 @@ export function SuperAdminUsersPanel({
                                 description: `Password baru acak akan dibuat untuk ${displayName} dan semua sesi aktifnya akan dikeluarkan.`,
                                 confirmLabel: 'Ya, Reset',
                                 onConfirm: async () => {
-                                  const res = await api<{ temporary_password: string }>(
-                                    `/api/admin/users/${u.id}/reset-password`,
-                                    { method: 'POST' }
-                                  );
-                                  setTempPasswordBanner({
-                                    name: displayName,
-                                    nip: displayNip,
-                                    password: res.temporary_password,
-                                  });
-                                  onNotify(`Password ${displayName} berhasil direset.`);
+                                  try {
+                                    const res = await api<{ temporary_password: string }>(
+                                      `/api/admin/users/${u.id}/reset-password`,
+                                      { method: 'POST' }
+                                    );
+                                    setTempPasswordBanner({
+                                      name: displayName,
+                                      nip: displayNip,
+                                      password: res.temporary_password,
+                                    });
+                                    onNotify(`Password ${displayName} berhasil direset.`);
+                                  } catch (err) {
+                                    onError(extractErrorMessage(err));
+                                  }
                                 },
                               })
                             }
@@ -558,16 +558,20 @@ export function SuperAdminUsersPanel({
                             variant={u.is_active ? 'destructive' : 'default'}
                             onClick={() => {
                               const runToggle = async () => {
-                                await api(
-                                  `/api/admin/users/${u.id}/${u.is_active ? 'deactivate' : 'activate'}`,
-                                  { method: 'POST' }
-                                );
-                                usersRes.refetch();
-                                onNotify(
-                                  `Akun ${displayName} berhasil ${
-                                    u.is_active ? 'dinonaktifkan' : 'diaktifkan'
-                                  }.`
-                                );
+                                try {
+                                  await api(
+                                    `/api/admin/users/${u.id}/${u.is_active ? 'deactivate' : 'activate'}`,
+                                    { method: 'POST' }
+                                  );
+                                  usersRes.refetch();
+                                  onNotify(
+                                    `Akun ${displayName} berhasil ${
+                                      u.is_active ? 'dinonaktifkan' : 'diaktifkan'
+                                    }.`
+                                  );
+                                } catch (err) {
+                                  onError(extractErrorMessage(err));
+                                }
                               };
                               if (u.is_active) {
                                 onRequestConfirm({
@@ -596,9 +600,13 @@ export function SuperAdminUsersPanel({
                                   description: `Akun ${displayName} beserta seluruh log aktivitas, sesi, dan data keanggotaannya akan dihapus permanen. Tindakan ini tidak dapat dibatalkan.`,
                                   confirmLabel: 'Ya, Hapus Permanen',
                                   onConfirm: async () => {
-                                    await api(`/api/admin/users/${u.id}`, { method: 'DELETE' });
-                                    usersRes.refetch();
-                                    onNotify(`Akun ${displayName} berhasil dihapus permanen.`);
+                                    try {
+                                      await api(`/api/admin/users/${u.id}`, { method: 'DELETE' });
+                                      usersRes.refetch();
+                                      onNotify(`Akun ${displayName} berhasil dihapus permanen.`);
+                                    } catch (err) {
+                                      onError(extractErrorMessage(err));
+                                    }
                                   },
                                 })
                               }

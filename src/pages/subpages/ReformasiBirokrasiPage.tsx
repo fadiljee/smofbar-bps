@@ -339,21 +339,39 @@ export function ReformasiBirokrasiPage(props: PageNavigationProps) {
                     </p>
                   ) : (
                     <div className="flex flex-col gap-2">
-                      {pilar.evidences.map((ev) => (
-                        <a
-                          key={ev.id}
-                          href={safeHref(ev.url || '#')}
-                          target={ev.url ? '_blank' : undefined}
-                          rel={ev.url ? 'noreferrer' : undefined}
-                          className="rounded-xl bg-white hover:bg-[#F5F5F5] ring-1 ring-black/5 px-3.5 py-2.5 flex items-center justify-between gap-2 text-[13px] font-medium text-[#1C1C1C] transition-colors"
-                        >
-                          <span className="truncate">{ev.title}</span>
-                          <span className="flex items-center gap-2 shrink-0">
-                            <span className="chip text-[12px] py-0.5">{ev.status}</span>
-                            <ArrowUpRight aria-hidden="true" className="size-3.5 text-[#0A58CA]" />
-                          </span>
-                        </a>
-                      ))}
+                      {pilar.evidences.map((ev) => {
+                        const evHref = safeHref(ev.url || '');
+                        const hasEvLink = evHref !== '#';
+                        const body = (
+                          <>
+                            <span className="truncate">{ev.title}</span>
+                            <span className="flex items-center gap-2 shrink-0">
+                              <span className="chip text-[12px] py-0.5">{ev.status}</span>
+                              {hasEvLink && (
+                                <ArrowUpRight aria-hidden="true" className="size-3.5 text-[#0A58CA]" />
+                              )}
+                            </span>
+                          </>
+                        );
+                        return hasEvLink ? (
+                          <a
+                            key={ev.id}
+                            href={evHref}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="rounded-xl bg-white hover:bg-[#F5F5F5] ring-1 ring-black/5 px-3.5 py-2.5 flex items-center justify-between gap-2 text-[13px] font-medium text-[#1C1C1C] transition-colors"
+                          >
+                            {body}
+                          </a>
+                        ) : (
+                          <div
+                            key={ev.id}
+                            className="rounded-xl bg-white ring-1 ring-black/5 px-3.5 py-2.5 flex items-center justify-between gap-2 text-[13px] font-medium text-[#1C1C1C]"
+                          >
+                            {body}
+                          </div>
+                        );
+                      })}
                     </div>
                   )}
                 </div>

@@ -189,7 +189,7 @@ function AuthenticatedPortal({ intendedPath }: { intendedPath?: string | null })
     closeSearch,
     openMobileMenu,
     closeMobileMenu,
-  } = usePortalNavigation(initialFromIntent);
+  } = usePortalNavigation(initialFromIntent, Boolean(user?.can_access_admin));
 
   const effectivePage =
     currentPage === 'admin' && !user?.can_access_admin ? '01' : currentPage;
@@ -247,6 +247,7 @@ function AuthenticatedPortal({ intendedPath }: { intendedPath?: string | null })
 
   const navigationProps: PageNavigationProps = {
     isMoreOpen,
+    intendedPath,
     onNavigate: handleNavigate,
     onOpenMore: toggleMore,
     onOpenSearch: openSearch,
@@ -388,6 +389,16 @@ function AuthGate() {
       document.title = 'Perbarui Kata Sandi | SMOFBAR BPS Bangka Barat';
     }
   }, [status, publicLegalPage]);
+
+  useEffect(() => {
+    if (status !== 'unauthenticated') return;
+    const onPopState = () => {
+      const next = pathToPageId(window.location.pathname);
+      setPublicLegalPage(isPublicLegalPage(next) ? next : null);
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, [status]);
 
   if (status === 'loading') {
     return <AppShellSkeleton />;

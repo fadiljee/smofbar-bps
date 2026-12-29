@@ -4,10 +4,7 @@ import { ApiErrorCard } from '../../components';
 import { DialogContent, DialogRoot, DialogTitle } from '../../components/ui/dialog';
 import { Skeleton } from '../../components/ui/skeleton';
 import { useApiQuery } from '../../hooks';
-import { withBasePath } from '../../lib/routes';
 import { ApiSlide } from '../../types';
-
-const FALLBACK_STRUKTUR_IMAGE_SRC = withBasePath('/images/struktur-tim-kerja.png');
 
 export function StrukturTimSection() {
   const slidesRes = useApiQuery<{ data: ApiSlide[] }>('/api/slides?context=struktur_tim');
@@ -16,8 +13,7 @@ export function StrukturTimSection() {
     return list[0] ?? null;
   }, [slidesRes.data]);
 
-  const apiLoaded = slidesRes.data !== null && !slidesRes.error;
-  const imageSrc = activeSlide?.image_url || (apiLoaded ? '' : FALLBACK_STRUKTUR_IMAGE_SRC);
+  const imageSrc = activeSlide?.image_url || '';
   const imageTitle = activeSlide?.title || 'Struktur Tim Kerja BPS Kabupaten Bangka Barat';
   const imageCaption = activeSlide?.caption || '';
 
@@ -45,7 +41,7 @@ export function StrukturTimSection() {
             </h2>
           </div>
 
-          {imageSrc && !imageError && (
+          {!slidesRes.loading && !slidesRes.error && imageSrc && !imageError && (
             <button
               type="button"
               onClick={() => setIsZoomOpen(true)}
@@ -134,6 +130,7 @@ export function StrukturTimSection() {
                 alt={imageTitle}
                 width={1600}
                 height={900}
+                onError={() => setImageError(true)}
                 className="max-w-full max-h-[76dvh] object-contain"
               />
             </div>

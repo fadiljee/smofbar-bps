@@ -204,7 +204,7 @@ export function SuperAdminInnovationsPanel({
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!drawer) return;
-    if (logoError) {
+    if (logoSource === 'upload' && logoError) {
       onError(logoError);
       return;
     }
@@ -225,14 +225,16 @@ export function SuperAdminInnovationsPanel({
         formData.append('category', category);
         formData.append('description', description.trim());
         formData.append('href', href.trim());
-        if (internalPageId.trim()) formData.append('internal_page_id', internalPageId.trim());
+        formData.append('internal_page_id', internalPageId.trim());
         formData.append('logo', logoFile);
         formData.append('icon_key', iconKey);
         formData.append('is_flagship', isFlagship ? '1' : '0');
-        if (isFlagship) {
-          formData.append('flagship_style', flagshipStyle || 'dark');
+        formData.append('flagship_style', isFlagship ? flagshipStyle || 'dark' : '');
+        if (highlights.length > 0) {
+          highlights.forEach((h) => formData.append('highlights[]', h));
+        } else if (drawer.mode === 'edit') {
+          formData.append('clear_highlights', '1');
         }
-        highlights.forEach((h) => formData.append('highlights[]', h));
         formData.append('sort_order', String(Number(sortOrder) || 0));
         formData.append('is_active', isActive ? '1' : '0');
 
@@ -666,7 +668,10 @@ export function SuperAdminInnovationsPanel({
                 </button>
                 <button
                   type="button"
-                  onClick={() => setLogoSource('url')}
+                  onClick={() => {
+                    setLogoError(null);
+                    setLogoSource('url');
+                  }}
                   className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold cursor-pointer transition-colors ${
                     logoSource === 'url'
                       ? 'bg-[#1C1C1C] text-white'
@@ -732,6 +737,7 @@ export function SuperAdminInnovationsPanel({
                         value={logoUrl}
                         onChange={(e) => {
                           setRemoveLogo(false);
+                          setLogoError(null);
                           setLogoUrl(e.target.value);
                         }}
                         placeholder="https://contoh.go.id/logo-aplikasi.png"

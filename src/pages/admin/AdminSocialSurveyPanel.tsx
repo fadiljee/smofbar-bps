@@ -319,8 +319,12 @@ export function AdminSocialSurveyPanel({
   const handleChangeSheet = async (sheetName: string) => {
     setSelectedSheet(sheetName);
     if (!loadedWb) return;
-    const parsed = await parseSocialSurveySheet(loadedWb.workbook, sheetName);
-    setParsedSheet(parsed);
+    try {
+      const parsed = await parseSocialSurveySheet(loadedWb.workbook, sheetName);
+      setParsedSheet(parsed);
+    } catch (err) {
+      onError(extractErrorMessage(err, 'Gagal membaca sheet Excel yang dipilih.'));
+    }
   };
 
   const handleApplyImport = async () => {
@@ -567,11 +571,15 @@ export function AdminSocialSurveyPanel({
                               description: `Survei "${activeSurvey.name}" beserta seluruh baris progres mitranya akan dihapus permanen.`,
                               confirmLabel: 'Ya, Hapus',
                               onConfirm: async () => {
-                                await api(`/api/sosial/surveys/${activeSurvey.id}`, { method: 'DELETE' });
-                                clearApiQueryCache();
-                                setSelectedSurveyId(null);
-                                surveysRes.refetch();
-                                onNotify('Survei berhasil dihapus.');
+                                try {
+                                  await api(`/api/sosial/surveys/${activeSurvey.id}`, { method: 'DELETE' });
+                                  clearApiQueryCache();
+                                  setSelectedSurveyId(null);
+                                  surveysRes.refetch();
+                                  onNotify('Survei berhasil dihapus.');
+                                } catch (err) {
+                                  onError(extractErrorMessage(err));
+                                }
                               },
                             })
                           }
@@ -683,6 +691,12 @@ export function AdminSocialSurveyPanel({
               <div className="md:hidden space-y-2.5">
                 {detailRes.error ? (
                   <ApiErrorCard message={detailRes.error} onRetry={detailRes.refetch} />
+                ) : detailRes.loading && !detail ? (
+                  <div className="space-y-2.5" role="status" aria-label="Memuat baris progres mitra">
+                    {[0, 1, 2].map((i) => (
+                      <div key={i} className="h-[116px] rounded-2xl border border-[#DCE5F0] bg-[#F4F7FB] skeleton-shimmer" />
+                    ))}
+                  </div>
                 ) : filteredAssignments.length === 0 ? (
                   <p className="py-6 text-center text-xs text-[#526075]">
                     {assignments.length === 0
@@ -712,15 +726,49 @@ export function AdminSocialSurveyPanel({
                               {a.kecamatan} {a.desa ? `· ${a.desa}` : ''}
                             </p>
                           </div>
-                          <StatusBadge
-                            status={
-                              pct >= 100 ? 'completed' : pct > 0 ? 'in_progress' : 'draft'
-                            }
-                          >
-                            {pct.toFixed(0)}%
-                          </StatusBadge>
+                          <div className="flex items-center gap-1 shrink-0">
+                            <StatusBadge
+                              status={
+                                pct >= 100 ? 'completed' : pct > 0 ? 'in_progress' : 'draft'
+                              }
+                            >
+                              {pct.toFixed(0)}%
+                            </StatusBadge>
+                            <Button
+                              size="icon"
+                              variant="ghost"
+                              aria-label={`Hapus baris ${a.ppl_name}`}
+                              onClick={() =>
+                                onRequestConfirm({
+                                  title: 'Hapus Baris Mitra?',
+                                  description: `Data wilayah ${a.kecamatan} (${a.ppl_name}) akan dihapus.`,
+                                  confirmLabel: 'Ya, Hapus',
+                                  onConfirm: async () => {
+                                    try {
+                                      await api(`/api/sosial/assignments/${a.id}`, {
+                                        method: 'DELETE',
+                                      });
+                                      setDrafts((prev) => {
+                                        const next = { ...prev };
+                                        delete next[a.id];
+                                        return next;
+                                      });
+                                      clearApiQueryCache();
+                                      detailRes.refetch();
+                                      surveysRes.refetch();
+                                      onNotify('Baris dihapus.');
+                                    } catch (err) {
+                                      onError(extractErrorMessage(err));
+                                    }
+                                  },
+                                })
+                              }
+                            >
+                              <Trash2 className="size-4 text-red-600" />
+                            </Button>
+                          </div>
                         </div>
-                        <div className="grid grid-cols-2 gap-2">
+                        <div className={`grid gap-2 ${isFasih ? 'grid-cols-3' : 'grid-cols-2'}`}>
                           <div className="space-y-1">
                             <label htmlFor={`mob-target-${a.id}`} className="text-[12px] font-medium text-[#526075]">
                               Target
@@ -749,6 +797,24 @@ export function AdminSocialSurveyPanel({
                               }
                             />
                           </div>
+                          {isFasih && (
+                            <div className="space-y-1">
+                              <label htmlFor={`mob-appr-${a.id}`} className="text-[12px] font-medium text-[#526075]">
+                                Approved
+                              </label>
+                              <Input
+                                id={`mob-appr-${a.id}`}
+                                type="number"
+                                min={0}
+                                value={vals.approved_count}
+                                onChange={(e) =>
+                                  patchDraft(a, {
+                                    approved_count: Math.max(0, Number(e.target.value) || 0),
+                                  })
+                                }
+                              />
+                            </div>
+                          )}
                         </div>
                       </div>
                     );
@@ -919,13 +985,22 @@ export function AdminSocialSurveyPanel({
                                     description: `Data wilayah ${a.kecamatan} (${a.ppl_name}) akan dihapus.`,
                                     confirmLabel: 'Ya, Hapus',
                                     onConfirm: async () => {
-                                      await api(`/api/sosial/assignments/${a.id}`, {
-                                        method: 'DELETE',
-                                      });
-                                      clearApiQueryCache();
-                                      detailRes.refetch();
-                                      surveysRes.refetch();
-                                      onNotify('Baris dihapus.');
+                                      try {
+                                        await api(`/api/sosial/assignments/${a.id}`, {
+                                          method: 'DELETE',
+                                        });
+                                        setDrafts((prev) => {
+                                          const next = { ...prev };
+                                          delete next[a.id];
+                                          return next;
+                                        });
+                                        clearApiQueryCache();
+                                        detailRes.refetch();
+                                        surveysRes.refetch();
+                                        onNotify('Baris dihapus.');
+                                      } catch (err) {
+                                        onError(extractErrorMessage(err));
+                                      }
                                     },
                                   })
                                 }

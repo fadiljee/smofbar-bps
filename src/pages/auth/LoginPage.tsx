@@ -6,6 +6,7 @@ import { BpsLogoBadge } from '../../components/common/VisualAssets';
 import { Alert, AlertDescription } from '../../components/ui/alert';
 import { useAuth } from '../../context/AuthContext';
 import { extractErrorMessage } from '../../lib/api';
+import { withBasePath } from '../../lib/routes';
 
 export function LoginPage() {
   const { login } = useAuth();
@@ -171,21 +172,21 @@ export function LoginPage() {
 
       <div className="mt-3.5 grid grid-cols-3 gap-2">
         <a
-          href="/privacy-policy"
+          href={withBasePath('/privacy-policy')}
           className="min-h-11 rounded-xl bg-white/90 hover:bg-[#EDF5FF] border border-[#DCE5F0] hover:border-[#93C5FD] text-[12px] font-medium text-[#334155] hover:text-[#0A58CA] inline-flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 px-1.5 py-2 shadow-2xs transition-colors whitespace-nowrap"
         >
           <ShieldCheck className="size-4 sm:size-3.5 shrink-0" aria-hidden="true" />
           <span>Privasi</span>
         </a>
         <a
-          href="/terms-conditions"
+          href={withBasePath('/terms-conditions')}
           className="min-h-11 rounded-xl bg-white/90 hover:bg-[#EDF5FF] border border-[#DCE5F0] hover:border-[#93C5FD] text-[12px] font-medium text-[#334155] hover:text-[#0A58CA] inline-flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 px-1.5 py-2 shadow-2xs transition-colors whitespace-nowrap"
         >
           <FileText className="size-4 sm:size-3.5 shrink-0" aria-hidden="true" />
           <span>Ketentuan</span>
         </a>
         <a
-          href="/data-deletion"
+          href={withBasePath('/data-deletion')}
           className="min-h-11 rounded-xl bg-white/90 hover:bg-[#EDF5FF] border border-[#DCE5F0] hover:border-[#93C5FD] text-[12px] font-medium text-[#334155] hover:text-[#0A58CA] inline-flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 px-1.5 py-2 shadow-2xs transition-colors whitespace-nowrap"
         >
           <UserX className="size-4 sm:size-3.5 shrink-0" aria-hidden="true" />

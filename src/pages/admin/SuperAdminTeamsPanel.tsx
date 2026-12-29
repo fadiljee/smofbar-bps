@@ -77,7 +77,7 @@ export function SuperAdminTeamsPanel({
   const sortedUsers = useMemo(
     () =>
       allUsers.toSorted((a, b) =>
-        (a.employee?.name || a.email || '').localeCompare(b.employee?.name || b.email || '')
+        (a.name || a.email || '').localeCompare(b.name || b.email || '')
       ),
     [allUsers]
   );
@@ -241,7 +241,7 @@ export function SuperAdminTeamsPanel({
                   { value: '', label: '-- Pilih Pegawai --' },
                   ...sortedUsers.map((u) => ({
                     value: String(u.id),
-                    label: `${u.employee?.name || u.email} (${u.employee?.nip || u.email})`,
+                    label: `${u.name || u.email || 'Pengguna'} (${u.nip || u.email || '-'})`,
                   })),
                 ]}
               />

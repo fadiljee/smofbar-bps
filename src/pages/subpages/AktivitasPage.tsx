@@ -54,14 +54,14 @@ export function AktivitasPage(props: PageNavigationProps) {
   const isHeadOnly = isHead && !isSuperAdmin;
 
   const [scopeTab, setScopeTab] = useState<'all' | 'mine'>(isHeadOnly ? 'all' : 'mine');
-  const [statusFilter, setStatusFilter] = useState<'all' | ActivityStatus>('all');
+  const [toast, setToast] = useState<{ kind: 'success' | 'error'; message: string } | null>(null);
+  const [statusFilter, setStatusFilter] = useState<'all' | 'active' | ActivityStatus>('all');
   const [alertDismissed, setAlertDismissed] = useState(false);
   const [search, setSearch] = useState('');
 
   const queryPath = isHeadOnly && scopeTab === 'all' ? '/api/activities' : '/api/activities?mine=1';
   const activitiesRes = useApiQuery<ActivitiesResponse>(queryPath);
 
-  const [toast, setToast] = useState<{ kind: 'success' | 'error'; message: string } | null>(null);
   const [statusModal, setStatusModal] = useState<ApiActivity | null>(null);
   const [quickBusyId, setQuickBusyId] = useState<number | null>(null);
 
@@ -102,7 +102,11 @@ export function AktivitasPage(props: PageNavigationProps) {
     const q = search.trim().toLowerCase();
     return allItems.filter((item) => {
       const effective = getEffectiveStatus(item);
-      if (statusFilter !== 'all' && effective !== statusFilter) return false;
+      if (statusFilter === 'active') {
+        if (effective === 'done') return false;
+      } else if (statusFilter !== 'all' && effective !== statusFilter) {
+        return false;
+      }
       if (!q) return true;
       return (
         item.title.toLowerCase().includes(q) ||
@@ -299,7 +303,7 @@ export function AktivitasPage(props: PageNavigationProps) {
             if (isHeadOnly && scopeTab !== 'mine') {
               setScopeTab('mine');
             } else {
-              setStatusFilter('open');
+              setStatusFilter('active');
             }
           }}
           secondaryLabel={statusFilter !== 'all' ? 'Tampilkan Semua' : undefined}
@@ -360,6 +364,7 @@ export function AktivitasPage(props: PageNavigationProps) {
             {(
               [
                 ['all', 'Semua Status'],
+                ['active', 'Belum Selesai'],
                 ['open', 'Baru'],
                 ['in_progress', 'Dikerjakan'],
                 ['done', 'Selesai'],

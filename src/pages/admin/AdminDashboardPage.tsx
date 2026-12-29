@@ -56,7 +56,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useApiQuery } from '../../hooks';
 import { API_BASE_URL, api, extractErrorMessage } from '../../lib/api';
 import { getInitials } from '../../lib/format';
-import { adminTabToPath, pathToAdminTab, pushUrl } from '../../lib/routes';
+import { adminTabToPath, normalizePathname, pathToAdminTab, pushUrl } from '../../lib/routes';
 import { groupBy } from '../../lib/utils';
 import {
   ApiActivityLog,
@@ -92,7 +92,7 @@ import {
   ZiEvidencesCrudCard,
 } from './TeamSpecialModulesPanel';
 
-export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
+export function AdminDashboardPage({ onNavigate, intendedPath }: PageNavigationProps) {
   const { user, isSuperAdmin, isHead, adminTeams, isTeamAdmin, logout } = useAuth();
 
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
@@ -273,6 +273,10 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
   const defaultTab = navItems[0]?.id ?? 'overview';
 
   const [activeTab, setActiveTab] = useState<string>(() => {
+    if (intendedPath) {
+      const fromIntent = pathToAdminTab(intendedPath);
+      if (fromIntent && navItems.some((n) => n.id === fromIntent)) return fromIntent;
+    }
     if (typeof window !== 'undefined') {
       const fromUrl = pathToAdminTab(window.location.pathname);
       if (fromUrl && navItems.some((n) => n.id === fromUrl)) return fromUrl;
@@ -301,7 +305,7 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
       return;
     }
     const targetPath = adminTabToPath(validTab);
-    if (window.location.pathname !== targetPath) {
+    if (normalizePathname(window.location.pathname) !== targetPath) {
       pushUrl(targetPath, true);
     }
   }, [activeTab, defaultTab, navItems]);
@@ -359,10 +363,10 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
     isSuperAdmin ? '/api/admin/teams' : null
   );
   const logsRes = useApiQuery<PaginatedResponse<ApiActivityLog>>(
-    (isSuperAdmin || isHead) && activeTab === 'overview' ? '/api/activity-logs?per_page=15' : null
+    (isSuperAdmin || isHead) && activeTab === 'overview' ? '/api/activity-logs?per_page=100' : null
   );
   const fastestRes = useApiQuery<{ data: ApiFastestCompletion[] }>(
-    isHead && activeTab === 'overview' ? '/api/activities/fastest?limit=8' : null
+    isHead && !isSuperAdmin && activeTab === 'overview' ? '/api/activities/fastest?limit=8' : null
   );
   const myAssignmentsRes = useApiQuery<ApiActivityMySummary>('/api/activities/my-summary');
   const myActiveAssignments = myAssignmentsRes.data?.active_count ?? 0;
@@ -1410,6 +1414,8 @@ export function AdminDashboardPage({ onNavigate }: PageNavigationProps) {
           setConfirmState((prev) => (prev ? { ...prev, loading: true } : null));
           try {
             await confirmState.onConfirm();
+          } catch (err) {
+            setActionErr(extractErrorMessage(err));
           } finally {
             setConfirmState(null);
           }

@@ -90,6 +90,8 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
   const [empQuery, setEmpQuery] = useState('');
   const [divisionFilter, setDivisionFilter] = useState('__all__');
   const [empPage, setEmpPage] = useState(1);
+  const [discPage, setDiscPage] = useState(1);
+  const [ppnpnPage, setPpnpnPage] = useState(1);
   const [showAllColumns, setShowAllColumns] = useState(false);
   const [selectedEmployee, setSelectedEmployee] = useState<ApiEmployee | null>(null);
   const [detailTab, setDetailTab] = useState<'kepegawaian' | 'bank' | 'kontak'>('kepegawaian');
@@ -119,11 +121,11 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
     `/api/employees?per_page=100${empQuery.trim() ? `&q=${encodeURIComponent(empQuery.trim())}` : ''}`
   );
   const awardsRes = useApiQuery<{ data: ApiAward[] }>('/api/hr/awards');
-  const disciplineRes = useApiQuery<{ data: ApiDisciplineRecord[] }>(
-    canManageSdm ? '/api/hr/discipline' : null
+  const disciplineRes = useApiQuery<PaginatedResponse<ApiDisciplineRecord>>(
+    canManageSdm ? `/api/hr/discipline?page=${discPage}` : null
   );
-  const ppnpnRes = useApiQuery<{ data: ApiPpnpnEvaluation[] }>(
-    canManageSdm ? '/api/hr/ppnpn' : null
+  const ppnpnRes = useApiQuery<PaginatedResponse<ApiPpnpnEvaluation>>(
+    canManageSdm ? `/api/hr/ppnpn?page=${ppnpnPage}` : null
   );
 
   const cards = resolvePageCards(pageRes.data, {
@@ -363,7 +365,10 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
                 {empQuery && (
                   <button
                     type="button"
-                    onClick={() => setEmpQuery('')}
+                    onClick={() => {
+                      setEmpQuery('');
+                      setEmpPage(1);
+                    }}
                     aria-label="Hapus pencarian"
                     className="absolute right-2 top-1/2 -translate-y-1/2 size-8 rounded-full flex items-center justify-center text-[#526075] hover:bg-[#E2E8F0] hover:text-[#0F172A] cursor-pointer"
                   >
@@ -912,7 +917,9 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
           <article className="card flex flex-col gap-4">
             <div className="flex items-center justify-between gap-2">
               <p className="label-kartu">Khusus Admin SDM · Disiplin KJK</p>
-              <span className="chip tabular-nums">{disciplineRes.data?.data.length ?? 0}</span>
+              <span className="chip tabular-nums">
+                {disciplineRes.data?.meta?.total ?? disciplineRes.data?.total ?? disciplineRes.data?.data.length ?? 0}
+              </span>
             </div>
             {disciplineRes.loading ? (
               <TableSkeleton rows={3} cols={2} />
@@ -921,28 +928,40 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
             ) : (disciplineRes.data?.data ?? []).length === 0 ? (
               <p className="text-[14px] text-[#334155]">Belum ada catatan KJK.</p>
             ) : (
-              <div className="space-y-2.5 max-h-[420px] overflow-y-auto pr-1">
-                {(disciplineRes.data?.data ?? []).map((rec) => (
-                  <div
-                    key={rec.id}
-                    className="rounded-[16px] bg-[#F4F7FB] px-4 py-3 text-[13px] ring-1 ring-black/5"
-                  >
-                    <p className="font-semibold text-[#0F172A]">
-                      {rec.employee?.name || `Pegawai #${rec.employee_id}`} · {rec.type} ({rec.minutes} mnt)
-                    </p>
-                    <p className="text-[12px] text-[#526075] mt-0.5">
-                      Periode: {rec.period} {rec.notes ? `| ${rec.notes}` : ''}
-                    </p>
-                  </div>
-                ))}
-              </div>
+              <>
+                <div className="space-y-2.5 max-h-[420px] overflow-y-auto pr-1">
+                  {(disciplineRes.data?.data ?? []).map((rec) => (
+                    <div
+                      key={rec.id}
+                      className="rounded-[16px] bg-[#F4F7FB] px-4 py-3 text-[13px] ring-1 ring-black/5"
+                    >
+                      <p className="font-semibold text-[#0F172A]">
+                        {rec.employee?.name || `Pegawai #${rec.employee_id}`} · {rec.type} ({rec.minutes} mnt)
+                      </p>
+                      <p className="text-[12px] text-[#526075] mt-0.5">
+                        Periode: {rec.period} {rec.notes ? `| ${rec.notes}` : ''}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+                {(disciplineRes.data?.meta?.last_page ?? disciplineRes.data?.last_page ?? 1) > 1 && (
+                  <PaginationBar
+                    currentPage={disciplineRes.data?.meta?.current_page ?? disciplineRes.data?.current_page ?? discPage}
+                    lastPage={disciplineRes.data?.meta?.last_page ?? disciplineRes.data?.last_page ?? 1}
+                    total={disciplineRes.data?.meta?.total ?? disciplineRes.data?.total ?? 0}
+                    onPageChange={setDiscPage}
+                  />
+                )}
+              </>
             )}
           </article>
 
           <article className="card flex flex-col gap-4">
             <div className="flex items-center justify-between gap-2">
               <p className="label-kartu">Khusus Admin SDM · Evaluasi PPNPN</p>
-              <span className="chip tabular-nums">{ppnpnRes.data?.data.length ?? 0}</span>
+              <span className="chip tabular-nums">
+                {ppnpnRes.data?.meta?.total ?? ppnpnRes.data?.total ?? ppnpnRes.data?.data.length ?? 0}
+              </span>
             </div>
             {ppnpnRes.loading ? (
               <TableSkeleton rows={3} cols={2} />
@@ -951,27 +970,37 @@ export function ManajemenSdmPage(props: PageNavigationProps) {
             ) : (ppnpnRes.data?.data ?? []).length === 0 ? (
               <p className="text-[14px] text-[#334155]">Belum ada catatan evaluasi PPNPN.</p>
             ) : (
-              <div className="space-y-2.5 max-h-[420px] overflow-y-auto pr-1">
-                {(ppnpnRes.data?.data ?? []).map((ev) => (
-                  <div
-                    key={ev.id}
-                    className="rounded-[16px] bg-[#F4F7FB] px-4 py-3 text-[13px] ring-1 ring-black/5"
-                  >
-                    <p className="font-semibold text-[#0F172A]">
-                      {ev.employee?.name || `Pegawai #${ev.employee_id}`} · TA {ev.year} Sem {ev.semester}
-                    </p>
-                    <p className="text-[12px] text-[#526075] mt-0.5 tabular-nums">
-                      Nilai Akhir: {ev.final_score ?? '-'}
-                      {ev.scores && Object.keys(ev.scores).length > 0
-                        ? ` (${Object.entries(ev.scores)
-                            .map(([k, v]) => `${k}: ${v}`)
-                            .join(', ')})`
-                        : ''}
-                      {ev.notes ? ` | ${ev.notes}` : ''}
-                    </p>
-                  </div>
-                ))}
-              </div>
+              <>
+                <div className="space-y-2.5 max-h-[420px] overflow-y-auto pr-1">
+                  {(ppnpnRes.data?.data ?? []).map((ev) => (
+                    <div
+                      key={ev.id}
+                      className="rounded-[16px] bg-[#F4F7FB] px-4 py-3 text-[13px] ring-1 ring-black/5"
+                    >
+                      <p className="font-semibold text-[#0F172A]">
+                        {ev.employee?.name || `Pegawai #${ev.employee_id}`} · TA {ev.year} Sem {ev.semester}
+                      </p>
+                      <p className="text-[12px] text-[#526075] mt-0.5 tabular-nums">
+                        Nilai Akhir: {ev.final_score ?? '-'}
+                        {ev.scores && Object.keys(ev.scores).length > 0
+                          ? ` (${Object.entries(ev.scores)
+                              .map(([k, v]) => `${k}: ${v}`)
+                              .join(', ')})`
+                          : ''}
+                        {ev.notes ? ` | ${ev.notes}` : ''}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+                {(ppnpnRes.data?.meta?.last_page ?? ppnpnRes.data?.last_page ?? 1) > 1 && (
+                  <PaginationBar
+                    currentPage={ppnpnRes.data?.meta?.current_page ?? ppnpnRes.data?.current_page ?? ppnpnPage}
+                    lastPage={ppnpnRes.data?.meta?.last_page ?? ppnpnRes.data?.last_page ?? 1}
+                    total={ppnpnRes.data?.meta?.total ?? ppnpnRes.data?.total ?? 0}
+                    onPageChange={setPpnpnPage}
+                  />
+                )}
+              </>
             )}
           </article>
         </div>

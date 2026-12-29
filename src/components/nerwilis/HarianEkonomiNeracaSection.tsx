@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { safeHref } from '../../lib/utils';
 import {
@@ -244,11 +244,26 @@ export function HarianEkonomiNeracaSection({
     setPage(1);
   };
 
+  const detailReqIdRef = useRef(0);
+  const isDetailOpenRef = useRef(false);
+
+  const handleCloseDetail = () => {
+    isDetailOpenRef.current = false;
+    detailReqIdRef.current += 1;
+    setSelectedNews(null);
+  };
+
   const handleOpenDetail = async (item: ApiNewsItem) => {
+    const reqId = ++detailReqIdRef.current;
+    isDetailOpenRef.current = true;
     setSelectedNews(item);
+    const detailEndpoint =
+      viewMode === 'archive' ? `/api/news/archive/${item.id}` : `/api/news/${item.id}`;
     try {
-      const res = await api<{ data: ApiNewsItem }>(`/api/news/${item.id}`);
-      setSelectedNews(res.data);
+      const res = await api<{ data: ApiNewsItem }>(detailEndpoint);
+      if (isDetailOpenRef.current && reqId === detailReqIdRef.current) {
+        setSelectedNews(res.data);
+      }
     } catch {
       // tetap tampilkan data ringkas jika detail gagal
     }
@@ -520,6 +535,16 @@ export function HarianEkonomiNeracaSection({
                   </button>
                 )}
               </div>
+              {lastPage > 1 && (
+                <div className="w-full mt-4 pt-4 border-t border-[#E6E6E6]">
+                  <PaginationBar
+                    currentPage={currentPage}
+                    lastPage={lastPage}
+                    total={total}
+                    onPageChange={(p) => setPage(p)}
+                  />
+                </div>
+              )}
             </motion.div>
           ) : (
             <motion.div
@@ -603,7 +628,7 @@ export function HarianEkonomiNeracaSection({
       {/* Modal Detail Berita (Fixed-Height Modal) */}
       <DialogRoot
         open={selectedNews !== null}
-        onOpenChange={(open) => !open && setSelectedNews(null)}
+        onOpenChange={(open) => !open && handleCloseDetail()}
       >
         <DialogContent className="max-w-[560px] rounded-[24px] p-0 ring-1 ring-black/6 overflow-hidden">
           {selectedNews && (
@@ -622,7 +647,7 @@ export function HarianEkonomiNeracaSection({
                 </div>
                 <button
                   type="button"
-                  onClick={() => setSelectedNews(null)}
+                  onClick={handleCloseDetail}
                   aria-label="Tutup ringkasan berita"
                   className="size-9 rounded-full hover:bg-[#F0F0F0] flex items-center justify-center text-[#1C1C1C] cursor-pointer shrink-0 transition-colors"
                 >

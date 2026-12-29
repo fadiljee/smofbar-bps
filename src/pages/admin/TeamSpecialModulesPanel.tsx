@@ -417,14 +417,18 @@ export function NerwilisNewsCrudCard({
                         description: `Berita "${n.title}" akan dihapus permanen.`,
                         confirmLabel: 'Ya, Hapus',
                         onConfirm: async () => {
-                          const targetUrl =
-                            viewMode === 'archive'
-                              ? `/api/news/archive/${n.id}`
-                              : `/api/news/${n.id}`;
-                          await api(targetUrl, { method: 'DELETE' });
-                          clearApiQueryCache();
-                          res.refetch();
-                          onNotify('Berita dihapus.');
+                          try {
+                            const targetUrl =
+                              viewMode === 'archive'
+                                ? `/api/news/archive/${n.id}`
+                                : `/api/news/${n.id}`;
+                            await api(targetUrl, { method: 'DELETE' });
+                            clearApiQueryCache();
+                            res.refetch();
+                            onNotify('Berita dihapus.');
+                          } catch (err) {
+                            onError(extractErrorMessage(err));
+                          }
                         },
                       })
                     }
@@ -538,6 +542,7 @@ export function NerwilisNewsCrudCard({
 
 export function SektoralCrudCard({ onNotify, onError, onRequestConfirm }: ModuleCallbacks) {
   const res = useApiQuery<ApiSektoralResponse>('/api/sektoral');
+  const [agendaYear, setAgendaYear] = useState(String(new Date().getFullYear()));
   const [series, setSeries] = useState('5');
   const [agendaTitle, setAgendaTitle] = useState('');
   const [zoomUrl, setZoomUrl] = useState('');
@@ -550,7 +555,7 @@ export function SektoralCrudCard({ onNotify, onError, onRequestConfirm }: Module
       await api('/api/sektoral/agendas', {
         method: 'POST',
         body: JSON.stringify({
-          year: 2026,
+          year: Number(agendaYear) || new Date().getFullYear(),
           series: Number(series),
           title: agendaTitle.trim(),
           zoom_url: zoomUrl.trim() || null,
@@ -588,7 +593,8 @@ export function SektoralCrudCard({ onNotify, onError, onRequestConfirm }: Module
           <CardTitle>Card Agenda Pembinaan Statistik Sektoral</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          <form onSubmit={addAgenda} className="grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
+          <form onSubmit={addAgenda} className="grid grid-cols-1 md:grid-cols-5 gap-3 items-end">
+            <Input aria-label="Tahun agenda" type="number" min={2020} max={2100} value={agendaYear} onChange={(e) => setAgendaYear(e.target.value)} placeholder="Tahun" />
             <Input aria-label="Nomor seri agenda" type="number" min={1} value={series} onChange={(e) => setSeries(e.target.value)} placeholder="Series #" />
             <Input aria-label="Judul agenda" required value={agendaTitle} onChange={(e) => setAgendaTitle(e.target.value)} placeholder="Judul Agenda" />
             <Input aria-label="Link Zoom agenda" value={zoomUrl} onChange={(e) => setZoomUrl(e.target.value)} placeholder="Link Zoom (opsional)" />
@@ -632,9 +638,13 @@ export function SektoralCrudCard({ onNotify, onError, onRequestConfirm }: Module
                           description: `Agenda "${a.title}" akan dihapus permanen.`,
                           confirmLabel: 'Ya, Hapus',
                           onConfirm: async () => {
-                            await api(`/api/sektoral/agendas/${a.id}`, { method: 'DELETE' });
-                            res.refetch();
-                            onNotify('Agenda dihapus.');
+                            try {
+                              await api(`/api/sektoral/agendas/${a.id}`, { method: 'DELETE' });
+                              res.refetch();
+                              onNotify('Agenda dihapus.');
+                            } catch (err) {
+                              onError(extractErrorMessage(err));
+                            }
                           },
                         })
                       }
@@ -696,9 +706,13 @@ export function SektoralCrudCard({ onNotify, onError, onRequestConfirm }: Module
                           description: `Modul "${m.title}" akan dihapus permanen.`,
                           confirmLabel: 'Ya, Hapus',
                           onConfirm: async () => {
-                            await api(`/api/sektoral/modules/${m.id}`, { method: 'DELETE' });
-                            res.refetch();
-                            onNotify('Modul dihapus.');
+                            try {
+                              await api(`/api/sektoral/modules/${m.id}`, { method: 'DELETE' });
+                              res.refetch();
+                              onNotify('Modul dihapus.');
+                            } catch (err) {
+                              onError(extractErrorMessage(err));
+                            }
                           },
                         })
                       }
@@ -818,9 +832,13 @@ export function ZiEvidencesCrudCard({ onNotify, onError, onRequestConfirm }: Mod
                           description: `"${ev.title}" akan dihapus permanen.`,
                           confirmLabel: 'Ya, Hapus',
                           onConfirm: async () => {
-                            await api(`/api/zi/evidences/${ev.id}`, { method: 'DELETE' });
-                            res.refetch();
-                            onNotify('Bukti dukung dihapus.');
+                            try {
+                              await api(`/api/zi/evidences/${ev.id}`, { method: 'DELETE' });
+                              res.refetch();
+                              onNotify('Bukti dukung dihapus.');
+                            } catch (err) {
+                              onError(extractErrorMessage(err));
+                            }
                           },
                         })
                       }
@@ -936,9 +954,13 @@ export function ProductionSurveysCrudCard({ onNotify, onError, onRequestConfirm 
                           description: `Survei "${s.name}" akan dihapus permanen.`,
                           confirmLabel: 'Ya, Hapus',
                           onConfirm: async () => {
-                            await api(`/api/production/surveys/${s.id}`, { method: 'DELETE' });
-                            res.refetch();
-                            onNotify('Survei dihapus.');
+                            try {
+                              await api(`/api/production/surveys/${s.id}`, { method: 'DELETE' });
+                              res.refetch();
+                              onNotify('Survei dihapus.');
+                            } catch (err) {
+                              onError(extractErrorMessage(err));
+                            }
                           },
                         })
                       }
@@ -1067,9 +1089,13 @@ export function PartnersCrudCard({ onNotify, onError, onRequestConfirm }: Module
                         description: `Mitra "${p.name}" akan dihapus permanen.`,
                         confirmLabel: 'Ya, Hapus',
                         onConfirm: async () => {
-                          await api(`/api/partners/${p.id}`, { method: 'DELETE' });
-                          res.refetch();
-                          onNotify('Mitra dihapus.');
+                          try {
+                            await api(`/api/partners/${p.id}`, { method: 'DELETE' });
+                            res.refetch();
+                            onNotify('Mitra dihapus.');
+                          } catch (err) {
+                            onError(extractErrorMessage(err));
+                          }
                         },
                       })
                     }

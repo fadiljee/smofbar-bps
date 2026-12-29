@@ -239,12 +239,13 @@ export function SocialSurveyMonitoringSection() {
     ];
   }, [assignments]);
 
+  const [exportError, setExportError] = useState<string | null>(null);
   const filteredRows = useMemo(() => {
     const q = search.trim().toLowerCase();
     return assignments.filter((a) => {
       if (kecFilter && a.kecamatan.toUpperCase() !== kecFilter) return false;
       if (statusFilter === 'done' && !(a.target > 0 && a.realisasi >= a.target)) return false;
-      if (statusFilter === 'progress' && !(a.realisasi > 0 && a.realisasi < a.target)) return false;
+      if (statusFilter === 'progress' && !(a.realisasi > 0 && !(a.target > 0 && a.realisasi >= a.target))) return false;
       if (statusFilter === 'none' && a.realisasi > 0) return false;
       if (!q) return true;
       return (
@@ -338,14 +339,32 @@ export function SocialSurveyMonitoringSection() {
         </div>
 
         {detail && assignments.length > 0 && (
-          <button
-            type="button"
-            onClick={() => exportSocialSurveyToExcel(detail)}
-            className="btn-white min-h-11 sm:min-h-10 px-4 text-[13px] shrink-0 gap-2 self-start lg:self-auto"
-          >
-            <Download aria-hidden="true" className="size-4 text-[#0A58CA]" />
-            <span>Ekspor Excel (.xlsx)</span>
-          </button>
+          <div className="flex flex-col items-start lg:items-end gap-1 shrink-0">
+            <button
+              type="button"
+              onClick={async () => {
+                setExportError(null);
+                try {
+                  await exportSocialSurveyToExcel(detail);
+                } catch (err) {
+                  setExportError(
+                    err instanceof Error
+                      ? err.message
+                      : 'Gagal mengekspor data survei ke Excel.'
+                  );
+                }
+              }}
+              className="btn-white min-h-11 sm:min-h-10 px-4 text-[13px] shrink-0 gap-2 self-start lg:self-auto"
+            >
+              <Download aria-hidden="true" className="size-4 text-[#0A58CA]" />
+              <span>Ekspor Excel (.xlsx)</span>
+            </button>
+            {exportError && (
+              <p role="alert" className="text-[12px] text-[#B91C1C]">
+                {exportError}
+              </p>
+            )}
+          </div>
         )}
       </div>
 

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { safeHref } from '../../lib/utils';
 import {
@@ -167,16 +167,23 @@ export const AdminActivitiesPanel: React.FC<AdminActivitiesPanelProps> = ({
     });
   }, [recipients, recipientTab, recipientSearch]);
 
+  const recipientsReqIdRef = useRef(0);
+
   const fetchRecipients = async (activityId: number) => {
+    const reqId = ++recipientsReqIdRef.current;
     setLoadingRecipients(true);
     try {
       const res = await api<RecipientsResponse>(`/api/activities/${activityId}/recipients`);
+      if (reqId !== recipientsReqIdRef.current) return;
       setRecipients(res.data ?? []);
       setRecipientsMeta(res.meta ?? { total: 0, done: 0, in_progress: 0, open: 0 });
     } catch (err) {
+      if (reqId !== recipientsReqIdRef.current) return;
       onError(extractErrorMessage(err, 'Gagal memuat progres penerima.'));
     } finally {
-      setLoadingRecipients(false);
+      if (reqId === recipientsReqIdRef.current) {
+        setLoadingRecipients(false);
+      }
     }
   };
 
@@ -187,6 +194,9 @@ export const AdminActivitiesPanel: React.FC<AdminActivitiesPanelProps> = ({
       setRevisingRecipientId(null);
       setRevisionNote('');
       fetchRecipients(progressActivity.id);
+    } else {
+      recipientsReqIdRef.current += 1;
+      setLoadingRecipients(false);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [progressActivity?.id]);
@@ -220,13 +230,25 @@ export const AdminActivitiesPanel: React.FC<AdminActivitiesPanelProps> = ({
     } else if (item.target_type === 'team') {
       setTargetMode('teams');
       setAllTeamsSelected(false);
-      setSelectedTeamIds(item.target_team_id ? [item.target_team_id] : []);
+      setSelectedTeamIds(
+        item.target_team_ids && item.target_team_ids.length > 0
+          ? item.target_team_ids
+          : item.target_team_id
+            ? [item.target_team_id]
+            : []
+      );
       setSelectedUserIds([]);
     } else {
       setTargetMode('user');
       setAllTeamsSelected(false);
       setSelectedTeamIds([]);
-      setSelectedUserIds(item.target_user_id ? [item.target_user_id] : []);
+      setSelectedUserIds(
+        item.target_user_ids && item.target_user_ids.length > 0
+          ? item.target_user_ids
+          : item.target_user_id
+            ? [item.target_user_id]
+            : []
+      );
     }
     setUserSearch('');
     setPriority(item.priority);
