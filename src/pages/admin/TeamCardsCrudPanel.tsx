@@ -315,24 +315,27 @@ export function TeamCardsCrudPanel({
     const targetIdx = direction === 'up' ? idx - 1 : idx + 1;
     if (idx < 0 || targetIdx < 0 || targetIdx >= dbCards.length) return;
 
-    const neighbor = dbCards[targetIdx];
-    const orderA = card.sort_order ?? idx + 1;
-    const orderB = neighbor.sort_order ?? targetIdx + 1;
-    const nextOrderForCard = orderA === orderB ? targetIdx + 1 : orderB;
-    const nextOrderForNeighbor = orderA === orderB ? idx + 1 : orderA;
+    const reordered = [...dbCards];
+    const [moved] = reordered.splice(idx, 1);
+    reordered.splice(targetIdx, 0, moved);
+
+    const updates = reordered
+      .map((item, position) => ({
+        item,
+        nextOrder: position + 1,
+      }))
+      .filter(({ item, nextOrder }) => item.id > 0 && item.sort_order !== nextOrder);
 
     setReorderingId(card.id);
     try {
-      await Promise.all([
-        api(`/api/team-cards/${card.id}`, {
-          method: 'PUT',
-          body: JSON.stringify({ sort_order: nextOrderForCard }),
-        }),
-        api(`/api/team-cards/${neighbor.id}`, {
-          method: 'PUT',
-          body: JSON.stringify({ sort_order: nextOrderForNeighbor }),
-        }),
-      ]);
+      await Promise.all(
+        updates.map(({ item, nextOrder }) =>
+          api(`/api/team-cards/${item.id}`, {
+            method: 'PUT',
+            body: JSON.stringify({ sort_order: nextOrder }),
+          })
+        )
+      );
       refetchAll();
       onNotify(`Urutan card "${card.title}" diperbarui.`);
     } catch (err) {
@@ -391,18 +394,32 @@ export function TeamCardsCrudPanel({
         const createdCard = res.data;
 
         if (title.trim() && url.trim()) {
-          await api('/api/links', {
-            method: 'POST',
-            body: JSON.stringify({
-              team_id: team.id,
+          try {
+            await api('/api/links', {
+              method: 'POST',
+              body: JSON.stringify({
+                team_id: team.id,
+                section: createdCard.section,
+                title: title.trim(),
+                url: url.trim(),
+                description: description.trim() || null,
+                badge: badge.trim() || null,
+                is_active: true,
+              }),
+            });
+          } catch (linkErr) {
+            setSelectedSection(createdCard.section);
+            refetchAll();
+            setDrawer({
+              kind: 'add-item',
               section: createdCard.section,
-              title: title.trim(),
-              url: url.trim(),
-              description: description.trim() || null,
-              badge: badge.trim() || null,
-              is_active: true,
-            }),
-          });
+              cardTitle: createdCard.title,
+            });
+            onError(
+              `Card "${createdCard.title}" berhasil dibuat, tetapi tautan awal gagal disimpan: ${extractErrorMessage(linkErr)}`
+            );
+            return;
+          }
         }
 
         setSelectedSection(createdCard.section);
@@ -836,10 +853,14 @@ export function TeamCardsCrudPanel({
                                 description: `Item "${item.title}" akan dihapus permanen dari card ini.`,
                                 confirmLabel: 'Ya, Hapus',
                                 onConfirm: async () => {
-                                  await api(`/api/links/${item.id}`, { method: 'DELETE' });
-                                  clearApiQueryCache();
-                                  linksRes.refetch();
-                                  onNotify(`"${item.title}" berhasil dihapus.`);
+                                  try {
+                                    await api(`/api/links/${item.id}`, { method: 'DELETE' });
+                                    clearApiQueryCache();
+                                    linksRes.refetch();
+                                    onNotify(`"${item.title}" berhasil dihapus.`);
+                                  } catch (err) {
+                                    onError(extractErrorMessage(err));
+                                  }
                                 },
                               })
                             }

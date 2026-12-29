@@ -39,6 +39,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
   const [tab, setTab] = useState<'profile' | 'password'>(initialTab);
   const avatarBlobUrlRef = useRef<string | null>(null);
   const scrollAreaRef = useRef<HTMLDivElement | null>(null);
+  const wasOpenRef = useRef(false);
 
   const [name, setName] = useState('');
   const [nipBps, setNipBps] = useState('');
@@ -86,10 +87,20 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
 
   useEffect(() => {
     if (!open) {
+      wasOpenRef.current = false;
       revokeAvatarBlob();
       return;
     }
     if (!user) return;
+    if (wasOpenRef.current) {
+      // Saat modal sudah terbuka dan objek user berubah (mis. usai simpan profil/sandi),
+      // sinkronkan pratinjau avatar jika tidak ada file lokal tanpa mereset tab atau banner sukses.
+      if (!avatarFile && !removeAvatar) {
+        setAvatarPreview(user.avatar_url ?? null);
+      }
+      return;
+    }
+    wasOpenRef.current = true;
     revokeAvatarBlob();
     setTab(initialTab);
     setName(user.name ?? '');
@@ -118,7 +129,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
     setShowNew(false);
     setNotice(null);
     scrollAreaRef.current?.scrollTo({ top: 0 });
-  }, [open, user, initialTab]);
+  }, [open, user, initialTab, avatarFile, removeAvatar]);
 
   const handleSelectAvatar = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const raw = e.target.files?.[0];
@@ -186,6 +197,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
       await refreshMe();
       revokeAvatarBlob();
       setAvatarFile(null);
+      setRemoveAvatar(false);
       setCompressInfo(null);
       setNotice({ kind: 'success', text: 'Profil berhasil diperbarui.' });
     } catch (err) {

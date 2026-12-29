@@ -80,12 +80,17 @@ export function AdminHrPanel({ onNotify, onError, onRequestConfirm }: AdminHrPan
   const [saving, setSaving] = useState(false);
 
   const employeesRes = useApiQuery<PaginatedResponse<ApiEmployee>>('/api/employees?per_page=100');
+  const trimmedSearch = search.trim();
   const disciplineRes = useApiQuery<PaginatedResponse<DisciplineRow>>(
-    subTab === 'discipline' ? `/api/hr/discipline?page=${disciplinePage}` : null
+    subTab === 'discipline'
+      ? `/api/hr/discipline?page=${disciplinePage}${trimmedSearch ? `&q=${encodeURIComponent(trimmedSearch)}` : ''}`
+      : null
   );
   const awardsRes = useApiQuery<{ data: AwardRow[] }>(subTab === 'awards' ? '/api/hr/awards' : null);
   const ppnpnRes = useApiQuery<PaginatedResponse<PpnpnRow>>(
-    subTab === 'ppnpn' ? `/api/hr/ppnpn?page=${ppnpnPage}` : null
+    subTab === 'ppnpn'
+      ? `/api/hr/ppnpn?page=${ppnpnPage}${trimmedSearch ? `&q=${encodeURIComponent(trimmedSearch)}` : ''}`
+      : null
   );
 
   const employees = employeesRes.data?.data ?? [];
@@ -148,7 +153,10 @@ export function AdminHrPanel({ onNotify, onError, onRequestConfirm }: AdminHrPan
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!employeeId) return;
+    if (!employeeId) {
+      onError('Silakan pilih pegawai terlebih dahulu.');
+      return;
+    }
     setSaving(true);
     try {
       if (subTab === 'discipline') {
@@ -290,7 +298,11 @@ export function AdminHrPanel({ onNotify, onError, onRequestConfirm }: AdminHrPan
             <Input
               type="search"
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setDisciplinePage(1);
+                setPpnpnPage(1);
+              }}
               placeholder="Cari nama pegawai, periode, catatan..."
               aria-label="Cari data SDM"
               className="h-9 pl-9 text-xs"

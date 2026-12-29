@@ -13,6 +13,10 @@ interface MoreMenuOverlayProps {
 }
 
 const SLUG_TO_PAGE_ID: Record<string, PageId> = {
+  'subbagian-umum': '02',
+  'manajemen-sdm': '03',
+  'statistik-sosial': '04',
+  'statistik-produksi': '05',
   'statistik-distribusi': '06',
   nerwilis: '07',
   pti: '08',
@@ -32,8 +36,13 @@ export function MoreMenuOverlay({
 }: MoreMenuOverlayProps) {
   const { pages: portalPages } = usePortalPages();
 
-  const items = useMemo<NavItem[]>(() => {
-    if (portalPages.length === 0) return MORE_MENU_ITEMS;
+  const { items, showEvalButton } = useMemo<{ items: NavItem[]; showEvalButton: boolean }>(() => {
+    if (portalPages.length === 0) {
+      return { items: MORE_MENU_ITEMS, showEvalButton: true };
+    }
+    const inovasiInPrimary = portalPages.some((p) => p.slug === 'inovasi' && !p.in_more_menu);
+    const evalInPrimary = portalPages.some((p) => p.slug === 'analisis-evaluasi' && !p.in_more_menu);
+
     const dynamic = portalPages
       .filter((p) => p.in_more_menu && p.slug !== 'analisis-evaluasi' && Boolean(SLUG_TO_PAGE_ID[p.slug]))
       .toSorted((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))
@@ -41,10 +50,13 @@ export function MoreMenuOverlay({
         const id = SLUG_TO_PAGE_ID[p.slug];
         return { id, label: p.title || PAGES_META[id]?.shortTitle || p.slug, code: id };
       });
-    if (!dynamic.some((i) => i.id === '13')) {
+    if (!inovasiInPrimary && !dynamic.some((i) => i.id === '13')) {
       dynamic.push({ id: '13', label: 'Inovasi', code: '13' });
     }
-    return dynamic.length > 0 ? dynamic : MORE_MENU_ITEMS;
+    return {
+      items: dynamic,
+      showEvalButton: !evalInPrimary,
+    };
   }, [portalPages]);
 
   const handleSelect = (page: PageId) => {
@@ -62,7 +74,7 @@ export function MoreMenuOverlay({
         >
           <div className="border-b border-[#DCE5F0] w-full pb-3 mb-1 flex items-center justify-between gap-2">
             <DialogPrimitive.Title className="font-semibold text-[#0F172A] text-[13px]">
-              Menu lainnya ({items.length + 1} kanal)
+              Menu lainnya ({items.length + (showEvalButton ? 1 : 0)} kanal)
             </DialogPrimitive.Title>
             <DialogPrimitive.Close
               type="button"
@@ -101,23 +113,25 @@ export function MoreMenuOverlay({
               );
             })}
 
-            <button
-              type="button"
-              aria-current={currentPage === '14' ? 'page' : undefined}
-              onClick={() => handleSelect('14')}
-              className={`${
-                currentPage === '14'
-                  ? 'bg-[#0B63CE] text-white'
-                  : 'bg-[#E8F3FF] hover:bg-[#D6E9FF] text-[#0A58CA] border border-[#93C5FD]'
-              } rounded-xl w-full min-h-11 sm:min-h-10 px-3 py-2 mt-1 flex items-center justify-between text-left transition-colors`}
-            >
-              <span className="font-semibold text-[13px]">
-                Analisis Evaluasi SMOFBAR
-              </span>
-              <span className="text-[12px] font-semibold tabular-nums shrink-0 ml-2">
-                14
-              </span>
-            </button>
+            {showEvalButton && (
+              <button
+                type="button"
+                aria-current={currentPage === '14' ? 'page' : undefined}
+                onClick={() => handleSelect('14')}
+                className={`${
+                  currentPage === '14'
+                    ? 'bg-[#0B63CE] text-white'
+                    : 'bg-[#E8F3FF] hover:bg-[#D6E9FF] text-[#0A58CA] border border-[#93C5FD]'
+                } rounded-xl w-full min-h-11 sm:min-h-10 px-3 py-2 mt-1 flex items-center justify-between text-left transition-colors`}
+              >
+                <span className="font-semibold text-[13px]">
+                  Analisis Evaluasi SMOFBAR
+                </span>
+                <span className="text-[12px] font-semibold tabular-nums shrink-0 ml-2">
+                  14
+                </span>
+              </button>
+            )}
           </div>
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>

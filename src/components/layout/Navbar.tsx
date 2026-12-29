@@ -74,10 +74,11 @@ export function Navbar({
 
   const morePageIds = useMemo<PageId[]>(() => {
     if (portalPages.length === 0) return MORE_PAGE_IDS;
+    const inovasiInPrimary = portalPages.some((p) => p.slug === 'inovasi' && !p.in_more_menu);
     const ids = portalPages
       .filter((p) => p.in_more_menu && Boolean(SLUG_TO_PAGE_ID[p.slug]))
       .map((p) => SLUG_TO_PAGE_ID[p.slug]);
-    if (!ids.includes('13')) ids.push('13');
+    if (!inovasiInPrimary && !ids.includes('13')) ids.push('13');
     return ids;
   }, [portalPages]);
 

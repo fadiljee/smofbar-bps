@@ -65,6 +65,8 @@ export function TimHumasPage(props: PageNavigationProps) {
   );
   const primaryPortal = portalLinks[0];
   const primaryPortalUrl = primaryPortal?.url || (pageLoaded ? '' : SIPALINK_HUMAS_URL);
+  const primaryPortalHref = safeHref(primaryPortalUrl);
+  const hasPrimaryPortalLink = Boolean(primaryPortalUrl) && primaryPortalHref !== '#';
   const extraPortalLinks = portalLinks.slice(1);
 
   const socialChannels = useMemo(() => {
@@ -82,6 +84,7 @@ export function TimHumasPage(props: PageNavigationProps) {
   }, [sosmedLinks, pageLoaded]);
 
   const handleCopyUrl = async () => {
+    if (!hasPrimaryPortalLink || !navigator.clipboard?.writeText) return;
     try {
       await navigator.clipboard.writeText(primaryPortalUrl);
       setCopied(true);
@@ -126,14 +129,15 @@ export function TimHumasPage(props: PageNavigationProps) {
               <div className="min-w-0">
                 <span className="block label-kartu">Alamat Tautan Resmi</span>
                 <span className="font-semibold text-[13.5px] text-[#1C1C1C] break-all">
-                  {primaryPortalUrl}
+                  {hasPrimaryPortalLink ? primaryPortalUrl : 'Tautan belum dikonfigurasi'}
                 </span>
               </div>
               <button
                 type="button"
                 onClick={handleCopyUrl}
+                disabled={!hasPrimaryPortalLink}
                 aria-label="Salin tautan Portal Humas"
-                className="btn-white min-h-11 sm:min-h-9 px-3.5 text-[12px] shrink-0"
+                className="btn-white min-h-11 sm:min-h-9 px-3.5 text-[12px] shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {copied ? (
                   <>
@@ -150,15 +154,17 @@ export function TimHumasPage(props: PageNavigationProps) {
             </div>
 
             <div className="flex flex-wrap items-center gap-2.5">
-              <a
-                href={safeHref(primaryPortalUrl)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-brand h-12 px-6"
-              >
-                <span>Buka Portal Humas</span>
-                <ArrowUpRight className="size-4" aria-hidden="true" />
-              </a>
+              {hasPrimaryPortalLink && (
+                <a
+                  href={primaryPortalHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-brand h-12 px-6"
+                >
+                  <span>Buka Portal Humas</span>
+                  <ArrowUpRight className="size-4" aria-hidden="true" />
+                </a>
+              )}
               {extraPortalLinks.map((link) => (
                 <ApiLinkButton key={link.id} link={link} variant="sunken" />
               ))}

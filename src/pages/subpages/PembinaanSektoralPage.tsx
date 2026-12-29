@@ -670,30 +670,50 @@ export function PembinaanSektoralPage(props: PageNavigationProps) {
             <span className="chip tabular-nums">{modules.length} modul</span>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4">
-            {modules.map((mod) => (
-              <a
-                key={mod.id}
-                href={safeHref(mod.url || '#')}
-                target={mod.url ? '_blank' : undefined}
-                rel={mod.url ? 'noreferrer' : undefined}
-                className="group rounded-[20px] bg-[#F5F5F5] hover:bg-white p-5 ring-1 ring-black/5 hover:shadow-sm flex flex-col justify-between gap-3 transition h-full"
-              >
-                <div>
-                  <p className="font-semibold text-[15px] text-[#1C1C1C] leading-snug">
-                    {mod.title}
-                  </p>
-                  {mod.description && (
-                    <p className="text-[13px] text-[#3D3D3D] mt-1.5 leading-relaxed">
-                      {mod.description}
+            {modules.map((mod) => {
+              const modHref = safeHref(mod.url || '');
+              const hasModLink = modHref !== '#';
+              const content = (
+                <>
+                  <div>
+                    <p className="font-semibold text-[15px] text-[#1C1C1C] leading-snug">
+                      {mod.title}
                     </p>
+                    {mod.description && (
+                      <p className="text-[13px] text-[#3D3D3D] mt-1.5 leading-relaxed">
+                        {mod.description}
+                      </p>
+                    )}
+                  </div>
+                  {hasModLink ? (
+                    <span className="text-[12.5px] font-semibold text-[#0A58CA] inline-flex items-center gap-1 pt-2">
+                      <span>Buka Modul</span>
+                      <ArrowUpRight aria-hidden="true" className="size-3.5" />
+                    </span>
+                  ) : (
+                    <span className="text-[12px] text-[#526075] pt-2">Tautan belum tersedia</span>
                   )}
+                </>
+              );
+              return hasModLink ? (
+                <a
+                  key={mod.id}
+                  href={modHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group rounded-[20px] bg-[#F5F5F5] hover:bg-white p-5 ring-1 ring-black/5 hover:shadow-sm flex flex-col justify-between gap-3 transition h-full"
+                >
+                  {content}
+                </a>
+              ) : (
+                <div
+                  key={mod.id}
+                  className="rounded-[20px] bg-[#F5F5F5] p-5 ring-1 ring-black/5 flex flex-col justify-between gap-3 h-full"
+                >
+                  {content}
                 </div>
-                <span className="text-[12.5px] font-semibold text-[#0A58CA] inline-flex items-center gap-1 pt-2">
-                  <span>Buka Modul</span>
-                  <ArrowUpRight aria-hidden="true" className="size-3.5" />
-                </span>
-              </a>
-            ))}
+              );
+            })}
           </div>
         </article>
       )}
@@ -705,28 +725,48 @@ export function PembinaanSektoralPage(props: PageNavigationProps) {
             <span className="chip tabular-nums">{archives.length} kegiatan</span>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {archives.map((item) => (
-              <a
-                key={item.id}
-                href={safeHref(item.url || '#')}
-                target={item.url ? '_blank' : undefined}
-                rel={item.url ? 'noreferrer' : undefined}
-                className="rounded-[20px] bg-[#F5F5F5] hover:bg-white p-5 ring-1 ring-black/5 hover:shadow-sm flex flex-col justify-between gap-3 transition"
-              >
-                <div className="space-y-1">
-                  <span className="text-[12px] font-semibold text-[#0A58CA] tabular-nums">
-                    TA {item.year} · {formatDateId(item.held_at)}
-                  </span>
-                  <h3 className="font-semibold text-[15px] text-[#1C1C1C] leading-snug">
-                    {item.title}
-                  </h3>
+            {archives.map((item) => {
+              const itemHref = safeHref(item.url || '');
+              const hasItemLink = itemHref !== '#';
+              const content = (
+                <>
+                  <div className="space-y-1">
+                    <span className="text-[12px] font-semibold text-[#0A58CA] tabular-nums">
+                      TA {item.year} · {formatDateId(item.held_at)}
+                    </span>
+                    <h3 className="font-semibold text-[15px] text-[#1C1C1C] leading-snug">
+                      {item.title}
+                    </h3>
+                  </div>
+                  {hasItemLink ? (
+                    <span className="text-[12.5px] font-semibold text-[#0A58CA] inline-flex items-center gap-1">
+                      <span>Buka Folder Arsip</span>
+                      <ArrowUpRight aria-hidden="true" className="size-3.5" />
+                    </span>
+                  ) : (
+                    <span className="text-[12px] text-[#526075]">Tautan belum tersedia</span>
+                  )}
+                </>
+              );
+              return hasItemLink ? (
+                <a
+                  key={item.id}
+                  href={itemHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="rounded-[20px] bg-[#F5F5F5] hover:bg-white p-5 ring-1 ring-black/5 hover:shadow-sm flex flex-col justify-between gap-3 transition"
+                >
+                  {content}
+                </a>
+              ) : (
+                <div
+                  key={item.id}
+                  className="rounded-[20px] bg-[#F5F5F5] p-5 ring-1 ring-black/5 flex flex-col justify-between gap-3"
+                >
+                  {content}
                 </div>
-                <span className="text-[12.5px] font-semibold text-[#0A58CA] inline-flex items-center gap-1">
-                  <span>Buka Folder Arsip</span>
-                  <ArrowUpRight aria-hidden="true" className="size-3.5" />
-                </span>
-              </a>
-            ))}
+              );
+            })}
           </div>
         </article>
       )}

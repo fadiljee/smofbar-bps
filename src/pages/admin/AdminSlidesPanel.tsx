@@ -163,6 +163,11 @@ export function AdminSlidesPanel({
   const [imageDims, setImageDims] = useState<{ width: number; height: number } | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
   const [sortOrder, setSortOrder] = useState('0');
+  const [previewImgError, setPreviewImgError] = useState(false);
+
+  useEffect(() => {
+    setPreviewImgError(false);
+  }, [imageUrl, imageSource, filePreviewUrl]);
   const [isActive, setIsActive] = useState(true);
   const [saving, setSaving] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -258,7 +263,7 @@ export function AdminSlidesPanel({
         const form = new FormData();
         form.append('context', context);
         form.append('title', cleanTitle);
-        if (cleanCaption) form.append('caption', cleanCaption);
+        form.append('caption', cleanCaption);
         form.append('image', imageFile);
         form.append('sort_order', String(orderNum));
         form.append('is_active', isActive ? '1' : '0');
@@ -689,17 +694,18 @@ export function AdminSlidesPanel({
           </div>
           {(filePreviewUrl || imageUrl) && (
             <div className="rounded-xl overflow-hidden border border-[#E6E6E6] aspect-[16/9] bg-[#F5F5F5] flex items-center justify-center">
-              <img
-                src={imageSource === 'upload' && filePreviewUrl ? filePreviewUrl : imageUrl}
-                alt="Pratinjau slide"
-                width={640}
-                height={360}
-                className="size-full object-cover"
-                onError={(e) => {
-                  (e.currentTarget as HTMLImageElement).style.display = 'none';
-                }}
-              />
-              <PhotoIcon className="size-6 text-[#526075] hidden" aria-hidden="true" />
+              {previewImgError ? (
+                <PhotoIcon className="size-6 text-[#526075]" aria-hidden="true" />
+              ) : (
+                <img
+                  src={imageSource === 'upload' && filePreviewUrl ? filePreviewUrl : imageUrl}
+                  alt="Pratinjau slide"
+                  width={640}
+                  height={360}
+                  className="size-full object-cover"
+                  onError={() => setPreviewImgError(true)}
+                />
+              )}
             </div>
           )}
         </form>

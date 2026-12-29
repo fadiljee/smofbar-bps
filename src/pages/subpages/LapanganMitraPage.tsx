@@ -16,7 +16,7 @@ export function LapanganMitraPage(props: PageNavigationProps) {
   const [partnerPage, setPartnerPage] = useState(1);
   const pageRes = useApiQuery<ApiPageDetail>('/api/pages/manajemen-lapangan-dan-mitra');
   const partnersRes = useApiQuery<PaginatedResponse<ApiPartner>>(
-    `/api/partners?per_page=15&page=${partnerPage}${partnerSearch.trim() ? `&q=${encodeURIComponent(partnerSearch.trim())}` : ''}`
+    `/api/partners?active_only=1&per_page=15&page=${partnerPage}${partnerSearch.trim() ? `&q=${encodeURIComponent(partnerSearch.trim())}` : ''}`
   );
 
   const pageLoaded = pageRes.data !== null && !pageRes.error;
@@ -41,17 +41,7 @@ export function LapanganMitraPage(props: PageNavigationProps) {
     [pageRes.data]
   );
 
-  const partners = useMemo(() => {
-    const all = (partnersRes.data?.data ?? []).filter((p) => p.is_active !== false);
-    const q = partnerSearch.trim().toLowerCase();
-    if (!q) return all;
-    return all.filter(
-      (p) =>
-        p.name.toLowerCase().includes(q) ||
-        p.sobat_id.toLowerCase().includes(q) ||
-        (p.district || '').toLowerCase().includes(q)
-    );
-  }, [partnersRes.data, partnerSearch]);
+  const partners = partnersRes.data?.data ?? [];
 
   return (
     <SubpageLayout

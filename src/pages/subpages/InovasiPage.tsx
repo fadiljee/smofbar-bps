@@ -30,6 +30,7 @@ import {
 } from '../../data/inovasiData';
 import { usePortalPages } from '../../context/PortalContext';
 import { useApiQuery } from '../../hooks';
+import { pageIdToPath, withBasePath } from '../../lib/routes';
 import { PageId, PageNavigationProps } from '../../types';
 
 interface ApiInnovationRow {
@@ -556,7 +557,7 @@ export function InovasiPage(props: PageNavigationProps) {
         name: row.name,
         category: row.category,
         description: row.description,
-        purpose: row.purpose || row.description || localMeta?.purpose || '',
+        purpose: row.purpose || localMeta?.purpose || row.description || '',
         functions:
           row.functions && row.functions.length > 0
             ? row.functions
@@ -600,15 +601,20 @@ export function InovasiPage(props: PageNavigationProps) {
     return counts;
   }, [items]);
 
-  const handleCopy = (item: InovasiItem) => {
+  const handleCopy = async (item: InovasiItem) => {
     const targetUrl = item.internalPageId
-      ? `${window.location.origin}${window.location.pathname}`
+      ? `${window.location.origin}${withBasePath(pageIdToPath(item.internalPageId))}`
       : item.href;
-    navigator.clipboard?.writeText(targetUrl);
-    setCopiedId(item.id);
-    window.setTimeout(() => {
-      setCopiedId((prev) => (prev === item.id ? null : prev));
-    }, 1800);
+    if (!navigator.clipboard?.writeText) return;
+    try {
+      await navigator.clipboard.writeText(targetUrl);
+      setCopiedId(item.id);
+      window.setTimeout(() => {
+        setCopiedId((prev) => (prev === item.id ? null : prev));
+      }, 1800);
+    } catch {
+      // Abaikan jika izin clipboard ditolak browser
+    }
   };
 
   const flagshipItems = items.filter((item) => item.isFlagship);

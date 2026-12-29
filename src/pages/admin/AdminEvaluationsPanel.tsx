@@ -101,9 +101,10 @@ export function AdminEvaluationsPanel({
   const [responsesPage, setResponsesPage] = useState(1);
 
   const periodsRes = useApiQuery<{ data: EvaluationPeriodRow[] }>('/api/evaluations/periods');
+  const trimmedResponseSearch = responseSearch.trim();
   const responsesPath =
     subTab === 'responses'
-      ? `/api/evaluations/responses?page=${responsesPage}${filterPeriodId ? `&evaluation_period_id=${filterPeriodId}` : ''}`
+      ? `/api/evaluations/responses?page=${responsesPage}${filterPeriodId ? `&evaluation_period_id=${filterPeriodId}` : ''}${trimmedResponseSearch ? `&q=${encodeURIComponent(trimmedResponseSearch)}` : ''}`
       : null;
   const responsesRes = useApiQuery<PaginatedResponse<EvaluationResponseRow>>(responsesPath);
 
@@ -492,7 +493,10 @@ export function AdminEvaluationsPanel({
                   <Input
                     type="search"
                     value={responseSearch}
-                    onChange={(e) => setResponseSearch(e.target.value)}
+                    onChange={(e) => {
+                      setResponseSearch(e.target.value);
+                      setResponsesPage(1);
+                    }}
                     placeholder="Cari nama responden atau saran..."
                     aria-label="Cari hasil responden evaluasi"
                     className="h-9 pl-9 text-xs"

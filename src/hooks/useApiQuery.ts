@@ -24,6 +24,7 @@ const MAX_CACHE_ENTRIES = 100;
 // Stale-while-revalidate cache in memory with TTL, LRU cap, and in-flight request deduplication.
 const queryCache = new Map<string, CacheEntry>();
 const inFlightRequests = new Map<string, Promise<unknown>>();
+let cacheGeneration = 0;
 
 function setCacheEntry(path: string, data: unknown): void {
   if (queryCache.has(path)) {
@@ -40,6 +41,7 @@ function setCacheEntry(path: string, data: unknown): void {
 }
 
 export function clearApiQueryCache(): void {
+  cacheGeneration += 1;
   queryCache.clear();
   inFlightRequests.clear();
 }
@@ -54,11 +56,14 @@ export function prefetchApiQuery(path: string | null, staleTimeMs = DEFAULT_STAL
   if (cached && Date.now() - cached.timestamp < staleTimeMs) return;
   if (inFlightRequests.has(path)) return;
 
+  const reqGen = cacheGeneration;
   const req = api<unknown>(path);
   inFlightRequests.set(path, req);
   req
     .then((res) => {
-      setCacheEntry(path, res);
+      if (reqGen === cacheGeneration) {
+        setCacheEntry(path, res);
+      }
     })
     .catch(() => {
       // Abaikan error prefetch di background
@@ -149,6 +154,7 @@ export function useApiQuery<T>(
       setError(null);
     }
 
+    const reqGen = cacheGeneration;
     let requestPromise: Promise<T>;
     if (!isForced && inFlightRequests.has(path)) {
       requestPromise = inFlightRequests.get(path) as Promise<T>;
@@ -164,7 +170,9 @@ export function useApiQuery<T>(
 
     requestPromise
       .then((res) => {
-        setCacheEntry(path, res);
+        if (reqGen === cacheGeneration) {
+          setCacheEntry(path, res);
+        }
         if (!cancelled) {
           setData(res);
           setError(null);

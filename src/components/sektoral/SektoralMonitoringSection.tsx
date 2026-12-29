@@ -255,6 +255,10 @@ export function SektoralMonitoringSection({
   const [availableYears, setAvailableYears] = useState<number[]>([2027]);
 
   useEffect(() => {
+    setItems([]);
+  }, [batchYear]);
+
+  useEffect(() => {
     if (!res.data?.data) return;
     setItems(res.data.data.items);
     setAvailableYears(res.data.data.available_years);
@@ -522,7 +526,7 @@ export function SektoralMonitoringSection({
     patch: Partial<SektoralActivityPayload>,
     successMsg?: string
   ) => {
-    const previous = items;
+    const previousItem = item;
     const optimistic: ApiSektoralActivity = {
       ...item,
       ...patch,
@@ -551,7 +555,7 @@ export function SektoralMonitoringSection({
       clearApiQueryCache();
       if (successMsg) notify(successMsg);
     } catch (err) {
-      setItems(previous);
+      setItems((curr) => curr.map((row) => (row.id === item.id ? previousItem : row)));
       notifyError(extractErrorMessage(err));
     } finally {
       setSavingIds((curr) => {

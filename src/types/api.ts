@@ -540,8 +540,10 @@ export interface ApiActivity {
   description: string | null;
   target_type: ActivityTargetType;
   target_team_id: number | null;
+  target_team_ids?: number[];
   target_team: { id: number; code: string; name: string } | null;
   target_user_id: number | null;
+  target_user_ids?: number[];
   target_user: { id: number; name: string; nip: string | null; position: string | null } | null;
   priority: ActivityPriority;
   status: ActivityStatus;

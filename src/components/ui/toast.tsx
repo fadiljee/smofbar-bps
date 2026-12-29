@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import {
   CheckCircle2 as CheckCircleIcon,
   AlertCircle as ExclamationCircleIcon,
@@ -19,12 +19,14 @@ export function FloatingToast({
   durationMs,
 }: FloatingToastProps) {
   const timeout = durationMs ?? (variant === 'destructive' ? 5500 : 3800);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   useEffect(() => {
     if (!message) return;
-    const timer = window.setTimeout(onClose, timeout);
+    const timer = window.setTimeout(() => onCloseRef.current(), timeout);
     return () => window.clearTimeout(timer);
-  }, [message, timeout, onClose]);
+  }, [message, timeout]);
 
   if (!message) return null;
 

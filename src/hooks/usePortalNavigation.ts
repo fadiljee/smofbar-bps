@@ -55,10 +55,16 @@ function scrollToAnchorWhenReady(anchor: string): () => void {
   };
 }
 
-export function usePortalNavigation(initialPage: PageId = '01') {
-  const [currentPage, setCurrentPage] = useState<PageId>(() =>
-    initialPage !== '01' ? initialPage : readInitialPage(initialPage)
+export function usePortalNavigation(initialPage: PageId = '01', canAccessAdmin = true) {
+  const resolveAllowed = useCallback(
+    (page: PageId): PageId => (page === 'admin' && !canAccessAdmin ? '01' : page),
+    [canAccessAdmin]
   );
+
+  const [currentPage, setCurrentPage] = useState<PageId>(() => {
+    const initial = initialPage !== '01' ? initialPage : readInitialPage(initialPage);
+    return initial === 'admin' && !canAccessAdmin ? '01' : initial;
+  });
   const [isUnknownPath, setIsUnknownPath] = useState<boolean>(() => isUnknownInitialPath());
   const [isMoreOpen, setIsMoreOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -107,20 +113,38 @@ export function usePortalNavigation(initialPage: PageId = '01') {
   );
 
   useEffect(() => {
-    if (currentPage !== 'admin') {
+    if (currentPage === 'admin' && !canAccessAdmin) {
+      setCurrentPage('01');
+    }
+  }, [currentPage, canAccessAdmin]);
+
+  useEffect(() => {
+    if (!isUnknownPath && currentPage !== 'admin') {
       document.title = pageIdToTitle(currentPage);
     }
-  }, [currentPage]);
+  }, [currentPage, isUnknownPath]);
 
   useEffect(() => {
     const onPopState = () => {
+      const clean = normalizePathname(window.location.pathname);
+      if (clean === LOGIN_PATH || clean === CHANGE_PASSWORD_PATH) {
+        setIsUnknownPath(false);
+        setCurrentPage('01');
+        closeAllOverlays();
+        pushUrl('/', true);
+        return;
+      }
       const fromUrl = pathToPageId(window.location.pathname);
       if (fromUrl) {
+        const resolved = resolveAllowed(fromUrl);
         setIsUnknownPath(false);
-        setCurrentPage(fromUrl);
+        setCurrentPage(resolved);
         closeAllOverlays();
+        if (resolved !== fromUrl) {
+          pushUrl(pageIdToPath(resolved), true);
+        }
         try {
-          localStorage.setItem(PAGE_STORAGE_KEY, fromUrl);
+          localStorage.setItem(PAGE_STORAGE_KEY, resolved);
         } catch {
           // Storage unavailable.
         }
@@ -138,7 +162,7 @@ export function usePortalNavigation(initialPage: PageId = '01') {
       window.removeEventListener('popstate', onPopState);
       cancelAnchorScrollRef.current?.();
     };
-  }, [closeAllOverlays]);
+  }, [closeAllOverlays, resolveAllowed]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {

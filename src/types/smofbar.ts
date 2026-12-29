@@ -21,6 +21,7 @@ export type PageId =
 
 export interface PageNavigationProps {
   isMoreOpen?: boolean;
+  intendedPath?: string | null;
   onNavigate: (page: PageId, anchor?: string) => void;
   onOpenMore: () => void;
   onOpenSearch: () => void;

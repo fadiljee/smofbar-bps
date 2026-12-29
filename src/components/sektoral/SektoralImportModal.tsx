@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { AlertTriangle, Check, Download, FileSpreadsheet, Upload, X } from 'lucide-react';
 import {
   downloadSektoralTemplate,
@@ -38,6 +38,12 @@ export function SektoralImportModal({
   const [parseErr, setParseErr] = useState<string | null>(null);
   const [parsing, setParsing] = useState(false);
 
+  useEffect(() => {
+    if (open) {
+      setBatchYear(String(defaultBatchYear));
+    }
+  }, [open, defaultBatchYear]);
+
   const resetAndClose = () => {
     setParsed(null);
     setParseErr(null);
@@ -71,12 +77,16 @@ export function SektoralImportModal({
   const handleImport = async () => {
     if (!parsed || parsed.rows.length === 0) return;
     const yearNum = Math.min(2100, Math.max(2020, Number(batchYear) || defaultBatchYear));
-    await onConfirmImport({
-      batch_year: yearNum,
-      strategy,
-      rows: parsed.rows,
-    });
-    resetAndClose();
+    try {
+      await onConfirmImport({
+        batch_year: yearNum,
+        strategy,
+        rows: parsed.rows,
+      });
+      resetAndClose();
+    } catch {
+      // Pesan error sudah ditampilkan oleh komponen induk
+    }
   };
 
   return (

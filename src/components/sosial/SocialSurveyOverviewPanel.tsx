@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowDownWideNarrow,
   ArrowUpNarrowWide,
@@ -71,6 +71,13 @@ export function SocialSurveyOverviewPanel({
       combinedPct,
     };
   }, [surveys]);
+
+  const surveyIdsKey = useMemo(() => surveys.map((s) => s.id).join(','), [surveys]);
+
+  useEffect(() => {
+    setPeriodFilter('');
+    setQuery('');
+  }, [surveyIdsKey, isArchiveView]);
 
   const periodOptions = useMemo(() => {
     const unique = new Set<string>();
@@ -299,8 +306,21 @@ export function SocialSurveyOverviewPanel({
           </div>
 
           {filteredSurveys.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-[#C5D1E0] bg-white py-6 px-4 text-center text-[13px] text-[#526075]">
-              Tidak ada kegiatan survei yang cocok dengan filter perbandingan.
+            <div className="rounded-xl border border-dashed border-[#C5D1E0] bg-white py-6 px-4 text-center text-[13px] text-[#526075] space-y-2.5">
+              <p>Tidak ada kegiatan survei yang cocok dengan filter perbandingan.</p>
+              {(stateFilter !== 'all' || periodFilter || query) && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setStateFilter('all');
+                    setPeriodFilter('');
+                    setQuery('');
+                  }}
+                  className="btn-white min-h-9 px-3.5 text-[12px] mx-auto"
+                >
+                  Reset Filter
+                </button>
+              )}
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-[340px] overflow-y-auto pr-1">
